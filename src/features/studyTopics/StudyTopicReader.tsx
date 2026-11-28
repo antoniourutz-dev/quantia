@@ -16,6 +16,7 @@ import {
   Trash2,
   Type,
   X,
+  PanelLeftClose,
 } from 'lucide-react';
 import MarkdownBody from './MarkdownBody';
 import { applyMarks, BLOCK_ATTR, clearMarks, findQuote, MARK_ATTR, rangeToSpans, spansText } from './annotationDom';
@@ -98,6 +99,8 @@ type OpenAnnotation = {
 } | null;
 
 const WIDE_QUERY = '(min-width: 1800px)';
+const TOC_HIDDEN_KEY = 'quantia.study.tocHidden';
+const isDesktop = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches);
 const isWide = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(WIDE_QUERY).matches);
 const isTouch = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
@@ -135,6 +138,23 @@ export default function StudyTopicReader({
   const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | null>(() =>
     isWide() ? 'notes' : null,
   );
+  // El índice lateral del escritorio se puede ocultar; la elección se recuerda en este navegador.
+  const [tocHidden, setTocHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem(TOC_HIDDEN_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleToc = () =>
+    setTocHidden((hidden) => {
+      try {
+        window.localStorage.setItem(TOC_HIDDEN_KEY, hidden ? '0' : '1');
+      } catch {
+        /* sin almacenamiento: solo dura esta sesión */
+      }
+      return !hidden;
+    });
   const [searchQuery, setSearchQuery] = useState('');
   const [searchHits, setSearchHits] = useState<SearchHit[] | null>(null);
   const [cardsOpen, setCardsOpen] = useState(false);
@@ -1069,7 +1089,7 @@ export default function StudyTopicReader({
           {(
             [
               ['search', 'Buscar', Search, 'Buscar en el tema (/)', ''],
-              ['toc', 'Índice', List, 'Índice', 'lg:hidden'],
+              ['toc', 'Índice', List, 'Mostrar u ocultar el índice', ''],
               ['notes', 'Notas', NotebookPen, 'Mis subrayados y notas', ''],
               ['settings', 'Letra', Type, 'Ajustes de lectura', ''],
             ] as const
@@ -1077,12 +1097,16 @@ export default function StudyTopicReader({
             <button
               key={id}
               type="button"
-              onClick={() => setPanel(panel === id ? null : id)}
+              onClick={() => (id === 'toc' && isDesktop() ? toggleToc() : setPanel(panel === id ? null : id))}
               aria-label={title}
-              aria-pressed={panel === id}
+              aria-pressed={id === 'toc' && isDesktop() ? !tocHidden : panel === id}
               title={title}
               className={`relative inline-flex h-11 min-w-[2.75rem] shrink-0 flex-col items-center justify-center rounded-xl px-1.5 sm:h-10 sm:flex-row sm:gap-1.5 sm:px-2.5 ${extra} ${
-                panel === id ? 'bg-[color:var(--sr-surface)] text-[color:var(--sr-accent)]' : 'hover:bg-[color:var(--sr-surface)]'
+                panel === id
+                  ? 'bg-[color:var(--sr-surface)] text-[color:var(--sr-accent)]'
+                  : id === 'toc' && !tocHidden
+                    ? 'hover:bg-[color:var(--sr-surface)] lg:bg-[color:var(--sr-surface)] lg:text-[color:var(--sr-accent)]'
+                    : 'hover:bg-[color:var(--sr-surface)]'
               }`}
             >
               <Icon size={18} aria-hidden="true" />
@@ -1142,10 +1166,25 @@ export default function StudyTopicReader({
 
       <div className="relative flex min-h-0 flex-1">
         {/* Índice lateral (escritorio) */}
-        <aside className="study-reader-chrome hidden w-[280px] shrink-0 overflow-y-auto xl:w-[320px] 2xl:w-[360px] border-r border-[color:var(--sr-border)] px-3 py-5 lg:block">
-          <p className="mb-2 px-2 text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
-            {DOCUMENT_KIND_LABEL[document.kind]}
-          </p>
+        <aside
+          className={`study-reader-chrome hidden w-[280px] shrink-0 overflow-y-auto xl:w-[320px] 2xl:w-[360px] border-r border-[color:var(--sr-border)] px-3 py-5 ${
+            tocHidden ? '' : 'lg:block'
+          }`}
+        >
+          <div className="mb-2 flex items-center justify-between gap-2 px-2">
+            <p className="text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
+              {DOCUMENT_KIND_LABEL[document.kind]}
+            </p>
+            <button
+              type="button"
+              onClick={toggleToc}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)] hover:text-[color:var(--sr-accent)]"
+              title="Ocultar el índice"
+            >
+              <PanelLeftClose size={14} aria-hidden="true" />
+              Ocultar
+            </button>
+          </div>
           {tocList}
         </aside>
 
