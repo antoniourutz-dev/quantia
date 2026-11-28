@@ -93,21 +93,22 @@ import {
 } from '../../lib/homeLoadMetrics';
 import { trackDecisionOnce, trackEffect } from '../../lib/telemetry';
 import { calculateActiveDayStreak } from '../../lib/practiceStatistics';
-import { readVisibleCurriculumIds, writeVisibleCurriculumIds } from '../../lib/curriculumVisibility';
+import { readVisibleCurriculumIds } from '../../lib/curriculumVisibility';
 import {
   readVisiblePracticeModeIds,
-  writeVisiblePracticeModeIds,
   type PracticeModeVisibilityId,
 } from '../../lib/practiceModeVisibility';
 import {
   readCustomPracticeSupport,
-  writeCustomPracticeSupport,
 } from '../../lib/customPracticePreferences';
 import {
   readPenaltyRule,
-  writePenaltyRule,
   type PenaltyRuleId,
 } from '../../lib/netScore';
+import {
+  fetchCloudUserPreferences,
+  saveUserPreferences,
+} from '../../lib/userPreferencesApi';
 import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
 import {
   buildPracticeEmptyStateModel,
@@ -253,7 +254,25 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
 
   useEffect(() => {
+    let active = true;
+    setSelectedVisibleCurriculumIds(readVisibleCurriculumIds(session.user.id));
+    setVisiblePracticeModeIds(readVisiblePracticeModeIds(session.user.id));
+    setCustomPracticeSupport(readCustomPracticeSupport(session.user.id));
     setPenaltyRule(readPenaltyRule(session.user.id));
+
+    void fetchCloudUserPreferences(session.user.id).then((cloud) => {
+      if (!active || !cloud) return;
+      if (cloud.visibleCurriculumIds !== null) {
+        setSelectedVisibleCurriculumIds(cloud.visibleCurriculumIds);
+      }
+      setVisiblePracticeModeIds(cloud.visiblePracticeModeIds);
+      setCustomPracticeSupport(cloud.customSupportMode);
+      setPenaltyRule(cloud.penaltyRule);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [session.user.id]);
   const [curriculumMenuOpen, setCurriculumMenuOpen] = useState(false);
   const [curriculumMenuStyle, setCurriculumMenuStyle] = useState<{
@@ -2334,8 +2353,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   const handleChangePenaltyRule = useCallback(
     (nextRule: PenaltyRuleId) => {
-      writePenaltyRule(session.user.id, nextRule);
       setPenaltyRule(nextRule);
+      void saveUserPreferences(session.user.id, { penaltyRule: nextRule });
     },
     [session.user.id],
   );
@@ -2359,13 +2378,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           dailyReviewCapacity: next.dailyReviewCapacity,
           dailyNewCapacity: next.dailyNewCapacity,
         });
-        writeVisibleCurriculumIds(session.user.id, next.visibleCurriculumIds);
+        await saveUserPreferences(session.user.id, {
+          visibleCurriculumIds: next.visibleCurriculumIds,
+          visiblePracticeModeIds: next.visiblePracticeModeIds,
+          customSupportMode: next.customSupportMode,
+          penaltyRule: next.penaltyRule,
+        });
         setSelectedVisibleCurriculumIds(next.visibleCurriculumIds);
-        writeVisiblePracticeModeIds(session.user.id, next.visiblePracticeModeIds);
         setVisiblePracticeModeIds(next.visiblePracticeModeIds);
-        writeCustomPracticeSupport(session.user.id, next.customSupportMode);
         setCustomPracticeSupport(next.customSupportMode);
-        writePenaltyRule(session.user.id, next.penaltyRule);
         setPenaltyRule(next.penaltyRule);
         await refreshDashboard();
         setSettingsNotice({ kind: 'success', text: t('Ajustes guardados.', 'Doikuntzak gorde dira.') });
