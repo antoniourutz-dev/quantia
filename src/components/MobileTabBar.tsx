@@ -26,9 +26,9 @@ export default function MobileTabBar({
     Icon: typeof LayoutDashboard;
   }> = [
     { key: 'dashboard', label: t('Inicio', 'Hasiera'), Icon: LayoutDashboard },
+    { key: 'study', label: t('Estudio', 'Ikasketa'), Icon: BookOpen },
     { key: 'test-selection', label: t('Test', 'Test'), Icon: ClipboardList },
     { key: 'stats', label: t('Stats', 'Stats'), Icon: TrendingUp },
-    { key: 'study', label: t('Estudio', 'Ikasketa'), Icon: BookOpen },
     { key: 'settings', label: t('Perfil', 'Profila'), Icon: Settings },
   ];
 

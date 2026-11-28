@@ -126,7 +126,7 @@ describe('AuthenticatedAppShell (student)', () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
 
     expect(await screen.findByText(/Racha diaria/i)).toBeInTheDocument();
-    expect(screen.getByText(/1 días/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/1 día/i).length).toBeGreaterThanOrEqual(1);
 
     const strip = await screen.findByTestId('today-plan-strip');
     expect(strip).toBeInTheDocument();

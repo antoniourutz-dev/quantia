@@ -532,7 +532,7 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     if (isMobile) {
       await page.getByRole('button', { name: /^Stats$/i }).click();
     } else {
-      await page.getByRole('button', { name: /^Estadisticas$/i }).click();
+      await page.getByRole('button', { name: /^Estadísticas$/i }).click();
     }
 
     const tabsNav = page.getByRole('navigation', { name: /Secciones de estadísticas/i });

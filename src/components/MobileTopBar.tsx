@@ -111,7 +111,7 @@ export default function MobileTopBar({
             </div>
             <div className="px-6 pt-5 pb-4">
               <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Cuenta', 'Kontua')}</div>
-              <div className="mt-2 text-2xl font-black tracking-tight text-slate-900">{t('Acciones rapidas', 'Ekintza azkarrak')}</div>
+              <div className="mt-2 text-2xl font-black tracking-tight text-slate-900">{t('Acciones rápidas', 'Ekintza azkarrak')}</div>
             </div>
             <div className="px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
               <button
@@ -123,7 +123,7 @@ export default function MobileTopBar({
                 className="flex w-full items-center justify-center gap-3 rounded-[1.75rem] border border-rose-200 bg-rose-50 px-6 py-5 text-lg font-black text-rose-700"
               >
                 <LogOut size={18} />
-                {t('Cerrar sesion', 'Saioa itxi')}
+                {t('Cerrar sesión', 'Saioa itxi')}
               </button>
             </div>
           </div>

@@ -1160,6 +1160,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             currentView={currentView}
             isStudyView={isStudyView}
             studyHomeView={studyHomeView}
+            userEmail={session.user.email}
+            username={bundle?.identity.current_username ?? null}
             onSelectView={setCurrentView}
             onLogout={() => void handleLogout()}
             t={t}

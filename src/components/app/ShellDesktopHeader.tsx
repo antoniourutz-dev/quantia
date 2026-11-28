@@ -56,13 +56,13 @@ export default function ShellDesktopHeader({
             {currentView === 'study-topics' && t('Temario', 'Gai-zerrenda')}
             {currentView === 'test-selection' && t('Configuración de entrenamiento', 'Entrenamenduaren konfigurazioa')}
             {currentView === 'stats' && t('Inteligencia de datos', 'Datuen adimena')}
-            {currentView === 'test-results' && t('Analisis de sesion', 'Saioaren analisia')}
+            {currentView === 'test-results' && t('Análisis de sesión', 'Saioaren analisia')}
             {currentView === 'settings' && t('Ajustes', 'Doikuntzak')}
           </h1>
           <p className={`text-slate-500 mt-2 text-base sm:text-lg font-medium ${isTestSelectionView ? 'hidden' : ''}`}>
             {currentView === 'dashboard' &&
               t(
-                'Tu centro de mando para avanzar en esta oposicion.',
+                'Tu centro de mando para avanzar en esta oposición.',
                 'Zure aginte-zentroa oposizio honetan aurrera egiteko.',
               )}
             {currentView === 'study' &&

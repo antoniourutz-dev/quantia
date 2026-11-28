@@ -11,7 +11,6 @@ import Users from 'lucide-react/dist/esm/icons/users';
 import TrendingUp from 'lucide-react/dist/esm/icons/trending-up';
 import BookOpen from 'lucide-react/dist/esm/icons/book-open';
 import Flame from 'lucide-react/dist/esm/icons/flame';
-import Star from 'lucide-react/dist/esm/icons/star';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import Check from 'lucide-react/dist/esm/icons/check';
 import X from 'lucide-react/dist/esm/icons/x';
@@ -34,10 +33,51 @@ type ShellSidebarProps = {
   currentView: View;
   isStudyView: boolean;
   studyHomeView: View;
+  userEmail?: string;
+  username?: string | null;
   onSelectView: (view: View) => void;
   onLogout: () => void;
   t: (es: string, eu: string) => string;
 };
+
+type NavButtonProps = {
+  active: boolean;
+  label: string;
+  Icon: typeof BookOpen;
+  onClick: () => void;
+};
+
+function SidebarNavButton({ active, label, Icon, onClick }: NavButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors group ${
+        active
+          ? 'bg-indigo-500/15 text-white border border-indigo-400/25 font-semibold shadow-xs'
+          : 'border border-transparent text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 font-medium'
+      }`}
+    >
+      {active ? (
+        <span
+          aria-hidden="true"
+          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-indigo-400"
+        />
+      ) : null}
+      <Icon
+        size={17}
+        aria-hidden="true"
+        className={
+          active
+            ? 'text-indigo-300 shrink-0'
+            : 'text-slate-400 group-hover:text-slate-200 transition-colors shrink-0'
+        }
+      />
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
 
 export default function ShellSidebar({
   sidebarOpen,
@@ -54,6 +94,8 @@ export default function ShellSidebar({
   currentView,
   isStudyView,
   studyHomeView,
+  userEmail,
+  username,
   onSelectView,
   onLogout,
   t,
@@ -69,6 +111,15 @@ export default function ShellSidebar({
   const curriculumTriggerRef = useRef<HTMLButtonElement | null>(null);
   const curriculumMenuPanelRef = useRef<HTMLDivElement | null>(null);
 
+  const safeStreak = Number.isFinite(streakDays) ? Math.max(0, Math.floor(streakDays)) : 0;
+  const streakValueLabel = `${safeStreak} ${t(safeStreak === 1 ? 'día' : 'días', 'egun')}`;
+
+  const displayName =
+    (username && username.trim()) ||
+    userEmail?.split('@')[0]?.trim() ||
+    t('Opositor', 'Oposiziogilea');
+  const avatarInitial = displayName.charAt(0).toUpperCase() || 'K';
+
   useEffect(() => {
     if (!curriculumMenuOpen) return;
 
@@ -76,15 +127,15 @@ export default function ShellSidebar({
       const el = curriculumTriggerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const desiredWidth = Math.min(400, Math.max(240, window.innerWidth - 24));
+      const desiredWidth = Math.min(360, Math.max(240, window.innerWidth - 24));
       const maxLeft = Math.max(12, window.innerWidth - desiredWidth - 12);
       const desiredHeight = 420;
-      const belowTop = rect.bottom + 12;
+      const belowTop = rect.bottom + 8;
       const belowSpace = Math.max(0, window.innerHeight - belowTop - 12);
       const aboveSpace = Math.max(0, rect.top - 24);
       const openUpwards = belowSpace < 220 && aboveSpace > belowSpace;
       const maxHeight = Math.min(desiredHeight, openUpwards ? aboveSpace : belowSpace);
-      const top = openUpwards ? Math.max(12, rect.top - 12 - maxHeight) : belowTop;
+      const top = openUpwards ? Math.max(12, rect.top - 8 - maxHeight) : belowTop;
 
       setCurriculumMenuStyle({
         top,
@@ -122,64 +173,69 @@ export default function ShellSidebar({
     };
   }, [curriculumMenuOpen]);
 
+  const navigate = (view: View) => {
+    onSelectView(view);
+    onCloseSidebar();
+  };
+
   return (
     <>
       <button
         type="button"
         onClick={onCloseSidebar}
-        className={`lg:hidden fixed inset-0 z-40 bg-black/40 transition-opacity ${
+        className={`lg:hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] transition-opacity ${
           sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden="true"
       />
       <aside
-        className={`w-72 bg-[#0a0a1a] text-white flex flex-col p-8 [@media(max-height:800px)]:p-5 shadow-2xl border-r border-white/5 fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
+        className={`w-64 bg-[#090d1a] text-slate-200 flex flex-col px-4 py-5 border-r border-white/[0.07] shadow-2xl fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 overflow-y-auto`}
       >
-        <div className="lg:hidden flex items-center justify-end mb-4 px-2">
+        {/* Cabecera de marca */}
+        <div className="flex items-center justify-between px-1.5 mb-5 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 shadow-sm shadow-indigo-950/60">
+              <GraduationCap className="text-white w-[18px] h-[18px]" aria-hidden="true" />
+            </div>
+            <span className="font-black text-[19px] tracking-tight text-white">kuantia</span>
+          </div>
           <button
             type="button"
             onClick={onCloseSidebar}
-            className="p-2 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all"
+            aria-label={t('Cerrar menú', 'Menua itxi')}
+            className="lg:hidden p-1.5 rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition-colors"
           >
-            <X className="h-5 w-5 text-white" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div ref={curriculumMenuRef} className="relative z-50 mb-12 [@media(max-height:800px)]:mb-6 px-2">
+
+        {/* Selector de oposición tipo workspace */}
+        <div ref={curriculumMenuRef} className="relative z-50 shrink-0">
           <button
             ref={curriculumTriggerRef}
             type="button"
             onClick={() => setCurriculumMenuOpen((prev) => !prev)}
             disabled={curriculumOptionsLoading}
-            className="w-full flex items-center justify-between gap-4 group text-left rounded-3xl px-3 py-2.5 outline-none transition-all hover:bg-white/5 focus:bg-white/5 disabled:opacity-60 disabled:hover:bg-transparent"
+            className="w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
             aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
           >
-            <div className="flex items-center gap-4 min-w-0">
-              <div className="bg-gradient-to-br from-indigo-500 to-emerald-500 p-2.5 rounded-2xl shadow-lg group-hover:scale-110 transition-transform duration-500 shrink-0">
-                <GraduationCap className="text-white w-7 h-7" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                {t('Oposición activa', 'Oposizio aktiboa')}
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-black text-2xl tracking-tighter">kuantia</span>
-                  <span className="text-slate-500 font-black text-xs">•</span>
-                </div>
-                <div className="mt-1 text-xs font-bold leading-snug text-slate-200 break-words">
-                  <span className="block text-[10px] uppercase tracking-wide text-slate-400">
-                    {t('Oposición activa', 'Oposizio aktiboa')}
-                  </span>
-                  {activeCurriculumLabel}
-                </div>
+              <div className="mt-0.5 text-[13px] font-bold leading-snug text-white line-clamp-2 break-words">
+                {activeCurriculumLabel}
               </div>
             </div>
-
             {curriculumOptionsLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+              <Loader2 className="h-4 w-4 animate-spin text-slate-400 shrink-0" />
             ) : (
               <ChevronDown
-                className={`h-4 w-4 transition-transform shrink-0 ${curriculumMenuOpen ? 'rotate-180' : ''}`}
+                className={`h-4 w-4 text-slate-400 transition-transform shrink-0 ${curriculumMenuOpen ? 'rotate-180' : ''}`}
               />
             )}
           </button>
@@ -188,7 +244,7 @@ export default function ShellSidebar({
             ? createPortal(
                 <div
                   ref={curriculumMenuPanelRef}
-                  className="fixed z-[9999] overflow-hidden rounded-3xl border border-white/10 bg-[#0b1024]/95 shadow-2xl backdrop-blur-xl flex flex-col"
+                  className="fixed z-[9999] overflow-hidden rounded-2xl border border-white/10 bg-[#0c1226]/95 shadow-2xl backdrop-blur-xl flex flex-col"
                   style={
                     curriculumMenuStyle
                       ? {
@@ -200,20 +256,20 @@ export default function ShellSidebar({
                       : undefined
                   }
                 >
-                  <div className="px-5 py-4 border-b border-white/10 shrink-0">
-                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
-                      {t('Oposicion', 'Oposizioa')}
+                  <div className="px-4 py-3.5 border-b border-white/10 shrink-0">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">
+                      {t('Oposición', 'Oposizioa')}
                     </div>
-                    <div className="mt-1 text-sm font-black text-white break-words">{activeCurriculumLabel}</div>
-                    <div className="mt-2 text-[10px] font-bold text-slate-400 leading-relaxed">
+                    <div className="mt-0.5 text-sm font-bold text-white break-words">{activeCurriculumLabel}</div>
+                    <div className="mt-1 text-[11px] font-medium text-slate-400 leading-relaxed">
                       {t(
-                        'Estadisticas y progreso independientes por oposicion.',
+                        'Estadísticas y progreso independientes por oposición.',
                         'Oposizio bakoitzak bere estatistikak eta aurrerapena ditu.',
                       )}
                     </div>
                   </div>
 
-                  <div className="p-2 flex-1 overflow-y-auto">
+                  <div className="p-1.5 flex-1 overflow-y-auto space-y-0.5">
                     {visibleCurriculumOptions.map((opt) => {
                       const unavailable =
                         (opt.questionCount === 0 || opt.questionCount == null) &&
@@ -237,40 +293,37 @@ export default function ShellSidebar({
                             setCurriculumMenuOpen(false);
                             onCloseSidebar();
                           }}
-                          className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all ${
-                            unavailable
-                              ? 'opacity-70 hover:bg-white/5 active:bg-white/10'
-                              : 'hover:bg-white/5 active:bg-white/10'
-                          } ${selected ? 'bg-white/10' : ''}`}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
+                            unavailable ? 'opacity-70' : ''
+                          } ${selected ? 'bg-white/10' : 'hover:bg-white/[0.06]'}`}
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="text-sm font-black leading-snug text-white break-words">{opt.label}</div>
+                            <div className="text-[13px] font-semibold leading-snug text-white break-words">
+                              {opt.label}
+                            </div>
                             {subtitle ? (
-                              <div className="mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                              <div className="mt-0.5 text-[10px] font-medium text-slate-400">
                                 {subtitle}
                               </div>
                             ) : null}
                           </div>
                           {selected ? (
-                            <div className="w-8 h-8 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center">
-                              <Check className="h-4 w-4 text-emerald-300" />
+                            <div className="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center shrink-0">
+                              <Check className="h-3.5 w-3.5 text-emerald-300" />
                             </div>
-                          ) : (
-                            <div className="w-8 h-8 rounded-2xl bg-white/5 border border-white/10" />
-                          )}
+                          ) : null}
                         </button>
                       );
                     })}
                   </div>
-                  <div className="border-t border-white/10 p-3">
+                  <div className="border-t border-white/10 p-2">
                     <button
                       type="button"
                       onClick={() => {
                         setCurriculumMenuOpen(false);
-                        onCloseSidebar();
-                        onSelectView('settings');
+                        navigate('settings');
                       }}
-                      className="w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-indigo-200 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300"
+                      className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-indigo-300 hover:bg-white/[0.07] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300"
                     >
                       {t('Gestionar oposiciones visibles', 'Ikusgai dauden oposizioak kudeatu')}
                     </button>
@@ -281,220 +334,156 @@ export default function ShellSidebar({
             : null}
         </div>
 
-        {/* Gamification Sidebar Block - Enhanced */}
-        {showStreakCard && (
-          <div className="mb-12 [@media(max-height:800px)]:mb-6 [@media(max-height:700px)]:mb-4 p-5 [@media(max-height:800px)]:p-4 [@media(max-height:700px)]:p-3 bg-white/5 rounded-[2rem] border border-white/10 backdrop-blur-md relative overflow-hidden group shrink-0 [@media(max-height:650px)]:hidden">
-            <div className="absolute top-0 right-0 -mt-4 -mr-4 w-20 h-20 bg-indigo-500 rounded-full blur-3xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+        {/* Racha compacta en 1 línea */}
+        {showStreakCard ? (
+          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <Flame
+                size={15}
+                aria-hidden="true"
+                className={
+                  safeStreak > 0
+                    ? 'text-amber-400 fill-amber-400/25 shrink-0'
+                    : 'text-slate-500 shrink-0'
+                }
+              />
+              <span className="text-xs font-medium text-slate-400 truncate">
+                {t('Racha diaria', 'Eguneko bolada')}
+              </span>
+            </div>
+            <span
+              className={`text-xs font-bold tabular-nums shrink-0 ${
+                safeStreak > 0 ? 'text-amber-200' : 'text-slate-400'
+              }`}
+            >
+              {streakValueLabel}
+            </span>
+          </div>
+        ) : null}
 
-            <div className="flex items-center justify-between mb-6 [@media(max-height:800px)]:mb-3 relative z-10">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-[9px] font-black text-indigo-300 uppercase tracking-widest truncate">
-                  {t('Racha diaria', 'Eguneko bolada')}
-                </span>
-                <div className="flex items-center gap-2">
-                  <Flame size={16} className="text-amber-500 fill-amber-500/20 animate-pulse shrink-0" />
-                  <span className="text-xl [@media(max-height:800px)]:text-lg font-black truncate">
-                    {streakDays} {t('días', 'egun')}
-                  </span>
-                </div>
+        {/* Navegación estructurada por secciones */}
+        <nav
+          aria-label={t('Navegación principal', 'Nabigazio nagusia')}
+          className="mt-6 flex-1 space-y-5"
+        >
+          {hasManagementAccess ? (
+            <div>
+              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                {t('Gestión', 'Kudeaketa')}
               </div>
-              <div className="w-10 h-10 [@media(max-height:800px)]:w-8 [@media(max-height:800px)]:h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                <Star size={16} className="text-indigo-400 fill-indigo-400/20" />
+              <div className="space-y-1">
+                <SidebarNavButton
+                  active={currentView === 'admin-dashboard'}
+                  label={t('Admin', 'Admin')}
+                  Icon={LayoutDashboard}
+                  onClick={() => navigate('admin-dashboard')}
+                />
+                <SidebarNavButton
+                  active={currentView === 'admin-students'}
+                  label={t('Alumnos', 'Ikasleak')}
+                  Icon={Users}
+                  onClick={() => navigate('admin-students')}
+                />
+                <SidebarNavButton
+                  active={currentView === 'admin-questions'}
+                  label={t('Preguntas', 'Galderak')}
+                  Icon={Database}
+                  onClick={() => navigate('admin-questions')}
+                />
+                <SidebarNavButton
+                  active={currentView === 'admin-catalogs'}
+                  label={t('Catálogos', 'Katalogoak')}
+                  Icon={GraduationCap}
+                  onClick={() => navigate('admin-catalogs')}
+                />
               </div>
             </div>
-          </div>
-        )}
-
-        <nav className="flex-1 space-y-3 [@media(max-height:800px)]:space-y-2 [@media(max-height:700px)]:space-y-1.5">
-          {hasManagementAccess ? (
-            <>
-              <button
-                onClick={() => {
-                  onSelectView('admin-dashboard');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'admin-dashboard'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <LayoutDashboard
-                  size={22}
-                  className={currentView === 'admin-dashboard' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Admin', 'Admin')}
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  onSelectView('admin-students');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'admin-students'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <Users
-                  size={22}
-                  className={currentView === 'admin-students' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Alumnos', 'Ikasleak')}
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  onSelectView('admin-questions');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'admin-questions'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <Database
-                  size={22}
-                  className={currentView === 'admin-questions' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Preguntas', 'Galderak')}
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  onSelectView('admin-catalogs');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'admin-catalogs'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <GraduationCap
-                  size={22}
-                  className={currentView === 'admin-catalogs' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Catálogos', 'Katalogoak')}
-                </span>
-              </button>
-            </>
           ) : (
             <>
-              <button
-                onClick={() => {
-                  onSelectView('test-selection');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'test-selection' || currentView === 'test-results'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <ClipboardList
-                  size={22}
-                  className={currentView === 'test-selection' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Realizar test', 'Testa egin')}
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  onSelectView('stats');
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  currentView === 'stats'
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <TrendingUp
-                  size={22}
-                  className={currentView === 'stats' ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Estadisticas', 'Estatistikak')}
-                </span>
-              </button>
-              <button
-                onClick={() => {
-                  onSelectView(studyHomeView);
-                  onCloseSidebar();
-                }}
-                className={`w-full flex items-center gap-4 [@media(max-height:800px)]:gap-3 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 group ${
-                  isStudyView
-                    ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-950/50 font-bold scale-[1.02]'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <BookOpen
-                  size={22}
-                  className={isStudyView ? 'text-white' : 'group-hover:text-indigo-400 transition-colors'}
-                />
-                <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                  {t('Estudio', 'Ikasketa')}
-                </span>
-              </button>
+              <div>
+                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  {t('Preparación', 'Prestakuntza')}
+                </div>
+                <div className="space-y-1">
+                  <SidebarNavButton
+                    active={isStudyView}
+                    label={t('Estudio', 'Ikasketa')}
+                    Icon={BookOpen}
+                    onClick={() => navigate(studyHomeView)}
+                  />
+                  <SidebarNavButton
+                    active={currentView === 'test-selection' || currentView === 'test-results'}
+                    label={t('Realizar test', 'Testa egin')}
+                    Icon={ClipboardList}
+                    onClick={() => navigate('test-selection')}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  {t('Seguimiento', 'Jarraipena')}
+                </div>
+                <div className="space-y-1">
+                  <SidebarNavButton
+                    active={currentView === 'stats'}
+                    label={t('Estadísticas', 'Estatistikak')}
+                    Icon={TrendingUp}
+                    onClick={() => navigate('stats')}
+                  />
+                </div>
+              </div>
             </>
           )}
         </nav>
 
-        <div className="pt-8 [@media(max-height:800px)]:pt-6 [@media(max-height:700px)]:pt-4 border-t border-white/5 space-y-3 [@media(max-height:700px)]:space-y-2">
-          <button
-            onClick={() => {
-              onSelectView('settings');
-              onCloseSidebar();
-            }}
-            className={`w-full flex items-center gap-4 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 ${
-              currentView === 'settings'
-                ? 'bg-white/10 text-white'
-                : 'text-slate-400 hover:bg-white/5 hover:text-white'
-            }`}
-          >
-            <Settings size={22} />
-            <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-              {t('Ajustes', 'Doikuntzak')}
-            </span>
-          </button>
+        {/* Pie: Ajustes + Perfil compacto + Cerrar sesión discreto */}
+        <div className="pt-3 mt-4 border-t border-white/[0.07] space-y-1 shrink-0">
+          <SidebarNavButton
+            active={currentView === 'settings'}
+            label={t('Ajustes', 'Doikuntzak')}
+            Icon={Settings}
+            onClick={() => navigate('settings')}
+          />
           {canManageQuestions ? (
-            <button
-              onClick={() => {
-                onSelectView('admin-questions');
-                onCloseSidebar();
-              }}
-              className={`w-full flex items-center gap-4 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl transition-all duration-300 ${
-                currentView === 'admin-questions'
-                  ? 'bg-white/10 text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <Database size={22} />
-              <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm">
-                {t('Gestión BD', 'BD kudeaketa')}
-              </span>
-            </button>
+            <SidebarNavButton
+              active={currentView === 'admin-questions'}
+              label={t('Gestión BD', 'BD kudeaketa')}
+              Icon={Database}
+              onClick={() => navigate('admin-questions')}
+            />
           ) : null}
-          <button
-            onClick={() => {
-              onCloseSidebar();
-              onLogout();
-            }}
-            className="w-full flex items-center gap-4 px-6 [@media(max-height:800px)]:px-4 py-4 [@media(max-height:800px)]:py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl text-rose-400 hover:bg-rose-500/10 transition-all duration-300"
-          >
-            <LogOut size={22} />
-            <span className="text-lg [@media(max-height:800px)]:text-base [@media(max-height:700px)]:text-sm font-bold">
-              {t('Cerrar sesion', 'Saioa itxi')}
-            </span>
-          </button>
+
+          <div className="pt-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-400/25 bg-indigo-500/15 text-xs font-bold text-indigo-200"
+                >
+                  {avatarInitial}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-slate-200">{displayName}</div>
+                  {userEmail ? (
+                    <div className="truncate text-[10px] text-slate-500">{userEmail}</div>
+                  ) : null}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseSidebar();
+                  onLogout();
+                }}
+                aria-label={t('Cerrar sesión', 'Saioa itxi')}
+                title={t('Cerrar sesión', 'Saioa itxi')}
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400"
+              >
+                <LogOut size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
     </>
