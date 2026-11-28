@@ -45,13 +45,26 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,jpg,jpeg,webp}'],
+        // Keep initial PWA precache lean: heavy on-demand & admin chunks are cached on first use via runtimeCaching.
+        globIgnores: [
+          'assets/Admin*.js',
+          'assets/TelemetryDebugPanel*.js',
+          'assets/vendor-charts*.js',
+          'assets/vendor-markdown*.js',
+          'assets/vendor-sentry*.js',
+          'assets/StudyTopicsLibrary*.js',
+          'assets/StudyTopicsLibrary*.css',
+          'assets/StatsDashboard*.js',
+          'assets/officialPastQuestionsRepository*.js',
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),
-            handler: 'StaleWhileRevalidate',
+            handler: 'CacheFirst',
             options: {
-              cacheName: 'quantia-assets',
-              expiration: { maxEntries: 60, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheName: 'quantia-assets-v2',
+              expiration: { maxEntries: 120, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],
@@ -70,6 +83,20 @@ export default defineConfig({
           if (normalizedId.includes('/node_modules/')) {
             if (normalizedId.includes('/recharts/')) return 'vendor-charts'
             if (normalizedId.includes('/@supabase/')) return 'vendor-supabase'
+            if (normalizedId.includes('/@sentry/')) return 'vendor-sentry'
+            if (
+              normalizedId.includes('/react-markdown/') ||
+              normalizedId.includes('/remark-') ||
+              normalizedId.includes('/rehype-') ||
+              normalizedId.includes('/unified/') ||
+              normalizedId.includes('/micromark') ||
+              normalizedId.includes('/mdast-') ||
+              normalizedId.includes('/hast-') ||
+              normalizedId.includes('/unist-') ||
+              normalizedId.includes('/vfile')
+            ) {
+              return 'vendor-markdown'
+            }
             if (
               normalizedId.includes('/react/') ||
               normalizedId.includes('/react-dom/') ||

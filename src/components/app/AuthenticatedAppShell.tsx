@@ -77,7 +77,6 @@ import {
 import type { MistakeReviewPeriod } from '../../lib/questionBlockStats';
 import { useGeneralLawArticles } from '../../hooks/useGeneralLawArticles';
 import { useGeneralLawTrainingSelection } from '../../hooks/useGeneralLawTrainingSelection';
-import { getOfficialArticleCounts } from '../../repositories/officialPastQuestionsRepository';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
 import { buildCoachPlanV2, buildExecutableSessionPlanFromCoach } from '../../lib/coach';
 import { getContinuityLine } from '../../lib/continuity';
@@ -948,7 +947,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       return;
     }
     let disposed = false;
-    getOfficialArticleCounts(activeGeneralLawId)
+    import('../../repositories/officialPastQuestionsRepository')
+      .then(({ getOfficialArticleCounts }) => getOfficialArticleCounts(activeGeneralLawId))
       .then((counts) => {
         if (!disposed) setOfficialArticleCounts(counts);
       })
