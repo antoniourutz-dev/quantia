@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { adminLearningRecord } from '../../lib/quantiaApi';
+import { adminLearningRecord } from '../../lib/quantia/adminApi';
 import { useAppLocale } from '../../lib/locale';
 
 const sections = [

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Database, Loader2, Save, X } from 'lucide-react';
 import { useAppLocale } from '../../lib/locale';
-import { adminGetTableColumns, adminListCatalogTables, adminUpsertCatalogRow } from '../../lib/quantiaApi';
+import { adminGetTableColumns, adminListCatalogTables, adminUpsertCatalogRow } from '../../lib/quantia/adminApi';
 
 type ColumnInfo = {
   columnName: string;

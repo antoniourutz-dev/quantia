@@ -15,7 +15,7 @@ import {
   adminSetUserActive,
   adminSetUserPassword,
   adminUpdateUserName,
-} from '../../lib/quantiaApi';
+} from '../../lib/quantia/adminApi';
 
 type ConfirmAction =
   | { type: 'delete'; user: AdminUserDetail; confirm: string }

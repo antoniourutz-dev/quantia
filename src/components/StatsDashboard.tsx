@@ -627,6 +627,9 @@ export default function StatsDashboard({
     setExpandedScopes((prev) => ({ ...prev, [scope]: true }));
     setEvolutionLens(scope);
     setActiveSection('syllabus');
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const hasAnyPracticeData = useMemo(() => {
@@ -790,7 +793,7 @@ export default function StatsDashboard({
       {/* NAVEGACIÓN POR PESTAÑAS LIGERAS */}
       <nav
         aria-label={t('Secciones de estadísticas', 'Estatistiken atalak')}
-        className="sticky top-2 z-20 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-sm backdrop-blur"
+        className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
       >
         <div role="tablist" className="grid grid-cols-3 gap-1.5">
           {(

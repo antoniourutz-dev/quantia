@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Database, Loader2, Pencil, Plus, Save, Search, X } from 'lucide-react';
 import type { AdminQuestionDetail, AdminQuestionListItem, OptionKey, PracticeQuestionScopeFilter, SyllabusType } from '../../types';
 import { useAppLocale } from '../../lib/locale';
-import type { CurriculumOption } from '../../lib/quantiaApi';
+import type { CurriculumOption } from '../../lib/quantia/types';
 import {
   adminCreateQuestion,
   adminFindAdjacentQuestionId,
@@ -10,7 +10,7 @@ import {
   adminListQuestions,
   adminResolveOppositionConfigByOppositionId,
   adminUpdateQuestion,
-} from '../../lib/quantiaApi';
+} from '../../lib/quantia/adminApi';
 
 type EditorMode = 'create' | 'edit';
 
