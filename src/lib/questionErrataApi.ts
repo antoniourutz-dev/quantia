@@ -188,3 +188,63 @@ export const getUserErrataReportsForQuestions = async (
 
   return result;
 };
+
+export interface AdminErrataReport extends QuestionErrataReport {
+  userId: string;
+}
+
+export const listAdminErrataReports = async (params?: {
+  status?: 'all' | QuestionErrataReport['status'];
+  page?: number;
+  pageSize?: number;
+}): Promise<{ rows: AdminErrataReport[]; count: number }> => {
+  const status = params?.status ?? 'pending';
+  const page = Math.max(0, Math.floor(params?.page ?? 0));
+  const pageSize = Math.max(1, Math.min(100, Math.floor(params?.pageSize ?? 20)));
+
+  let request = supabase
+    .from('question_errata_reports')
+    .select(REPORT_COLUMNS, { count: 'exact' });
+
+  if (status !== 'all') {
+    request = request.eq('status', status);
+  }
+
+  const { data, count, error } = await request
+    .order('created_at', { ascending: false })
+    .range(page * pageSize, (page + 1) * pageSize - 1);
+
+  if (error) {
+    throw error;
+  }
+
+  const rows: AdminErrataReport[] = [];
+  for (const raw of (data ?? []) as Array<Record<string, unknown>>) {
+    const mapped = mapRow(raw);
+    if (!mapped) continue;
+    rows.push({
+      ...mapped,
+      userId: String(raw.user_id ?? ''),
+    });
+  }
+
+  return { rows, count: count ?? rows.length };
+};
+
+export const updateQuestionErrataStatus = async (
+  reportId: string,
+  status: QuestionErrataReport['status'],
+): Promise<void> => {
+  const id = String(reportId ?? '').trim();
+  if (!id) throw new Error('ID de reporte no válido.');
+
+  const { error } = await supabase
+    .from('question_errata_reports')
+    .update({ status })
+    .eq('id', id);
+
+  if (error) {
+    throw error;
+  }
+};
+
