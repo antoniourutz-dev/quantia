@@ -6,3 +6,6 @@ dist/
 .vscode/
 .tmp-supabase-download/
 supabase/.temp/
+playwright-report/
+test-results/
+

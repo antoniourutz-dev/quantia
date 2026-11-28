@@ -5,6 +5,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Copy,
   Download,
   Layers,
@@ -85,6 +86,7 @@ interface Props {
   userId: string;
   onNavigate: (location: ReaderLocation) => void;
   onClose: () => void;
+  onPracticeTopic?: (topic: StudyTopicSummary) => void;
 }
 
 type SelectionState = {
@@ -122,6 +124,7 @@ export default function StudyTopicReader({
   userId,
   onNavigate,
   onClose,
+  onPracticeTopic,
 }: Props) {
   const document = topic.documents.find((doc) => doc.kind === kind) ?? topic.documents[0];
   const version = document.current!;
@@ -1086,6 +1089,19 @@ export default function StudyTopicReader({
               {topic.title}
             </p>
           </div>
+          {onPracticeTopic ? (
+            <button
+              type="button"
+              data-testid="study-reader-practice-topic"
+              onClick={() => onPracticeTopic(topic)}
+              aria-label={`Practicar preguntas del Tema ${topic.topicNumber}`}
+              title={`Practicar 15 preguntas del Tema ${topic.topicNumber}`}
+              className="inline-flex h-11 min-w-[2.75rem] shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 px-2 text-white shadow-xs transition hover:bg-indigo-700 sm:h-10 sm:flex-row sm:gap-1.5 sm:px-3"
+            >
+              <ClipboardList size={17} aria-hidden="true" />
+              <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">Test</span>
+            </button>
+          ) : null}
           {(
             [
               ['search', 'Buscar', Search, 'Buscar en el tema (/)', ''],

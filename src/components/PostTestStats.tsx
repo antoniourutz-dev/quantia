@@ -51,6 +51,7 @@ import {
   PENALTY_RULES,
   type PenaltyRuleId,
 } from '../lib/netScore';
+import { extractTopicNumberFromLabel } from '../features/studyTopics/topicBridge';
 
 type ReviewFilter = 'all' | 'incorrect' | 'unanswered' | 'flagged';
 
@@ -70,6 +71,7 @@ interface PostTestStatsProps {
   onRestart: () => void;
   onGoBack: () => void;
   onGoHome: () => void;
+  onOpenStudyTopic?: (topicNumber: number) => void;
   homeVariant?: 'dashboard' | 'test-selection';
   penaltyRule?: PenaltyRuleId;
   userId?: string | null;
@@ -87,6 +89,7 @@ export default function PostTestStats({
   onRestart,
   onGoBack,
   onGoHome,
+  onOpenStudyTopic,
   homeVariant = 'dashboard',
   penaltyRule = DEFAULT_PENALTY_RULE,
   userId = null,
@@ -948,9 +951,25 @@ export default function PostTestStats({
                               </span>
                             ) : null}
                           </div>
-                          <span className="text-slate-400">
-                            {law.correct}/{law.total}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            {(() => {
+                              const topicNumber = onOpenStudyTopic ? extractTopicNumberFromLabel(law.fullName) : null;
+                              if (!topicNumber || !onOpenStudyTopic) return null;
+                              return (
+                                <button
+                                  type="button"
+                                  data-testid={`post-test-open-topic-${topicNumber}`}
+                                  onClick={() => onOpenStudyTopic(topicNumber)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-black text-indigo-700 transition hover:bg-indigo-100"
+                                >
+                                  {isBasque ? 'Ikusi gai-zerrendan' : 'Ver en temario'}
+                                </button>
+                              );
+                            })()}
+                            <span className="text-slate-400">
+                              {law.correct}/{law.total}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     );

@@ -15,6 +15,7 @@ import {
   getCustomPracticeBatch,
   getMostFailedPracticeBatch,
   getPracticeBatchByCategory,
+  getPracticeQuestionsByIds,
   getQuestionsByNumberRange,
   getRandomPracticeBatch,
   getStudyData,
@@ -23,6 +24,7 @@ import {
   type DashboardBundle,
   type StudyQuestionData,
 } from '../../lib/quantiaApi';
+import type { DailySrsPlan } from '../../lib/srsEngine';
 import type { MistakeReviewPeriod } from '../../lib/questionBlockStats';
 import { trackEffect } from '../../lib/telemetry';
 import {
@@ -54,6 +56,7 @@ export function usePracticeSessionHandlers(params: {
   setCurrentView: Dispatch<SetStateAction<View>>;
   bundle: DashboardBundle | null;
   coachExecutablePlan: ExecutableSessionPlan | null;
+  dailySrsPlan?: DailySrsPlan | null;
   weakCategoryName: string | null;
   activeSession: ActivePracticeSession | null;
   setActiveSession: Dispatch<SetStateAction<ActivePracticeSession | null>>;
@@ -89,6 +92,7 @@ export function usePracticeSessionHandlers(params: {
     setCurrentView,
     bundle,
     coachExecutablePlan,
+    dailySrsPlan = null,
     weakCategoryName,
     activeSession,
     setActiveSession,
@@ -484,6 +488,105 @@ export function usePracticeSessionHandlers(params: {
   );
 
   const handleStartCoachSession = useCallback(async () => {
+    if (dailySrsPlan && dailySrsPlan.dueQuestionIds.length > 0) {
+      captureTestReturnTarget();
+      setSelectedSyllabus(null);
+      setSelectedLawFilter(null);
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+
+      try {
+        const dueQuestions = await getPracticeQuestionsByIds({
+          curriculum,
+          questionIds: dailySrsPlan.dueQuestionIds,
+          questionScope: 'all',
+          limit: dailySrsPlan.srsDueTarget,
+        });
+
+        const seenIds = new Set(dueQuestions.map((q) => q.id));
+        const combined: Question[] = [...dueQuestions];
+        const remaining = Math.max(0, dailySrsPlan.targetCount - combined.length);
+
+        if (remaining > 0) {
+          const topRoi = dailySrsPlan.topRoiTopic;
+          const extraPool = topRoi
+            ? await getCustomPracticeBatch({
+                curriculum,
+                limit: remaining + 8,
+                syllabus: topRoi.scope,
+                topicId: topRoi.label,
+                randomize: true,
+              }).catch(() => [])
+            : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
+
+          for (const question of extraPool) {
+            if (combined.length >= dailySrsPlan.targetCount) break;
+            if (seenIds.has(question.id)) continue;
+            seenIds.add(question.id);
+            combined.push(question);
+          }
+
+          if (combined.length < dailySrsPlan.targetCount) {
+            const fallbackPool = await getRandomPracticeBatch(
+              dailySrsPlan.targetCount - combined.length + 6,
+              curriculum,
+              'all',
+            ).catch(() => []);
+            for (const question of fallbackPool) {
+              if (combined.length >= dailySrsPlan.targetCount) break;
+              if (seenIds.has(question.id)) continue;
+              seenIds.add(question.id);
+              combined.push(question);
+            }
+          }
+        }
+
+        if (combined.length > 0) {
+          trackEffect({
+            surface: 'test',
+            curriculum,
+            action: 'session_started',
+            context: {
+              mode: 'review',
+              source: 'srs_roi_plan',
+              srsDueUsed: dueQuestions.length,
+              totalCount: combined.length,
+              topRoiTopic: dailySrsPlan.topRoiTopic?.label ?? null,
+            },
+          });
+
+          const activePracticeSession: ActivePracticeSession = {
+            id: createId(),
+            mode: 'standard',
+            title: dailySrsPlan.sessionTitle,
+            startedAt: new Date().toISOString(),
+            questions: combined,
+            batchNumber: 1,
+            totalBatches: 1,
+            batchStartIndex: null,
+            nextStandardBatchStartIndex: null,
+            source: 'coach',
+            coach: coachExecutablePlan
+              ? {
+                  primaryAction: coachExecutablePlan.primaryAction,
+                  tone: coachExecutablePlan.tone,
+                  confidence: coachExecutablePlan.confidence,
+                  reasons: coachExecutablePlan.reasons,
+                  dominantState: coachExecutablePlan.dominantState ?? null,
+                }
+              : null,
+          };
+
+          setActiveSession(activePracticeSession);
+          setCurrentView('test-active');
+          return;
+        }
+      } catch {
+        // Fall back to standard coach session if hybrid assembly fails
+      }
+    }
+
     if (!coachExecutablePlan) {
       await handleStartTest('standard', undefined, 20);
       return;
@@ -500,7 +603,20 @@ export function usePracticeSessionHandlers(params: {
         dominantState: coachExecutablePlan.dominantState ?? null,
       },
     );
-  }, [coachExecutablePlan, handleStartTest]);
+  }, [
+    captureTestReturnTarget,
+    coachExecutablePlan,
+    curriculum,
+    dailySrsPlan,
+    handleStartTest,
+    setActiveSession,
+    setActiveTestSupport,
+    setCurrentView,
+    setDataError,
+    setPracticeEmptyState,
+    setSelectedLawFilter,
+    setSelectedSyllabus,
+  ]);
 
   const handleRunFollowUp = useCallback(
     async (trigger: 'recommended' | 'clean' | 'errors') => {

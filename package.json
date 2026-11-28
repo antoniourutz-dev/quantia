@@ -10,6 +10,7 @@
     "import:azterketa-2026": "node scripts/import-azterketa-2026.mjs",
     "test": "vitest run",
     "test:e2e:h2": "vitest run --config e2e/horizon2/vitest.e2e.config.ts",
+    "test:e2e:browser": "playwright test",
     "test:watch": "vitest",
     "preview": "vite preview"
   },
@@ -28,6 +29,7 @@
     "tailwind-merge": "^2.2.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

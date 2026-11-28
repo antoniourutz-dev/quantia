@@ -37,7 +37,9 @@ import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import StudySubNav from '../StudySubNav';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
-import { isStudyHash } from '../../features/studyTopics/route';
+import { isStudyHash, openStudyRoute } from '../../features/studyTopics/route';
+import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
+import type { StudyTopicSummary } from '../../features/studyTopics/types';
 import MobileTabBar from '../MobileTabBar';
 import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
@@ -49,6 +51,7 @@ import {
   formatCurriculumLabel,
   getAvailableCurriculums,
   getCurriculumCategoryGroupLabel,
+  getCurriculumTopicOptionsWithCounts,
   getQuantiaManagementPermissions,
   invalidateCloudStatsCaches,
   signOut,
@@ -64,7 +67,9 @@ import {
   type PracticeModeVisibilityId,
 } from '../../lib/practiceModeVisibility';
 import { readCustomPracticeSupport } from '../../lib/customPracticePreferences';
-import { readPenaltyRule, type PenaltyRuleId } from '../../lib/netScore';
+import { buildTopicRoiPriorities, readPenaltyRule, type PenaltyRuleId } from '../../lib/netScore';
+import { mergeTopicInsights } from '../../lib/statsInsights';
+import { buildDailySrsPlan } from '../../lib/srsEngine';
 import {
   fetchCloudUserPreferences,
   saveUserPreferences,
@@ -822,6 +827,29 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     t,
   });
 
+  const dailySrsPlan = useMemo(() => {
+    if (!bundle) return null;
+    const srsSummary = bundle.statsTelemetry?.srsSummary ?? null;
+    const topicInsights = mergeTopicInsights({
+      topicBreakdown: bundle.practiceState.learningDashboardV2?.topicBreakdown ?? [],
+      weakCategories: bundle.weakCategories ?? [],
+      telemetry: bundle.statsTelemetry ?? null,
+      resolveLabel: (raw) => getCurriculumCategoryGroupLabel(curriculum, raw),
+    });
+    const roiTopics = buildTopicRoiPriorities({
+      topics: topicInsights,
+      penaltyRule,
+      limit: 3,
+    });
+    return buildDailySrsPlan({
+      srsSummary,
+      roiTopics,
+      targetCount: coachExecutablePlan?.questionCount ?? 20,
+      dailyReviewCapacity: bundle.practiceState.examTarget?.dailyReviewCapacity ?? null,
+      locale,
+    });
+  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule]);
+
   const {
     handleStartOfficialPractice,
     handleStartChallenge,
@@ -846,6 +874,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setCurrentView,
     bundle,
     coachExecutablePlan,
+    dailySrsPlan,
     weakCategoryName: weakCategory?.category ?? null,
     activeSession,
     setActiveSession,
@@ -870,6 +899,52 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     mainScrollRef,
     t,
   });
+
+  const handleOpenStudyTopic = useCallback((topicNumber: number) => {
+    openStudyRoute({
+      topicNumber,
+      kind: 'manual',
+      anchor: null,
+      annotationId: null,
+    });
+    setCurrentView('study-topics');
+  }, []);
+
+  const handlePracticeStudyTopic = useCallback(
+    async (studyTopic: StudyTopicSummary) => {
+      const options = await getCurriculumTopicOptionsWithCounts({
+        curriculum,
+        questionScope: 'all',
+      }).catch(() => []);
+      const matchedLabel = resolveQuestionTopicLabelForStudyTopic(
+        studyTopic,
+        options.map((option) => option.label),
+      );
+      if (matchedLabel) {
+        await handleStartCustomPractice({
+          curriculum,
+          contentScope:
+            isSingleScopePracticeCurriculum || isLawSelectionCurriculum
+              ? 'specific_only'
+              : 'common_and_specific',
+          topicMode: { type: 'single_topic', topicId: matchedLabel },
+          sessionLength: 15,
+          order: 'random',
+          supportMode: customPracticeSupport,
+        });
+        return;
+      }
+      await handleStartTest('standard', undefined, 15);
+    },
+    [
+      curriculum,
+      customPracticeSupport,
+      handleStartCustomPractice,
+      handleStartTest,
+      isLawSelectionCurriculum,
+      isSingleScopePracticeCurriculum,
+    ],
+  );
 
   const handleLogout = useCallback(async () => {
     await signOut();
@@ -1282,6 +1357,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     : homeFirstPaintModel?.coachDescription ?? null
                 }
                 sessionMetaLabel={bundle ? todayPlanSessionMeta : null}
+                srsBreakdownLabel={bundle ? dailySrsPlan?.badgeLabel ?? null : null}
                 ctaLabel={
                   bundle
                     ? heroCopy.cta ?? t('Empezar sesión', 'Saioa hasi')
@@ -1409,7 +1485,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <div className="space-y-5">
                 <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
-                <StudyTopicsLibrary curriculum={curriculum} userId={session.user.id} />
+                <StudyTopicsLibrary
+                  curriculum={curriculum}
+                  userId={session.user.id}
+                  onPracticeTopic={(topic) => void handlePracticeStudyTopic(topic)}
+                />
               </div>
             </Suspense>
           ) : null}
@@ -1646,6 +1726,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
                 onGoBack={handleBackFromTestResults}
+                onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
                 onGoHome={() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
@@ -1684,6 +1765,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   });
                   void handleStartCoachSession();
                 }}
+                onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
                 onPracticeTopic={(topicLabel, scope) => {
                   if (isLawSelectionCurriculum) {
                     void handleStartLawTest(topicLabel, 20);

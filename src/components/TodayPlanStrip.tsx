@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, Flame, RefreshCw, Sparkles } from 'lucide-react';
 
 export interface TodayPlanStripProps {
   streakDays: number;
@@ -8,6 +8,7 @@ export interface TodayPlanStripProps {
   title: string;
   subtitle?: string | null;
   sessionMetaLabel?: string | null;
+  srsBreakdownLabel?: string | null;
   ctaLabel: string;
   tone?: 'rescue' | 'protect' | 'build' | 'push' | 'maintain';
   onStartPlan: () => void;
@@ -57,6 +58,7 @@ export default function TodayPlanStrip({
   title,
   subtitle = null,
   sessionMetaLabel = null,
+  srsBreakdownLabel = null,
   ctaLabel,
   tone = 'maintain',
   onStartPlan,
@@ -120,6 +122,16 @@ export default function TodayPlanStrip({
                 className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-bold text-slate-200"
               >
                 {sessionMetaLabel}
+              </span>
+            ) : null}
+
+            {srsBreakdownLabel ? (
+              <span
+                data-testid="today-plan-srs-meta"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-200"
+              >
+                <RefreshCw size={11} aria-hidden="true" className="shrink-0" />
+                <span>{srsBreakdownLabel}</span>
               </span>
             ) : null}
           </div>

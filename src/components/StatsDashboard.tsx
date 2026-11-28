@@ -68,6 +68,8 @@ import StatsBlocksMosaicCard from './stats/StatsBlocksMosaicCard';
 
 type StatsDashboardSectionTab = 'overview' | 'syllabus' | 'evolution';
 
+import { extractTopicNumberFromLabel } from '../features/studyTopics/topicBridge';
+
 interface StatsDashboardProps {
   results: TestResult[];
   bundle: DashboardBundle | null;
@@ -81,6 +83,7 @@ interface StatsDashboardProps {
   onRetryTelemetry?: () => void;
   onStartRecommended?: () => void;
   onPracticeTopic?: (topicLabel: string, scope: SyllabusType) => void;
+  onOpenStudyTopic?: (topicNumber: number) => void;
   onPracticeBlock?: (start: number, end: number, scope: SyllabusType) => void;
   onPracticeReviewMistakes?: () => void;
   onPracticeMixed?: () => void;
@@ -155,6 +158,7 @@ export default function StatsDashboard({
   onRetryTelemetry,
   onStartRecommended,
   onPracticeTopic,
+  onOpenStudyTopic,
   onPracticeBlock,
   onPracticeReviewMistakes,
   onPracticeMixed,
@@ -1557,6 +1561,20 @@ export default function StatsDashboard({
                                       </span>
                                       <TopicSparkline values={topic.checkpoints} color={accColor} />
                                     </div>
+                                    {(() => {
+                                      const topicNumber = onOpenStudyTopic ? extractTopicNumberFromLabel(topic.label) : null;
+                                      if (!topicNumber || !onOpenStudyTopic) return null;
+                                      return (
+                                        <button
+                                          type="button"
+                                          data-testid={`stats-open-topic-${topicNumber}`}
+                                          onClick={() => onOpenStudyTopic(topicNumber)}
+                                          className="min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-black hover:bg-indigo-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
+                                        >
+                                          {t('Ver en temario', 'Ikusi gai-zerrendan')}
+                                        </button>
+                                      );
+                                    })()}
                                     {onPracticeTopic ? (
                                       <button
                                         type="button"

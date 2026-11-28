@@ -1,4 +1,5 @@
 import type { AppLocale } from './locale';
+import { buildSrsSummary, type SrsQueueSummary } from './srsEngine';
 import type {
   PracticeCategoryRiskSummary,
   PracticeLearningDashboardV2,
@@ -79,6 +80,7 @@ export type StatsAttemptTelemetry = {
   behavior: BehaviorTelemetrySummary;
   memorySummary?: MemoryBreakdownSummary;
   scopeMemory?: Record<SyllabusType, MemoryCounts>;
+  srsSummary?: SrsQueueSummary;
 };
 
 export type TelemetryBankItem = {
@@ -734,6 +736,15 @@ export const buildStatsAttemptTelemetry = (
       ? Math.round((changedIncorrectCount / changedTrackedIncorrectCount) * 100)
       : null;
 
+  const srsEventsByQuestion = new Map<string, Array<{ ts: number; isCorrect: boolean }>>();
+  for (const [questionId, events] of byBankQuestion.entries()) {
+    const dated = events.filter((event) => event.ts >= MIN_REAL_EPOCH_MS);
+    if (dated.length > 0) {
+      srsEventsByQuestion.set(questionId, dated);
+    }
+  }
+  const srsSummary = buildSrsSummary(srsEventsByQuestion, referenceMs);
+
   return {
     topicEvolution,
     errorRecovery,
@@ -751,6 +762,7 @@ export const buildStatsAttemptTelemetry = (
     },
     memorySummary,
     scopeMemory,
+    srsSummary,
   };
 };
 

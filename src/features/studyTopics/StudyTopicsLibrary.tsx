@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, Loader2, RotateCcw, Search } from 'lucide-react';
+import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'lucide-react';
 import StudyTopicReader, { type ReaderLocation } from './StudyTopicReader';
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
 import { topicState, type TopicState } from './progress';
@@ -17,6 +17,7 @@ import {
 interface Props {
   curriculum: string;
   userId: string;
+  onPracticeTopic?: (topic: StudyTopicSummary) => void;
 }
 
 const LAST_KEY = 'quantia.studyReader.last.v1';
@@ -53,7 +54,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
-export default function StudyTopicsLibrary({ curriculum, userId }: Props) {
+export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic }: Props) {
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
@@ -400,6 +401,17 @@ export default function StudyTopicsLibrary({ curriculum, userId }: Props) {
                     </button>
                   );
                 })}
+                {onPracticeTopic ? (
+                  <button
+                    type="button"
+                    data-testid={`study-topic-practice-${topic.topicNumber}`}
+                    onClick={() => onPracticeTopic(topic)}
+                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-700 transition hover:bg-indigo-100"
+                  >
+                    <ClipboardList size={12} aria-hidden="true" />
+                    Test del tema
+                  </button>
+                ) : null}
               </div>
             </li>
           );
@@ -424,6 +436,14 @@ export default function StudyTopicsLibrary({ curriculum, userId }: Props) {
               userId={userId}
               onNavigate={open}
               onClose={close}
+              onPracticeTopic={
+                onPracticeTopic
+                  ? (targetTopic) => {
+                      close();
+                      onPracticeTopic(targetTopic);
+                    }
+                  : undefined
+              }
             />,
             window.document.body,
           )
