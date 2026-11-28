@@ -1,10 +1,11 @@
-/**
- * Domain modules for Quantia cloud & study APIs.
- * `src/lib/quantiaApi.ts` re-exports all symbols for backward compatibility.
- */
 export { DEFAULT_CURRICULUM } from './constants';
-export type { DashboardBundle, CurriculumOption } from './types';
+export type { CurriculumOption, DashboardBundle } from './types';
 export * from './cloudHelpers';
 export * from './generalLawsApi';
 export * from './studyAnnotationsApi';
 export * from './adminApi';
+export * from './curriculumRegistry';
+export * from './questionQueries';
+export * from './questionBankApi';
+export * from './sessionStatsApi';
+export * from './practiceBatchesApi';

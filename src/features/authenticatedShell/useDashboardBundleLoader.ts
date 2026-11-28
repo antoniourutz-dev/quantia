@@ -1,0 +1,475 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import {
+  applySharedCommonOverrideToLearningV2,
+  computeSharedCommonOverride,
+  getRecentSessionsForHome,
+  hydrateDashboardBundle,
+  loadDashboardPrimaryBundle,
+  retryPendingPracticeSessionsInCloud,
+  type DashboardBundle,
+} from '../../lib/quantiaApi';
+import {
+  createHomeLoadTrace,
+  markHomeCtaVisible,
+  markHomeHeroFinalReady,
+  markHomeHeroVisible,
+  markHomeHydrated,
+  markHomeLcpNodeMounted,
+  markHomePrimaryReady,
+  type HomeLoadTrace,
+} from '../../lib/homeLoadMetrics';
+import {
+  homeFirstPaintStorageKey,
+  readHomeFirstPaintCache,
+  type HomeFirstPaintModel,
+} from './homeFirstPaintStorage';
+import { requestIdle } from './shellIdle';
+import { isGoiTeknikariaCurriculum, type HomeHeroFinalModel } from './shellMetrics';
+import type { ShellView as View } from './shellTypes';
+
+import { getRestrictedCurriculumForIdentity } from './restrictedCurriculum';
+
+export function useDashboardBundleLoader(params: {
+  session: Session;
+  assignedKeys?: string[];
+  curriculum: string;
+  currentView: View;
+  hasManagementAccess: boolean;
+  t: (es: string, eu: string) => string;
+}) {
+  const { session, assignedKeys, curriculum, currentView, hasManagementAccess, t } = params;
+
+  const [bundle, setBundle] = useState<DashboardBundle | null>(null);
+  const restrictedCurriculum = assignedKeys
+    ? null
+    : getRestrictedCurriculumForIdentity(session, bundle?.identity ?? null);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [dashboardSecondaryHydrating, setDashboardSecondaryHydrating] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [homeFirstPaintCache, setHomeFirstPaintCache] = useState<Record<string, HomeFirstPaintModel>>(
+    () => readHomeFirstPaintCache(session.user.id),
+  );
+  const [homeHeroFinalModel, setHomeHeroFinalModel] = useState<HomeHeroFinalModel | null>(null);
+
+  const dashboardLoadCycleRef = useRef(0);
+  const bundleCurriculumRef = useRef<string | null>(null);
+  const hydratedCurriculumRef = useRef<string | null>(null);
+  const silentHydrationInFlightRef = useRef<string | null>(null);
+  const homeLoadTraceRef = useRef<HomeLoadTrace | null>(null);
+  const homeHeroMarkedRef = useRef(false);
+  const homeCtaMarkedRef = useRef(false);
+  const homeHeroFinalCycleRef = useRef<string | null>(null);
+  const homeLcpNodeMarkedRef = useRef(false);
+  const recentSessionsFetchInFlightRef = useRef(false);
+  const currentViewRef = useRef(currentView);
+  currentViewRef.current = currentView;
+
+  const refreshDashboard = useCallback(async () => {
+    if (!session) return;
+    if (restrictedCurriculum && !isGoiTeknikariaCurriculum(curriculum)) return;
+
+    const loadCycle = ++dashboardLoadCycleRef.current;
+    hydratedCurriculumRef.current = curriculum;
+    const trace = createHomeLoadTrace(curriculum);
+    homeLoadTraceRef.current = trace;
+    homeHeroMarkedRef.current = false;
+    homeCtaMarkedRef.current = false;
+    homeHeroFinalCycleRef.current = null;
+    homeLcpNodeMarkedRef.current = false;
+    setHomeHeroFinalModel(null);
+
+    setDataLoading(true);
+    setDashboardSecondaryHydrating(false);
+    setDataError(null);
+    try {
+      const primaryBundle = await loadDashboardPrimaryBundle(curriculum);
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+      bundleCurriculumRef.current = curriculum;
+      setBundle(primaryBundle);
+      setDataLoading(false);
+      setDashboardSecondaryHydrating(true);
+      markHomePrimaryReady(trace);
+
+      const isStatsActive = currentViewRef.current === 'stats';
+      const schedule = (fn: () => void, idleTimeoutMs: number) => {
+        if (isStatsActive) {
+          fn();
+        } else {
+          requestIdle(fn, idleTimeoutMs);
+        }
+      };
+
+      schedule(() => {
+        void getRecentSessionsForHome(curriculum)
+          .then((recentSessions) => {
+            if (dashboardLoadCycleRef.current !== loadCycle) return;
+            setBundle((prev) => {
+              if (!prev) return prev;
+              return {
+                ...prev,
+                practiceState: {
+                  ...prev.practiceState,
+                  recentSessions,
+                },
+              };
+            });
+          })
+          .catch(() => {
+            void 0;
+          });
+      }, 400);
+      schedule(() => {
+        void (async () => {
+          try {
+            const nextBundle = await hydrateDashboardBundle(primaryBundle, curriculum, {
+              skipSharedCommonOverride: true,
+            });
+            if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+            setBundle((prev) => {
+              const recentSessions =
+                prev?.practiceState.recentSessions?.length
+                  ? prev.practiceState.recentSessions
+                  : nextBundle.practiceState.recentSessions;
+              return {
+                ...nextBundle,
+                practiceState: {
+                  ...nextBundle.practiceState,
+                  recentSessions,
+                },
+              };
+            });
+            setDashboardSecondaryHydrating(false);
+            markHomeHydrated(trace);
+
+            schedule(() => {
+              void (async () => {
+                const sharedOverride = await computeSharedCommonOverride(
+                  curriculum,
+                  nextBundle.questionBlocks,
+                ).catch(() => null);
+                if (!sharedOverride) return;
+                if (dashboardLoadCycleRef.current !== loadCycle) return;
+                setBundle((prev) => {
+                  if (!prev?.practiceState.learningDashboardV2) return prev;
+                  return {
+                    ...prev,
+                    practiceState: {
+                      ...prev.practiceState,
+                      learningDashboardV2: applySharedCommonOverrideToLearningV2(
+                        prev.practiceState.learningDashboardV2,
+                        sharedOverride,
+                        prev.questionsCount,
+                      ),
+                    },
+                  };
+                });
+              })();
+            }, 2500);
+          } catch (error) {
+            if (dashboardLoadCycleRef.current !== loadCycle) return;
+            setDashboardSecondaryHydrating(false);
+            setBundle((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    hydrationStatus: 'error',
+                    telemetryError:
+                      error instanceof Error
+                        ? error.message
+                        : t(
+                            'No se ha podido cargar la telemetría detallada.',
+                            'Ezin izan da telemetria zehatza kargatu.',
+                          ),
+                  }
+                : prev,
+            );
+          }
+        })();
+      }, 1200);
+    } catch (error) {
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+      setDashboardSecondaryHydrating(false);
+      setDataError(
+        error instanceof Error ? error.message : t('No se ha podido cargar el panel.', 'Ezin izan da panela kargatu.'),
+      );
+    } finally {
+      if (dashboardLoadCycleRef.current === loadCycle) {
+        setDataLoading(false);
+      }
+    }
+  }, [curriculum, restrictedCurriculum, session, t]);
+
+  const refreshDashboardSilently = useCallback(async () => {
+    if (!session) return;
+    if (restrictedCurriculum && !isGoiTeknikariaCurriculum(curriculum)) return;
+
+    const loadCycle = ++dashboardLoadCycleRef.current;
+    hydratedCurriculumRef.current = curriculum;
+    silentHydrationInFlightRef.current = curriculum;
+    setDashboardSecondaryHydrating(true);
+
+    const hadSameCurriculumBundle = bundleCurriculumRef.current === curriculum;
+    if (bundleCurriculumRef.current !== null && !hadSameCurriculumBundle) {
+      bundleCurriculumRef.current = null;
+      setBundle(null);
+    }
+
+    try {
+      const primaryBundle = await loadDashboardPrimaryBundle(curriculum);
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+      bundleCurriculumRef.current = curriculum;
+      setBundle((prev) => (hadSameCurriculumBundle && prev ? prev : primaryBundle));
+
+      const recentSessionsPromise = getRecentSessionsForHome(curriculum)
+        .then((recentSessions) => {
+          if (dashboardLoadCycleRef.current !== loadCycle) return null;
+          setBundle((prev) => {
+            if (!prev || bundleCurriculumRef.current !== curriculum) return prev;
+            return {
+              ...prev,
+              practiceState: {
+                ...prev.practiceState,
+                recentSessions,
+              },
+            };
+          });
+          return recentSessions;
+        })
+        .catch(() => null);
+
+      const nextBundle = await hydrateDashboardBundle(primaryBundle, curriculum, { skipSharedCommonOverride: true });
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+      const resolvedRecentSessions = await recentSessionsPromise;
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+      bundleCurriculumRef.current = curriculum;
+      setBundle((prev) => {
+        const recentSessions =
+          resolvedRecentSessions?.length
+            ? resolvedRecentSessions
+            : prev && bundleCurriculumRef.current === curriculum && prev.practiceState.recentSessions?.length
+              ? prev.practiceState.recentSessions
+              : nextBundle.practiceState.recentSessions;
+        return {
+          ...nextBundle,
+          practiceState: {
+            ...nextBundle.practiceState,
+            recentSessions,
+          },
+        };
+      });
+      setDashboardSecondaryHydrating(false);
+
+      requestIdle(() => {
+        void (async () => {
+          const sharedOverride = await computeSharedCommonOverride(
+            curriculum,
+            nextBundle.questionBlocks,
+          ).catch(() => null);
+          if (!sharedOverride) return;
+          if (dashboardLoadCycleRef.current !== loadCycle) return;
+          setBundle((prev) => {
+            if (!prev?.practiceState.learningDashboardV2 || bundleCurriculumRef.current !== curriculum) return prev;
+            return {
+              ...prev,
+              practiceState: {
+                ...prev.practiceState,
+                learningDashboardV2: applySharedCommonOverrideToLearningV2(
+                  prev.practiceState.learningDashboardV2,
+                  sharedOverride,
+                  prev.questionsCount,
+                ),
+              },
+            };
+          });
+        })();
+      }, 2500);
+    } catch {
+      if (dashboardLoadCycleRef.current === loadCycle) {
+        hydratedCurriculumRef.current = null;
+        setDashboardSecondaryHydrating(false);
+      }
+      void 0;
+    } finally {
+      if (dashboardLoadCycleRef.current === loadCycle) {
+        silentHydrationInFlightRef.current = null;
+      }
+    }
+  }, [curriculum, restrictedCurriculum, session]);
+
+  const resetBundleForCurriculumChange = useCallback(() => {
+    bundleCurriculumRef.current = null;
+    hydratedCurriculumRef.current = null;
+    silentHydrationInFlightRef.current = null;
+    setBundle(null);
+    setDataError(null);
+  }, []);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    let disposed = false;
+
+    void retryPendingPracticeSessionsInCloud(session.user.id).then((result) => {
+      if (disposed || result.synced === 0) return;
+      void refreshDashboardSilently();
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, [refreshDashboardSilently, session?.user?.id]);
+
+  useEffect(() => {
+    if (!session) return;
+    if (hasManagementAccess && currentView === 'dashboard') {
+      void refreshDashboard();
+      return;
+    }
+    if (!hasManagementAccess && currentView === 'stats') {
+      void refreshDashboard();
+      return;
+    }
+    if (!hasManagementAccess) {
+      if (
+        hydratedCurriculumRef.current !== curriculum &&
+        silentHydrationInFlightRef.current !== curriculum
+      ) {
+        void refreshDashboardSilently();
+      }
+    }
+  }, [curriculum, currentView, hasManagementAccess, refreshDashboard, refreshDashboardSilently, session]);
+
+  useEffect(() => {
+    if (currentView !== 'stats') return;
+    if (!bundle) return;
+    if (bundle.practiceState.recentSessions.length > 0) return;
+    if (recentSessionsFetchInFlightRef.current) return;
+    recentSessionsFetchInFlightRef.current = true;
+
+    void getRecentSessionsForHome(curriculum)
+      .then((recentSessions) => {
+        setBundle((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            practiceState: {
+              ...prev.practiceState,
+              recentSessions,
+            },
+          };
+        });
+      })
+      .finally(() => {
+        recentSessionsFetchInFlightRef.current = false;
+      });
+  }, [bundle, curriculum, currentView]);
+
+  useEffect(() => {
+    if (currentView !== 'dashboard') return;
+    if (homeHeroMarkedRef.current) return;
+    const trace = homeLoadTraceRef.current;
+    if (!trace) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      markHomeHeroVisible(trace);
+      homeHeroMarkedRef.current = true;
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentView]);
+
+  useEffect(() => {
+    if (currentView !== 'dashboard') return;
+    if (homeCtaMarkedRef.current) return;
+    const trace = homeLoadTraceRef.current;
+    if (!trace) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      markHomeCtaVisible(trace);
+      homeCtaMarkedRef.current = true;
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentView]);
+
+  useEffect(() => {
+    if (currentView !== 'dashboard') return;
+    if (homeLcpNodeMarkedRef.current) return;
+    const trace = homeLoadTraceRef.current;
+    if (!trace) return;
+
+    let rafId = 0;
+    const check = () => {
+      const node = document.querySelector('[data-home-lcp-title="true"]');
+      if (node) {
+        markHomeLcpNodeMounted(trace);
+        homeLcpNodeMarkedRef.current = true;
+        return;
+      }
+      rafId = window.requestAnimationFrame(check);
+    };
+    rafId = window.requestAnimationFrame(check);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [currentView, homeHeroFinalModel]);
+
+  const persistHomeFirstPaintModel = useCallback(
+    (nextModel: HomeFirstPaintModel) => {
+      setHomeFirstPaintCache((prev) => {
+        const current = prev[curriculum];
+        if (
+          current &&
+          current.coachLabel === nextModel.coachLabel &&
+          current.coachTitle === nextModel.coachTitle &&
+          current.coachDescription === nextModel.coachDescription &&
+          current.coachCtaLabel === nextModel.coachCtaLabel &&
+          current.primaryCardTitle === nextModel.primaryCardTitle &&
+          current.primaryCardDescription === nextModel.primaryCardDescription &&
+          current.primaryCardCtaLabel === nextModel.primaryCardCtaLabel
+        ) {
+          return prev;
+        }
+        const updated = { ...prev, [curriculum]: nextModel };
+        try {
+          window.localStorage.setItem(homeFirstPaintStorageKey(session.user.id), JSON.stringify(updated));
+        } catch {
+          // ignore
+        }
+        return updated;
+      });
+    },
+    [curriculum, session.user.id],
+  );
+
+  const commitHomeHeroFinalModel = useCallback((model: HomeHeroFinalModel) => {
+    const trace = homeLoadTraceRef.current;
+    if (!trace) return () => undefined;
+    if (homeHeroFinalCycleRef.current === trace.cycleId) return () => undefined;
+
+    setHomeHeroFinalModel(model);
+    homeHeroFinalCycleRef.current = trace.cycleId;
+    const frame = window.requestAnimationFrame(() => markHomeHeroFinalReady(trace));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  return {
+    bundle,
+    setBundle,
+    restrictedCurriculum,
+    dataLoading,
+    dashboardSecondaryHydrating,
+    dataError,
+    setDataError,
+    homeFirstPaintModel: homeFirstPaintCache[curriculum] ?? null,
+    homeHeroFinalModel,
+    refreshDashboard,
+    refreshDashboardSilently,
+    resetBundleForCurriculumChange,
+    persistHomeFirstPaintModel,
+    commitHomeHeroFinalModel,
+  };
+}

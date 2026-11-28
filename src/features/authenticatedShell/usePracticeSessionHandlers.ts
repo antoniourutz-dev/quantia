@@ -1,0 +1,1013 @@
+import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
+import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
+import { createId } from '../../lib/id';
+import type { AppLocale } from '../../lib/locale';
+import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
+import {
+  buildPracticeEmptyStateModel,
+  resolveEmptyStateReason,
+  type PracticeEmptyStateAction,
+  type PracticeEmptyStateModel,
+} from '../../lib/practiceEmptyState';
+import {
+  getCustomPracticeBatch,
+  getMostFailedPracticeBatch,
+  getPracticeBatchByCategory,
+  getQuestionsByNumberRange,
+  getRandomPracticeBatch,
+  getStudyData,
+  getStudyQuestionsSlice,
+  recordPracticeSessionInCloud,
+  type DashboardBundle,
+  type StudyQuestionData,
+} from '../../lib/quantiaApi';
+import type { MistakeReviewPeriod } from '../../lib/questionBlockStats';
+import { trackEffect } from '../../lib/telemetry';
+import {
+  formatSyllabusLabel,
+  type ActivePracticeSession,
+  type ExecutableSessionPlan,
+  type FinishedTestPayload,
+  type PracticeFilters,
+  type PracticeMode,
+  type Question,
+  type SyllabusType,
+  type TopicPracticeContext,
+} from '../../types';
+import type { ShellView as View, TestReturnTarget } from './shellTypes';
+
+export type ActiveTestSupportState = {
+  supportMode: { showMarks: boolean; showNotes: boolean };
+  studyData: StudyQuestionData;
+} | null;
+
+export function usePracticeSessionHandlers(params: {
+  session: Session;
+  curriculum: string;
+  locale: AppLocale;
+  isSingleScopePracticeCurriculum: boolean;
+  isLawSelectionCurriculum: boolean;
+  hasManagementAccess: boolean;
+  currentView: View;
+  setCurrentView: Dispatch<SetStateAction<View>>;
+  bundle: DashboardBundle | null;
+  coachExecutablePlan: ExecutableSessionPlan | null;
+  weakCategoryName: string | null;
+  activeSession: ActivePracticeSession | null;
+  setActiveSession: Dispatch<SetStateAction<ActivePracticeSession | null>>;
+  setActiveTestSupport: Dispatch<SetStateAction<ActiveTestSupportState>>;
+  lastTestPayload: FinishedTestPayload | null;
+  setLastTestPayload: Dispatch<SetStateAction<FinishedTestPayload | null>>;
+  setActiveStudySession: Dispatch<SetStateAction<ActivePracticeSession | null>>;
+  selectedSyllabus: SyllabusType | null;
+  setSelectedSyllabus: Dispatch<SetStateAction<SyllabusType | null>>;
+  selectedLawFilter: string | null;
+  setSelectedLawFilter: Dispatch<SetStateAction<string | null>>;
+  testSelectionState: TestSelectionStateSnapshot | null;
+  setTestSelectionState: Dispatch<SetStateAction<TestSelectionStateSnapshot | null>>;
+  testReturnTarget: TestReturnTarget | null;
+  setTestReturnTarget: Dispatch<SetStateAction<TestReturnTarget | null>>;
+  setDataError: Dispatch<SetStateAction<string | null>>;
+  setPracticeEmptyState: Dispatch<SetStateAction<PracticeEmptyStateModel | null>>;
+  setSyncingSession: Dispatch<SetStateAction<boolean>>;
+  setGeneralLawBlockSelectionError: Dispatch<SetStateAction<string | null>>;
+  activeGeneralLawPracticeFilters: PracticeFilters | null;
+  refreshDashboardSilently: () => Promise<void>;
+  mainScrollRef: MutableRefObject<HTMLElement | null>;
+  t: (es: string, eu: string) => string;
+}) {
+  const {
+    session,
+    curriculum,
+    locale,
+    isSingleScopePracticeCurriculum,
+    isLawSelectionCurriculum,
+    hasManagementAccess,
+    currentView,
+    setCurrentView,
+    bundle,
+    coachExecutablePlan,
+    weakCategoryName,
+    activeSession,
+    setActiveSession,
+    setActiveTestSupport,
+    lastTestPayload,
+    setLastTestPayload,
+    setActiveStudySession,
+    selectedSyllabus,
+    setSelectedSyllabus,
+    selectedLawFilter,
+    setSelectedLawFilter,
+    testSelectionState,
+    setTestSelectionState,
+    testReturnTarget,
+    setTestReturnTarget,
+    setDataError,
+    setPracticeEmptyState,
+    setSyncingSession,
+    setGeneralLawBlockSelectionError,
+    activeGeneralLawPracticeFilters,
+    refreshDashboardSilently,
+    mainScrollRef,
+    t,
+  } = params;
+
+  const captureTestReturnTarget = useCallback(() => {
+    if (currentView === 'test-selection') {
+      setTestReturnTarget({
+        view: 'test-selection',
+        selectionState: testSelectionState,
+        selectedSyllabus,
+        selectedLawFilter,
+      });
+      return;
+    }
+
+    if (currentView === 'test-results' && activeSession && lastTestPayload) {
+      setTestReturnTarget({
+        view: 'test-results',
+        session: activeSession,
+        payload: lastTestPayload,
+        selectedSyllabus,
+        selectedLawFilter,
+      });
+      return;
+    }
+
+    setTestReturnTarget({ view: 'dashboard' });
+  }, [
+    activeSession,
+    currentView,
+    lastTestPayload,
+    selectedLawFilter,
+    selectedSyllabus,
+    setTestReturnTarget,
+    testSelectionState,
+  ]);
+
+  const handleStartOfficialPractice = useCallback(
+    (questions: Question[], title: string) => {
+      if (questions.length === 0) return;
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+      const practiceSession: ActivePracticeSession = {
+        id: createId(),
+        mode: 'standard',
+        title,
+        startedAt: new Date().toISOString(),
+        questions,
+        batchNumber: 1,
+        totalBatches: 1,
+        batchStartIndex: null,
+        nextStandardBatchStartIndex: null,
+        source: 'manual',
+      };
+      setActiveSession(practiceSession);
+      setCurrentView('test-active');
+    },
+    [setActiveSession, setActiveTestSupport, setCurrentView, setDataError, setPracticeEmptyState],
+  );
+
+  const handleStartChallenge = useCallback(
+    (questions: Question[], title: string, topicPractice?: TopicPracticeContext) => {
+      if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+      setActiveSession({
+        id: createId(),
+        mode: 'custom',
+        title,
+        startedAt: new Date().toISOString(),
+        questions,
+        topicPractice,
+        batchNumber: 1,
+        totalBatches: 1,
+        batchStartIndex: null,
+        nextStandardBatchStartIndex: null,
+        source: 'manual',
+      });
+      setCurrentView('test-active');
+    },
+    [
+      captureTestReturnTarget,
+      currentView,
+      setActiveSession,
+      setActiveTestSupport,
+      setCurrentView,
+      setDataError,
+      setPracticeEmptyState,
+    ],
+  );
+
+  const handleStartTest = useCallback(
+    async (
+      mode: PracticeMode,
+      syllabus?: SyllabusType,
+      count?: number,
+      coachContext?: ActivePracticeSession['coach'] | null,
+      mistakeReviewPeriod?: MistakeReviewPeriod,
+    ) => {
+      captureTestReturnTarget();
+      setSelectedSyllabus(syllabus ?? null);
+      setSelectedLawFilter(null);
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+
+      try {
+        let questions: Question[] = [];
+        const resolvedMode = mode;
+        let reviewPriority: ActivePracticeSession['reviewPriority'] = null;
+        const frictionByQuestionId: ActivePracticeSession['frictionByQuestionId'] = null;
+        const selectedScopeLabel =
+          syllabus
+            ? formatSyllabusLabel(syllabus, locale, { curriculum })
+            : isSingleScopePracticeCurriculum
+              ? null
+              : t('Mixto', 'Mistoa');
+        let resolvedTitle =
+          mode === 'simulacro'
+            ? selectedScopeLabel
+              ? `${t('Simulacro', 'Simulakroa')} (${selectedScopeLabel})`
+              : t('Simulacro', 'Simulakroa')
+            : mode === 'quick_five'
+              ? t('Test rapido', 'Test azkarra')
+              : mode === 'review'
+                ? t('Repaso de fallos', 'Akatsen errepasoa')
+                : selectedScopeLabel
+                  ? `${t('Test', 'Testa')}: ${selectedScopeLabel}`
+                  : t('Test', 'Testa');
+        const batchSize =
+          count ?? (mode === 'simulacro' ? 50 : mode === 'quick_five' ? 5 : 20);
+        const scope = syllabus ?? 'all';
+
+        if (mode === 'review') {
+          questions = await getMostFailedPracticeBatch({
+            curriculum,
+            batchSize,
+            questionScope: scope,
+            mistakeReviewPeriod,
+          });
+          if (questions.length === 0) {
+            const request = {
+              kind: 'test' as const,
+              mode,
+              syllabus: syllabus ?? null,
+              count: batchSize,
+            };
+            const kind = resolveEmptyStateReason({
+              request,
+              bundleQuestionsCount:
+                typeof bundle?.questionsCount === 'number' ? bundle.questionsCount : null,
+            });
+            setPracticeEmptyState(buildPracticeEmptyStateModel({ locale, kind, request }));
+            trackEffect({
+              surface: 'test',
+              curriculum,
+              action: 'session_abandoned',
+              context: { reason: kind, requestedMode: mode, syllabus: syllabus ?? null, count: batchSize },
+            });
+            return;
+          }
+          reviewPriority = 'most_problematic';
+          resolvedTitle =
+            mistakeReviewPeriod?.type === 'recent_tests'
+              ? t(`Fallos de los últimos ${mistakeReviewPeriod.count} tests`, `Azken ${mistakeReviewPeriod.count} testen akatsak`)
+              : mistakeReviewPeriod?.type === 'last_day'
+                ? t('Fallos del último día', 'Azken eguneko akatsak')
+                : t('Corregir fallos', 'Hutsegiteak zuzendu');
+        } else if (!syllabus && !isSingleScopePracticeCurriculum) {
+          questions = await getBalancedMixedPracticeBatch({
+            count: batchSize,
+            loadScope: (questionScope, requestedCount) =>
+              getRandomPracticeBatch(
+                requestedCount,
+                curriculum,
+                questionScope,
+                null,
+                mode === 'simulacro' ? 'simulacro' : 'adaptive',
+              ),
+          });
+        } else if (mode === 'simulacro') {
+          questions = await getRandomPracticeBatch(batchSize, curriculum, scope, null, 'simulacro');
+        } else {
+          questions = await getRandomPracticeBatch(batchSize, curriculum, scope);
+        }
+
+        if (questions.length === 0) {
+          const request = {
+            kind: 'test' as const,
+            mode,
+            syllabus: syllabus ?? null,
+            count: batchSize,
+          };
+          const kind = resolveEmptyStateReason({
+            request,
+            bundleQuestionsCount:
+              typeof bundle?.questionsCount === 'number' ? bundle.questionsCount : null,
+          });
+          const model = buildPracticeEmptyStateModel({
+            locale,
+            kind,
+            request,
+          });
+          setPracticeEmptyState(model);
+          trackEffect({
+            surface: 'test',
+            curriculum,
+            action: 'session_abandoned',
+            context: { reason: kind, requestedMode: mode, syllabus: syllabus ?? null, count: batchSize },
+          });
+          return;
+        }
+
+        trackEffect({
+          surface: 'test',
+          curriculum,
+          action: 'session_started',
+          context: { mode: resolvedMode, syllabus: syllabus ?? null, count: batchSize },
+        });
+
+        const activePracticeSession: ActivePracticeSession = {
+          id: createId(),
+          mode: resolvedMode,
+          title: resolvedTitle,
+          startedAt: new Date().toISOString(),
+          questions,
+          batchNumber: 1,
+          totalBatches: 1,
+          batchStartIndex: null,
+          nextStandardBatchStartIndex: null,
+        };
+        activePracticeSession.reviewPriority = reviewPriority;
+        activePracticeSession.frictionByQuestionId = frictionByQuestionId;
+        if (coachContext) {
+          activePracticeSession.source = 'coach';
+          activePracticeSession.coach = coachContext;
+        }
+
+        setActiveSession(activePracticeSession);
+        setCurrentView('test-active');
+      } catch (error) {
+        const request = {
+          kind: 'test' as const,
+          mode,
+          syllabus: syllabus ?? null,
+          count: count ?? null,
+        };
+        const model = buildPracticeEmptyStateModel({
+          locale,
+          kind: 'error',
+          request,
+          errorMessage: error instanceof Error ? error.message : null,
+        });
+        setPracticeEmptyState(model);
+      }
+    },
+    [
+      bundle?.questionsCount,
+      captureTestReturnTarget,
+      curriculum,
+      isSingleScopePracticeCurriculum,
+      locale,
+      setActiveSession,
+      setActiveTestSupport,
+      setCurrentView,
+      setDataError,
+      setPracticeEmptyState,
+      setSelectedLawFilter,
+      setSelectedSyllabus,
+      t,
+    ],
+  );
+
+  const handleStartLawTest = useCallback(
+    async (law: string, count = 20, filters?: PracticeFilters | null) => {
+      const normalizedLaw = law.trim();
+      if (!normalizedLaw) {
+        setDataError(
+          t('Selecciona una ley para iniciar el test.', 'Hautatu lege bat testa hasteko.'),
+        );
+        return;
+      }
+
+      captureTestReturnTarget();
+      setSelectedSyllabus(null);
+      setSelectedLawFilter(normalizedLaw);
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+
+      try {
+        const normalizedFilters = filters?.generalLawId ? filters : null;
+        const hasLawSelection =
+          Boolean(normalizedFilters?.generalLawBlockIds?.length) ||
+          Boolean(normalizedFilters?.generalLawArticleIds?.length);
+        if (normalizedFilters && !hasLawSelection) {
+          const emptyArticleSelection = Array.isArray(normalizedFilters.generalLawArticleIds);
+          setGeneralLawBlockSelectionError(
+            emptyArticleSelection
+              ? t('Selecciona al menos un artículo para empezar el test.', 'Hautatu gutxienez artikulu bat testa hasteko.')
+              : t('Selecciona al menos un bloque para iniciar el test.', 'Hautatu gutxienez bloke bat testa hasteko.'),
+          );
+          return;
+        }
+        const questions = normalizedFilters
+          ? await getRandomPracticeBatch(count, curriculum, 'specific', normalizedFilters)
+          : await getPracticeBatchByCategory(count, curriculum, normalizedLaw);
+        if (questions.length === 0) {
+          const request = { kind: 'law' as const, law: normalizedLaw, count };
+          const kind = resolveEmptyStateReason({
+            request,
+            bundleQuestionsCount:
+              typeof bundle?.questionsCount === 'number' ? bundle.questionsCount : null,
+          });
+          const model = buildPracticeEmptyStateModel({
+            locale,
+            kind,
+            request,
+          });
+          setPracticeEmptyState(model);
+          trackEffect({
+            surface: 'test',
+            curriculum,
+            action: 'session_abandoned',
+            context: { reason: kind, law: normalizedLaw, count },
+          });
+          return;
+        }
+
+        const nextSession: ActivePracticeSession = {
+          id: createId(),
+          mode: 'standard',
+          title: `${t('Test por ley', 'Lege bidezko testa')}: ${normalizedLaw}`,
+          startedAt: new Date().toISOString(),
+          questions,
+          batchNumber: 1,
+          totalBatches: 1,
+          batchStartIndex: null,
+          nextStandardBatchStartIndex: null,
+        };
+
+        setActiveSession(nextSession);
+        setCurrentView('test-active');
+      } catch (error) {
+        const request = { kind: 'law' as const, law: normalizedLaw, count };
+        const model = buildPracticeEmptyStateModel({
+          locale,
+          kind: 'error',
+          request,
+          errorMessage: error instanceof Error ? error.message : null,
+        });
+        setPracticeEmptyState(model);
+      }
+    },
+    [
+      bundle?.questionsCount,
+      captureTestReturnTarget,
+      curriculum,
+      locale,
+      setActiveSession,
+      setActiveTestSupport,
+      setCurrentView,
+      setDataError,
+      setGeneralLawBlockSelectionError,
+      setPracticeEmptyState,
+      setSelectedLawFilter,
+      setSelectedSyllabus,
+      t,
+    ],
+  );
+
+  const handleStartCoachSession = useCallback(async () => {
+    if (!coachExecutablePlan) {
+      await handleStartTest('standard', undefined, 20);
+      return;
+    }
+    await handleStartTest(
+      coachExecutablePlan.mode,
+      coachExecutablePlan.syllabus ?? undefined,
+      coachExecutablePlan.questionCount ?? undefined,
+      {
+        primaryAction: coachExecutablePlan.primaryAction,
+        tone: coachExecutablePlan.tone,
+        confidence: coachExecutablePlan.confidence,
+        reasons: coachExecutablePlan.reasons,
+        dominantState: coachExecutablePlan.dominantState ?? null,
+      },
+    );
+  }, [coachExecutablePlan, handleStartTest]);
+
+  const handleRunFollowUp = useCallback(
+    async (trigger: 'recommended' | 'clean' | 'errors') => {
+      const { resolveFollowUpSession } = await import('../../lib/followUpSession');
+      const action = resolveFollowUpSession({
+        trigger,
+        executablePlan: coachExecutablePlan,
+        weakCategory: weakCategoryName,
+        fallbackCount: 20,
+      });
+
+      await handleStartTest(
+        action.mode,
+        coachExecutablePlan?.syllabus ?? undefined,
+        action.count ?? undefined,
+        coachExecutablePlan
+          ? {
+              primaryAction: coachExecutablePlan.primaryAction,
+              tone: coachExecutablePlan.tone,
+              confidence: coachExecutablePlan.confidence,
+              reasons: coachExecutablePlan.reasons,
+              dominantState: coachExecutablePlan.dominantState ?? null,
+            }
+          : null,
+      );
+    },
+    [coachExecutablePlan, handleStartTest, weakCategoryName],
+  );
+
+  const handleStartCustomTest = useCallback(
+    async (customParams: { from: number; to: number; randomize: boolean; syllabus?: SyllabusType | null }) => {
+      captureTestReturnTarget();
+      setSelectedSyllabus(null);
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setActiveTestSupport(null);
+      try {
+        const questions = await getQuestionsByNumberRange({
+          curriculum,
+          from: customParams.from,
+          to: customParams.to,
+          randomize: customParams.randomize,
+          syllabus: customParams.syllabus ?? null,
+        });
+
+        if (questions.length === 0) {
+          const request = {
+            kind: 'custom' as const,
+            from: customParams.from,
+            to: customParams.to,
+            randomize: customParams.randomize,
+          };
+          const kind = resolveEmptyStateReason({
+            request,
+            bundleQuestionsCount:
+              typeof bundle?.questionsCount === 'number' ? bundle.questionsCount : null,
+          });
+          const model = buildPracticeEmptyStateModel({
+            locale,
+            kind,
+            request,
+          });
+          setPracticeEmptyState(model);
+          trackEffect({
+            surface: 'test',
+            curriculum,
+            action: 'session_abandoned',
+            context: {
+              reason: kind,
+              from: customParams.from,
+              to: customParams.to,
+              randomize: customParams.randomize,
+            },
+          });
+          return;
+        }
+
+        const nextSession: ActivePracticeSession = {
+          id: createId(),
+          mode: 'custom',
+          title: t(
+            `Test personalizado (${customParams.from}–${customParams.to})${customParams.randomize ? ' • aleatorio' : ''}`,
+            `Test pertsonalizatua (${customParams.from}–${customParams.to})${customParams.randomize ? ' • ausazkoa' : ''}`,
+          ),
+          startedAt: new Date().toISOString(),
+          questions,
+          batchNumber: 1,
+          totalBatches: 1,
+          batchStartIndex: null,
+          nextStandardBatchStartIndex: null,
+        };
+
+        setActiveSession(nextSession);
+        setCurrentView('test-active');
+      } catch (error) {
+        const request = {
+          kind: 'custom' as const,
+          from: customParams.from,
+          to: customParams.to,
+          randomize: customParams.randomize,
+        };
+        const model = buildPracticeEmptyStateModel({
+          locale,
+          kind: 'error',
+          request,
+          errorMessage: error instanceof Error ? error.message : null,
+        });
+        setPracticeEmptyState(model);
+      }
+    },
+    [
+      bundle?.questionsCount,
+      captureTestReturnTarget,
+      curriculum,
+      locale,
+      setActiveSession,
+      setActiveTestSupport,
+      setCurrentView,
+      setDataError,
+      setPracticeEmptyState,
+      setSelectedSyllabus,
+      t,
+    ],
+  );
+
+  const handleStartCustomPractice = useCallback(
+    async (config: CustomPracticeConfig) => {
+      captureTestReturnTarget();
+      setDataError(null);
+      setPracticeEmptyState(null);
+      setSelectedLawFilter(null);
+      setActiveTestSupport(null);
+
+      const { buildExecutableSessionPlanFromCustomPractice } = await import('../../lib/customPracticePlan');
+      const plan = buildExecutableSessionPlanFromCustomPractice(config);
+      setSelectedSyllabus(plan.syllabus ?? null);
+
+      try {
+        const loadCustomScope = (syllabus: SyllabusType, limit: number) =>
+          getCustomPracticeBatch({
+            curriculum: plan.curriculum,
+            limit,
+            syllabus,
+            topicId: plan.topicId,
+            randomize: plan.randomize,
+          });
+        const questions =
+          config.contentScope === 'common_and_specific'
+            ? await getBalancedMixedPracticeBatch({
+                count: plan.sessionLength,
+                randomizeStart: plan.randomize,
+                loadScope: loadCustomScope,
+              })
+            : await getCustomPracticeBatch({
+                curriculum: plan.curriculum,
+                limit: plan.sessionLength,
+                syllabus: plan.syllabus,
+                topicId: plan.topicId,
+                randomize: plan.randomize,
+              });
+
+        if (questions.length === 0) {
+          const request = {
+            kind: 'test' as const,
+            mode: 'custom' as const,
+            syllabus: plan.syllabus,
+            count: plan.sessionLength,
+          };
+          const kind = resolveEmptyStateReason({
+            request,
+            bundleQuestionsCount: typeof bundle?.questionsCount === 'number' ? bundle.questionsCount : null,
+          });
+          const model = buildPracticeEmptyStateModel({ locale, kind, request });
+          setPracticeEmptyState(model);
+          return;
+        }
+
+        if (plan.supportMode.showMarks || plan.supportMode.showNotes) {
+          const studyData = await getStudyData(questions.map((q) => q.id));
+          setActiveTestSupport({ supportMode: plan.supportMode, studyData });
+        }
+
+        const topicLabel = plan.topicId ? ` · ${plan.topicId}` : '';
+        const title = t(`A tu medida${topicLabel}`, `Zure neurrira${topicLabel}`);
+
+        const activePracticeSession: ActivePracticeSession = {
+          id: createId(),
+          mode: plan.mode,
+          title,
+          startedAt: new Date().toISOString(),
+          questions,
+          batchNumber: 1,
+          totalBatches: 1,
+          batchStartIndex: null,
+          nextStandardBatchStartIndex: null,
+        };
+
+        setActiveSession(activePracticeSession);
+        setCurrentView('test-active');
+      } catch (error) {
+        const request = {
+          kind: 'test' as const,
+          mode: 'custom' as const,
+          syllabus: plan.syllabus,
+          count: plan.sessionLength,
+        };
+        const model = buildPracticeEmptyStateModel({
+          locale,
+          kind: 'error',
+          request,
+          errorMessage: error instanceof Error ? error.message : null,
+        });
+        setPracticeEmptyState(model);
+      }
+    },
+    [
+      bundle?.questionsCount,
+      captureTestReturnTarget,
+      locale,
+      setActiveSession,
+      setActiveTestSupport,
+      setCurrentView,
+      setDataError,
+      setPracticeEmptyState,
+      setSelectedLawFilter,
+      setSelectedSyllabus,
+      t,
+    ],
+  );
+
+  const handlePracticeEmptyStateAction = useCallback(
+    (action: PracticeEmptyStateAction) => {
+      setPracticeEmptyState(null);
+      setDataError(null);
+      if (action.type === 'start_recommended') {
+        void handleStartCoachSession();
+        return;
+      }
+      if (action.type === 'start_test') {
+        void handleStartTest(
+          action.mode,
+          action.syllabus ?? undefined,
+          action.count ?? undefined,
+        );
+        return;
+      }
+      if (action.type === 'start_law') {
+        void handleStartLawTest(action.law, action.count ?? 20);
+        return;
+      }
+      if (action.type === 'start_custom') {
+        void handleStartCustomTest({ from: action.from, to: action.to, randomize: action.randomize });
+        return;
+      }
+      if (action.type === 'go_test_selection') {
+        setSelectedSyllabus(null);
+        setSelectedLawFilter(null);
+        setCurrentView('test-selection');
+        return;
+      }
+      setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
+    },
+    [
+      handleStartCoachSession,
+      handleStartCustomTest,
+      handleStartLawTest,
+      handleStartTest,
+      hasManagementAccess,
+      setCurrentView,
+      setDataError,
+      setPracticeEmptyState,
+      setSelectedLawFilter,
+      setSelectedSyllabus,
+    ],
+  );
+
+  const handleFinishTest = useCallback(
+    async (payload: FinishedTestPayload) => {
+      if (!activeSession) return;
+
+      setSyncingSession(true);
+      setLastTestPayload(payload);
+      setCurrentView('test-results');
+      setDataError(null);
+
+      // Defer side effects to prioritize UI transition
+      setTimeout(() => {
+        void (async () => {
+          try {
+            trackEffect({
+              surface: 'session_end',
+              curriculum,
+              action: 'session_completed',
+              context: {
+                mode: activeSession.mode,
+                score: payload.score,
+                total: activeSession.questions.filter((question) => question.correctAnswer != null).length,
+                finishedAt: new Date().toISOString(),
+                coachPrimaryAction: activeSession.coach?.primaryAction ?? null,
+              },
+            });
+            await recordPracticeSessionInCloud(
+              activeSession,
+              payload.answers,
+              curriculum,
+              session.user.id,
+            );
+            await refreshDashboardSilently();
+          } catch (error) {
+            console.error('Session sync failed:', error);
+            setDataError(
+              error instanceof Error
+                ? error.message
+                : t('No se ha podido sincronizar la sesion con kuantia.', 'Ezin izan da saioa kuantiarekin sinkronizatu.'),
+            );
+          } finally {
+            setSyncingSession(false);
+          }
+        })();
+      }, 0);
+    },
+    [
+      activeSession,
+      curriculum,
+      refreshDashboardSilently,
+      session.user.id,
+      setCurrentView,
+      setDataError,
+      setLastTestPayload,
+      setSyncingSession,
+      t,
+    ],
+  );
+
+  const handleBackFromTestResults = useCallback(() => {
+    const resetScroll = () => {
+      const node = mainScrollRef.current;
+      if (node) {
+        if (typeof node.scrollTo === 'function') {
+          node.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        } else {
+          node.scrollTop = 0;
+        }
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    };
+
+    if (!testReturnTarget || testReturnTarget.view === 'dashboard') {
+      setActiveSession(null);
+      setLastTestPayload(null);
+      setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
+      return;
+    }
+
+    if (testReturnTarget.view === 'test-selection') {
+      setSelectedSyllabus(testReturnTarget.selectedSyllabus);
+      setSelectedLawFilter(testReturnTarget.selectedLawFilter);
+      setTestSelectionState(testReturnTarget.selectionState);
+      setActiveSession(null);
+      setLastTestPayload(null);
+      setCurrentView('test-selection');
+      return;
+    }
+
+    setSelectedSyllabus(testReturnTarget.selectedSyllabus);
+    setSelectedLawFilter(testReturnTarget.selectedLawFilter);
+    setActiveSession(testReturnTarget.session);
+    setLastTestPayload(testReturnTarget.payload);
+    resetScroll();
+  }, [
+    hasManagementAccess,
+    mainScrollRef,
+    setActiveSession,
+    setCurrentView,
+    setLastTestPayload,
+    setSelectedLawFilter,
+    setSelectedSyllabus,
+    setTestSelectionState,
+    testReturnTarget,
+  ]);
+
+  const handleStartStudy = useCallback(
+    async (studyParams: {
+      mode?: string;
+      scope: 'all' | SyllabusType;
+      topic: string;
+      count: number;
+      range?: [number, number];
+      resumeId?: string;
+    }) => {
+      const { mode, scope, topic, count, range, resumeId } = studyParams;
+
+      let selected: Question[] = [];
+      const filters = activeGeneralLawPracticeFilters;
+      if (
+        isLawSelectionCurriculum &&
+        filters?.generalLawId &&
+        !filters.generalLawBlockIds?.length &&
+        !filters.generalLawArticleIds?.length
+      ) {
+        const emptyArticleSelection = Array.isArray(filters.generalLawArticleIds);
+        setGeneralLawBlockSelectionError(
+          emptyArticleSelection
+            ? t('Selecciona al menos un artículo para iniciar el estudio.', 'Hautatu gutxienez artikulu bat ikasketa hasteko.')
+            : t('Selecciona al menos un bloque para iniciar el estudio.', 'Hautatu gutxienez bloke bat ikasketa hasteko.'),
+        );
+        throw new Error(
+          emptyArticleSelection
+            ? t('Selecciona al menos un artículo para iniciar el estudio.', 'Hautatu gutxienez artikulu bat ikasketa hasteko.')
+            : t('Selecciona al menos un bloque para iniciar el estudio.', 'Hautatu gutxienez bloke bat ikasketa hasteko.'),
+        );
+      }
+
+      if (mode === 'range' && range) {
+        const MAX_RANGE_QUESTIONS = 300;
+        const fromValue = Math.trunc(Number(range[0]));
+        const toValue = Math.trunc(Number(range[1]));
+        if (!Number.isFinite(fromValue) || !Number.isFinite(toValue) || fromValue <= 0 || toValue <= 0) {
+          throw new Error(t('Introduce un rango válido.', 'Sartu tarte egoki bat.'));
+        }
+        const computedCount = Math.abs(toValue - fromValue) + 1;
+        if (computedCount > MAX_RANGE_QUESTIONS) {
+          throw new Error(
+            t(
+              `Rango demasiado grande (máx. ${MAX_RANGE_QUESTIONS} preguntas).`,
+              `Tarte handiegia da (gehienez ${MAX_RANGE_QUESTIONS} galdera).`,
+            ),
+          );
+        }
+        const filtered = await getQuestionsByNumberRange({ curriculum, from: fromValue, to: toValue, randomize: false, filters });
+        if (filtered.length === 0) {
+          throw new Error(t('No hay preguntas disponibles en ese rango numérico.', 'Ez dago galderarik tarte horretan.'));
+        }
+        selected = filtered;
+      } else {
+        const pool = await getStudyQuestionsSlice(500, 0, curriculum, filters);
+        const normalizedTopic = topic.trim().toLowerCase();
+        const filtered = pool.filter((q) => {
+          if (scope !== 'all' && q.syllabus !== scope) return false;
+          if (normalizedTopic && !(q.category ?? '').toLowerCase().includes(normalizedTopic)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          throw new Error(
+            t(
+              'No hay preguntas disponibles para ese temario/tema en este momento.',
+              'Une honetan ez dago galderarik eskuragarri temario/gai horretarako.',
+            ),
+          );
+        }
+
+        const shuffled = [...filtered];
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        selected = shuffled.slice(0, Math.max(1, Math.min(count, shuffled.length)));
+      }
+
+      if (resumeId) {
+        const pool = await getStudyQuestionsSlice(1000, 0, curriculum, filters);
+        const target = pool.find((q) => q.id === resumeId);
+        if (target) {
+          const others = selected.filter((q) => q.id !== resumeId);
+          selected = [target, ...others.slice(0, count - 1)];
+        }
+      }
+
+      const studySession: ActivePracticeSession = {
+        id: createId(),
+        mode: 'standard',
+        title: t('Estudio guiado', 'Ikasketa gidatua'),
+        startedAt: new Date().toISOString(),
+        questions: selected,
+        batchNumber: 1,
+        totalBatches: 1,
+        batchStartIndex: null,
+        nextStandardBatchStartIndex: null,
+      };
+
+      setActiveStudySession(studySession);
+      setCurrentView('study-active');
+    },
+    [
+      activeGeneralLawPracticeFilters,
+      curriculum,
+      isLawSelectionCurriculum,
+      setActiveStudySession,
+      setCurrentView,
+      setGeneralLawBlockSelectionError,
+      t,
+    ],
+  );
+
+  return {
+    handleStartOfficialPractice,
+    handleStartChallenge,
+    handleStartTest,
+    handleStartLawTest,
+    handleStartCoachSession,
+    handleRunFollowUp,
+    handleStartCustomTest,
+    handleStartCustomPractice,
+    handlePracticeEmptyStateAction,
+    handleFinishTest,
+    handleBackFromTestResults,
+    handleStartStudy,
+  };
+}
