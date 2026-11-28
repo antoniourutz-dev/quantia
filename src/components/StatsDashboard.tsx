@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Bar,
   CartesianGrid,
   Cell,
-  ComposedChart,
-  Line,
   ReferenceLine,
   ResponsiveContainer,
   Scatter,
@@ -21,12 +18,9 @@ import {
   ChevronRight,
   ChevronUp,
   Flame,
-  Grid,
   Layers,
   Swords,
   Target,
-  TrendingDown,
-  TrendingUp,
   Zap,
 } from 'lucide-react';
 import type {
@@ -58,11 +52,6 @@ import {
   useAppLocale,
 } from '../lib/locale';
 import {
-  rankQuestionPerformance,
-  type QuestionRankingSort,
-} from '../lib/questionBlockStats';
-import {
-  buildEvolutionChartData,
   buildFocusVsMixedSummary,
   buildModeDistribution,
   buildSyllabusSummaries,
@@ -70,11 +59,14 @@ import {
   formatModalityKindLabel,
   mergeTopicInsights,
   type EvolutionLens,
-  type EvolutionWindowDays,
   type TopicInsightItem,
 } from '../lib/statsInsights';
 import { DEFAULT_PENALTY_RULE, type PenaltyRuleId } from '../lib/netScore';
 import NetScoreSimulatorCard from './stats/NetScoreSimulatorCard';
+import StatsEvolutionCard from './stats/StatsEvolutionCard';
+import StatsBlocksMosaicCard from './stats/StatsBlocksMosaicCard';
+
+type StatsDashboardSectionTab = 'overview' | 'syllabus' | 'evolution';
 
 interface StatsDashboardProps {
   results: TestResult[];
@@ -198,9 +190,8 @@ export default function StatsDashboard({
   }, [bundle?.practiceState.recentSessions, results]);
 
   // Interactive UI State
-  const [evolutionWindow, setEvolutionWindow] = useState<EvolutionWindowDays>(14);
+  const [activeSection, setActiveSection] = useState<StatsDashboardSectionTab>('overview');
   const [evolutionLens, setEvolutionLens] = useState<EvolutionLens>('all');
-  const [pinnedEvolutionDate, setPinnedEvolutionDate] = useState<string | null>(null);
 
   const [topicScopeFilter, setTopicScopeFilter] = useState<'all' | SyllabusType>('all');
   const [topicStatusFilter, setTopicStatusFilter] = useState<TopicStatusFilter>('all');
@@ -212,31 +203,8 @@ export default function StatsDashboard({
   const [expandedLawIds, setExpandedLawIds] = useState<Record<string, boolean>>({});
   const [selectedMatrixTopicId, setSelectedMatrixTopicId] = useState<string | null>(null);
 
-  // Question blocks explorer starts collapsed by default to keep initial height compact
-  const [blocksExpanded, setBlocksExpanded] = useState(false);
-  const [blockScope, setBlockScope] = useState<'common' | 'specific'>('common');
-  const [selectedBlockStart, setSelectedBlockStart] = useState<number | null>(null);
-  const [questionStatsView, setQuestionStatsView] = useState<'blocks' | 'ranking'>('blocks');
-  const [questionRankingSort, setQuestionRankingSort] = useState<QuestionRankingSort>('most_viewed');
-
-  const availableBlockScopes = useMemo(() => {
-    const set = new Set<SyllabusType>();
-    for (const block of questionBlocks) set.add(block.scope);
-    return Array.from(set);
-  }, [questionBlocks]);
-
-  const effectiveEvolutionLens: EvolutionLens =
-    (singleScope || lawCurriculum) && (evolutionLens === 'common' || evolutionLens === 'specific')
-      ? 'all'
-      : evolutionLens;
   const effectiveTopicScope: 'all' | SyllabusType =
     singleScope || lawCurriculum ? 'all' : topicScopeFilter;
-  const effectiveBlockScope: SyllabusType =
-    availableBlockScopes.length === 0
-      ? blockScope
-      : availableBlockScopes.includes(blockScope)
-        ? blockScope
-        : availableBlockScopes[0];
 
   // Core KPIs
   const readiness = Math.round((learningV2?.examReadinessRate ?? 0) * 100);
@@ -496,51 +464,6 @@ export default function StatsDashboard({
     );
   }, [filteredTopics, selectedMatrixTopicId]);
 
-  // Evolution Chart
-  const evolutionData = useMemo(
-    () =>
-      buildEvolutionChartData({
-        sessions,
-        scopedDaily: statsTelemetry?.scopedDaily ?? null,
-        windowDays: evolutionWindow,
-        lens: effectiveEvolutionLens,
-        locale,
-      }),
-    [effectiveEvolutionLens, evolutionWindow, locale, sessions, statsTelemetry?.scopedDaily],
-  );
-
-  const evolutionNarrative = useMemo(() => {
-    const active = evolutionData.points.filter((point) => point.questions > 0);
-    if (active.length === 0) {
-      return t(
-        'Aún no hay actividad suficiente en este filtro para trazar una evolución.',
-        'Oraindik ez dago jarduera nahikorik iragazki honetan bilakaera marrazteko.',
-      );
-    }
-    if (evolutionData.totalQuestions < 40 || evolutionData.activeDays < 3) {
-      return t(
-        'Ya hay primeros datos, pero con pocos días todavía para sacar conclusiones firmes. Sigue sumando.',
-        'Lehen datuak badaude, baina oraindik egun gutxi ondorio sendoak ateratzeko. Jarraitu gehitzen.',
-      );
-    }
-    if (evolutionData.deltaPp != null && evolutionData.deltaPp >= 4) {
-      return t(
-        `Subida clara de +${evolutionData.deltaPp} puntos respecto al tramo anterior. Estás consolidando el ritmo.`,
-        `+${evolutionData.deltaPp} puntuko igoera argia aurreko tartearekin alderatuta. Erritmoa sendotzen ari zara.`,
-      );
-    }
-    if (evolutionData.deltaPp != null && evolutionData.deltaPp <= -4) {
-      return t(
-        `Bajada de ${Math.abs(evolutionData.deltaPp)} puntos frente al tramo previo. Prueba una sesión corta de repaso por tema antes de mezclar.`,
-        `Aurreko tartearekiko ${Math.abs(evolutionData.deltaPp)} puntuko jaitsiera. Saiatu nahastu aurretik gaikako saio labur batekin.`,
-      );
-    }
-    return t(
-      'Ritmo estable en este tramo. Alternar temas concretos con tandas mezcladas te ayudará a seguir subiendo.',
-      'Erritmo egonkorra tarte honetan. Gai zehatzak eta saio nahastuak txandakatzeak igotzen lagunduko dizu.',
-    );
-  }, [evolutionData, t]);
-
   // Focus vs Mixed + Behavior + Modalities
   const focusVsMixed = useMemo(() => buildFocusVsMixedSummary(sessions), [sessions]);
   const modeDistribution = useMemo(
@@ -666,32 +589,6 @@ export default function StatsDashboard({
   const weekdayLabels = getCalendarWeekdayLabels(locale);
   const calendarLabel = formatMonthYear(calendarMonth, locale);
 
-  // Question Blocks
-  const visibleQuestionBlocks = useMemo(
-    () => questionBlocks.filter((block) => block.scope === effectiveBlockScope),
-    [effectiveBlockScope, questionBlocks],
-  );
-  const selectedQuestionBlock = useMemo(
-    () =>
-      visibleQuestionBlocks.find((block) => block.start === selectedBlockStart) ??
-      visibleQuestionBlocks[0] ??
-      null,
-    [selectedBlockStart, visibleQuestionBlocks],
-  );
-  const rankedQuestions = useMemo(
-    () =>
-      blocksExpanded && questionStatsView === 'ranking'
-        ? rankQuestionPerformance(questionBlocks, effectiveBlockScope, questionRankingSort, {
-            strategy: 'wilson',
-          })
-        : [],
-    [blocksExpanded, effectiveBlockScope, questionBlocks, questionRankingSort, questionStatsView],
-  );
-  const blocksWorkedCount = useMemo(
-    () => questionBlocks.filter((b) => b.attempts > 0).length,
-    [questionBlocks],
-  );
-
   // Helpers
   const formatConfidence = (flag: 'low' | 'medium' | 'high') =>
     flag === 'high' ? t('Alta', 'Handia') : flag === 'medium' ? t('Media', 'Ertaina') : t('Baja', 'Baxua');
@@ -726,60 +623,10 @@ export default function StatsDashboard({
   };
 
   const handleSyllabusCardClick = (scope: SyllabusType) => {
-    setTopicScopeFilter((prev) => (prev === scope ? 'all' : scope));
+    setTopicScopeFilter(scope);
     setExpandedScopes((prev) => ({ ...prev, [scope]: true }));
-    setEvolutionLens((prev) => (prev === scope ? 'all' : scope));
-  };
-
-  const renderEvolutionTooltip = (props: {
-    active?: boolean;
-    payload?: Array<{ payload?: unknown }>;
-  }) => {
-    const { active, payload } = props;
-    const raw = payload?.[0]?.payload;
-    if (!active || !raw || typeof raw !== 'object') return null;
-    const row = raw as Record<string, unknown>;
-    if (typeof row.longLabel !== 'string') return null;
-    const q = Number(row.questions ?? 0);
-    const c = Number(row.correct ?? 0);
-    const acc = row.accuracy == null ? null : Number(row.accuracy);
-    const ma = row.movingAvg == null ? null : Number(row.movingAvg);
-    const modesText = typeof row.modesText === 'string' ? row.modesText : '';
-
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl text-xs">
-        <div className="font-black text-slate-900">{row.longLabel}</div>
-        {q === 0 ? (
-          <div className="mt-1 font-bold text-slate-400">
-            {t('Sin actividad', 'Jarduerarik gabe')}
-          </div>
-        ) : (
-          <div className="mt-2 space-y-1">
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-500">{t('Acierto', 'Doitasuna')}:</span>
-              <strong className="text-slate-900">{acc ?? 0}%</strong>
-            </div>
-            {ma != null ? (
-              <div className="flex justify-between gap-4">
-                <span className="text-slate-500">{t('Media móvil 7d', '7 eguneko batez bestekoa')}:</span>
-                <strong className="text-sky-600">{ma}%</strong>
-              </div>
-            ) : null}
-            <div className="flex justify-between gap-4">
-              <span className="text-slate-500">{t('Preguntas', 'Galderak')}:</span>
-              <strong className="text-slate-900">
-                {c}/{q}
-              </strong>
-            </div>
-            {modesText ? (
-              <div className="pt-1 border-t border-slate-100 font-bold text-indigo-600">
-                {modesText}
-              </div>
-            ) : null}
-          </div>
-        )}
-      </div>
-    );
+    setEvolutionLens(scope);
+    setActiveSection('syllabus');
   };
 
   const hasAnyPracticeData = useMemo(() => {
@@ -795,19 +642,6 @@ export default function StatsDashboard({
       questionBlocks.some((b) => b.attempts > 0)
     );
   }, [learningV2?.seenQuestions, questionBlocks, sessions.length, statsTelemetry?.memorySummary]);
-
-  const activeEvolutionPoints = useMemo(
-    () => evolutionData.points.filter((point) => point.questions > 0),
-    [evolutionData.points],
-  );
-
-  const pinnedEvolutionPoint = useMemo(() => {
-    if (pinnedEvolutionDate) {
-      const exact = evolutionData.points.find((point) => point.iso === pinnedEvolutionDate);
-      if (exact) return exact;
-    }
-    return activeEvolutionPoints[activeEvolutionPoints.length - 1] ?? null;
-  }, [activeEvolutionPoints, evolutionData.points, pinnedEvolutionDate]);
 
   if (!hydrating && !hasAnyPracticeData) {
     const startAction = onStartRecommended ?? onPracticeMixed;
@@ -953,6 +787,75 @@ export default function StatsDashboard({
         </div>
       ) : null}
 
+      {/* NAVEGACIÓN POR PESTAÑAS LIGERAS */}
+      <nav
+        aria-label={t('Secciones de estadísticas', 'Estatistiken atalak')}
+        className="sticky top-2 z-20 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-sm backdrop-blur"
+      >
+        <div role="tablist" className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              {
+                id: 'overview' as const,
+                label: t('Resumen y Simulador', 'Laburpena eta Simulatzailea'),
+                shortLabel: t('Resumen', 'Laburpena'),
+                Icon: Zap,
+                badge: null,
+              },
+              {
+                id: 'syllabus' as const,
+                label: t('Temario y bloques', 'Gai-zerrenda eta blokeak'),
+                shortLabel: t('Temario', 'Gai-zerrenda'),
+                Icon: Layers,
+                badge:
+                  topicInsights.filter((item) => item.status === 'risk').length > 0
+                    ? topicInsights.filter((item) => item.status === 'risk').length
+                    : null,
+              },
+              {
+                id: 'evolution' as const,
+                label: t('Evolución y hábitos', 'Bilakaera eta ohiturak'),
+                shortLabel: t('Evolución', 'Bilakaera'),
+                Icon: Activity,
+                badge: errorRecovery.reincident > 0 ? errorRecovery.reincident : null,
+              },
+            ] as const
+          ).map(({ id, label, shortLabel, Icon, badge }) => {
+            const isSelected = activeSection === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveSection(id)}
+                className={`min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <Icon size={15} className="shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline truncate">{label}</span>
+                <span className="sm:hidden truncate">{shortLabel}</span>
+                {badge != null ? (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                      isSelected ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* PESTAÑA 1: RESUMEN Y SIMULADOR */}
+      {activeSection === 'overview' ? (
+        <>
       {/* BLOQUE 1: PULSO DEL OPOSITOR */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-7 relative overflow-hidden rounded-[2.25rem] border border-white/10 bg-[#0a0a1a] p-6 text-white sm:p-7 flex flex-col justify-between gap-6">
@@ -1291,209 +1194,12 @@ export default function StatsDashboard({
         onPracticeLaw={onPracticeLaw}
       />
 
-      {/* BLOQUE 2: EVOLUCIÓN TEMPORAL CONTEXTUALIZADA */}
-      <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                {t('Evolución de acierto y volumen', 'Doitasunaren eta bolumenaren bilakaera')}
-              </h2>
-              {evolutionData.deltaPp != null ? (
-                <span
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black ${
-                    evolutionData.deltaPp >= 0
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
-                  }`}
-                >
-                  {evolutionData.deltaPp >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-                  {evolutionData.deltaPp >= 0 ? `+${evolutionData.deltaPp}` : evolutionData.deltaPp}{' '}
-                  {t('pts vs tramo anterior', 'pts aurreko tartearekin')}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-xs font-medium text-slate-600">
-              {t(
-                'Barras suaves = preguntas del día · Línea sólida = acierto · Línea verde discontinua = objetivo 70%',
-                'Barra leunak = eguneko galderak · Marra jarraitua = doitasuna · Marra berdea = %70 helburua',
-              )}
-            </p>
-          </div>
+        </>
+      ) : null}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={t('Filtrar evolución por ámbito', 'Bilakaera esparruka iragazi')}
-              className="flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
-            >
-              {(
-                [
-                  { id: 'all', label: t('Global', 'Orokorra') },
-                  ...(!singleScope && !lawCurriculum
-                    ? [
-                        { id: 'common' as const, label: formatSyllabusLabel('common', locale, { curriculum, variant: 'compact' }) },
-                        { id: 'specific' as const, label: formatSyllabusLabel('specific', locale, { curriculum, variant: 'compact' }) },
-                      ]
-                    : []),
-                  { id: 'mixed', label: t('Mezcla / Largo', 'Nahastua / Luzea') },
-                ] as Array<{ id: EvolutionLens; label: string }>
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setEvolutionLens(item.id);
-                    setPinnedEvolutionDate(null);
-                  }}
-                  aria-pressed={effectiveEvolutionLens === item.id}
-                  className={`min-h-[44px] sm:min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                    effectiveEvolutionLens === item.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div
-              role="group"
-              aria-label={t('Ventana temporal', 'Denbora tartea')}
-              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
-            >
-              {([7, 14, 30] as EvolutionWindowDays[]).map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  onClick={() => {
-                    setEvolutionWindow(days);
-                    setPinnedEvolutionDate(null);
-                  }}
-                  aria-pressed={evolutionWindow === days}
-                  className={`min-h-[44px] sm:min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 ${
-                    evolutionWindow === days
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  {days}D
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="h-[250px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart
-              data={evolutionData.points}
-              onClick={(state) => {
-                const payload = (
-                  state as { activePayload?: Array<{ payload?: { iso?: string } }> } | null
-                )?.activePayload?.[0]?.payload;
-                if (payload?.iso) setPinnedEvolutionDate(payload.iso);
-              }}
-            >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis
-                dataKey="label"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
-                minTickGap={18}
-              />
-              <YAxis
-                yAxisId="acc"
-                domain={[0, 100]}
-                unit="%"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
-                width={44}
-              />
-              <YAxis yAxisId="vol" orientation="right" hide domain={[0, 'dataMax * 2']} />
-              <ReferenceLine yAxisId="acc" y={70} stroke="#10b981" strokeDasharray="4 4" />
-              <Tooltip content={renderEvolutionTooltip} />
-              <Bar
-                yAxisId="vol"
-                dataKey="questions"
-                fill="#4f46e5"
-                fillOpacity={0.14}
-                radius={[6, 6, 0, 0]}
-                maxBarSize={evolutionWindow === 30 ? 8 : evolutionWindow === 14 ? 14 : 22}
-              />
-              <Line
-                yAxisId="acc"
-                type="monotone"
-                dataKey="movingAvg"
-                connectNulls
-                stroke="#0ea5e9"
-                strokeWidth={2}
-                strokeDasharray="5 4"
-                dot={false}
-              />
-              <Line
-                yAxisId="acc"
-                type="monotone"
-                dataKey="accuracy"
-                connectNulls={false}
-                stroke="#4f46e5"
-                strokeWidth={3}
-                dot={{ r: 4, fill: '#ffffff', stroke: '#4f46e5', strokeWidth: 2.5 }}
-                activeDot={{ r: 6, fill: '#4f46e5', stroke: '#ffffff', strokeWidth: 2 }}
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Touch & keyboard tap-to-pin day inspector */}
-        {pinnedEvolutionPoint ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/50 px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="font-black text-slate-900">{pinnedEvolutionPoint.longLabel}</span>
-              <span className="font-bold text-slate-700 tabular-nums">
-                {t('Acierto', 'Doitasuna')}:{' '}
-                <strong className="text-indigo-700">
-                  {pinnedEvolutionPoint.accuracy == null ? '—' : `${pinnedEvolutionPoint.accuracy}%`}
-                </strong>
-              </span>
-              <span className="font-bold text-slate-700 tabular-nums">
-                {t('Preguntas', 'Galderak')}:{' '}
-                <strong className="text-slate-900">
-                  {pinnedEvolutionPoint.correct}/{pinnedEvolutionPoint.questions}
-                </strong>
-              </span>
-              {pinnedEvolutionPoint.modesText ? (
-                <span className="font-bold text-indigo-700">{pinnedEvolutionPoint.modesText}</span>
-              ) : null}
-            </div>
-            {activeEvolutionPoints.length > 1 ? (
-              <label className="inline-flex items-center gap-2 font-bold text-slate-600">
-                <span>{t('Día:', 'Eguna:')}</span>
-                <select
-                  aria-label={t('Inspeccionar día de la gráfica', 'Grafikako eguna ikuskatu')}
-                  value={pinnedEvolutionPoint.iso}
-                  onChange={(event) => setPinnedEvolutionDate(event.target.value)}
-                  className="min-h-[36px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  {activeEvolutionPoints.map((pt) => (
-                    <option key={pt.iso} value={pt.iso}>
-                      {pt.label} ({pt.questions} {t('preg.', 'gal.')})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-3.5 text-sm font-bold text-slate-700 leading-relaxed">
-          {evolutionNarrative}
-        </div>
-      </div>
-
+      {/* PESTAÑA 2: TEMARIO Y BLOQUES */}
+      {activeSection === 'syllabus' ? (
+        <>
       {/* BLOQUE 3: DESGLOSE POR TEMARIOS Y TEMAS (COMPRIMIDO INICIALMENTE) */}
       <div
         data-testid="topics-breakdown-section"
@@ -2115,6 +1821,28 @@ export default function StatsDashboard({
         )}
       </div>
 
+      <StatsBlocksMosaicCard
+        questionBlocks={questionBlocks}
+        singleScope={singleScope}
+        lawCurriculum={lawCurriculum}
+        onPracticeBlock={onPracticeBlock}
+      />
+        </>
+      ) : null}
+
+      {/* PESTAÑA 3: EVOLUCIÓN Y HÁBITOS */}
+      {activeSection === 'evolution' ? (
+        <>
+      <StatsEvolutionCard
+        curriculum={curriculum}
+        sessions={sessions}
+        scopedDaily={statsTelemetry?.scopedDaily ?? null}
+        singleScope={singleScope}
+        lawCurriculum={lawCurriculum}
+        lens={evolutionLens}
+        onChangeLens={setEvolutionLens}
+      />
+
       {/* BLOQUE 4: TRANSFERENCIA, COMPORTAMIENTO Y HÁBITO (SIN DEPENDER DE SIMULACROS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Card A: En Foco vs Mezclado / Largo */}
@@ -2597,261 +2325,8 @@ export default function StatsDashboard({
         </div>
       </div>
 
-      {/* BLOQUE 5: EXPLORADOR DE BLOQUES Y RANKING (COMPRIMIDO INICIALMENTE) */}
-      <div className="rounded-[2.25rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
-        <button
-          type="button"
-          aria-expanded={blocksExpanded}
-          onClick={() => setBlocksExpanded((prev) => !prev)}
-          className="w-full p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4 text-left hover:bg-slate-50/70 transition-colors"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-              <Grid size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
-                {t('Detalle por pregunta', 'Galderaz galderako xehetasuna')}
-              </div>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900">
-                {t('Mosaico de bloques de 10 y clasificación', '10eko blokeen mosaikoa eta sailkapena')}
-              </h3>
-              <p className="text-xs font-bold text-slate-500">
-                {blocksWorkedCount}/{questionBlocks.length} {t('bloques iniciados', 'bloke hasita')}
-              </p>
-            </div>
-          </div>
-
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-black text-slate-700">
-            {blocksExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            {blocksExpanded ? t('Ocultar detalle', 'Ezkutatu') : t('Explorar bloques', 'Blokeak ikusi')}
-          </span>
-        </button>
-
-        {blocksExpanded ? (
-          <div className="border-t border-slate-100 p-5 sm:p-7 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1">
-                {(['blocks', 'ranking'] as const).map((view) => (
-                  <button
-                    key={view}
-                    type="button"
-                    onClick={() => setQuestionStatsView(view)}
-                    aria-pressed={questionStatsView === view}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-black transition-all ${
-                      questionStatsView === view
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-white'
-                    }`}
-                  >
-                    {view === 'blocks' ? t('Mosaico por bloques', 'Blokeen mosaikoa') : t('Clasificación', 'Sailkapena')}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {!singleScope && !lawCurriculum && availableBlockScopes.length > 1 ? (
-                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1">
-                    {(['common', 'specific'] as const).map((scope) => (
-                      <button
-                        key={scope}
-                        type="button"
-                        onClick={() => {
-                          setBlockScope(scope);
-                          setSelectedBlockStart(null);
-                        }}
-                        aria-pressed={effectiveBlockScope === scope}
-                        className={`rounded-lg px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                          effectiveBlockScope === scope
-                            ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-white'
-                        }`}
-                      >
-                        {scope === 'common' ? t('Común', 'Orokorra') : t('Específico', 'Espezifikoa')}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-
-                {questionStatsView === 'ranking' ? (
-                  <select
-                    aria-label={t('Ordenar por', 'Ordenatu honen arabera')}
-                    value={questionRankingSort}
-                    onChange={(event) =>
-                      setQuestionRankingSort(event.target.value as QuestionRankingSort)
-                    }
-                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  >
-                    <option value="most_viewed">{t('Más vistas', 'Ikusienak')}</option>
-                    <option value="least_viewed">{t('Menos vistas', 'Gutxien ikusiak')}</option>
-                    <option value="most_correct">{t('Mayor % acierto', 'Asmatze handiena')}</option>
-                    <option value="most_incorrect">{t('Mayor % fallo', 'Hutsegite handiena')}</option>
-                  </select>
-                ) : null}
-              </div>
-            </div>
-
-            {questionStatsView === 'blocks' ? (
-              visibleQuestionBlocks.length === 0 ? (
-                <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 text-sm font-bold text-slate-600">
-                  {t('No hay preguntas numeradas para este bloque.', 'Ez dago zenbakitutako galderarik atal honetan.')}
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-10 gap-2">
-                    {visibleQuestionBlocks.map((block) => {
-                      const acc =
-                        block.accuracyRate == null ? null : Math.round(block.accuracyRate * 100);
-                      const isSel = selectedQuestionBlock?.start === block.start;
-                      const tone =
-                        acc == null
-                          ? 'border-slate-200 bg-slate-50 text-slate-400'
-                          : acc >= 80
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                            : acc >= 60
-                              ? 'border-amber-200 bg-amber-50 text-amber-800'
-                              : 'border-rose-200 bg-rose-50 text-rose-800';
-                      return (
-                        <button
-                          key={`${block.scope}:${block.start}`}
-                          type="button"
-                          onClick={() => setSelectedBlockStart(block.start)}
-                          className={`rounded-xl border p-2 text-center transition-all ${tone} ${
-                            isSel ? 'ring-2 ring-indigo-600' : ''
-                          }`}
-                        >
-                          <div className="text-xs font-bold text-slate-800">
-                            {block.start}–{block.end}
-                          </div>
-                          <div className="text-xs font-black tabular-nums mt-0.5">
-                            {acc == null ? '—' : `${acc}%`}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {selectedQuestionBlock ? (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="text-xs font-black text-slate-800">
-                          {t('Bloque', 'Blokea')} {selectedQuestionBlock.start}–{selectedQuestionBlock.end} ·{' '}
-                          <span className="text-slate-500 font-bold">
-                            {selectedQuestionBlock.attemptedQuestionCount}/
-                            {selectedQuestionBlock.questionCount} {t('vistas', 'ikusita')} ·{' '}
-                            {selectedQuestionBlock.correct} {t('aciertos', 'asmatze')} ·{' '}
-                            {selectedQuestionBlock.incorrect} {t('fallos', 'akats')}
-                          </span>
-                        </div>
-                        {onPracticeBlock ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onPracticeBlock(
-                                selectedQuestionBlock.start,
-                                selectedQuestionBlock.end,
-                                selectedQuestionBlock.scope,
-                              )
-                            }
-                            className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-black hover:bg-indigo-700"
-                          >
-                            {t('Repasar bloque', 'Blokea errepasatu')}
-                          </button>
-                        ) : null}
-                      </div>
-
-                      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                        {selectedQuestionBlock.questions.map((question) => {
-                          const acc =
-                            question.accuracyRate == null
-                              ? null
-                              : Math.round(question.accuracyRate * 100);
-                          return (
-                            <div
-                              key={question.id}
-                              className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                            >
-                              <div className="flex items-start gap-2.5 min-w-0">
-                                <span className="font-black text-indigo-600 shrink-0">
-                                  #{question.number}
-                                </span>
-                                <span className="font-bold text-slate-700 line-clamp-2">
-                                  {question.text}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                                <span className="text-slate-500 font-bold">
-                                  {question.correct}/{question.attempts}
-                                </span>
-                                <span
-                                  className={`font-black min-w-[36px] text-right ${
-                                    acc == null
-                                      ? 'text-slate-300'
-                                      : acc >= 80
-                                        ? 'text-emerald-600'
-                                        : acc >= 60
-                                          ? 'text-amber-600'
-                                          : 'text-rose-600'
-                                  }`}
-                                >
-                                  {acc == null ? '—' : `${acc}%`}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              )
-            ) : rankedQuestions.length === 0 ? (
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 text-sm font-bold text-slate-600">
-                {t('No hay preguntas numeradas para clasificar.', 'Ez dago zenbakitutako galderarik sailkatzeko.')}
-              </div>
-            ) : (
-              <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100 rounded-2xl border border-slate-200">
-                {rankedQuestions.slice(0, 60).map((question, index) => {
-                  const acc =
-                    question.accuracyRate == null ? null : Math.round(question.accuracyRate * 100);
-                  return (
-                    <div
-                      key={question.id}
-                      className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-white"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <span className="font-black text-slate-400 shrink-0">{index + 1}.</span>
-                        <span className="font-black text-indigo-600 shrink-0">#{question.number}</span>
-                        <span className="font-bold text-slate-700 line-clamp-2">{question.text}</span>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0 tabular-nums font-bold">
-                        <span className="text-slate-500">
-                          {question.views} {t('vistas', 'ikustaldi')}
-                        </span>
-                        <span className="text-emerald-600">{question.correct}✓</span>
-                        <span className="text-rose-600">{question.incorrect}✕</span>
-                        <span
-                          className={`font-black min-w-[36px] text-right ${
-                            acc == null
-                              ? 'text-slate-300'
-                              : acc >= 80
-                                ? 'text-emerald-600'
-                                : acc >= 60
-                                  ? 'text-amber-600'
-                                  : 'text-rose-600'
-                          }`}
-                        >
-                          {acc == null ? '—' : `${acc}%`}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ) : null}
-      </div>
+        </>
+      ) : null}
     </div>
   );
 }

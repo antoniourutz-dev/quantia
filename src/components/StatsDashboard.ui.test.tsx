@@ -236,15 +236,19 @@ describe('StatsDashboard', () => {
       </LocaleProvider>,
     );
 
-    // Pulso general y transferencia sin simulacros visibles desde el primer vistazo
+    // Pulso general visible en la pestaña por defecto (Resumen y Simulador)
     expect(screen.getAllByText('68%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/62% – 74%/)).toBeInTheDocument();
+
+    // Pestaña Evolución y hábitos: transferencia, modalidades y recuperación de fallos
+    await user.click(screen.getByRole('tab', { name: /Evolución y hábitos/i }));
     expect(screen.getByText(/En foco \(1 tema\) vs\. Mezclado \/ Largo/i)).toBeInTheDocument();
     expect(screen.getByText(/Temas \(en foco\)/i)).toBeInTheDocument();
     expect(screen.getByText('Desafío')).toBeInTheDocument();
     expect(screen.getByText(/60% recuperadas/i)).toBeInTheDocument();
 
-    // Temas individuales están comprimidos inicialmente en Bloque 3 para no generar scroll largo
+    // Pestaña Temario y bloques: temas individuales comprimidos inicialmente
+    await user.click(screen.getByRole('tab', { name: /Temario y bloques/i }));
     const topicsBreakdown = screen.getByTestId('topics-breakdown-section');
     expect(within(topicsBreakdown).queryByText('Tema 1 · Constitución')).not.toBeInTheDocument();
     expect(within(topicsBreakdown).queryByText('Tema 6 · Contratación')).not.toBeInTheDocument();
@@ -284,6 +288,8 @@ describe('StatsDashboard', () => {
       </LocaleProvider>,
     );
 
+    await user.click(screen.getByRole('tab', { name: /Temario y bloques/i }));
+
     const blocksHeaderBtn = screen.getByRole('button', { name: /Mosaico de bloques de 10/i });
     expect(blocksHeaderBtn).toHaveAttribute('aria-expanded', 'false');
     await user.click(blocksHeaderBtn);
@@ -294,7 +300,8 @@ describe('StatsDashboard', () => {
     expect(onPracticeBlock).toHaveBeenCalledWith(1, 10, 'common');
   });
 
-  it('soporta localización en euskera', () => {
+  it('soporta localización en euskera', async () => {
+    const user = userEvent.setup();
     render(
       <LocaleProvider locale="eu">
         <StatsDashboard
@@ -306,6 +313,7 @@ describe('StatsDashboard', () => {
     );
 
     expect(screen.getByText(/Egoera orokorra/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Gai-zerrenda eta blokeak/i }));
     expect(screen.getByText(/Zure gaien mapa osoa/i)).toBeInTheDocument();
   });
 
@@ -433,17 +441,21 @@ describe('StatsDashboard', () => {
       </LocaleProvider>,
     );
 
-    // Grupos de filtros desambiguados y barras con role="progressbar"
-    expect(screen.getByRole('group', { name: /Filtrar temas por temario/i })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: /Filtrar temas por estado/i })).toBeInTheDocument();
+    // Barras con role="progressbar" presentes en la pestaña Resumen y Simulador
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThanOrEqual(4);
 
-    // 1-click CTAs en Transferencia (gap -21 pts) y Recuperación de fallos (3 reincidentes)
+    // 1-click CTAs en Transferencia (gap -21 pts) y Recuperación de fallos (3 reincidentes) en Evolución y hábitos
+    await user.click(screen.getByRole('tab', { name: /Evolución y hábitos/i }));
     await user.click(screen.getByRole('button', { name: /Hacer test mezclado/i }));
     expect(onPracticeMixed).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('button', { name: /Repasar fallos/i }));
     expect(onPracticeReviewMistakes).toHaveBeenCalledTimes(1);
+
+    // Grupos de filtros desambiguados, pestaña Matriz y Por leyes en Temario y bloques
+    await user.click(screen.getByRole('tab', { name: /Temario y bloques/i }));
+    expect(screen.getByRole('group', { name: /Filtrar temas por temario/i })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /Filtrar temas por estado/i })).toBeInTheDocument();
 
     // Pestaña Matriz + selector accesible por teclado
     await user.click(screen.getByRole('tab', { name: /Matriz/i }));
