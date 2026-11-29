@@ -16,18 +16,24 @@ describe('practical cases UI', () => {
     const storageWrite = vi.spyOn(Storage.prototype, 'setItem');
     const { container, rerender, unmount } = render(<PracticalCaseContext questionId="5608" />);
     await screen.findByText(case1.statement);
-    const highlight = () => {
+    const highlight = async () => {
       const textNode = container.querySelector('.highlightable-text')!.firstChild!.firstChild;
       const selection = vi.spyOn(window, 'getSelection').mockReturnValue({
         isCollapsed: false, anchorNode: textNode, focusNode: textNode, anchorOffset: 0, focusOffset: 9,
         getRangeAt: () => ({ getBoundingClientRect: () => ({ top: 100, left: 100, width: 70, height: 20 }) }),
         removeAllRanges: vi.fn(),
       } as unknown as Selection);
-      fireEvent(document, new Event('selectionchange'));
-      fireEvent.click(screen.getByRole('button', { name: 'Borrador · Amarillo' }));
-      selection.mockRestore();
+      try {
+        const btn = await waitFor(() => {
+          fireEvent(document, new Event('selectionchange'));
+          return screen.getByRole('button', { name: 'Borrador · Amarillo' });
+        });
+        fireEvent.click(btn);
+      } finally {
+        selection.mockRestore();
+      }
     };
-    highlight();
+    await highlight();
     expect(container.querySelectorAll('.border-dashed')).toHaveLength(1);
     rerender(<PracticalCaseContext questionId="5609" />);
     await screen.findByRole('button', { name: 'Limpiar subrayado del enunciado' });
@@ -38,7 +44,7 @@ describe('practical cases UI', () => {
     rerender(<PracticalCaseContext questionId="5608" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Limpiar subrayado del enunciado' }));
     expect(container.querySelector('.border-dashed')).toBeNull();
-    highlight();
+    await highlight();
     expect(container.querySelectorAll('.border-dashed')).toHaveLength(1);
     expect(storageWrite).not.toHaveBeenCalled();
     unmount();
