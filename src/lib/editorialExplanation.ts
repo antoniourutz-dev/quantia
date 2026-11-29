@@ -73,7 +73,7 @@ export function parseExplanationSections(input: string): ExplanationSection[] {
   // Ignore markers nested inside an already recognized heading.
   const ordered: Marker[]=[];
   for (const marker of distinct) {
-    const previous=ordered.at(-1);
+    const previous=ordered[ordered.length - 1];
     if (previous && marker.index<previous.prefixEnd) continue;
     ordered.push(marker);
   }
