@@ -35,7 +35,10 @@ export default function MobileTabBar({
   const visibleTabs = showDashboard ? tabs : tabs.filter((tab) => tab.key !== 'dashboard');
 
   return (
-    <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+    <nav
+      aria-label={t('Navegación inferior', 'Beheko nabigazioa')}
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+    >
       <div className="mx-auto flex h-[52px] max-w-md items-center justify-between px-2">
         {visibleTabs.map(({ key, label, Icon }) => {
           const selected = key === active;
@@ -57,6 +60,6 @@ export default function MobileTabBar({
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }
