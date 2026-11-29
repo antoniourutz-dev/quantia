@@ -71,6 +71,9 @@ import { readCustomPracticeSupport } from '../../lib/customPracticePreferences';
 import { buildTopicRoiPriorities, readPenaltyRule, type PenaltyRuleId } from '../../lib/netScore';
 import { mergeTopicInsights } from '../../lib/statsInsights';
 import { buildDailySrsPlan } from '../../lib/srsEngine';
+import { estimateDailyQuestionCount, estimateDailyMinutes, type DailyDuration } from '../../lib/dailyDuration';
+import { buildDailyPlanGoals } from '../../lib/dailyPlanGoals';
+import { buildDailyExamStrategy } from '../../lib/dailyExamStrategy';
 import {
   fetchCloudUserPreferences,
   saveUserPreferences,
@@ -211,6 +214,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [selectedLawFilter, setSelectedLawFilter] = useState<string | null>(null);
   const [practiceEmptyState, setPracticeEmptyState] = useState<PracticeEmptyStateModel | null>(null);
   const [syncingSession, setSyncingSession] = useState(false);
+  const [dailyDuration, setDailyDuration] = useState<DailyDuration | null>(null);
+  const [dailyLaunchPending, setDailyLaunchPending] = useState(false);
+  const dailyLaunchLock = useRef(false);
   const [activeSession, setActiveSession] = useState<ActivePracticeSession | null>(null);
   const [activeTestSupport, setActiveTestSupport] = useState<ActiveTestSupportState>(null);
   const [lastTestPayload, setLastTestPayload] = useState<FinishedTestPayload | null>(null);
@@ -838,8 +844,22 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     t,
   });
 
-  const dailySrsPlan = useMemo(() => {
-    if (!bundle) return null;
+  const selectedDailyQuestionCount = dailyDuration === null
+    ? null
+    : estimateDailyQuestionCount(
+        dailyDuration,
+        coachPlan?.sessionSpec.targetQuestions,
+        coachPlan?.sessionSpec.targetMinutes,
+      );
+
+  const examDate = bundle?.practiceState.examTarget
+    ? bundle.practiceState.examTarget.examDate
+    : bundle?.practiceState.learningDashboard?.examDate;
+  const examCoverage = bundle?.practiceState.learningDashboardV2?.coverageRate;
+  const examStrategy = buildDailyExamStrategy(examDate, examCoverage, locale);
+
+  const { recommended: dailySrsPlan, selected: selectedDailySrsPlan } = useMemo(() => {
+    if (!bundle) return { recommended: null, selected: null };
     const srsSummary = bundle.statsTelemetry?.srsSummary ?? null;
     const topicInsights = mergeTopicInsights({
       topicBreakdown: bundle.practiceState.learningDashboardV2?.topicBreakdown ?? [],
@@ -852,14 +872,27 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       penaltyRule,
       limit: 3,
     });
-    return buildDailySrsPlan({
+    const planInputs = {
       srsSummary,
       roiTopics,
-      targetCount: coachExecutablePlan?.questionCount ?? 20,
       dailyReviewCapacity: bundle.practiceState.examTarget?.dailyReviewCapacity ?? null,
+      reviewShare: examStrategy.reviewShare,
       locale,
-    });
-  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule]);
+    };
+    return {
+      recommended: buildDailySrsPlan({
+        ...planInputs,
+        targetCount: coachExecutablePlan?.questionCount ?? 20,
+      }),
+      selected: selectedDailyQuestionCount === null
+        ? null
+        : buildDailySrsPlan({ ...planInputs, targetCount: selectedDailyQuestionCount }),
+    };
+  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule, selectedDailyQuestionCount, examStrategy.reviewShare]);
+
+  const displayedDailyPlan = dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan;
+  const displayedDailyCount = displayedDailyPlan?.targetCount ?? selectedDailyQuestionCount;
+  const displayedDailyMinutes = displayedDailyCount === null ? null : estimateDailyMinutes(displayedDailyCount, coachPlan?.sessionSpec.targetQuestions, coachPlan?.sessionSpec.targetMinutes);
 
   const {
     handleStartOfficialPractice,
@@ -1388,7 +1421,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   <TodayPlanStrip
                     streakDays={gamification.streak}
                     hydrated={Boolean(bundle)}
-                    disabled={syncingSession}
+                    disabled={syncingSession || dailyLaunchPending || !bundle || dashboardSecondaryHydrating}
+                    launching={dailyLaunchPending}
+                    durationMinutes={dailyDuration}
+                    onDurationChange={bundle && !isFirstTimeUser && !dashboardSecondaryHydrating ? setDailyDuration : undefined}
                     eyebrow={
                       isFirstTimeUser
                         ? t('Primeros pasos', 'Lehen urratsak')
@@ -1419,10 +1455,16 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                       isFirstTimeUser
                         ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
                         : bundle
-                          ? todayPlanSessionMeta
+                          ? displayedDailyCount !== null
+                            ? t(`Hasta ${displayedDailyCount} preg. · ~${displayedDailyMinutes} min`, `Gehienez ${displayedDailyCount} gald. · ~${displayedDailyMinutes} min`)
+                            : todayPlanSessionMeta
                           : null
                     }
-                    srsBreakdownLabel={isFirstTimeUser ? null : bundle ? dailySrsPlan?.badgeLabel ?? null : null}
+                    examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
+                    onEditExamDate={() => setCurrentView('settings')}
+                    goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
+                      ? []
+                      : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
                     ctaLabel={
                       isFirstTimeUser
                         ? t('Empezar primer test', 'Lehen testa hasi')
@@ -1438,7 +1480,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     }
                     tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
                     locale={locale}
-                    onStartPlan={() => {
+                    onStartPlan={async () => {
+                      if (dailyLaunchLock.current || !bundle || dashboardSecondaryHydrating || syncingSession) return;
+                      dailyLaunchLock.current = true;
+                      setDailyLaunchPending(true);
+                      try {
                       trackEffect({
                         surface: 'home',
                         curriculum,
@@ -1447,13 +1493,26 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                           cta: isFirstTimeUser ? 'first_time_diagnostic_10' : heroCopy.cta ?? null,
                           primaryAction: coachPlan?.primaryAction ?? null,
                           source: 'todayPlanStrip',
+                          durationMinutes: isFirstTimeUser ? null : dailyDuration,
+                          examHorizon: examStrategy.horizon,
                         },
                       });
                       if (isFirstTimeUser) {
-                        void handleStartTest('standard', undefined, 10);
+                        await handleStartTest('standard', undefined, 10);
                         return;
                       }
-                      void handleStartCoachSession();
+                      if (selectedDailyQuestionCount === null) {
+                        await handleStartCoachSession();
+                      } else {
+                        await handleStartCoachSession({
+                          questionCount: selectedDailyQuestionCount,
+                          srsPlan: selectedDailySrsPlan,
+                        });
+                      }
+                      } finally {
+                        dailyLaunchLock.current = false;
+                        setDailyLaunchPending(false);
+                      }
                     }}
                   />
                 );
@@ -1767,6 +1826,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 userId={session.user.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
+                dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
                 onOpenStats={() => {
                   setActiveSession(null);

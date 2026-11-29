@@ -142,12 +142,44 @@ describe('AuthenticatedAppShell (student)', () => {
       expect(strip).toHaveAttribute('data-hydrated', 'true');
     });
 
-    const ctaButton = strip.querySelector('button');
-    expect(ctaButton).not.toBeNull();
-    fireEvent.click(ctaButton!);
+    const ctaButton = screen.getByTestId('today-plan-start');
+    await waitFor(() => expect(ctaButton).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Automático' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(ctaButton);
 
     expect(await screen.findByText('TestInterfaceMock')).toBeInTheDocument();
     expect(getRandomPracticeBatchMock).toHaveBeenCalled();
+  });
+
+  it('permite configurar la fecha de examen sin impedir la práctica sin fecha', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    expect(await screen.findByTestId('today-plan-strategy')).toHaveAttribute('data-horizon', 'undated');
+    const dateButton = screen.getByRole('button', { name: 'Indicar fecha del examen' });
+    await waitFor(() => expect(dateButton).toBeEnabled());
+    fireEvent.click(dateButton);
+    expect(await screen.findByTestId('settings-panel-mock')).toBeInTheDocument();
+  });
+
+  it('mantiene la explicación opcional y el inicio directo', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    const details = await screen.findByTestId('today-plan-details');
+    expect(details).not.toHaveAttribute('open');
+    expect(screen.getByText('¿Por qué este plan?')).toBeVisible();
+    const start = screen.getByTestId('today-plan-start');
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(start).toHaveTextContent('Empezar entrenamiento');
+  });
+
+  it('permite elegir 10 minutos y volver al plan automático', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    const tenMinutes = await screen.findByRole('button', { name: '10 min' });
+    await waitFor(() => expect(tenMinutes).toBeEnabled());
+    fireEvent.click(tenMinutes);
+    expect(tenMinutes).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('today-plan-session-meta')).toHaveTextContent(/~10 min/);
+    fireEvent.click(screen.getByRole('button', { name: 'Automático' }));
+    expect(tenMinutes).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Automático' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('no vuelve a hidratar redundantemente al cambiar entre test-selection y settings y preserva penaltyRule', async () => {

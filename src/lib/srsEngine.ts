@@ -191,6 +191,7 @@ export const buildDailySrsPlan = (params: {
   roiTopics: TopicRoiItem[];
   targetCount?: number;
   dailyReviewCapacity?: number | null;
+  reviewShare?: number;
   locale?: AppLocale;
 }): DailySrsPlan | null => {
   const { srsSummary, roiTopics, locale = 'es' } = params;
@@ -205,9 +206,11 @@ export const buildDailySrsPlan = (params: {
       ? Math.min(targetCount, Math.round(params.dailyReviewCapacity))
       : targetCount;
 
-  // Reserve ~35% for high-ROI progress when both overdue reviews and ROI topics exist
+  // Preserve the default allocation when no exam-horizon strategy is supplied.
+  const reviewShare = typeof params.reviewShare === 'number' && Number.isFinite(params.reviewShare)
+    ? Math.max(0.2, Math.min(0.9, params.reviewShare)) : 0.65;
   const reviewCapWithRoi = topRoi
-    ? Math.max(1, Math.min(maxReviews, Math.round(targetCount * 0.65)))
+    ? Math.max(1, Math.min(maxReviews, Math.round(targetCount * reviewShare)))
     : maxReviews;
 
   const srsDueTarget = Math.min(dueCount, reviewCapWithRoi, srsSummary?.dueQuestionIds.length ?? 0);

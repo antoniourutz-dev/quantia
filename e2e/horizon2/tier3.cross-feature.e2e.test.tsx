@@ -168,7 +168,7 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
       'es',
     );
 
-    await user.click(screen.getByRole('button', { name: /empezar sesión/i }));
+    await user.click(screen.getByRole('button', { name: /^empezar entrenamiento$/i }));
     expect(sessionStarted).toBe(true);
     stripRender.unmount();
 

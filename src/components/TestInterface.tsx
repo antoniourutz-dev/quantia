@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -121,6 +121,7 @@ export default function TestInterface({
   );
   const [showExplanation, setShowExplanation] = useState(false);
   const [manualExplanationOpen, setManualExplanationOpen] = useState(false);
+  const explanationId = useId();
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isAnalysisMode, setIsAnalysisMode] = useState(false);
   const [focusTextSize, setFocusTextSize] = useState<FocusTextSize>('normal');
@@ -490,7 +491,7 @@ export default function TestInterface({
       setManualExplanationOpen(false);
 
       if (navigator.vibrate) {
-        navigator.vibrate(isSimulacro ? 10 : optionId === currentQuestion.correctAnswer ? 10 : [10, 30, 10]);
+        navigator.vibrate(isSimulacro || currentQuestion.correctAnswer == null || optionId === currentQuestion.correctAnswer ? 10 : [10, 30, 10]);
       }
     },
     [
@@ -737,7 +738,7 @@ export default function TestInterface({
     scrollAppToTop('smooth');
   };
 
-  const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
+  const progress = activeQuestions.length > 0 ? (answeredCount / activeQuestions.length) * 100 : 0;
 
   const frictionBadgeLabel = useMemo(() => {
     if (!currentFriction) return null;
@@ -879,7 +880,15 @@ export default function TestInterface({
                 </button>
               </div>
             </div>
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100">
+            <div
+              role="progressbar"
+              aria-label={isBasque ? 'Erantzundako galderak' : 'Preguntas respondidas'}
+              aria-valuemin={0}
+              aria-valuemax={activeQuestions.length}
+              aria-valuenow={answeredCount}
+              aria-valuetext={isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
+              className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100"
+            >
               <div
                 className="h-full bg-indigo-600 transition-all duration-500 ease-out"
                 style={{ width: `${progress}%` }}
@@ -945,7 +954,7 @@ export default function TestInterface({
               if (isFlagged) {
                 cellStyle = 'border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100';
               } else if (isAnswered) {
-                if (isSimulacro) {
+                if (isSimulacro || question.correctAnswer == null) {
                   cellStyle = 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100';
                 } else if (detail?.isCorrect) {
                   cellStyle = 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100';
@@ -1015,10 +1024,12 @@ export default function TestInterface({
                     </span>
                   ) : null}
                   {selectedAnswer !== null && !isSimulacro && (
-                    <span className={`shrink-0 text-[10px] font-black uppercase tracking-widest ${selectedAnswer === currentQuestion.correctAnswer ? 'text-emerald-500' : 'text-rose-500'}`}>
-                      {selectedAnswer === currentQuestion.correctAnswer
-                        ? isBasque ? '✓ Zuzena' : '✓ Correcto'
-                        : isBasque ? '✗ Okerra' : '✗ Incorrecto'}
+                    <span role="status" className={`shrink-0 text-xs font-bold ${currentQuestion.correctAnswer == null ? 'text-slate-600' : selectedAnswer === currentQuestion.correctAnswer ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      {currentQuestion.correctAnswer == null
+                        ? (isBasque ? 'Ebaluatu gabe' : 'Sin evaluar')
+                        : selectedAnswer === currentQuestion.correctAnswer
+                          ? isBasque ? '✓ Zuzena' : '✓ Correcto'
+                          : isBasque ? '✗ Okerra' : '✗ Incorrecto'}
                     </span>
                   )}
                   {isSimulacro && selectedAnswer !== null && !isMistakeReview ? (
@@ -1161,7 +1172,7 @@ export default function TestInterface({
 
             {currentQuestion.correctAnswer == null ? (
               <div className="mx-4 mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 sm:mx-0">
-                Esta pregunta no tiene una respuesta asignada. Puedes marcar cualquier opción: se mostrará como incorrecta y no contará en las estadísticas.
+                {isBasque ? 'Galdera honek ez du erantzun esleiturik. Erantzun dezakezu, baina ez da ebaluatuko eta ez da estatistiketan zenbatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluará ni contará en las estadísticas.'}
               </div>
             ) : null}
 
@@ -1208,6 +1219,8 @@ export default function TestInterface({
                   itemClass += isSelected
                     ? 'bg-indigo-50 text-indigo-900 border-indigo-200'
                     : 'bg-transparent text-slate-700 border-transparent';
+                } else if (currentQuestion.correctAnswer == null) {
+                  itemClass += isSelected ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-white text-slate-700 border-transparent';
                 } else if (isSelected) {
                   itemClass += isAnswerCorrect
                     ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
@@ -1215,25 +1228,25 @@ export default function TestInterface({
                 } else if (isAnswerCorrect) {
                   itemClass += 'bg-emerald-50/40 text-emerald-800 border-emerald-100/50';
                 } else {
-                  itemClass += 'opacity-30 grayscale-[0.8] border-transparent';
+                  itemClass += 'bg-white text-slate-700 border-transparent';
                 }
 
                 const answerKey = `${currentQuestion.id}_ans_${optionIndex}`;
                 const optionEphemeralList = ephemeralOptionHighlights[optionIndex] ?? [];
                 const letterBadgeClass = `flex flex-shrink-0 items-center justify-center rounded-xl text-sm font-black transition-all duration-300 ${isFocusMode ? 'h-8 w-8' : 'h-9 w-9'} ${
-                  isSimulacro && isSelected
-                    ? 'bg-indigo-600 text-white scale-110 shadow-lg shadow-indigo-200'
+                  (isSimulacro || currentQuestion.correctAnswer == null) && isSelected
+                    ? 'bg-indigo-600 text-white'
                     : isSelected
                       ? isAnswerCorrect
-                        ? 'bg-emerald-500 text-white scale-110 rotate-[360deg] shadow-lg shadow-emerald-200'
-                        : 'bg-rose-500 text-white scale-110 shadow-lg shadow-rose-200'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-rose-600 text-white'
                       : !isSimulacro && isAnswerCorrect && selectedAnswer !== null
                         ? 'bg-emerald-500 text-white scale-105 shadow-md shadow-emerald-100'
                         : isAnalysisInteractive
                           ? 'bg-white text-indigo-700 border-2 border-indigo-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 hover:scale-105 cursor-pointer shadow-xs'
                           : selectedAnswer === null
                             ? 'bg-white text-slate-400 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600 group-hover:scale-110 group-hover:shadow-md'
-                            : 'bg-slate-50 text-slate-300'
+                            : 'bg-slate-100 text-slate-600'
                 }`;
 
                 const optionInner = (
@@ -1241,7 +1254,7 @@ export default function TestInterface({
                     {isSelected && (
                       <div
                         className={`absolute left-0 top-0 bottom-0 w-1 ${
-                          isSimulacro ? 'bg-indigo-600' : isAnswerCorrect ? 'bg-emerald-500' : 'bg-rose-500'
+                          isSimulacro || currentQuestion.correctAnswer == null ? 'bg-indigo-600' : isAnswerCorrect ? 'bg-emerald-500' : 'bg-rose-500'
                         }`}
                       />
                     )}
@@ -1341,7 +1354,7 @@ export default function TestInterface({
                     </div>
 
                     <div className="relative z-10">
-                      {selectedAnswer !== null && !isSimulacro && (
+                      {selectedAnswer !== null && !isSimulacro && currentQuestion.correctAnswer != null && (
                         <div className="animate-in zoom-in duration-300">
                           {isSelected && !isAnswerCorrect && (
                             <XCircle className="text-rose-500 flex-shrink-0" size={24} />
@@ -1361,7 +1374,7 @@ export default function TestInterface({
                     <div
                       key={option.id}
                       role="group"
-                      aria-label={`${option.id.toUpperCase()}. ${option.text}`}
+                      aria-label={`${option.id.toUpperCase()}. ${option.text}${isLockedAnswered && currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' · Erantzun zuzena' : ' · Respuesta correcta') : isSelected ? (isBasque ? ' · Zure erantzun okerra' : ' · Tu respuesta incorrecta') : '' : ''}`}
                       className={`${itemClass} select-text`}
                     >
                       {optionInner}
@@ -1382,6 +1395,61 @@ export default function TestInterface({
                 );
               })}
             </div>
+
+            {showExplanation && !isSimulacro && (
+              <div className="animate-in fade-in slide-in-from-top-2 duration-500 px-4 sm:px-0 py-4 sm:py-0 sm:mt-4">
+                <button
+                  type="button"
+                  onClick={() => setManualExplanationOpen((open) => !open)}
+                  aria-expanded={manualExplanationOpen}
+                  aria-controls={explanationId}
+                  className="flex min-h-[44px] items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                >
+                  <Info size={16} aria-hidden="true" />
+                  {manualExplanationOpen ? (isBasque ? 'Ezkutatu' : 'Ocultar') : (isBasque ? 'Azalpena ikusi' : 'Ver explicación')}
+                </button>
+                <div id={explanationId} hidden={!manualExplanationOpen}>
+                {manualExplanationOpen ? (
+                  <div className="mt-2 rounded-2xl border border-slate-200 bg-indigo-50/30 p-4 text-slate-800 sm:p-6">
+                    <EditorialExplanation
+                      text={currentQuestion.explanation}
+                      highlights={
+                        canActiveStudyCurrent || showMarks
+                          ? highlightsMap[`${currentQuestion.id}_exp`] ?? []
+                          : []
+                      }
+                      onAddHighlight={(hl) =>
+                        void addHighlight(currentQuestion.id, hl, {
+                          contentType: 'explanation',
+                          category: currentQuestion.category ?? null,
+                        })
+                      }
+                      onRemoveHighlight={(id) =>
+                        void removeHighlight(currentQuestion.id, id, {
+                          contentType: 'explanation',
+                          category: currentQuestion.category ?? null,
+                        })
+                      }
+                      readOnly={!canActiveStudyCurrent}
+                      emptyLabel={isBasque ? 'Ez dago azalpenik.' : 'Sin explicación disponible.'}
+                    />
+                    {officialMetadata ? (
+                      <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600">
+                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                          Respuesta oficial
+                        </div>
+                        <div className="mt-1 text-slate-900">{currentQuestion.correctAnswer?.toUpperCase() ?? 'Sin respuesta asignada'}</div>
+                        <div className="mt-3 text-xs leading-relaxed text-slate-500">
+                          Fuente: {officialMetadata.sourceTitle}
+                          {officialMetadata.licenseLabel ? ` · Licencia: ${officialMetadata.licenseLabel}` : ''}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+                </div>
+              </div>
+            )}
 
             {canActiveStudyCurrent ? (
               <div className="px-4 sm:px-0 pt-3">
@@ -1446,68 +1514,7 @@ export default function TestInterface({
               </div>
             ) : null}
 
-            {showExplanation && !isSimulacro && (!isFocusMode || manualExplanationOpen) && (
-              <div className="animate-in fade-in slide-in-from-top-2 duration-500 px-4 sm:px-0 py-4 sm:py-0 sm:mt-4">
-                {!manualExplanationOpen ? (
-                  <button
-                    onClick={() => setManualExplanationOpen(true)}
-                    className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2 text-xs font-bold text-indigo-600 transition-all hover:bg-indigo-50"
-                  >
-                    <Info size={14} />
-                    {isBasque ? 'Azalpena ikusi' : 'Ver explicación'}
-                  </button>
-                ) : (
-                  <div className="animate-in zoom-in-95 rounded-2xl border border-slate-200 bg-indigo-50/30 p-4 text-slate-800 duration-300 sm:p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2 text-indigo-600 font-bold text-xs uppercase tracking-widest">
-                        <Info size={16} />
-                        {isBasque ? 'Azalpena' : 'Explicación'}
-                      </div>
-                      <button
-                        onClick={() => setManualExplanationOpen(false)}
-                        className="text-[10px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-[0.2em] transition-colors"
-                      >
-                        {isBasque ? 'Ezkutatu' : 'Ocultar'}
-                      </button>
-                    </div>
-                    <EditorialExplanation
-                      text={currentQuestion.explanation}
-                      highlights={
-                        canActiveStudyCurrent || showMarks
-                          ? highlightsMap[`${currentQuestion.id}_exp`] ?? []
-                          : []
-                      }
-                      onAddHighlight={(hl) =>
-                        void addHighlight(currentQuestion.id, hl, {
-                          contentType: 'explanation',
-                          category: currentQuestion.category ?? null,
-                        })
-                      }
-                      onRemoveHighlight={(id) =>
-                        void removeHighlight(currentQuestion.id, id, {
-                          contentType: 'explanation',
-                          category: currentQuestion.category ?? null,
-                        })
-                      }
-                      readOnly={!canActiveStudyCurrent}
-                      emptyLabel={isBasque ? 'Ez dago azalpenik.' : 'Sin explicación disponible.'}
-                    />
-                    {officialMetadata ? (
-                      <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600">
-                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-                          Respuesta oficial
-                        </div>
-                        <div className="mt-1 text-slate-900">{currentQuestion.correctAnswer?.toUpperCase() ?? 'Sin respuesta asignada'}</div>
-                        <div className="mt-3 text-xs leading-relaxed text-slate-500">
-                          Fuente: {officialMetadata.sourceTitle}
-                          {officialMetadata.licenseLabel ? ` · Licencia: ${officialMetadata.licenseLabel}` : ''}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-            )}
+
           </>
         )}
       </div>
@@ -1681,7 +1688,7 @@ export default function TestInterface({
                   <button
                     onClick={prevQuestion}
                     className="flex shrink-0 items-center justify-center rounded-xl p-3.5 text-slate-300 transition-all hover:bg-white/10 hover:text-white"
-                    aria-label="Anterior"
+                    aria-label={isBasque ? 'Aurrekoa' : 'Anterior'}
                   >
                     <ChevronLeft size={22} className="relative -left-[1px]" />
                   </button>

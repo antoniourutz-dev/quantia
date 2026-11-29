@@ -71,16 +71,22 @@ describe('TestInterface', () => {
     );
 
     expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
+    const progress = screen.getByRole('progressbar', {name:'Preguntas respondidas'});
+    expect(progress).toHaveAttribute('aria-valuenow', '0');
+    expect(progress).toHaveAttribute('aria-valuemax', '3');
 
     // Skip Q1 using the desktop "Dejar en blanco" button
     const skipButtons = screen.getAllByRole('button', { name: /Dejar en blanco/i });
     await user.click(skipButtons[0]);
+    expect(progress).toHaveAttribute('aria-valuenow', '0');
 
     // Answer Q2 correctly (Option B)
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Opción B2/i }));
+    expect(progress).toHaveAttribute('aria-valuenow', '1');
     const nextButtons = screen.getAllByRole('button', { name: /Siguiente/i });
     await user.click(nextButtons[0]);
+    expect(progress).toHaveAttribute('aria-valuenow', '1');
 
     // Leave Q3 blank and finish directly
     expect(screen.getByText('Tercera pregunta del examen')).toBeInTheDocument();
@@ -120,8 +126,10 @@ describe('TestInterface', () => {
     expect(screen.getByText('1/3')).toBeInTheDocument();
 
     // Clear answer using "Borrar respuesta" button
+    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '1');
     await user.click(screen.getByRole('button', { name: /Borrar respuesta/i }));
     expect(screen.getByText('0/3')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
 
     // Select again and unselect by clicking the same option in simulacro
     await user.click(screen.getByRole('button', { name: /Opción A1/i }));
@@ -158,6 +166,7 @@ describe('TestInterface', () => {
 
     await user.click(screen.getByRole('button', { name: 'Pregunta 3' }));
     expect(screen.getByText('Tercera pregunta del examen')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
   });
 
   it('soporta atajos de teclado (A-D, 1-4, flechas, E para explicación) y respeta foco en inputs', () => {
@@ -308,6 +317,48 @@ describe('TestInterface', () => {
     await user.click(screen.getByRole('button', { name: /Salir sin guardar/i }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it('permite consultar la explicación en Focus sin atajos, y mantiene legibles las opciones', async () => {
+    window.scrollTo = vi.fn();
+    const user = userEvent.setup();
+    render(<TestInterface questions={sampleQuestions} mode="standard" onFinish={vi.fn()} onCancel={vi.fn()} />);
+    await user.click(screen.getByRole('button', {name:/^Focus$/i}));
+    expect(screen.queryByRole('button', {name:'Ver explicación'})).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:/Opción B1/i}));
+    expect(screen.getByText('✗ Incorrecto')).toBeInTheDocument();
+    expect(screen.getByRole('group', {name:/A\. Opción A1 · Respuesta correcta/i})).toBeInTheDocument();
+    const other = screen.getByRole('group', {name:/C\. Opción C1/i});
+    expect(other.className).not.toContain('opacity-30');
+    const toggle = screen.getByRole('button', {name:'Ver explicación'});
+    expect(toggle).toHaveAttribute('aria-expanded','false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded','true');
+    expect(screen.getByText('Explicación detallada de la pregunta 1.')).toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded','false');
+    expect(screen.queryByText('Explicación detallada de la pregunta 1.')).not.toBeInTheDocument();
+  });
+
+  it('no presenta una pregunta sin clave como un fallo evaluado', async () => {
+    window.scrollTo = vi.fn();
+    const onFinish = vi.fn();
+    const user = userEvent.setup();
+    render(<TestInterface questions={[{...sampleQuestions[0],correctAnswer:null}]} mode="standard" onFinish={onFinish} onCancel={vi.fn()} />);
+    await user.click(screen.getByRole('button', {name:/Opción A1/i}));
+    expect(screen.getByText('Sin evaluar')).toBeInTheDocument();
+    expect(screen.queryByText('✗ Incorrecto')).not.toBeInTheDocument();
+    await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:0,answers:[]}));
+  });
+
+  it('no muestra la corrección durante un simulacro', async () => {
+    window.scrollTo = vi.fn();
+    const user = userEvent.setup();
+    render(<TestInterface questions={sampleQuestions} mode="simulacro" onFinish={vi.fn()} onCancel={vi.fn()} />);
+    await user.click(screen.getByRole('button', {name:/Opción A1/i}));
+    expect(screen.queryByRole('button', {name:'Ver explicación'})).not.toBeInTheDocument();
+    expect(screen.queryByText('✓ Correcto')).not.toBeInTheDocument();
   });
 
   it('mantiene el contador del simulacro en modo Focus y finaliza al agotarse el tiempo', () => {

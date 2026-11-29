@@ -120,7 +120,7 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
     );
 
     expect(screen.getByTestId('today-plan-streak')).toHaveTextContent(/9/);
-    await user.click(screen.getByRole('button', { name: /empezar sesión/i }));
+    await user.click(screen.getByRole('button', { name: /^empezar entrenamiento$/i }));
     expect(launchedCoach).toBe(true);
     step2.unmount();
 
@@ -315,7 +315,7 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
       'eu',
     );
     expect(screen.getByText('Gaurko plana')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /hasi saioa/i }));
+    await user.click(screen.getByRole('button', { name: /^entrenamendua hasi$/i }));
     expect(onStartPlan).toHaveBeenCalledTimes(1);
     s2.unmount();
 
