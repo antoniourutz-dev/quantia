@@ -21,3 +21,16 @@ export function estimateDailyQuestionCount(
       : 1;
   return Math.max(5, Math.min(50, Math.round(minutes * rate)));
 }
+
+/** Estimate time for the actual planned count, including the SRS question cap. */
+export function estimateDailyMinutes(
+  questionCount: number,
+  recommendedQuestions?: number | null,
+  recommendedMinutes?: number | null,
+): number {
+  const validRate =
+    typeof recommendedQuestions === 'number' && Number.isFinite(recommendedQuestions) && recommendedQuestions > 0 &&
+    typeof recommendedMinutes === 'number' && Number.isFinite(recommendedMinutes) && recommendedMinutes > 0;
+  const minutesPerQuestion = validRate ? recommendedMinutes! / recommendedQuestions! : 1;
+  return Math.max(1, Math.round(questionCount * minutesPerQuestion));
+}

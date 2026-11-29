@@ -71,7 +71,7 @@ import { readCustomPracticeSupport } from '../../lib/customPracticePreferences';
 import { buildTopicRoiPriorities, readPenaltyRule, type PenaltyRuleId } from '../../lib/netScore';
 import { mergeTopicInsights } from '../../lib/statsInsights';
 import { buildDailySrsPlan } from '../../lib/srsEngine';
-import { estimateDailyQuestionCount, type DailyDuration } from '../../lib/dailyDuration';
+import { estimateDailyQuestionCount, estimateDailyMinutes, type DailyDuration } from '../../lib/dailyDuration';
 import { buildDailyPlanGoals } from '../../lib/dailyPlanGoals';
 import { buildDailyExamStrategy } from '../../lib/dailyExamStrategy';
 import {
@@ -216,6 +216,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [syncingSession, setSyncingSession] = useState(false);
   const [dailyDuration, setDailyDuration] = useState<DailyDuration | null>(null);
   const [dailyLaunchPending, setDailyLaunchPending] = useState(false);
+  const dailyLaunchLock = useRef(false);
   const [activeSession, setActiveSession] = useState<ActivePracticeSession | null>(null);
   const [activeTestSupport, setActiveTestSupport] = useState<ActiveTestSupportState>(null);
   const [lastTestPayload, setLastTestPayload] = useState<FinishedTestPayload | null>(null);
@@ -889,6 +890,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     };
   }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule, selectedDailyQuestionCount, examStrategy.reviewShare]);
 
+  const displayedDailyPlan = dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan;
+  const displayedDailyCount = displayedDailyPlan?.targetCount ?? selectedDailyQuestionCount;
+  const displayedDailyMinutes = displayedDailyCount === null ? null : estimateDailyMinutes(displayedDailyCount, coachPlan?.sessionSpec.targetQuestions, coachPlan?.sessionSpec.targetMinutes);
+
   const {
     handleStartOfficialPractice,
     handleStartChallenge,
@@ -1417,6 +1422,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     streakDays={gamification.streak}
                     hydrated={Boolean(bundle)}
                     disabled={syncingSession || dailyLaunchPending || !bundle || dashboardSecondaryHydrating}
+                    launching={dailyLaunchPending}
                     durationMinutes={dailyDuration}
                     onDurationChange={bundle && !isFirstTimeUser && !dashboardSecondaryHydrating ? setDailyDuration : undefined}
                     eyebrow={
@@ -1449,8 +1455,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                       isFirstTimeUser
                         ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
                         : bundle
-                          ? dailyDuration !== null && selectedDailyQuestionCount !== null
-                            ? t(`Hasta ${selectedDailyQuestionCount} preg. · ~${dailyDuration} min`, `Gehienez ${selectedDailyQuestionCount} gald. · ~${dailyDuration} min`)
+                          ? displayedDailyCount !== null
+                            ? t(`Hasta ${displayedDailyCount} preg. · ~${displayedDailyMinutes} min`, `Gehienez ${displayedDailyCount} gald. · ~${displayedDailyMinutes} min`)
                             : todayPlanSessionMeta
                           : null
                     }
@@ -1475,7 +1481,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
                     locale={locale}
                     onStartPlan={async () => {
-                      if (dailyLaunchPending || !bundle || dashboardSecondaryHydrating) return;
+                      if (dailyLaunchLock.current || !bundle || dashboardSecondaryHydrating || syncingSession) return;
+                      dailyLaunchLock.current = true;
                       setDailyLaunchPending(true);
                       try {
                       trackEffect({
@@ -1503,6 +1510,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                         });
                       }
                       } finally {
+                        dailyLaunchLock.current = false;
                         setDailyLaunchPending(false);
                       }
                     }}

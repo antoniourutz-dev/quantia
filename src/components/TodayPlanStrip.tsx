@@ -1,12 +1,14 @@
-import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Flame, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Flame, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../lib/dailyDuration';
 import type { DailyPlanGoal } from '../lib/dailyPlanGoals';
 import type { DailyExamStrategy } from '../lib/dailyExamStrategy';
+import { useAppLocale } from '../lib/locale';
 
 export interface TodayPlanStripProps {
   streakDays: number;
   hydrated: boolean;
   disabled?: boolean;
+  launching?: boolean;
   eyebrow: string;
   title: string;
   subtitle?: string | null;
@@ -64,6 +66,7 @@ export default function TodayPlanStrip({
   streakDays,
   hydrated,
   disabled = false,
+  launching = false,
   eyebrow,
   title,
   subtitle = null,
@@ -79,9 +82,11 @@ export default function TodayPlanStrip({
   onStartPlan,
   durationMinutes = null,
   onDurationChange,
-  locale = 'es',
+  locale,
 }: TodayPlanStripProps) {
-  const isBasque = locale === 'eu';
+  const contextLocale = useAppLocale();
+  const isBasque = (locale ?? contextLocale) === 'eu';
+  const blocked = disabled || launching || !hydrated;
   const safeStreak = Number.isFinite(streakDays) ? Math.max(0, Math.floor(streakDays)) : 0;
   const styles = TONE_STYLES[tone] ?? TONE_STYLES.maintain;
 
@@ -134,7 +139,7 @@ export default function TodayPlanStrip({
             <span data-testid="today-plan-strategy" data-horizon={examStrategy.horizon} className="inline-flex items-center gap-1">
               <CalendarDays size={14} className="text-indigo-300" aria-hidden="true" />
               {dateLabel ?? (needsDate && onEditExamDate ? (
-                <button type="button" disabled={disabled} onClick={onEditExamDate} className="underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300 disabled:opacity-50">
+                <button type="button" disabled={blocked} onClick={onEditExamDate} className="underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300 disabled:opacity-50">
                   {editDateLabel}
                 </button>
               ) : examStrategy.title)}
@@ -167,7 +172,7 @@ export default function TodayPlanStrip({
             <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="flex flex-wrap gap-1.5">
               {([null, ...DAILY_DURATION_OPTIONS] as const).map((value) => (
                 <button key={value ?? 'auto'} type="button" aria-pressed={durationMinutes === value}
-                  disabled={disabled || !hydrated} onClick={() => onDurationChange(value)}
+                  disabled={blocked} onClick={() => onDurationChange(value)}
                   className={`min-h-[40px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:opacity-50 ${durationMinutes === value ? 'border-white bg-white text-slate-950' : 'border-white/20 bg-white/5 text-slate-100 hover:bg-white/15'}`}>
                   {value === null ? (isBasque ? 'Automatikoa' : 'Automático') : `${value} min`}
                 </button>
@@ -181,10 +186,10 @@ export default function TodayPlanStrip({
               <BookOpen size={16} aria-hidden="true" />{secondaryCtaLabel}
             </button>
           ) : null}
-          <button type="button" data-testid="today-plan-start" disabled={disabled} onClick={onStartPlan}
+          <button type="button" data-testid="today-plan-start" disabled={blocked} aria-busy={launching} onClick={onStartPlan}
             className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-60 ${styles.ctaButton}`}>
-            {firstDiagnostic ? ctaLabel : (isBasque ? 'Entrenamendua hasi' : 'Empezar entrenamiento')}
-            <ArrowRight size={17} aria-hidden="true" />
+            {launching ? (isBasque ? 'Saioa prestatzen…' : 'Preparando sesión…') : firstDiagnostic ? ctaLabel : (isBasque ? 'Entrenamendua hasi' : 'Empezar entrenamiento')}
+            {launching ? <Loader2 size={17} className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -200,7 +205,7 @@ export default function TodayPlanStrip({
               <p className="font-semibold text-white">{examStrategy.title}</p>
               <p>{examStrategy.description}</p>
               {!needsDate && onEditExamDate ? (
-                <button type="button" disabled={disabled} onClick={onEditExamDate} className="mt-1 underline underline-offset-2 text-indigo-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300 disabled:opacity-50">{editDateLabel}</button>
+                <button type="button" disabled={blocked} onClick={onEditExamDate} className="mt-1 underline underline-offset-2 text-indigo-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300 disabled:opacity-50">{editDateLabel}</button>
               ) : null}
             </div>
           ) : null}

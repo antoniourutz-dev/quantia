@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_DURATION_OPTIONS, estimateDailyQuestionCount } from './dailyDuration';
+import { DAILY_DURATION_OPTIONS, estimateDailyQuestionCount, estimateDailyMinutes } from './dailyDuration';
 
 describe('daily duration estimate', () => {
   it('supports the four agreed time budgets', () => {
@@ -14,6 +14,11 @@ describe('daily duration estimate', () => {
     expect(estimateDailyQuestionCount(20)).toBe(20);
     expect(estimateDailyQuestionCount(20, NaN, 25)).toBe(20);
     expect(estimateDailyQuestionCount(20, 20, 0)).toBe(20);
+  });
+  it('estimates time for the actual number of planned questions rather than the selected time budget', () => {
+    expect(estimateDailyMinutes(50, 60, 60)).toBe(50);
+    expect(estimateDailyMinutes(8, 20, 25)).toBe(10);
+    expect(estimateDailyMinutes(15, null, null)).toBe(15);
   });
   it('keeps the existing SRS bounds', () => {
     expect(estimateDailyQuestionCount(10, 1, 100)).toBe(5);
