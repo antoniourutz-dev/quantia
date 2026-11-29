@@ -29,6 +29,7 @@ import { useAppLocale } from '../lib/locale';
 import { storeSessionCloseSummary } from '../lib/continuity';
 import { trackDecision, trackEffect } from '../lib/telemetry';
 import { buildSessionEndExperience } from '../lib/sessionEndExperience';
+import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
@@ -65,6 +66,7 @@ interface PostTestStatsProps {
   curriculum: string;
   username?: string | null;
   coachContext?: ActivePracticeSession['coach'] | null;
+  dailyPractice?: ActivePracticeSession['dailyPractice'];
   onStartNextSession?: (params: {
     mode: PracticeMode;
     questionCount: number | null;
@@ -90,6 +92,7 @@ export default function PostTestStats({
   curriculum,
   username,
   coachContext = null,
+  dailyPractice,
   onStartNextSession,
   onRestart,
   onGoBack,
@@ -105,6 +108,7 @@ export default function PostTestStats({
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   const { score, answers } = payload;
+  const dailySummary = useMemo(() => summarizeDailyPractice(dailyPractice, questions, answers), [dailyPractice, questions, answers]);
   const scorableQuestions = useMemo(
     () => questions.filter((question) => question.correctAnswer != null),
     [questions],
@@ -588,12 +592,31 @@ export default function PostTestStats({
 
         <div className="mb-4 space-y-2">
           <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
-            {displayHeadline}
+            {dailySummary.length > 0 && !mostlyBlank ? (isBasque ? 'Entrenamendua amaituta' : 'Entrenamiento finalizado') : displayHeadline}
           </h2>
-          <p className="text-sm font-medium leading-relaxed text-slate-600">
-            {displaySummary}
-          </p>
-          {!mostlyBlank && sessionEnd.microReward ? (
+          {dailySummary.length > 0 ? (
+            <div data-testid="daily-practice-summary" className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {dailySummary.map((group) => (
+                  <div key={group.kind} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-700">{group.kind === 'review' ? (isBasque ? 'Errepasoa' : 'Repaso') : group.kind === 'focus' ? (isBasque ? 'Sendotzea' : 'Refuerzo') : (isBasque ? 'Praktika' : 'Práctica')}</p>
+                      <p className="text-[11px] text-slate-500">{group.answered}/{group.total} {isBasque ? 'erantzunda' : 'contestadas'}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-lg font-bold tabular-nums text-slate-900">{group.correct}/{group.total}</p>
+                      <p className="text-[10px] text-slate-500">{isBasque ? 'zuzen' : 'aciertos'}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {dailySummary.some((group) => group.kind === 'review') ? (
+                <p className="text-xs text-slate-500">{isBasque ? 'Gaurko errepasoaren emaitza; atxikipena aurrerago egiaztatuko da.' : 'Resultado del repaso de hoy; la retención se comprobará más adelante.'}</p>
+              ) : null}
+              {mostlyBlank ? <p className="text-xs text-slate-600">{displaySummary}</p> : null}
+            </div>
+          ) : <p className="text-sm font-medium leading-relaxed text-slate-600">{displaySummary}</p>}
+          {dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
             <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5">
               <Zap size={16} className="mt-0.5 shrink-0 text-emerald-600" />
               <div className="text-xs leading-snug">

@@ -532,6 +532,8 @@ export function usePracticeSessionHandlers(params: {
           seenIds.add(question.id);
           combined.push(question);
         }
+        const reviewQuestionIds = combined.map((question) => question.id);
+        const focusQuestionIds: string[] = [];
         const remaining = Math.max(0, sessionSrsPlan.targetCount - combined.length);
 
         if (remaining > 0) {
@@ -552,6 +554,7 @@ export function usePracticeSessionHandlers(params: {
             if (seenIds.has(question.id)) continue;
             seenIds.add(question.id);
             combined.push(question);
+            if (topRoi) focusQuestionIds.push(question.id);
           }
 
           if (combined.length < sessionSrsPlan.targetCount) {
@@ -580,7 +583,7 @@ export function usePracticeSessionHandlers(params: {
             context: {
               mode: 'review',
               source: 'srs_roi_plan',
-              srsDueUsed: dueQuestions.length,
+              srsDueUsed: reviewQuestionIds.length,
               totalCount: combined.length,
               topRoiTopic: sessionSrsPlan.topRoiTopic?.label ?? null,
             },
@@ -597,6 +600,7 @@ export function usePracticeSessionHandlers(params: {
             batchStartIndex: null,
             nextStandardBatchStartIndex: null,
             source: 'coach',
+            dailyPractice: { reviewQuestionIds, focusQuestionIds },
             coach: coachExecutablePlan
               ? {
                   primaryAction: coachExecutablePlan.primaryAction,

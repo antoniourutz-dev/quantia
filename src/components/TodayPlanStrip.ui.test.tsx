@@ -27,10 +27,11 @@ describe('TodayPlanStrip', () => {
     expect(screen.getByText('Tu plan de hoy')).toBeInTheDocument();
     expect(screen.getByTestId('today-plan-streak')).toHaveTextContent('5 días');
     expect(screen.getByTestId('today-plan-session-meta')).toHaveTextContent('20 preg. · ~20 min');
+    expect(screen.getByTestId('today-plan-details')).not.toHaveAttribute('open');
     expect(screen.getByText('Consolida tus fallos recientes')).toBeInTheDocument();
     expect(screen.getByText('Un bloque enfocado te devuelve el ritmo sin saturarte.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Empezar sesión/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Empezar entrenamiento$/i }));
     expect(onStartPlan).toHaveBeenCalledTimes(1);
   });
 
@@ -115,7 +116,7 @@ describe('TodayPlanStrip', () => {
     );
 
     expect(screen.getByTestId('today-plan-strip')).toHaveAttribute('data-hydrated', 'false');
-    const button = screen.getByRole('button', { name: /Practicar ahora/i });
+    const button = screen.getByRole('button', { name: /^Empezar entrenamiento$/i });
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(onStartPlan).not.toHaveBeenCalled();

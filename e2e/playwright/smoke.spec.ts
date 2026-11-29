@@ -514,6 +514,9 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
 
     // 5. PostTestStats shows Nota Neta /10 & Por tema / ley -> Ver en temario
     await expect(page.getByText(/Nota neta/i).first()).toBeVisible();
+    const dailySummary = page.getByTestId('daily-practice-summary');
+    await expect(dailySummary).toBeVisible();
+    await expect(dailySummary.getByText('Repaso', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /Ver desglose/i }).click();
     const openTopicBtn = page.getByTestId('post-test-open-topic-1');

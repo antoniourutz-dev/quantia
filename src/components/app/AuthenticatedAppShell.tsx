@@ -1818,6 +1818,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 userId={session.user.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
+                dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
                 onOpenStats={() => {
                   setActiveSession(null);

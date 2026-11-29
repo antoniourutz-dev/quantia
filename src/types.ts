@@ -404,6 +404,8 @@ export interface ActivePracticeSession {
   batchStartIndex: number | null;
   nextStandardBatchStartIndex: number | null;
   source?: 'coach' | 'manual';
+  /** Actual question origins for the hybrid daily session; never a mastery estimate. */
+  dailyPractice?: { reviewQuestionIds: string[]; focusQuestionIds: string[] };
   coach?: {
     primaryAction: CoachPrimaryAction;
     tone: ExecutableSessionPlan['tone'];
