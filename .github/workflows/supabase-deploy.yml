@@ -166,7 +166,7 @@ jobs:
       - name: Deploy Edge Functions
         if: inputs.mode == 'deploy-functions' || inputs.mode == 'deploy-all'
         run: |
-          for fn in admin-users login-with-username restricted-question-bank-guest; do
+          for fn in admin-users login-with-username; do
             echo "Deploying Edge Function: $fn"
             supabase functions deploy "$fn" --remote="$PROJECT_REF" --yes
           done
