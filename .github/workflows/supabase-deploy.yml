@@ -58,15 +58,23 @@ jobs:
 
       - name: Link Supabase project
         if: inputs.mode != 'deploy-functions'
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: |
+          PROJECT_REF=$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]' | sed -E 's#^https?://([^./]+)\..*#\1#')
+          if ! printf '%s' "$PROJECT_REF" | grep -Eq '^[a-z]{20}$'; then
+            LEN=$(printf '%s' "$PROJECT_REF" | wc -c | tr -d ' ')
+            echo "::error::SUPABASE_PROJECT_REF must be the 20-lowercase-letter Project ID (e.g. gmwgwttwzkgyljevddul). Normalized length was $LEN."
+            exit 1
+          fi
+          echo "PROJECT_REF=$PROJECT_REF" >> "$GITHUB_ENV"
+          supabase link --project-ref "$PROJECT_REF"
 
       - name: Check migrations and Edge Functions (read-only)
         if: inputs.mode == 'check'
         run: |
           echo "=== Migration status ==="
-          supabase migration list
+          supabase migration list --password "$SUPABASE_DB_PASSWORD"
           echo "=== Edge Functions ==="
-          supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions list --project-ref "$PROJECT_REF"
 
       - name: Mark historical migrations as applied (repair)
         if: inputs.mode == 'repair-applied'
@@ -83,21 +91,22 @@ jobs:
           fi
           for v in $VERSIONS; do
             echo "Repairing migration $v as applied..."
-            supabase migration repair --status applied "$v"
+            supabase migration repair --status applied "$v" --password "$SUPABASE_DB_PASSWORD"
           done
-          supabase migration list
+          supabase migration list --password "$SUPABASE_DB_PASSWORD"
 
       - name: Push pending database migrations
         if: inputs.mode == 'db-push' || inputs.mode == 'deploy-all'
         run: |
-          supabase db push --include-all
-          supabase migration list
+          supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --password "$SUPABASE_DB_PASSWORD"
 
       - name: Deploy Edge Functions
         if: inputs.mode == 'deploy-functions' || inputs.mode == 'deploy-all'
         run: |
+          REF="${PROJECT_REF:-$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]' | sed -E 's#^https?://([^./]+)\..*#\1#')}"
           for fn in admin-users login-with-username restricted-question-bank-guest; do
             echo "Deploying Edge Function: $fn"
-            supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF"
+            supabase functions deploy "$fn" --project-ref "$REF"
           done
-          supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions list --project-ref "$REF"
