@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Flame, RefreshCw, Sparkles } from 'lucide-react';
+import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../lib/dailyDuration';
 
 export interface TodayPlanStripProps {
   streakDays: number;
@@ -14,6 +15,8 @@ export interface TodayPlanStripProps {
   onSecondaryAction?: (() => void) | null;
   tone?: 'rescue' | 'protect' | 'build' | 'push' | 'maintain';
   onStartPlan: () => void;
+  durationMinutes?: DailyDuration | null;
+  onDurationChange?: (value: DailyDuration | null) => void;
   locale?: 'es' | 'eu';
 }
 
@@ -66,6 +69,8 @@ export default function TodayPlanStrip({
   onSecondaryAction = null,
   tone = 'maintain',
   onStartPlan,
+  durationMinutes = null,
+  onDurationChange,
   locale = 'es',
 }: TodayPlanStripProps) {
   const isBasque = locale === 'eu';
@@ -140,6 +145,30 @@ export default function TodayPlanStrip({
             ) : null}
           </div>
 
+          {onDurationChange ? (
+            <div className="space-y-1.5 pt-1">
+              <p className="text-xs font-medium text-slate-200">
+                {isBasque ? 'Zenbat denbora daukazu?' : '¿Cuánto tiempo tienes hoy?'}
+              </p>
+              <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="flex flex-wrap gap-1.5">
+                {([null, ...DAILY_DURATION_OPTIONS] as const).map((value) => (
+                  <button
+                    key={value ?? 'auto'}
+                    type="button"
+                    aria-pressed={durationMinutes === value}
+                    disabled={disabled || !hydrated}
+                    onClick={() => onDurationChange(value)}
+                    className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:opacity-50 ${durationMinutes === value ? 'border-white bg-white text-slate-950' : 'border-white/20 bg-white/5 text-slate-100 hover:bg-white/15'}`}
+                  >
+                    {value === null ? (isBasque ? 'Automatikoa' : 'Automático') : `${value} min`}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-300">
+                {isBasque ? 'Iraupena orientagarria da, ez denbora-muga bat.' : 'La duración es orientativa, no un límite de tiempo.'}
+              </p>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-0.5">
             <h2 className="text-base font-black leading-snug tracking-tight text-white sm:text-lg">
               {title}

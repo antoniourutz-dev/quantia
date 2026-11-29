@@ -71,6 +71,7 @@ import { readCustomPracticeSupport } from '../../lib/customPracticePreferences';
 import { buildTopicRoiPriorities, readPenaltyRule, type PenaltyRuleId } from '../../lib/netScore';
 import { mergeTopicInsights } from '../../lib/statsInsights';
 import { buildDailySrsPlan } from '../../lib/srsEngine';
+import { estimateDailyQuestionCount, type DailyDuration } from '../../lib/dailyDuration';
 import {
   fetchCloudUserPreferences,
   saveUserPreferences,
@@ -211,6 +212,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [selectedLawFilter, setSelectedLawFilter] = useState<string | null>(null);
   const [practiceEmptyState, setPracticeEmptyState] = useState<PracticeEmptyStateModel | null>(null);
   const [syncingSession, setSyncingSession] = useState(false);
+  const [dailyDuration, setDailyDuration] = useState<DailyDuration | null>(null);
+  const [dailyLaunchPending, setDailyLaunchPending] = useState(false);
   const [activeSession, setActiveSession] = useState<ActivePracticeSession | null>(null);
   const [activeTestSupport, setActiveTestSupport] = useState<ActiveTestSupportState>(null);
   const [lastTestPayload, setLastTestPayload] = useState<FinishedTestPayload | null>(null);
@@ -838,8 +841,16 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     t,
   });
 
-  const dailySrsPlan = useMemo(() => {
-    if (!bundle) return null;
+  const selectedDailyQuestionCount = dailyDuration === null
+    ? null
+    : estimateDailyQuestionCount(
+        dailyDuration,
+        coachPlan?.sessionSpec.targetQuestions,
+        coachPlan?.sessionSpec.targetMinutes,
+      );
+
+  const { recommended: dailySrsPlan, selected: selectedDailySrsPlan } = useMemo(() => {
+    if (!bundle) return { recommended: null, selected: null };
     const srsSummary = bundle.statsTelemetry?.srsSummary ?? null;
     const topicInsights = mergeTopicInsights({
       topicBreakdown: bundle.practiceState.learningDashboardV2?.topicBreakdown ?? [],
@@ -852,14 +863,22 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       penaltyRule,
       limit: 3,
     });
-    return buildDailySrsPlan({
+    const planInputs = {
       srsSummary,
       roiTopics,
-      targetCount: coachExecutablePlan?.questionCount ?? 20,
       dailyReviewCapacity: bundle.practiceState.examTarget?.dailyReviewCapacity ?? null,
       locale,
-    });
-  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule]);
+    };
+    return {
+      recommended: buildDailySrsPlan({
+        ...planInputs,
+        targetCount: coachExecutablePlan?.questionCount ?? 20,
+      }),
+      selected: selectedDailyQuestionCount === null
+        ? null
+        : buildDailySrsPlan({ ...planInputs, targetCount: selectedDailyQuestionCount }),
+    };
+  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule, selectedDailyQuestionCount]);
 
   const {
     handleStartOfficialPractice,
@@ -1388,7 +1407,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   <TodayPlanStrip
                     streakDays={gamification.streak}
                     hydrated={Boolean(bundle)}
-                    disabled={syncingSession}
+                    disabled={syncingSession || dailyLaunchPending || !bundle || dashboardSecondaryHydrating}
+                    durationMinutes={dailyDuration}
+                    onDurationChange={bundle && !isFirstTimeUser && !dashboardSecondaryHydrating ? setDailyDuration : undefined}
                     eyebrow={
                       isFirstTimeUser
                         ? t('Primeros pasos', 'Lehen urratsak')
@@ -1419,10 +1440,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                       isFirstTimeUser
                         ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
                         : bundle
-                          ? todayPlanSessionMeta
+                          ? dailyDuration !== null && selectedDailyQuestionCount !== null
+                            ? t(`Hasta ${selectedDailyQuestionCount} preg. · ~${dailyDuration} min`, `Gehienez ${selectedDailyQuestionCount} gald. · ~${dailyDuration} min`)
+                            : todayPlanSessionMeta
                           : null
                     }
-                    srsBreakdownLabel={isFirstTimeUser ? null : bundle ? dailySrsPlan?.badgeLabel ?? null : null}
+                    srsBreakdownLabel={isFirstTimeUser ? null : bundle ? (dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan)?.badgeLabel ?? null : null}
                     ctaLabel={
                       isFirstTimeUser
                         ? t('Empezar primer test', 'Lehen testa hasi')
@@ -1438,7 +1461,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     }
                     tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
                     locale={locale}
-                    onStartPlan={() => {
+                    onStartPlan={async () => {
+                      if (dailyLaunchPending || !bundle || dashboardSecondaryHydrating) return;
+                      setDailyLaunchPending(true);
+                      try {
                       trackEffect({
                         surface: 'home',
                         curriculum,
@@ -1447,13 +1473,24 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                           cta: isFirstTimeUser ? 'first_time_diagnostic_10' : heroCopy.cta ?? null,
                           primaryAction: coachPlan?.primaryAction ?? null,
                           source: 'todayPlanStrip',
+                          durationMinutes: isFirstTimeUser ? null : dailyDuration,
                         },
                       });
                       if (isFirstTimeUser) {
-                        void handleStartTest('standard', undefined, 10);
+                        await handleStartTest('standard', undefined, 10);
                         return;
                       }
-                      void handleStartCoachSession();
+                      if (selectedDailyQuestionCount === null) {
+                        await handleStartCoachSession();
+                      } else {
+                        await handleStartCoachSession({
+                          questionCount: selectedDailyQuestionCount,
+                          srsPlan: selectedDailySrsPlan,
+                        });
+                      }
+                      } finally {
+                        setDailyLaunchPending(false);
+                      }
                     }}
                   />
                 );

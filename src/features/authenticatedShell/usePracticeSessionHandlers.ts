@@ -501,8 +501,9 @@ export function usePracticeSessionHandlers(params: {
     ],
   );
 
-  const handleStartCoachSession = useCallback(async () => {
-    if (dailySrsPlan && (dailySrsPlan.dueQuestionIds.length > 0 || dailySrsPlan.topRoiTopic)) {
+  const handleStartCoachSession = useCallback(async (override?: { questionCount: number; srsPlan: DailySrsPlan | null }) => {
+    const sessionSrsPlan = override ? override.srsPlan : dailySrsPlan;
+    if (sessionSrsPlan && (sessionSrsPlan.dueQuestionIds.length > 0 || sessionSrsPlan.topRoiTopic)) {
       const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(null);
@@ -513,22 +514,28 @@ export function usePracticeSessionHandlers(params: {
 
       try {
         const dueQuestions =
-          dailySrsPlan.dueQuestionIds.length > 0
+          sessionSrsPlan.dueQuestionIds.length > 0
             ? await getPracticeQuestionsByIds({
                 curriculum,
-                questionIds: dailySrsPlan.dueQuestionIds,
+                questionIds: sessionSrsPlan.dueQuestionIds,
                 questionScope: 'all',
-                limit: dailySrsPlan.srsDueTarget,
+                limit: sessionSrsPlan.srsDueTarget,
               })
             : [];
         if (launchSeq !== launchSeqRef.current) return;
 
-        const seenIds = new Set(dueQuestions.map((q) => q.id));
-        const combined: Question[] = [...dueQuestions];
-        const remaining = Math.max(0, dailySrsPlan.targetCount - combined.length);
+        const seenIds = new Set<string>();
+        const combined: Question[] = [];
+        for (const question of dueQuestions) {
+          if (seenIds.has(question.id)) continue;
+          if (combined.length >= sessionSrsPlan.targetCount) break;
+          seenIds.add(question.id);
+          combined.push(question);
+        }
+        const remaining = Math.max(0, sessionSrsPlan.targetCount - combined.length);
 
         if (remaining > 0) {
-          const topRoi = dailySrsPlan.topRoiTopic;
+          const topRoi = sessionSrsPlan.topRoiTopic;
           const extraPool = topRoi
             ? await getCustomPracticeBatch({
                 curriculum,
@@ -541,21 +548,21 @@ export function usePracticeSessionHandlers(params: {
           if (launchSeq !== launchSeqRef.current) return;
 
           for (const question of extraPool) {
-            if (combined.length >= dailySrsPlan.targetCount) break;
+            if (combined.length >= sessionSrsPlan.targetCount) break;
             if (seenIds.has(question.id)) continue;
             seenIds.add(question.id);
             combined.push(question);
           }
 
-          if (combined.length < dailySrsPlan.targetCount) {
+          if (combined.length < sessionSrsPlan.targetCount) {
             const fallbackPool = await getRandomPracticeBatch(
-              dailySrsPlan.targetCount - combined.length + 6,
+              sessionSrsPlan.targetCount - combined.length + 6,
               curriculum,
               'all',
             ).catch(() => []);
             if (launchSeq !== launchSeqRef.current) return;
             for (const question of fallbackPool) {
-              if (combined.length >= dailySrsPlan.targetCount) break;
+              if (combined.length >= sessionSrsPlan.targetCount) break;
               if (seenIds.has(question.id)) continue;
               seenIds.add(question.id);
               combined.push(question);
@@ -575,14 +582,14 @@ export function usePracticeSessionHandlers(params: {
               source: 'srs_roi_plan',
               srsDueUsed: dueQuestions.length,
               totalCount: combined.length,
-              topRoiTopic: dailySrsPlan.topRoiTopic?.label ?? null,
+              topRoiTopic: sessionSrsPlan.topRoiTopic?.label ?? null,
             },
           });
 
           const activePracticeSession: ActivePracticeSession = {
             id: createId(),
             mode: 'standard',
-            title: dailySrsPlan.sessionTitle,
+            title: sessionSrsPlan.sessionTitle,
             startedAt: new Date().toISOString(),
             questions: combined,
             batchNumber: 1,
@@ -612,13 +619,13 @@ export function usePracticeSessionHandlers(params: {
     }
 
     if (!coachExecutablePlan) {
-      await handleStartTest('standard', undefined, 20);
+      await handleStartTest('standard', undefined, override?.questionCount ?? 20);
       return;
     }
     await handleStartTest(
       coachExecutablePlan.mode,
       coachExecutablePlan.syllabus ?? undefined,
-      coachExecutablePlan.questionCount ?? undefined,
+      override?.questionCount ?? coachExecutablePlan.questionCount ?? undefined,
       {
         primaryAction: coachExecutablePlan.primaryAction,
         tone: coachExecutablePlan.tone,
