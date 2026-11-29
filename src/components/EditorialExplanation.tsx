@@ -1,5 +1,6 @@
 import { AlertTriangle, BookOpen, CheckCircle2, Info, Lightbulb } from 'lucide-react';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
+import { useAppLocale } from '../lib/locale';
 
 type EditorialTone = 'basis' | 'answer' | 'exam' | 'nuance' | 'note';
 
@@ -203,6 +204,7 @@ export default function EditorialExplanation({
   emptyLabel = 'Sin explicación disponible.',
   maxSelectionChars = 160,
 }: EditorialExplanationProps) {
+  const locale = useAppLocale();
   const source = String(text ?? '').trim();
   if (!source) {
     return <div className="text-sm font-bold text-slate-500">{emptyLabel}</div>;
@@ -222,9 +224,9 @@ export default function EditorialExplanation({
           >
             <div className={`mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] ${meta.labelClass}`}>
               <Icon size={15} />
-              {section.title}
+              {locale === 'eu' ? ({ 'Lectura clave': 'Irakurgai nagusia', 'Fundamento': 'Oinarria', 'Desarrollo': 'Garapena', 'Fundamento jurídico': 'Oinarri juridikoa', 'Respuesta': 'Erantzuna', 'Ojo de examen': 'Azterketarako oharra', 'Matiz importante': 'Ñabardura garrantzitsua' } as Record<string, string>)[section.title] ?? section.title : section.title}
             </div>
-            <div className="text-[15px] font-semibold leading-relaxed text-slate-700">
+            <div className="break-words text-[15px] font-normal leading-relaxed text-slate-700">
               <HighlightableText
                 text={section.text}
                 highlights={getSectionHighlights(section, highlights)}

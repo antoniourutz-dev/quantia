@@ -45,4 +45,19 @@ describe('StudyInterface (Ola 1 option text click)', () => {
 
     expect(screen.getByText(/Explicación detallada/i)).toBeInTheDocument();
   });
+  it('mantiene las alternativas legibles y el progreso real tras un error', () => {
+    render(<StudyInterface questions={sampleQuestions} mode="standard" curriculum="osakidetza_admin" onFinish={vi.fn()} onCancel={vi.fn()} />);
+    const progress = screen.getByRole('progressbar');
+    expect(progress).toHaveAttribute('aria-valuenow','0');
+    fireEvent.click(screen.getByText('Quince días hábiles.'));
+    expect(progress).toHaveAttribute('aria-valuenow','1');
+    expect(screen.getByRole('group',{name:/Respuesta correcta/i})).toBeInTheDocument();
+    expect(screen.getByRole('group',{name:/Tres meses en todo caso/i}).className).not.toContain('opacity-40');
+    expect(screen.getByRole('status')).toHaveTextContent('Incorrecto');
+  });
+  it('no presenta como incorrecta una pregunta sin clave', () => {
+    render(<StudyInterface questions={[{...sampleQuestions[0],correctAnswer:null}]} mode="standard" curriculum="osakidetza_admin" onFinish={vi.fn()} onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByText('Quince días hábiles.'));
+    expect(screen.getByRole('status')).toHaveTextContent('Sin evaluar');
+  });
 });
