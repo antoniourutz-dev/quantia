@@ -72,6 +72,7 @@ import {
   type StudyTopicSummary,
 } from './types';
 import { useReaderPrefs, FONT_SIZES } from './readerPrefs';
+import { ColumnResizeHandle, SIDE_PANEL_COLUMN, TOC_COLUMN, useColumnWidth } from './resizableColumn';
 import './studyReader.css';
 
 export interface ReaderLocation {
@@ -149,6 +150,10 @@ export default function StudyTopicReader({
   const [prefs, setPrefs] = useReaderPrefs();
   const scrollRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
+  const tocColumnRef = useRef<HTMLElement>(null);
+  const panelColumnRef = useRef<HTMLElement>(null);
+  const [tocWidth, setTocWidth] = useColumnWidth(TOC_COLUMN);
+  const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
@@ -1567,9 +1572,11 @@ export default function StudyTopicReader({
       <div className="relative flex min-h-0 flex-1">
         {/* Índice lateral (escritorio) */}
         <aside
-          className={`study-reader-chrome hidden w-[280px] shrink-0 overflow-y-auto xl:w-[320px] 2xl:w-[360px] border-r border-[color:var(--sr-border)] px-3 py-5 ${
-            tocHidden ? '' : 'lg:block'
-          }`}
+          ref={tocColumnRef}
+          className={`study-reader-chrome hidden shrink-0 overflow-y-auto border-r border-[color:var(--sr-border)] px-3 py-5 ${
+            tocWidth === null ? 'w-[280px] xl:w-[320px] 2xl:w-[360px]' : 'w-[var(--sr-toc-w)]'
+          } ${tocHidden ? '' : 'lg:block'}`}
+          style={tocWidth === null ? undefined : ({ '--sr-toc-w': `${tocWidth}px` } as React.CSSProperties)}
         >
           <div className="mb-2 flex items-center justify-between gap-2 px-2">
             <p className="text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
@@ -1587,6 +1594,16 @@ export default function StudyTopicReader({
           </div>
           {tocList}
         </aside>
+        {tocHidden ? null : (
+          <ColumnResizeHandle
+            side="right"
+            label="Anchura del índice"
+            width={tocWidth}
+            spec={TOC_COLUMN}
+            columnRef={tocColumnRef}
+            onChange={setTocWidth}
+          />
+        )}
 
         <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="study-column mx-auto w-full px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:px-12 2xl:px-16">
@@ -1777,8 +1794,22 @@ export default function StudyTopicReader({
               className={`study-reader-chrome fixed inset-0 z-30 lg:hidden ${panel === 'settings' ? 'bg-black/10' : 'bg-black/30'}`}
               onClick={() => setPanel(null)}
             />
+            {panel === 'toc' ? null : (
+              <ColumnResizeHandle
+                side="left"
+                label="Anchura del panel lateral"
+                width={panelWidth}
+                spec={SIDE_PANEL_COLUMN}
+                columnRef={panelColumnRef}
+                onChange={setPanelWidth}
+              />
+            )}
             <aside
-              className={`study-reader-chrome fixed z-40 flex flex-col border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] shadow-2xl lg:static lg:z-auto lg:w-[340px] lg:border-l lg:shadow-none 2xl:w-[380px] ${
+              ref={panelColumnRef}
+              style={panelWidth === null ? undefined : ({ '--sr-panel-w': `${panelWidth}px` } as React.CSSProperties)}
+              className={`study-reader-chrome fixed z-40 flex flex-col border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] shadow-2xl lg:static lg:z-auto lg:shrink-0 lg:border-l lg:shadow-none ${
+                panelWidth === null ? 'lg:w-[340px] 2xl:w-[380px]' : 'lg:w-[var(--sr-panel-w)]'
+              } ${
                 panel === 'settings'
                   ? 'inset-x-0 bottom-0 max-h-[62vh] rounded-t-3xl border-t lg:max-h-none lg:rounded-none lg:border-t-0'
                   : 'inset-y-0 right-0 w-[min(380px,92vw)] border-l'
