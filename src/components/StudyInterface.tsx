@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckCircle2,
+  XCircle,
   ChevronLeft,
   ChevronRight,
   Info,
@@ -159,7 +161,7 @@ export default function StudyInterface({
     }
 
     if (navigator.vibrate) {
-      navigator.vibrate(optionId === currentQuestion.correctAnswer ? 10 : [10, 30, 10]);
+      navigator.vibrate(currentQuestion.correctAnswer == null || optionId === currentQuestion.correctAnswer ? 10 : [10, 30, 10]);
     }
   };
 
@@ -177,7 +179,8 @@ export default function StudyInterface({
     }
   };
 
-  const progress = ((currentIndex + 1) / questions.length) * 100;
+  const answeredCount = selectedAnswers.filter((answer) => answer != null).length;
+  const progress = questions.length > 0 ? answeredCount / questions.length * 100 : 0;
 
   if (!currentQuestion) {
     return (
@@ -211,7 +214,7 @@ export default function StudyInterface({
              </button>
           </div>
         </div>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+        <div role="progressbar" aria-label={isBasque ? "Erantzundako galderak" : "Preguntas respondidas"} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount} className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
           <div className="h-full bg-indigo-600 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
         </div>
       </div>
@@ -256,7 +259,7 @@ export default function StudyInterface({
 
         {currentQuestion.correctAnswer == null ? (
           <div className="mt-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
-            Esta pregunta no tiene una respuesta asignada. Puedes marcar cualquier opción: se mostrará como incorrecta y no contará en las estadísticas.
+            {isBasque ? 'Galdera honek ez du erantzun esleiturik. Erantzun dezakezu, baina ez da ebaluatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluará.'}
           </div>
         ) : null}
 
@@ -269,6 +272,8 @@ export default function StudyInterface({
 
             if (selectedAnswer === null) {
               itemClass += 'hover:bg-white hover:shadow-xl hover:-translate-y-0.5 cursor-pointer border-transparent';
+            } else if (currentQuestion.correctAnswer == null) {
+              itemClass += isSelected ? 'bg-indigo-50 text-indigo-900' : 'bg-white text-slate-700';
             } else if (isSelected) {
               itemClass += isAnswerCorrect
                 ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
@@ -276,28 +281,31 @@ export default function StudyInterface({
             } else if (isAnswerCorrect) {
               itemClass += 'bg-emerald-50/40 text-emerald-800 border-emerald-100/50';
             } else {
-              itemClass += 'opacity-40 grayscale border-transparent';
+              itemClass += 'bg-white text-slate-700 border-transparent';
             }
 
+            const OptionContainer = selectedAnswer === null ? 'button' : 'div';
             return (
-              <button
+              <OptionContainer
                 key={option.id}
-                type="button"
-                onClick={() => handleAnswer(option.id)}
+                type={selectedAnswer === null ? 'button' : undefined}
+                role={selectedAnswer !== null ? 'group' : undefined}
+                aria-label={selectedAnswer !== null ? `${option.id.toUpperCase()}. ${option.text}${currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' · Erantzun zuzena' : ' · Respuesta correcta') : isSelected ? (isBasque ? ' · Zure erantzun okerra' : ' · Tu respuesta incorrecta') : '' : ''}` : undefined}
+                onClick={selectedAnswer === null ? () => handleAnswer(option.id) : undefined}
                 className={itemClass}
               >
                 <div className="relative z-10 flex items-center gap-4 sm:gap-5">
                   <span
                     className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-sm font-black transition-all duration-500 ${
                       isSelected
-                          ? isAnswerCorrect
-                            ? 'bg-emerald-500 text-white scale-110'
-                            : 'bg-rose-500 text-white scale-110'
+                          ? currentQuestion.correctAnswer == null ? 'bg-indigo-600 text-white' : isAnswerCorrect
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-rose-600 text-white'
                           : isAnswerCorrect && selectedAnswer !== null
                             ? 'bg-emerald-500 text-white scale-105 shadow-md shadow-emerald-100'
                             : selectedAnswer === null
                               ? 'bg-white text-slate-400 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600'
-                              : 'bg-slate-50 text-slate-300'
+                              : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {option.id.toUpperCase()}
@@ -326,7 +334,11 @@ export default function StudyInterface({
                     />
                   </div>
                 </div>
-              </button>
+                {selectedAnswer !== null && currentQuestion.correctAnswer != null ? (
+                  isAnswerCorrect ? <CheckCircle2 size={22} className="shrink-0 text-emerald-700" aria-hidden="true" /> :
+                  isSelected ? <XCircle size={22} className="shrink-0 text-rose-700" aria-hidden="true" /> : null
+                ) : null}
+              </OptionContainer>
             );
           })}
         </div>
@@ -339,6 +351,9 @@ export default function StudyInterface({
                 <Info size={16} />
                 {isBasque ? 'Zehaztapena' : 'Explicación detallada'}
               </div>
+              <p role="status" className={`mb-3 text-sm font-semibold ${currentQuestion.correctAnswer == null ? 'text-slate-600' : selectedAnswer === currentQuestion.correctAnswer ? 'text-emerald-700' : 'text-rose-700'}`}>
+                {currentQuestion.correctAnswer == null ? (isBasque ? 'Ebaluatu gabe' : 'Sin evaluar') : selectedAnswer === currentQuestion.correctAnswer ? (isBasque ? 'Zuzena' : 'Correcto') : (isBasque ? 'Okerra' : 'Incorrecto')}
+              </p>
               <EditorialExplanation
                 text={currentQuestion.explanation}
                 highlights={highlightsMap[`${currentQuestion.id}_exp`] || []}
