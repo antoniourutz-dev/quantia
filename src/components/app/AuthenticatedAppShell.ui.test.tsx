@@ -160,6 +160,16 @@ describe('AuthenticatedAppShell (student)', () => {
     expect(await screen.findByTestId('settings-panel-mock')).toBeInTheDocument();
   });
 
+  it('mantiene la explicación opcional y el inicio directo', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    const details = await screen.findByTestId('today-plan-details');
+    expect(details).not.toHaveAttribute('open');
+    expect(screen.getByText('¿Por qué este plan?')).toBeVisible();
+    const start = screen.getByTestId('today-plan-start');
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(start).toHaveTextContent('Empezar entrenamiento');
+  });
+
   it('permite elegir 10 minutos y volver al plan automático', async () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
     const tenMinutes = await screen.findByRole('button', { name: '10 min' });

@@ -480,7 +480,13 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     await expect(strip).toBeVisible();
     await expect(strip).toHaveAttribute('data-hydrated', 'true');
     const goals = page.getByTestId('today-plan-goals');
-    await expect(goals).toContainText(/recuperar conocimientos/i);
+    await expect(goals).toContainText(/repaso/i);
+    const details = page.getByTestId('today-plan-details');
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(details.getByText(/recuperar conocimientos/i)).toBeHidden();
+    await details.locator('summary').click();
+    await expect(details.getByText(/recuperar conocimientos/i)).toBeVisible();
+    await details.locator('summary').click();
     const tenMinutes = strip.getByRole('button', { name: '10 min', exact: true });
     await tenMinutes.click();
     await expect(tenMinutes).toHaveAttribute('aria-pressed', 'true');
