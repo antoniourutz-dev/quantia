@@ -3,12 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#4f46e5" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Plataforma inteligente de preparación de oposiciones con tests adaptativos, simulacros con penalización, temario interactivo y estadísticas de progreso."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="kuantia · Preparación de oposiciones" />
+    <meta
+      property="og:description"
+      content="Entrena con tests adaptativos, simulacros reales, temario interactivo y analítica de evolución."
+    />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="kuantia · Preparación de oposiciones" />
+    <meta
+      name="twitter:description"
+      content="Entrena con tests adaptativos, simulacros reales, temario interactivo y analítica de evolución."
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>kuantia</title>
+    <title>kuantia · Preparación de oposiciones</title>
     <script>
       (function () {
         var KEY = 'quantia.boot.recover.v2';
@@ -30,29 +50,59 @@
             if (Number.isFinite(last) && now - last < 30000) return;
             sessionStorage.setItem(KEY, String(now));
           } catch (e) {}
+          var tasks = [];
           try {
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.getRegistrations().then(function (regs) {
-                regs.forEach(function (r) {
-                  try {
-                    r.unregister();
-                  } catch (e) {}
-                });
-              });
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(
+                navigator.serviceWorker
+                  .getRegistrations()
+                  .then(function (regs) {
+                    return Promise.all(
+                      regs.map(function (r) {
+                        try {
+                          return r.unregister();
+                        } catch (e) {
+                          return false;
+                        }
+                      })
+                    );
+                  })
+                  .catch(function () {})
+              );
             }
-            if ('caches' in window) {
-              caches.keys().then(function (keys) {
-                keys.forEach(function (k) {
-                  try {
-                    caches.delete(k);
-                  } catch (e) {}
-                });
-              });
+            if ('caches' in window && caches.keys) {
+              tasks.push(
+                caches
+                  .keys()
+                  .then(function (keys) {
+                    return Promise.all(
+                      keys.map(function (k) {
+                        try {
+                          return caches.delete(k);
+                        } catch (e) {
+                          return false;
+                        }
+                      })
+                    );
+                  })
+                  .catch(function () {})
+              );
             }
           } catch (e) {}
-          try {
-            location.reload();
-          } catch (e) {}
+          var reload = function () {
+            try {
+              location.reload();
+            } catch (e) {}
+          };
+          if (tasks.length > 0 && typeof Promise !== 'undefined') {
+            var settled = Promise.allSettled ? Promise.allSettled(tasks) : Promise.all(tasks);
+            var timeout = new Promise(function (resolve) {
+              setTimeout(resolve, 1500);
+            });
+            Promise.race([settled, timeout]).then(reload, reload);
+          } else {
+            reload();
+          }
         }
         window.addEventListener(
           'error',

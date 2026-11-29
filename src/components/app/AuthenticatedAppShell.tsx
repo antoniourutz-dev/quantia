@@ -202,7 +202,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentView, setCurrentView] = useState<View>('test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
-  const [testSelectionState, setTestSelectionState] = useState<TestSelectionStateSnapshot | null>(null);
+  const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
+  const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {
+    testSelectionStateRef.current = next;
+  }, []);
   const [testReturnTarget, setTestReturnTarget] = useState<TestReturnTarget | null>(null);
   const [selectedSyllabus, setSelectedSyllabus] = useState<SyllabusType | null>(null);
   const [selectedLawFilter, setSelectedLawFilter] = useState<string | null>(null);
@@ -894,8 +897,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setSelectedSyllabus,
     selectedLawFilter,
     setSelectedLawFilter,
-    testSelectionState,
-    setTestSelectionState,
+    testSelectionStateRef,
     testReturnTarget,
     setTestReturnTarget,
     setDataError,
@@ -958,7 +960,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     await signOut();
     setBundle(null);
     setTestReturnTarget(null);
-    setTestSelectionState(null);
+    testSelectionStateRef.current = null;
     setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
   }, [hasManagementAccess, setBundle]);
 
@@ -1049,7 +1051,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       setActiveStudySession(null);
       setSelectedSyllabus(null);
       setSelectedLawFilter(null);
-      setTestSelectionState(null);
+      testSelectionStateRef.current = null;
       setTestReturnTarget(null);
       setSidebarOpen(false);
       setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
@@ -1221,12 +1223,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         {/* Main Content */}
         <main
           ref={mainScrollRef}
+          data-app-scroll-container="true"
           className={`flex-1 overflow-y-auto relative z-10 transition-all duration-700 ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
-              : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-16 ${
+              : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-12 ${
                   showMobileTopBar
-                    ? 'pt-[calc(5.15rem+env(safe-area-inset-top))]'
+                    ? 'pt-[calc(5.15rem+env(safe-area-inset-top))] lg:pt-6 xl:pt-8'
                     : isAdminView
                       ? 'pt-[calc(4.5rem+env(safe-area-inset-top))] lg:pt-8'
                       : isTestSelectionView
@@ -1237,9 +1240,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 }`
           } ${
             showMobileBottomNav
-              ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]'
+              ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12'
               : showMobileTopBar
-                ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
+                ? 'pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pb-12'
                 : ''
           }`}
         >
@@ -1461,7 +1464,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   lawOptions={generalLawState.lawOptions}
                   lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
                   initialLaw={selectedLawFilter}
-                  initialState={testSelectionState}
+                  initialState={testSelectionStateRef.current}
                   visiblePracticeModeIds={visiblePracticeModeIds}
                   customSupportMode={customPracticeSupport}
                   penaltyRule={penaltyRule}
@@ -1479,7 +1482,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   onStartCustomTest={(params) => void handleStartCustomTest(params)}
                   onStartCustomPractice={handleStartCustomPractice}
                   initialSyllabus={selectedSyllabus}
-                  onStateChange={setTestSelectionState}
+                  onStateChange={handleTestSelectionStateChange}
                   generalLaws={generalLawState.generalLawOptions}
                   userId={session.user.id}
                   activeGeneralLawId={generalLawState.activeGeneralLawId}

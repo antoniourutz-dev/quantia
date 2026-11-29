@@ -32,6 +32,7 @@ import type {
 import { formatModeLabel, formatSyllabusLabel } from '../types';
 import type { DashboardBundle } from '../lib/quantiaApi';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
+import { scrollAppToTop } from '../lib/scroll';
 import type { CoachPlanV2 } from '../lib/coach';
 import {
   calculateActiveDayStreak,
@@ -637,9 +638,7 @@ export default function StatsDashboard({
     setExpandedScopes((prev) => ({ ...prev, [scope]: true }));
     setEvolutionLens(scope);
     setActiveSection('syllabus');
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    scrollAppToTop('smooth');
   };
 
   const hasAnyPracticeData = useMemo(() => {
@@ -772,28 +771,6 @@ export default function StatsDashboard({
       <h1 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
       </h1>
-
-      {hydrating && !statsTelemetry ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs font-bold text-indigo-800"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden="true" />
-            <span>
-              {t(
-                'Actualizando memoria del banco, evolución por temas y comportamiento...',
-                'Bankuaren memoria, gaikako bilakaera eta portaera eguneratzen...',
-              )}
-            </span>
-          </div>
-          <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-12 rounded-full bg-indigo-200/80 animate-pulse" />
-            <span className="h-2 w-8 rounded-full bg-indigo-200/60 animate-pulse" />
-          </div>
-        </div>
-      ) : null}
 
       {telemetryError ? (
         <div

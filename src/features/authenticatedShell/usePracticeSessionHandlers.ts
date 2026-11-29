@@ -69,8 +69,7 @@ export function usePracticeSessionHandlers(params: {
   setSelectedSyllabus: Dispatch<SetStateAction<SyllabusType | null>>;
   selectedLawFilter: string | null;
   setSelectedLawFilter: Dispatch<SetStateAction<string | null>>;
-  testSelectionState: TestSelectionStateSnapshot | null;
-  setTestSelectionState: Dispatch<SetStateAction<TestSelectionStateSnapshot | null>>;
+  testSelectionStateRef: MutableRefObject<TestSelectionStateSnapshot | null>;
   testReturnTarget: TestReturnTarget | null;
   setTestReturnTarget: Dispatch<SetStateAction<TestReturnTarget | null>>;
   setDataError: Dispatch<SetStateAction<string | null>>;
@@ -105,8 +104,7 @@ export function usePracticeSessionHandlers(params: {
     setSelectedSyllabus,
     selectedLawFilter,
     setSelectedLawFilter,
-    testSelectionState,
-    setTestSelectionState,
+    testSelectionStateRef,
     testReturnTarget,
     setTestReturnTarget,
     setDataError,
@@ -130,7 +128,7 @@ export function usePracticeSessionHandlers(params: {
     if (currentView === 'test-selection') {
       setTestReturnTarget({
         view: 'test-selection',
-        selectionState: testSelectionState,
+        selectionState: testSelectionStateRef.current,
         selectedSyllabus,
         selectedLawFilter,
       });
@@ -156,7 +154,7 @@ export function usePracticeSessionHandlers(params: {
     selectedLawFilter,
     selectedSyllabus,
     setTestReturnTarget,
-    testSelectionState,
+    testSelectionStateRef,
   ]);
 
   const handleStartOfficialPractice = useCallback(
@@ -1022,7 +1020,7 @@ export function usePracticeSessionHandlers(params: {
     if (testReturnTarget.view === 'test-selection') {
       setSelectedSyllabus(testReturnTarget.selectedSyllabus);
       setSelectedLawFilter(testReturnTarget.selectedLawFilter);
-      setTestSelectionState(testReturnTarget.selectionState);
+      testSelectionStateRef.current = testReturnTarget.selectionState;
       setActiveSession(null);
       setLastTestPayload(null);
       setCurrentView('test-selection');
@@ -1042,8 +1040,8 @@ export function usePracticeSessionHandlers(params: {
     setLastTestPayload,
     setSelectedLawFilter,
     setSelectedSyllabus,
-    setTestSelectionState,
     testReturnTarget,
+    testSelectionStateRef,
   ]);
 
   const handleStartStudy = useCallback(

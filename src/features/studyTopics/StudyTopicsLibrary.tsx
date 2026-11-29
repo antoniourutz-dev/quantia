@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'lucide-react';
-import StudyTopicReader, { type ReaderLocation } from './StudyTopicReader';
+import type { ReaderLocation } from './StudyTopicReader';
+
+const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
 import { topicState, type TopicState } from './progress';
 import { formatStudyHash, parseStudyHash } from './route';
@@ -425,26 +427,35 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
 
       {activeTopic && location
         ? createPortal(
-            <StudyTopicReader
-              key={`${activeTopic.code}:${location.kind}`}
-              topic={activeTopic}
-              topics={topics}
-              kind={location.kind}
-              anchor={location.anchor}
-              annotationId={location.annotationId ?? null}
-              find={location.find ?? null}
-              userId={userId}
-              onNavigate={open}
-              onClose={close}
-              onPracticeTopic={
-                onPracticeTopic
-                  ? (targetTopic) => {
-                      close();
-                      onPracticeTopic(targetTopic);
-                    }
-                  : undefined
+            <Suspense
+              fallback={
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-slate-600">
+                  <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+                  <span className="text-sm font-bold">Abriendo tema…</span>
+                </div>
               }
-            />,
+            >
+              <StudyTopicReader
+                key={`${activeTopic.code}:${location.kind}`}
+                topic={activeTopic}
+                topics={topics}
+                kind={location.kind}
+                anchor={location.anchor}
+                annotationId={location.annotationId ?? null}
+                find={location.find ?? null}
+                userId={userId}
+                onNavigate={open}
+                onClose={close}
+                onPracticeTopic={
+                  onPracticeTopic
+                    ? (targetTopic) => {
+                        close();
+                        onPracticeTopic(targetTopic);
+                      }
+                    : undefined
+                }
+              />
+            </Suspense>,
             window.document.body,
           )
         : null}

@@ -347,7 +347,7 @@ describe('StatsDashboard', () => {
     expect(screen.getByTitle('Frágiles: 5')).toBeInTheDocument();
   });
 
-  it('muestra estado de carga mientras hidrata telemetria y boton de reintentar ante error', async () => {
+  it('hidrata telemetría secundaria de forma transparente sin banner intrusivo y muestra reintento ante error', async () => {
     const user = userEvent.setup();
     const onRetryTelemetry = vi.fn();
     const primaryOnlyBundle = buildBundle();
@@ -366,7 +366,7 @@ describe('StatsDashboard', () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent(/Actualizando memoria del banco/i);
+    expect(screen.queryByText(/Actualizando memoria del banco/i)).not.toBeInTheDocument();
 
     rerender(
       <LocaleProvider locale="es">

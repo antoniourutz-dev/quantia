@@ -1456,9 +1456,9 @@ export default function StudyTopicReader({
               onClick={() => onPracticeTopic(topic)}
               aria-label={`Practicar preguntas del Tema ${topic.topicNumber}`}
               title={`Practicar 15 preguntas del Tema ${topic.topicNumber}`}
-              className="inline-flex h-11 min-w-[2.75rem] shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 px-2 text-white shadow-xs transition hover:bg-indigo-700 sm:h-10 sm:flex-row sm:gap-1.5 sm:px-3"
+              className="inline-flex h-10 min-w-[2.35rem] shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 px-1.5 text-white shadow-xs transition hover:bg-indigo-700 sm:min-w-[2.75rem] sm:flex-row sm:gap-1.5 sm:px-3"
             >
-              <ClipboardList size={17} aria-hidden="true" />
+              <ClipboardList size={16} aria-hidden="true" />
               <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">Test</span>
             </button>
           ) : null}
@@ -1477,7 +1477,7 @@ export default function StudyTopicReader({
               aria-label={title}
               aria-pressed={id === 'toc' && isDesktop() ? !tocHidden : panel === id}
               title={title}
-              className={`relative inline-flex h-11 min-w-[2.75rem] shrink-0 flex-col items-center justify-center rounded-xl px-1.5 sm:h-10 sm:flex-row sm:gap-1.5 sm:px-2.5 ${extra} ${
+              className={`relative inline-flex h-10 min-w-[2.35rem] shrink-0 flex-col items-center justify-center rounded-xl px-1 sm:min-w-[2.75rem] sm:flex-row sm:gap-1.5 sm:px-2.5 ${extra} ${
                 panel === id
                   ? 'bg-[color:var(--sr-surface)] text-[color:var(--sr-accent)]'
                   : id === 'toc' && !tocHidden
@@ -1485,8 +1485,8 @@ export default function StudyTopicReader({
                     : 'hover:bg-[color:var(--sr-surface)]'
               }`}
             >
-              <Icon size={18} aria-hidden="true" />
-              <span className="text-[10px] font-bold leading-none sm:hidden">{label}</span>
+              <Icon size={17} aria-hidden="true" />
+              <span className="text-[9.5px] font-bold leading-none sm:hidden">{label}</span>
               {id === 'notes' ? <span className="hidden text-sm font-bold sm:inline">Mis marcas</span> : null}
               {id === 'notes' && notesCount > 0 ? (
                 <span className="absolute right-0.5 top-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-black text-white sm:static">
@@ -1787,7 +1787,7 @@ export default function StudyTopicReader({
             >
               <div
                 className="flex items-center justify-between border-b border-[color:var(--sr-border)] px-4 py-3"
-                style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+                style={panel === 'settings' ? undefined : { paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
               >
                 <p className="text-sm font-black">{PANEL_TITLE[panel]}</p>
                 <button

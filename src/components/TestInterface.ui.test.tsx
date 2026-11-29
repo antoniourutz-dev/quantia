@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TestInterface from './TestInterface';
 import type { Question } from '../types';
@@ -308,6 +308,45 @@ describe('TestInterface', () => {
     await user.click(screen.getByRole('button', { name: /Salir sin guardar/i }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it('mantiene el contador del simulacro en modo Focus y finaliza al agotarse el tiempo', () => {
+    vi.useFakeTimers();
+    try {
+      window.scrollTo = vi.fn();
+      const onFinish = vi.fn();
+
+      render(
+        <TestInterface
+          questions={[sampleQuestions[0]]}
+          mode="simulacro"
+          onFinish={onFinish}
+          onCancel={() => undefined}
+        />,
+      );
+
+      expect(screen.getByText('1:30')).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(screen.getByText('1:25')).toBeInTheDocument();
+
+      // Toggle Focus mode on and advance 5s — countdown must keep ticking and not reset
+      fireEvent.click(screen.getByRole('button', { name: /Focus/i }));
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(screen.getByText('1:20')).toBeInTheDocument();
+
+      // Advance remaining 80s to expire timer
+      act(() => {
+        vi.advanceTimersByTime(80_000);
+      });
+      expect(onFinish).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

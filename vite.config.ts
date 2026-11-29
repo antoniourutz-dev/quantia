@@ -20,11 +20,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
       manifest: {
         name: 'kuantia',
         short_name: 'kuantia',
         description: 'Preparación de oposiciones',
+        lang: 'es',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -32,10 +33,28 @@ export default defineConfig({
         theme_color: '#4f46e5',
         icons: [
           {
-            src: 'icon.svg',
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-512x512.png',
             sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: 'icon.svg',
+            sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
+            purpose: 'any',
           },
         ],
       },
@@ -54,6 +73,8 @@ export default defineConfig({
           'assets/vendor-sentry*.js',
           'assets/StudyTopicsLibrary*.js',
           'assets/StudyTopicsLibrary*.css',
+          'assets/StudyTopicReader*.js',
+          'assets/StudyTopicReader*.css',
           'assets/StatsDashboard*.js',
           'assets/officialPastQuestionsRepository*.js',
         ],

@@ -218,19 +218,27 @@ export default function HighlightableText({
       setPendingDelete(null);
       const range = sel.getRangeAt(0);
       const rect = range.getBoundingClientRect();
+      const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
+      const halfToolbarWidth = Math.min(ephemeral ? 132 : 168, Math.floor(viewportWidth / 2) - 8);
+      const rawCenter = rect.left + rect.width / 2;
+      const clampedLeft = Math.max(
+        halfToolbarWidth + 8,
+        Math.min(rawCenter, viewportWidth - halfToolbarWidth - 8),
+      );
       setPopupPos({
         top: Math.max(10, rect.top - 70),
-        left: Math.max(10, rect.left + rect.width / 2),
+        left: clampedLeft,
       });
     }
-  }, [getAbsoluteOffset, maxSelectionChars, readOnly]);
+  }, [ephemeral, getAbsoluteOffset, maxSelectionChars, readOnly]);
 
   useEffect(() => {
+    if (readOnly) return;
     document.addEventListener('selectionchange', handleSelection);
     return () => {
       document.removeEventListener('selectionchange', handleSelection);
     };
-  }, [handleSelection]);
+  }, [handleSelection, readOnly]);
 
   const chunks = useMemo(() => {
     const sorted = [...highlights].sort((a, b) => a.startIndex - b.startIndex);
@@ -284,10 +292,16 @@ export default function HighlightableText({
                   return;
                 }
                 const rect = e.currentTarget.getBoundingClientRect();
+                const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
+                const halfConfirmWidth = Math.min(148, Math.floor(viewportWidth / 2) - 8);
+                const rawCenter = rect.left + rect.width / 2;
                 setPendingDelete({
                   id: chunk.highlight.id,
                   top: Math.max(10, rect.top - 52),
-                  left: Math.max(10, rect.left + rect.width / 2),
+                  left: Math.max(
+                    halfConfirmWidth + 8,
+                    Math.min(rawCenter, viewportWidth - halfConfirmWidth - 8),
+                  ),
                 });
                 setSelectionRange(null);
                 setPopupPos(null);

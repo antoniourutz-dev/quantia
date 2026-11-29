@@ -17,6 +17,7 @@ import EditorialExplanation from './EditorialExplanation';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 
 import { getStudyData, saveStudyData, setLastVisitedStudyQuestion } from '../lib/quantiaApi';
+import { scrollAppToTop } from '../lib/scroll';
 
 interface StudyInterfaceProps {
   questions: Question[];
@@ -57,7 +58,7 @@ export default function StudyInterface({
   const currentViewEventIdRef = useRef<string | null>(null);
   
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollAppToTop('instant');
     if (currentQuestion) {
       setLastVisitedStudyQuestion(currentQuestion.id);
     }
@@ -215,7 +216,7 @@ export default function StudyInterface({
         </div>
       </div>
 
-      <div className="mx-2 sm:mx-0 flex flex-col bg-white transition-all duration-500 rounded-3xl sm:rounded-[2.25rem] border border-slate-100 shadow-sm sm:p-6 pb-4 sm:pb-6 relative overflow-hidden">
+      <div className="mx-2 sm:mx-0 flex flex-col bg-white transition-all duration-500 rounded-3xl sm:rounded-[2.25rem] border border-slate-100 shadow-sm sm:p-6 pb-4 sm:pb-6 relative overflow-x-clip">
         
         {/* Note button moved inside header for better visibility */}
 
@@ -393,7 +394,7 @@ export default function StudyInterface({
         </button>
       </div>
 
-      <div className="fixed bottom-4 left-4 right-4 z-40 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
         <div className="flex items-center gap-2 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.15)] backdrop-blur-xl ring-1 ring-slate-200">
           {currentIndex > 0 && (
             <button

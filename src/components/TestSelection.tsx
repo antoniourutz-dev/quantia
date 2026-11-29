@@ -1351,7 +1351,7 @@ export default function TestSelection({
       ) : null}
 
       {selectionMode !== 'challenge' && selectionMode !== 'topics' && selectionMode !== 'cases' && (
-        <div className="fixed left-0 right-0 bottom-[calc(5.9rem+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
+        <div className="fixed left-0 right-0 bottom-[calc(3.85rem+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
           <button
             type="button"
             onClick={handleStart}
@@ -1376,7 +1376,7 @@ export default function TestSelection({
           </button>
         </div>
       )}
-      <div className="h-[168px] lg:hidden" />
+      <div className="h-[88px] lg:hidden" />
     </div>
   );
 }

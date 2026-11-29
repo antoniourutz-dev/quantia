@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -28,7 +28,50 @@ import {
   type QuestionErrataReport,
 } from '../lib/questionErrataApi';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
+import { scrollAppToTop } from '../lib/scroll';
 import PracticalCaseContext from './PracticalCaseContext';
+
+const formatCountdownTime = (seconds: number) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
+
+const SimulacroTimer = memo(function SimulacroTimer({
+  initialSeconds,
+  paused,
+  onExpire,
+}: {
+  initialSeconds: number;
+  paused: boolean;
+  onExpire: () => void;
+}) {
+  const [timeLeft, setTimeLeft] = useState(initialSeconds);
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
+  useEffect(() => {
+    setTimeLeft(initialSeconds);
+  }, [initialSeconds]);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  useEffect(() => {
+    if (timeLeft === 0 && !paused) {
+      onExpireRef.current();
+    }
+  }, [paused, timeLeft]);
+
+  return (
+    <span className="w-8 sm:w-9 font-mono tabular-nums">{formatCountdownTime(timeLeft)}</span>
+  );
+});
 
 interface TestInterfaceProps {
   questions: Question[];
@@ -81,7 +124,6 @@ export default function TestInterface({
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isAnalysisMode, setIsAnalysisMode] = useState(false);
   const [focusTextSize, setFocusTextSize] = useState<FocusTextSize>('normal');
-  const [timeLeft, setTimeLeft] = useState(() => (mode === 'simulacro' ? questions.length * 90 : questions.length * 60));
   const [questionStartAt, setQuestionStartAt] = useState(() => Date.now());
   const [finishRequested, setFinishRequested] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -245,15 +287,6 @@ export default function TestInterface({
   );
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (isSimulacro && !finishStartedRef.current) {
-        setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-      }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isSimulacro]);
-
-  useEffect(() => {
     if (wasFinishingRef.current && !isFinishing) {
       setFinishRequested(false);
       finishStartedRef.current = false;
@@ -271,7 +304,7 @@ export default function TestInterface({
   }, [mode, questions]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollAppToTop('instant');
   }, [currentIndex]);
 
   useEffect(() => {
@@ -355,18 +388,6 @@ export default function TestInterface({
     questions,
     selectedAnswers,
   ]);
-
-  useEffect(() => {
-    if (isSimulacro && timeLeft === 0) {
-      requestFinish();
-    }
-  }, [isSimulacro, requestFinish, timeLeft]);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const toggleDoubtFlag = useCallback(
     (questionId?: string) => {
@@ -697,7 +718,7 @@ export default function TestInterface({
     setShowExplanation(false);
     setManualExplanationOpen(false);
     setQuestionStartAt(Date.now());
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop('smooth');
   };
 
   const startFullMistakeReview = () => {
@@ -713,7 +734,7 @@ export default function TestInterface({
     setShowExplanation(false);
     setManualExplanationOpen(false);
     setQuestionStartAt(Date.now());
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop('smooth');
   };
 
   const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
@@ -745,19 +766,25 @@ export default function TestInterface({
 
   return (
     <div className={`mx-auto max-w-6xl animate-in fade-in slide-in-from-bottom-4 duration-500 transition-all ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
-      {!isFocusMode && (
-        <div className="animate-in slide-in-from-top-4 duration-500 px-2 sm:px-0">
-          <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-sm sm:p-4 mt-2 sm:mt-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                {isSimulacro ? (
-                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
-                    <Timer size={14} className="text-indigo-600" />
-                    <span className="w-8 sm:w-9 font-mono tabular-nums">{formatTime(timeLeft)}</span>
-                    <span className="mx-0.5 text-slate-200">|</span>
-                    <Trophy size={14} className="text-slate-400" />
-                    <span>{answeredCount}/{activeQuestions.length}</span>
-                  </div>
+      <div
+        aria-hidden={isFocusMode || undefined}
+        className={isFocusMode ? 'hidden' : 'animate-in slide-in-from-top-4 duration-500 px-2 sm:px-0'}
+      >
+        <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-sm sm:p-4 mt-2 sm:mt-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              {isSimulacro ? (
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
+                  <Timer size={14} className="text-indigo-600" />
+                  <SimulacroTimer
+                    initialSeconds={questions.length * 90}
+                    paused={closingSession}
+                    onExpire={requestFinish}
+                  />
+                  <span className="mx-0.5 text-slate-200">|</span>
+                  <Trophy size={14} className="text-slate-400" />
+                  <span>{answeredCount}/{activeQuestions.length}</span>
+                </div>
                 ) : (
                   <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
                     <Trophy size={14} className="text-emerald-600" />
@@ -888,7 +915,6 @@ export default function TestInterface({
             ) : null}
           </div>
         </div>
-      )}
 
       {isGridOpen && !isMistakeReview && !closingSession ? (
         <div className="mx-2 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:mx-0">
@@ -949,7 +975,7 @@ export default function TestInterface({
         </div>
       ) : null}
 
-      <div className={`mx-2 flex flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm transition-all duration-500 sm:mx-0 sm:rounded-[2.25rem] ${isFocusMode ? 'gap-2 p-4 shadow-xl sm:p-5' : 'pb-4 sm:gap-4 sm:p-6 sm:pb-6'}`}>
+      <div className={`mx-2 flex flex-col overflow-x-clip rounded-3xl border border-slate-100 bg-white shadow-sm transition-all duration-500 sm:mx-0 sm:rounded-[2.25rem] ${isFocusMode ? 'gap-2 p-4 shadow-xl sm:p-5' : 'pb-4 sm:gap-4 sm:p-6 sm:pb-6'}`}>
         {closingSession ? null : (
           <>
             {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} />}
@@ -1649,7 +1675,7 @@ export default function TestInterface({
 
           {/* ÚNICA NAVEGACIÓN EN MÓVIL (flotante) */}
           {!closingSession && (
-            <div className="fixed bottom-4 left-4 right-4 z-50 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
+            <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
               <div className="flex items-center gap-2 rounded-2xl bg-slate-900/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl ring-1 ring-white/10">
                 {currentIndex > 0 && !isFocusMode && (
                   <button
