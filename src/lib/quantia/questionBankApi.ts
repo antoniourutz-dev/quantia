@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { isOriginManagedCurriculum, getQuestionOriginContext, allowedQuestionOrigins } from '../questionOriginPreference';
 import { readQuestionAuditPresentation } from '../questionAuditPresentation';
 import {
   QUESTION_BANK_LIST_SELECT,
@@ -185,11 +186,13 @@ const queryQuestionBankRowsForTarget = async (
     ? await getQuestionIdsByGeneralLawArticles(normalizedFilters.generalLawArticleIds)
     : null;
 
+  const originContext = isOriginManagedCurriculum(target.curriculum) ? await getQuestionOriginContext() : null;
   const buildBaseQuery = () => {
     let query = supabase
       .from('preguntas')
       .select(QUESTION_BANK_LIST_SELECT)
       .in('curriculum', target.candidates);
+    if (originContext) query = query.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
     const activeExamSourceKey = getActiveExamSourceKey(target.curriculum);
     if (activeExamSourceKey) {
       query = query.eq('exam_source_key', activeExamSourceKey);
@@ -263,7 +266,8 @@ export const getQuestionBankIndex = async (
   questionScope: PracticeQuestionScopeFilter = 'all',
   filters?: PracticeFilters | null,
 ) => {
-  const cacheKey = buildQuestionBankIndexCacheKey(curriculum, questionScope, filters);
+  const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
+  const cacheKey = buildQuestionBankIndexCacheKey(curriculum, questionScope, filters) + '|' + (originContext?.userId ?? '') + '|' + (originContext?.preference ?? '');
   const existing = questionBankIndexCache.get(cacheKey);
   if (existing) {
     return existing;
@@ -387,16 +391,16 @@ export const getQuestionBankQuestionDetail = async (params: {
     throw new Error('No se ha indicado una pregunta valida.');
   }
 
-  const cached = questionBankDetailCache.get(questionId);
+  const originContext = isOriginManagedCurriculum(params.curriculum) ? await getQuestionOriginContext() : null;
+  const detailCacheKey = questionId + '|' + (originContext?.userId ?? '') + '|' + (originContext?.preference ?? '');
+  const cached = questionBankDetailCache.get(detailCacheKey);
   if (cached) return cached;
 
   try {
     const resolvedId = /^\d+$/.test(questionId) ? Number(questionId) : questionId;
-    const { data, error } = await supabase
-      .from('preguntas')
-      .select('*')
-      .eq('id', resolvedId)
-      .maybeSingle();
+    let query = supabase.from('preguntas').select('*').eq('id', resolvedId);
+    if (originContext) query = query.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
+    const { data, error } = await query.maybeSingle();
 
     if (!error && data) {
       const question = mapQuestion((data ?? null) as Record<string, unknown>);
@@ -407,7 +411,7 @@ export const getQuestionBankQuestionDetail = async (params: {
         const bankQuestion = !question.correctAnswer && bibliographyAnswer
           ? { ...question, correctAnswer: bibliographyAnswer }
           : question;
-        questionBankDetailCache.set(questionId, bankQuestion);
+        questionBankDetailCache.set(detailCacheKey, bankQuestion);
         return bankQuestion;
       }
       throw new Error('No se ha podido interpretar la pregunta seleccionada.');

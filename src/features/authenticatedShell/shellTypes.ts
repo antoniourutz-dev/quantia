@@ -21,6 +21,7 @@ export type ShellView =
   | 'telemetry';
 
 export type TestReturnTarget =
+  | { view: 'study-topics'; hash: string }
   | {
       view: 'dashboard';
     }

@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { isOriginManagedCurriculum } from '../questionOriginPreference';
 import type { AdaptiveSelectionProfile } from '../adaptiveQuestionSelection';
 import { selectMostFailedQuestionIds, type MistakeReviewPeriod } from '../questionBlockStats';
 import type {
@@ -235,7 +236,7 @@ export const getRandomPracticeBatch = async (
   }
 
   if (
-    hasGeneralLawScopedFilters(filters) ||
+    isOriginManagedCurriculum(curriculum) || hasGeneralLawScopedFilters(filters) ||
     hasSharedQuestionSources(curriculum, questionScope)
   ) {
     return getQuestionsFromTables({
@@ -295,6 +296,7 @@ export const getStudyQuestionsSlice = async (
     return fallbackQuestions.slice(0, limit);
   }
 
+  if (isOriginManagedCurriculum(curriculum)) return [];
   const rpcAttempts = [
     { p_curriculum: curriculum, p_limit: limit, p_offset: offset },
     { p_curriculum: curriculum, p_batch_size: limit, p_offset: offset },
@@ -410,7 +412,7 @@ export const getWeakPracticeBatch = async (
   questionScope: PracticeQuestionScopeFilter = 'all',
   filters?: PracticeFilters | null,
 ) => {
-  if (hasGeneralLawScopedFilters(filters) || shouldUseExamSourceScopedTables(curriculum)) {
+  if (isOriginManagedCurriculum(curriculum) || hasGeneralLawScopedFilters(filters) || shouldUseExamSourceScopedTables(curriculum)) {
     return getQuestionsFromTables({
       curriculum,
       limit: batchSize,

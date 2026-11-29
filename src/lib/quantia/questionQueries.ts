@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { isOriginManagedCurriculum, getQuestionOriginContext, allowedQuestionOrigins } from '../questionOriginPreference';
 import { getQuestionIdsByGeneralLawArticles } from '../../repositories/generalLawRepository';
 import { mapQuestion } from '../quantiaMappers';
 import type {
@@ -117,6 +118,7 @@ export const queryQuestionsFromSource = async (
   }
 
   const end = Math.max(offset, offset + Math.max(limit, 1) - 1);
+  const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
   const normalizedFilters = normalizePracticeFilters(filters);
   const explicitEmptyBlockSelection =
     Array.isArray(filters?.generalLawBlockIds) && filters.generalLawBlockIds.length === 0;
@@ -131,6 +133,7 @@ export const queryQuestionsFromSource = async (
   };
   const applyQuestionFilters = <T,>(query: T): T => {
     let nextQuery = query as unknown as FilterableQuestionQuery;
+    if (originContext) nextQuery = nextQuery.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
     const activeExamSourceKey = getActiveExamSourceKey(curriculum);
     if (activeExamSourceKey) {
       nextQuery = nextQuery.eq('exam_source_key', activeExamSourceKey);
@@ -327,7 +330,7 @@ export async function getRandomPracticeBatchPreview(
   curriculum: string,
   questionScope: PracticeQuestionScopeFilter = 'all',
 ) {
-  if (hasSharedQuestionSources(curriculum, questionScope) || shouldUseExamSourceScopedTables(curriculum)) {
+  if (isOriginManagedCurriculum(curriculum) || hasSharedQuestionSources(curriculum, questionScope) || shouldUseExamSourceScopedTables(curriculum)) {
     const preview = await getQuestionsFromTables({
       curriculum,
       limit: 1,
@@ -472,7 +475,8 @@ export const getCurriculumTopicOptionsWithCounts = async (params: {
 }): Promise<CurriculumTopicOption[]> => {
   const curriculum = String(params.curriculum ?? '').trim() || DEFAULT_CURRICULUM;
   const scope = params.questionScope ?? 'all';
-  const cacheKey = `${curriculum}::${scope}`;
+  const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
+  const cacheKey = `${curriculum}::${scope}::${originContext?.userId ?? ''}::${originContext?.preference ?? ''}`;
   const cached = topicOptionsCache.get(cacheKey);
   if (cached) return cached;
 
