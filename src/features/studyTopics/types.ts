@@ -1,4 +1,6 @@
 export type StudyDocumentKind = 'manual' | 'repaso' | 'cuaderno' | 'soluciones' | 'errores';
+/** Tipos de documento guardados; el glosario no es una pestaña del lector. */
+export type StoredDocumentKind = StudyDocumentKind | 'glosario';
 
 export type StudyStatus = 'draft' | 'published' | 'retired';
 
@@ -28,9 +30,11 @@ export interface StudyTopicSummary {
   title: string;
   status: StudyStatus;
   documents: StudyDocumentSummary[];
+  /** Abreviaturas y términos del tema (no es una pestaña del lector, se abre en un panel). */
+  glossary?: StudyDocumentSummary | null;
 }
 
-export type AnnotationColor = 'yellow' | 'green' | 'blue' | 'pink' | 'orange';
+export type AnnotationColor = 'yellow' | 'green' | 'blue' | 'pink' | 'orange' | 'purple';
 export type AnnotationKind = 'highlight' | 'note' | 'bookmark';
 
 /** A character range inside one rendered block (`data-b`), in the block's own text. */
@@ -50,6 +54,9 @@ export interface StudyAnnotation {
   anchorBlock: string | null;
   quote: string | null;
   note: string | null;
+  /** Apartado (encabezado) donde se hizo la marca: ancla y título. */
+  sectionAnchor: string | null;
+  sectionTitle: string | null;
   createdAt: string;
   updatedAt: string;
 }
