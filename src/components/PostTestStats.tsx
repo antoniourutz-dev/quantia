@@ -60,6 +60,8 @@ type ReviewFilter = 'all' | 'incorrect' | 'unanswered' | 'flagged';
 
 interface PostTestStatsProps {
   payload: FinishedTestPayload;
+  localOnly?: boolean;
+  returnToStudy?: boolean;
   topicReview?: ReactNode;
   questions: Question[];
   mode: PracticeMode;
@@ -86,6 +88,8 @@ interface PostTestStatsProps {
 
 export default function PostTestStats({
   payload,
+  localOnly = false,
+  returnToStudy = false,
   topicReview,
   questions,
   mode,
@@ -181,10 +185,11 @@ export default function PostTestStats({
   } = useStudyAnnotations({
     questionIds: scorableQuestionIds,
     enabled: showReview,
+    localOnly,
   });
 
   useEffect(() => {
-    if (!showReview || scorableQuestionIds.length === 0) return;
+    if (localOnly || !showReview || scorableQuestionIds.length === 0) return;
     let cancelled = false;
     getUserErrataReportsForQuestions(scorableQuestionIds, userId)
       .then((reports) => {
@@ -196,7 +201,7 @@ export default function PostTestStats({
     return () => {
       cancelled = true;
     };
-  }, [scorableQuestionIds, showReview]);
+  }, [localOnly, scorableQuestionIds, showReview, userId]);
 
   const sessionEnd = useMemo(
     () =>
@@ -364,6 +369,7 @@ export default function PostTestStats({
   useEffect(() => {
     markAnalysisLevel1Ready(analysisTrace);
     markAnalysisCtaVisible(analysisTrace);
+    if (localOnly) return;
     trackDecision({
       surface: 'session_end',
       curriculum,
@@ -392,7 +398,7 @@ export default function PostTestStats({
       score,
       total,
     });
-  }, [
+  }, [localOnly, 
     analysisTrace,
     coachContext?.primaryAction,
     coachContext?.tone,
@@ -705,6 +711,7 @@ export default function PostTestStats({
 
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         <div className="space-y-3">
+          {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
           {topicReview}
           {!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
@@ -1241,7 +1248,7 @@ export default function PostTestStats({
                             ? 'Oharra gehitu'
                             : 'Añadir nota'}
                       </button>
-                      <QuestionErrataPanel
+                      {!localOnly && <QuestionErrataPanel
                         key={item.id}
                         questionId={item.id}
                         curriculum={curriculum}
@@ -1253,7 +1260,7 @@ export default function PostTestStats({
                             [item.id]: [report, ...(prev[item.id] ?? [])],
                           }))
                         }
-                      />
+                      />}
                     </div>
                     <span className="text-[11px] font-bold text-slate-400">
                       {isBasque
@@ -1370,7 +1377,7 @@ export default function PostTestStats({
           homeVariant === 'dashboard' || onOpenStats ? 'sm:grid-cols-2' : ''
         }`}
       >
-        {homeVariant === 'dashboard' ? (
+        {homeVariant === 'dashboard' || returnToStudy ? (
           <button
             type="button"
             onClick={() => {
@@ -1380,7 +1387,7 @@ export default function PostTestStats({
             className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-[13px] font-black text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50"
           >
             <ArrowLeft size={16} />
-            {isBasque ? 'Itzuli' : 'Volver'}
+            {returnToStudy ? (isBasque ? 'Gaira itzuli' : 'Volver al tema') : (isBasque ? 'Itzuli' : 'Volver')}
           </button>
         ) : onOpenStats ? (
           <button

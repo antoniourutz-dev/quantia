@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
+import { hasPrivatePreviewQuestions } from '../../lib/privatePractice';
 import { c1TopicLabel, isC1TopicCurriculum, loadC1TopicQuestions } from '../../lib/c1TopicPractice';
 import TopicReviewAction from '../TopicReviewAction';
 import type { TestSelectionStateSnapshot } from '../TestSelection';
@@ -1767,6 +1768,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               <TestInterface
                 key={activeSession.id}
                 questions={activeQuestions}
+                localOnly={hasPrivatePreviewQuestions(activeQuestions)}
                 mode={activeSession.mode}
                 reviewPriority={activeSession.reviewPriority ?? null}
                 frictionByQuestionId={activeSession.frictionByQuestionId ?? null}
@@ -1810,6 +1812,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <PostTestStats
                 payload={lastTestPayload}
+                localOnly={hasPrivatePreviewQuestions(activeSession.questions)}
                 questions={activeSession.questions}
                 mode={activeSession.mode}
                 curriculum={curriculum}
@@ -1820,6 +1823,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
+                returnToStudy={testReturnTarget?.view === 'study-topics'}
                 onOpenStats={() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
@@ -1831,7 +1835,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   setCurrentView('settings');
                 }}
                 topicReview={
-                  activeSession.topicPractice && (
+                  activeSession.topicPractice && !hasPrivatePreviewQuestions(activeSession.topicPractice.questions) && (
                     <TopicReviewAction
                       key={activeSession.id}
                       questions={activeSession.topicPractice.questions}

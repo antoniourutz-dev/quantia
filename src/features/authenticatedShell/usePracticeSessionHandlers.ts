@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
 import { createId } from '../../lib/id';
+import { filterPersistablePractice } from '../../lib/privatePractice';
 import type { AppLocale } from '../../lib/locale';
 import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
 import {
@@ -955,14 +956,20 @@ export function usePracticeSessionHandlers(params: {
       if (submittedSessionIdsRef.current.has(activeSession.id)) return;
       submittedSessionIdsRef.current.add(activeSession.id);
 
-      const sessionSnapshot = activeSession;
+      const {session:sessionSnapshot,answers:persistableAnswers}=filterPersistablePractice(activeSession,payload.answers);
       const curriculumSnapshot = curriculum;
       const userIdSnapshot = session.user.id;
 
+      if (!sessionSnapshot.questions.length) {
+        setLastTestPayload(payload);
+        setCurrentView('test-results');
+        setDataError(null);
+        return;
+      }
       // Enqueue synchronously so an immediate reload/tab close never loses the completed session.
       enqueuePracticeSessionForSync(
         sessionSnapshot,
-        payload.answers,
+        persistableAnswers,
         curriculumSnapshot,
         userIdSnapshot,
       );
@@ -982,7 +989,7 @@ export function usePracticeSessionHandlers(params: {
               action: 'session_completed',
               context: {
                 mode: sessionSnapshot.mode,
-                score: payload.score,
+                score: persistableAnswers.filter(answer=>answer.isCorrect).length,
                 total: sessionSnapshot.questions.filter((question) => question.correctAnswer != null).length,
                 finishedAt: new Date().toISOString(),
                 coachPrimaryAction: sessionSnapshot.coach?.primaryAction ?? null,
@@ -990,7 +997,7 @@ export function usePracticeSessionHandlers(params: {
             });
             await recordPracticeSessionInCloud(
               sessionSnapshot,
-              payload.answers,
+              persistableAnswers,
               curriculumSnapshot,
               userIdSnapshot,
             );
