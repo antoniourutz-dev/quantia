@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
+import { c1TopicLabel, isC1TopicCurriculum, loadC1TopicQuestions } from '../../lib/c1TopicPractice';
 import TopicReviewAction from '../TopicReviewAction';
 import type { TestSelectionStateSnapshot } from '../TestSelection';
 import {
@@ -53,6 +54,7 @@ import {
   getAvailableCurriculums,
   getCurriculumCategoryGroupLabel,
   getCurriculumTopicOptionsWithCounts,
+  getCustomPracticeBatch,
   getQuantiaManagementPermissions,
   invalidateCloudStatsCaches,
   signOut,
@@ -953,40 +955,29 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setCurrentView('study-topics');
   }, []);
 
+  const studyLaunchContext = useRef({curriculum, currentView});
+  studyLaunchContext.current = {curriculum, currentView};
+
   const handlePracticeStudyTopic = useCallback(
     async (studyTopic: StudyTopicSummary) => {
-      const options = await getCurriculumTopicOptionsWithCounts({
-        curriculum,
-        questionScope: 'all',
-      }).catch(() => []);
-      const matchedLabel = resolveQuestionTopicLabelForStudyTopic(
-        studyTopic,
-        options.map((option) => option.label),
-      );
-      if (matchedLabel) {
-        await handleStartCustomPractice({
-          curriculum,
-          contentScope:
-            isSingleScopePracticeCurriculum || isLawSelectionCurriculum
-              ? 'specific_only'
-              : 'common_and_specific',
-          topicMode: { type: 'single_topic', topicId: matchedLabel },
-          sessionLength: 15,
-          order: 'random',
-          supportMode: customPracticeSupport,
-        });
-        return;
+      const topic = {id:studyTopic.id,topic_number:studyTopic.topicNumber,title:studyTopic.title};
+      let label = c1TopicLabel(topic);
+      let questions;
+      if (isC1TopicCurriculum(curriculum)) {
+        questions = await loadC1TopicQuestions(topic);
+      } else {
+        const options = await getCurriculumTopicOptionsWithCounts({curriculum,questionScope:'all'});
+        const matchedLabel = resolveQuestionTopicLabelForStudyTopic(studyTopic, options.map(option=>option.label));
+        if (!matchedLabel) throw new Error(t('No hay preguntas asociadas a este tema.','Gai honi ez zaio galderarik lotu.'));
+        label = matchedLabel;
+        questions = await getCustomPracticeBatch({curriculum,limit:15,syllabus:null,topicId:matchedLabel,randomize:true});
       }
-      await handleStartTest('standard', undefined, 15);
+      if(studyLaunchContext.current.curriculum!==curriculum || studyLaunchContext.current.currentView!=='study-topics')return;
+      if(!questions.length)throw new Error(t('Todavía no hay preguntas validadas de este tema.','Gai honetako galdera balioztaturik ez dago oraindik.'));
+      const selected = orderTopicQuestions(questions,true).slice(0,15);
+      handleStartChallenge(selected,t('Test del tema','Gaiaren testa')+' · '+label,{label,questions,randomize:true});
     },
-    [
-      curriculum,
-      customPracticeSupport,
-      handleStartCustomPractice,
-      handleStartTest,
-      isLawSelectionCurriculum,
-      isSingleScopePracticeCurriculum,
-    ],
+    [curriculum,handleStartChallenge,t],
   );
 
   const handleLogout = useCallback(async () => {
@@ -1630,7 +1621,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 <StudyTopicsLibrary
                   curriculum={curriculum}
                   userId={session.user.id}
-                  onPracticeTopic={(topic) => void handlePracticeStudyTopic(topic)}
+                  onPracticeTopic={handlePracticeStudyTopic}
                 />
               </div>
             </Suspense>
@@ -1786,6 +1777,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onFinish={handleFinishTest}
                 isFinishing={syncingSession}
                 onCancel={() => {
+                  if (testReturnTarget?.view === 'study-topics') { handleBackFromTestResults(); return; }
                   setActiveSession(null);
                   setActiveTestSupport(null);
                   setCurrentView('test-selection');
@@ -1871,6 +1863,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(mode, resolvedSyllabus, questionCount ?? undefined);
                 }}
                 onRestart={() => {
+                  if (activeSession.topicPractice) {
+                    handleStartChallenge(orderTopicQuestions(activeSession.questions, activeSession.topicPractice.randomize), activeSession.title, activeSession.topicPractice);
+                    return;
+                  }
                   if (selectedLawFilter) {
                     void handleStartLawTest(
                       selectedLawFilter,

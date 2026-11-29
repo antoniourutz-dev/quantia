@@ -135,6 +135,11 @@ export function usePracticeSessionHandlers(params: {
       return;
     }
 
+    if (currentView === 'study-topics') {
+      setTestReturnTarget({ view: 'study-topics', hash: window.location.hash });
+      return;
+    }
+
     if (currentView === 'test-results' && activeSession && lastTestPayload) {
       setTestReturnTarget({
         view: 'test-results',
@@ -183,7 +188,13 @@ export function usePracticeSessionHandlers(params: {
 
   const handleStartChallenge = useCallback(
     (questions: Question[], title: string, topicPractice?: TopicPracticeContext) => {
+      if (!questions.length) return;
       if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
+      if (currentView === 'study-topics') {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      }
+      setSelectedSyllabus(null);
+      setSelectedLawFilter(null);
       setDataError(null);
       setPracticeEmptyState(null);
       setActiveTestSupport(null);
@@ -210,6 +221,8 @@ export function usePracticeSessionHandlers(params: {
       setCurrentView,
       setDataError,
       setPracticeEmptyState,
+      setSelectedSyllabus,
+      setSelectedLawFilter,
     ],
   );
 
@@ -1028,6 +1041,15 @@ export function usePracticeSessionHandlers(params: {
       return;
     }
 
+    if (testReturnTarget.view === 'study-topics') {
+      setActiveSession(null);
+      setActiveTestSupport(null);
+      setLastTestPayload(null);
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + testReturnTarget.hash);
+      setCurrentView('study-topics');
+      return;
+    }
+
     if (testReturnTarget.view === 'test-selection') {
       setSelectedSyllabus(testReturnTarget.selectedSyllabus);
       setSelectedLawFilter(testReturnTarget.selectedLawFilter);
@@ -1047,6 +1069,7 @@ export function usePracticeSessionHandlers(params: {
     hasManagementAccess,
     mainScrollRef,
     setActiveSession,
+    setActiveTestSupport,
     setCurrentView,
     setLastTestPayload,
     setSelectedLawFilter,

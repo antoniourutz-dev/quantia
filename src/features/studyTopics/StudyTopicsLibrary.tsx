@@ -19,7 +19,7 @@ import {
 interface Props {
   curriculum: string;
   userId: string;
-  onPracticeTopic?: (topic: StudyTopicSummary) => void;
+  onPracticeTopic?: (topic: StudyTopicSummary) => void | Promise<void>;
 }
 
 const LAST_KEY = 'quantia.studyReader.last.v1';
@@ -66,6 +66,16 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const [last, setLast] = useState<ReaderLocation | null>(() => readLast(userId));
   /** Si abrimos el lector añadiendo una entrada al historial (Atrás debe cerrarlo). */
   const pushedRef = useRef(false);
+  const practiceLock = useRef(false);
+  const [practicePending, setPracticePending] = useState(false);
+  const [practiceError, setPracticeError] = useState<string | null>(null);
+  const practice = async (topic: StudyTopicSummary) => {
+    if (!onPracticeTopic || practiceLock.current) return;
+    practiceLock.current = true; setPracticePending(true); setPracticeError(null);
+    try { await onPracticeTopic(topic); }
+    catch (error) { setPracticeError(error instanceof Error ? error.message : 'No se ha podido preparar el test del tema.'); }
+    finally { practiceLock.current = false; setPracticePending(false); }
+  };
 
   const setFilter = (value: Filter) => {
     setFilterState(value);
@@ -123,6 +133,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
 
   /** Abre (o cambia de documento dentro del lector) y lo refleja en la dirección. */
   const open = (next: ReaderLocation) => {
+    setPracticeError(null);
     const hash = hashFor(next);
     if (hash) {
       const url = `${window.location.pathname}${window.location.search}${hash}`;
@@ -137,6 +148,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   };
 
   const close = () => {
+    setPracticeError(null);
     if (pushedRef.current) {
       pushedRef.current = false;
       window.history.back(); // popstate cierra el lector
@@ -346,6 +358,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
         </div>
       </div>
 
+      {practiceError && !location && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{practiceError}</p>}
       <ul className="grid gap-3 md:grid-cols-2">
         {filtered.map((topic) => {
           const st = states[topic.id];
@@ -407,7 +420,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                   <button
                     type="button"
                     data-testid={`study-topic-practice-${topic.topicNumber}`}
-                    onClick={() => onPracticeTopic(topic)}
+                    disabled={practicePending}
+                    onClick={() => void practice(topic)}
                     className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-700 transition hover:bg-indigo-100"
                   >
                     <ClipboardList size={12} aria-hidden="true" />
@@ -446,14 +460,9 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 userId={userId}
                 onNavigate={open}
                 onClose={close}
-                onPracticeTopic={
-                  onPracticeTopic
-                    ? (targetTopic) => {
-                        close();
-                        onPracticeTopic(targetTopic);
-                      }
-                    : undefined
-                }
+                onPracticeTopic={onPracticeTopic ? (targetTopic) => void practice(targetTopic) : undefined}
+                practicePending={practicePending}
+                practiceError={practiceError}
               />
             </Suspense>,
             window.document.body,

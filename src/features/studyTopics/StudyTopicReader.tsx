@@ -96,6 +96,8 @@ interface Props {
   onNavigate: (location: ReaderLocation) => void;
   onClose: () => void;
   onPracticeTopic?: (topic: StudyTopicSummary) => void;
+  practicePending?: boolean;
+  practiceError?: string | null;
 }
 
 type SelectionState = {
@@ -144,6 +146,8 @@ export default function StudyTopicReader({
   onNavigate,
   onClose,
   onPracticeTopic,
+  practicePending = false,
+  practiceError = null,
 }: Props) {
   const document = topic.documents.find((doc) => doc.kind === kind) ?? topic.documents[0];
   const version = document.current!;
@@ -1458,13 +1462,15 @@ export default function StudyTopicReader({
             <button
               type="button"
               data-testid="study-reader-practice-topic"
+              disabled={practicePending}
+              aria-busy={practicePending}
               onClick={() => onPracticeTopic(topic)}
               aria-label={`Practicar preguntas del Tema ${topic.topicNumber}`}
               title={`Practicar 15 preguntas del Tema ${topic.topicNumber}`}
               className="inline-flex h-10 min-w-[2.35rem] shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 px-1.5 text-white shadow-xs transition hover:bg-indigo-700 sm:min-w-[2.75rem] sm:flex-row sm:gap-1.5 sm:px-3"
             >
               <ClipboardList size={16} aria-hidden="true" />
-              <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">Test</span>
+              <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">{practicePending ? "Preparando…" : "Test"}</span>
             </button>
           ) : null}
           {(
@@ -1501,6 +1507,7 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
+        {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
         <div className="relative">
           <div
             ref={tabsRef}
