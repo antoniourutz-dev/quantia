@@ -737,7 +737,7 @@ export default function TestInterface({
     scrollAppToTop('smooth');
   };
 
-  const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
+  const progress = activeQuestions.length > 0 ? (answeredCount / activeQuestions.length) * 100 : 0;
 
   const frictionBadgeLabel = useMemo(() => {
     if (!currentFriction) return null;
@@ -879,7 +879,15 @@ export default function TestInterface({
                 </button>
               </div>
             </div>
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100">
+            <div
+              role="progressbar"
+              aria-label={isBasque ? 'Erantzundako galderak' : 'Preguntas respondidas'}
+              aria-valuemin={0}
+              aria-valuemax={activeQuestions.length}
+              aria-valuenow={answeredCount}
+              aria-valuetext={isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
+              className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100"
+            >
               <div
                 className="h-full bg-indigo-600 transition-all duration-500 ease-out"
                 style={{ width: `${progress}%` }}

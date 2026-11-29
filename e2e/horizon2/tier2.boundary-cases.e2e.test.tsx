@@ -219,7 +219,7 @@ describe('Horizonte 2 — Tier 2: Boundary & Corner Cases', () => {
       'eu',
     );
     expect(screen.getByText('Gaurko plana')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /hasi saioa/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^entrenamendua hasi$/i })).toBeInTheDocument();
     s2.unmount();
 
     // 3. TestSelection in EU uses 'Hasieratik' instead of Spanish 'Desde'

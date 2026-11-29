@@ -305,7 +305,7 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
     expect(screen.getByText(/Prioriza Ley 39\/2015/i)).toBeInTheDocument();
     expect(screen.getByText('15 preg. · ~10 min')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /empezar sesión/i }));
+    await user.click(screen.getByRole('button', { name: /^empezar entrenamiento$/i }));
     expect(onStartPlan).toHaveBeenCalledTimes(1);
   });
 
