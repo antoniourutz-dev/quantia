@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
+import { LOGIN_REQUIRED_ORIGINS } from './origins.ts';
 
 type LoginRequest = {
   username?: unknown;
@@ -160,10 +161,10 @@ const jsonResponse = (payload: Json, init: ResponseInit) =>
   });
 
 Deno.serve(async (req) => {
-  const preflight = corsPreflightResponse(req);
+  const preflight = corsPreflightResponse(req, LOGIN_REQUIRED_ORIGINS);
   if (preflight) return preflight;
 
-  const corsHeaders = buildCorsHeaders(req);
+  const corsHeaders = buildCorsHeaders(req, LOGIN_REQUIRED_ORIGINS);
   if (req.method !== 'POST') {
     return jsonResponse(
       { message: 'Method not allowed.' },
