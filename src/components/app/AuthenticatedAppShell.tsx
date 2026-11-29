@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
+import { isOriginManagedCurriculum, readQuestionOriginPreference, writeQuestionOriginPreference, type QuestionOriginPreference } from '../../lib/questionOriginPreference';
 import { hasPrivatePreviewQuestions } from '../../lib/privatePractice';
 import { c1TopicLabel, isC1TopicCurriculum, loadC1TopicQuestions } from '../../lib/c1TopicPractice';
 import TopicReviewAction from '../TopicReviewAction';
@@ -179,6 +180,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [customPracticeSupport, setCustomPracticeSupport] = useState(() =>
     readCustomPracticeSupport(session.user.id),
   );
+  const [questionOriginPreference, setQuestionOriginPreference] = useState(() => readQuestionOriginPreference(session.user.id));
   const [penaltyRule, setPenaltyRule] = useState<PenaltyRuleId>(() =>
     readPenaltyRule(session.user.id),
   );
@@ -189,6 +191,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setVisiblePracticeModeIds(readVisiblePracticeModeIds(session.user.id));
     setCustomPracticeSupport(readCustomPracticeSupport(session.user.id));
     setPenaltyRule(readPenaltyRule(session.user.id));
+    setQuestionOriginPreference(readQuestionOriginPreference(session.user.id));
 
     void fetchCloudUserPreferences(session.user.id).then((cloud) => {
       if (!active || !cloud) return;
@@ -1024,6 +1027,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       visiblePracticeModeIds: PracticeModeVisibilityId[];
       customSupportMode: { showMarks: boolean; showNotes: boolean };
       penaltyRule: PenaltyRuleId;
+      questionOriginPreference?: QuestionOriginPreference;
     }) => {
       setSettingsSaving(true);
       setSettingsNotice(null);
@@ -1044,6 +1048,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         setVisiblePracticeModeIds(next.visiblePracticeModeIds);
         setCustomPracticeSupport(next.customSupportMode);
         setPenaltyRule(next.penaltyRule);
+        if (next.questionOriginPreference !== undefined) {
+          writeQuestionOriginPreference(session.user.id, next.questionOriginPreference);
+          setQuestionOriginPreference(next.questionOriginPreference);
+        }
         await refreshDashboard();
         setSettingsNotice({ kind: 'success', text: t('Ajustes guardados.', 'Doikuntzak gorde dira.') });
       } catch (error) {
@@ -1743,6 +1751,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 visiblePracticeModeIds={visiblePracticeModeIds}
                 customSupportMode={customPracticeSupport}
                 penaltyRule={penaltyRule}
+                questionOriginPreference={isOriginManagedCurriculum(curriculum) ? questionOriginPreference : undefined}
                 onSave={handleSaveExamTarget}
                 isAdmin={hasManagementAccess}
                 onOpenAdmin={() => setCurrentView('admin-dashboard')}

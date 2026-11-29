@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, AlertTriangle, Save, ListChecks, SlidersHorizontal, Scale } from 'lucide-react';
 import type { PracticeExamTarget } from '../types';
+import type { QuestionOriginPreference } from '../lib/questionOriginPreference';
 import { useAppLocale } from '../lib/locale';
 import type { CurriculumOption } from '../lib/quantia/types';
 import { PRACTICE_MODE_IDS, type PracticeModeVisibilityId } from '../lib/practiceModeVisibility';
@@ -16,6 +17,7 @@ interface SettingsPanelProps {
   visiblePracticeModeIds: PracticeModeVisibilityId[];
   customSupportMode: CustomPracticeSupportMode;
   penaltyRule: PenaltyRuleId;
+  questionOriginPreference?: QuestionOriginPreference;
   onSave: (next: {
     examDate: string | null;
     dailyReviewCapacity: number;
@@ -24,6 +26,7 @@ interface SettingsPanelProps {
     visiblePracticeModeIds: PracticeModeVisibilityId[];
     customSupportMode: CustomPracticeSupportMode;
     penaltyRule: PenaltyRuleId;
+    questionOriginPreference?: QuestionOriginPreference;
   }) => Promise<void>;
   isAdmin?: boolean;
   onOpenAdmin?: () => void;
@@ -35,7 +38,7 @@ const clampInt = (value: number, min: number, max: number) => {
   return Math.min(max, Math.max(min, Math.round(value)));
 };
 
-export default function SettingsPanel({ examTarget, saving, notice, curriculumOptions, visibleCurriculumIds, visiblePracticeModeIds, customSupportMode, penaltyRule, onSave, isAdmin = false, onOpenAdmin, onOpenTelemetry }: SettingsPanelProps) {
+export default function SettingsPanel({ examTarget, saving, notice, curriculumOptions, visibleCurriculumIds, visiblePracticeModeIds, customSupportMode, penaltyRule, questionOriginPreference, onSave, isAdmin = false, onOpenAdmin, onOpenTelemetry }: SettingsPanelProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   const telemetryEnabled = useMemo(() => {
@@ -61,6 +64,8 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
   const [selectedCurriculumIds, setSelectedCurriculumIds] = useState<string[]>(visibleCurriculumIds);
   const [selectedPracticeModeIds, setSelectedPracticeModeIds] = useState<PracticeModeVisibilityId[]>(visiblePracticeModeIds);
   const [selectedCustomSupport, setSelectedCustomSupport] = useState<CustomPracticeSupportMode>(customSupportMode);
+  const [selectedQuestionOrigin, setSelectedQuestionOrigin] = useState<QuestionOriginPreference>(questionOriginPreference ?? 'all');
+  useEffect(() => setSelectedQuestionOrigin(questionOriginPreference ?? 'all'), [questionOriginPreference]);
   const [selectedPenaltyRule, setSelectedPenaltyRule] = useState<PenaltyRuleId>(penaltyRule);
 
   useEffect(() => {
@@ -141,7 +146,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
       !sameSet(selectedPracticeModeIds, visiblePracticeModeIds) ||
       selectedCustomSupport.showMarks !== customSupportMode.showMarks ||
       selectedCustomSupport.showNotes !== customSupportMode.showNotes ||
-      selectedPenaltyRule !== penaltyRule
+      selectedPenaltyRule !== penaltyRule || (questionOriginPreference !== undefined && selectedQuestionOrigin !== questionOriginPreference)
     );
   }, [
     customSupportMode.showMarks,
@@ -157,6 +162,8 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
     selectedCustomSupport.showMarks,
     selectedCustomSupport.showNotes,
     selectedPenaltyRule,
+    selectedQuestionOrigin,
+    questionOriginPreference,
     selectedPracticeModeIds,
     visibleCurriculumIds,
     visiblePracticeModeIds,
@@ -548,6 +555,16 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
           </div>
         ) : null}
 
+        {questionOriginPreference !== undefined && <fieldset className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
+          <legend className="px-1 text-sm font-bold text-slate-800">{isBasque ? 'Galderen jatorria' : 'Origen de las preguntas'}</legend>
+          <div className="flex flex-wrap gap-3">
+            {(['all','own','external'] as const).map(value => <label key={value} className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+              <input type="radio" name="question-origin" checked={selectedQuestionOrigin === value} onChange={() => setSelectedQuestionOrigin(value)} />
+              {value==='all' ? (isBasque?'Guztiak':'Todas') : value==='own' ? 'Kuantia' : (isBasque?'Kanpokoak':'Externas')}
+            </label>)}
+          </div>
+          <p className="mt-2 text-xs text-slate-600">{isBasque?'Eskuragarri dituzun galderen artean. Historiala mantentzen da.':'Entre las preguntas a las que tienes acceso. Se conserva tu historial.'}</p>
+        </fieldset>}
         <div className="mt-8 flex flex-col gap-4 sm:mt-10 sm:flex-row">
           <button
             type="button"
@@ -560,6 +577,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 visiblePracticeModeIds: selectedPracticeModeIds,
                 customSupportMode: selectedCustomSupport,
                 penaltyRule: selectedPenaltyRule,
+                ...(questionOriginPreference !== undefined ? {questionOriginPreference:selectedQuestionOrigin} : {}),
               })
             }
             disabled={saving}
