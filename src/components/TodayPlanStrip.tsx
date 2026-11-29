@@ -1,6 +1,7 @@
-import { ArrowRight, BookOpen, Flame, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Flame, RefreshCw, Sparkles } from 'lucide-react';
 import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../lib/dailyDuration';
 import type { DailyPlanGoal } from '../lib/dailyPlanGoals';
+import type { DailyExamStrategy } from '../lib/dailyExamStrategy';
 
 export interface TodayPlanStripProps {
   streakDays: number;
@@ -12,6 +13,8 @@ export interface TodayPlanStripProps {
   sessionMetaLabel?: string | null;
   srsBreakdownLabel?: string | null;
   goals?: DailyPlanGoal[];
+  examStrategy?: DailyExamStrategy | null;
+  onEditExamDate?: () => void;
   ctaLabel: string;
   secondaryCtaLabel?: string | null;
   onSecondaryAction?: (() => void) | null;
@@ -67,6 +70,8 @@ export default function TodayPlanStrip({
   sessionMetaLabel = null,
   srsBreakdownLabel = null,
   goals = [],
+  examStrategy = null,
+  onEditExamDate,
   ctaLabel,
   secondaryCtaLabel = null,
   onSecondaryAction = null,
@@ -148,6 +153,32 @@ export default function TodayPlanStrip({
             ) : null}
           </div>
 
+          {examStrategy ? (
+            <div data-testid="today-plan-strategy" data-horizon={examStrategy.horizon} className="mt-2 rounded-xl border border-white/10 bg-white/5 p-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <CalendarDays size={15} className="shrink-0 text-indigo-300" aria-hidden="true" />
+                <p className="text-xs font-bold text-white">{examStrategy.title}</p>
+                {examStrategy.daysRemaining !== null && examStrategy.daysRemaining >= 0 ? (
+                  <span className="text-xs text-indigo-200">
+                    {examStrategy.daysRemaining === 0
+                      ? (isBasque ? 'Azterketa gaur' : 'Examen hoy')
+                      : examStrategy.daysRemaining === 1
+                        ? (isBasque ? 'Azterketa bihar' : 'Examen mañana')
+                        : (isBasque ? `${examStrategy.daysRemaining} egun falta dira` : `${examStrategy.daysRemaining} días para el examen`)}
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{examStrategy.description}</p>
+              {onEditExamDate ? (
+                <button type="button" disabled={disabled} onClick={onEditExamDate}
+                  className="mt-1 text-xs font-semibold text-indigo-200 underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300 disabled:opacity-50">
+                  {examStrategy.horizon === 'undated'
+                    ? (isBasque ? 'Ezarri azterketaren data' : 'Indicar fecha del examen')
+                    : (isBasque ? 'Aldatu azterketaren data' : 'Modificar fecha del examen')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {goals.length > 0 ? (
             <div className="space-y-2 pt-2" data-testid="today-plan-goals" aria-live="polite">
               <p className="text-xs font-semibold text-slate-200">

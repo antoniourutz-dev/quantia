@@ -151,6 +151,15 @@ describe('AuthenticatedAppShell (student)', () => {
     expect(getRandomPracticeBatchMock).toHaveBeenCalled();
   });
 
+  it('permite configurar la fecha de examen sin impedir la práctica sin fecha', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    expect(await screen.findByTestId('today-plan-strategy')).toHaveAttribute('data-horizon', 'undated');
+    const dateButton = screen.getByRole('button', { name: 'Indicar fecha del examen' });
+    await waitFor(() => expect(dateButton).toBeEnabled());
+    fireEvent.click(dateButton);
+    expect(await screen.findByTestId('settings-panel-mock')).toBeInTheDocument();
+  });
+
   it('permite elegir 10 minutos y volver al plan automático', async () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
     const tenMinutes = await screen.findByRole('button', { name: '10 min' });

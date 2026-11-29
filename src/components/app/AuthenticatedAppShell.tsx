@@ -73,6 +73,7 @@ import { mergeTopicInsights } from '../../lib/statsInsights';
 import { buildDailySrsPlan } from '../../lib/srsEngine';
 import { estimateDailyQuestionCount, type DailyDuration } from '../../lib/dailyDuration';
 import { buildDailyPlanGoals } from '../../lib/dailyPlanGoals';
+import { buildDailyExamStrategy } from '../../lib/dailyExamStrategy';
 import {
   fetchCloudUserPreferences,
   saveUserPreferences,
@@ -850,6 +851,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         coachPlan?.sessionSpec.targetMinutes,
       );
 
+  const examDate = bundle?.practiceState.examTarget
+    ? bundle.practiceState.examTarget.examDate
+    : bundle?.practiceState.learningDashboard?.examDate;
+  const examCoverage = bundle?.practiceState.learningDashboardV2?.coverageRate;
+  const examStrategy = buildDailyExamStrategy(examDate, examCoverage, locale);
+
   const { recommended: dailySrsPlan, selected: selectedDailySrsPlan } = useMemo(() => {
     if (!bundle) return { recommended: null, selected: null };
     const srsSummary = bundle.statsTelemetry?.srsSummary ?? null;
@@ -868,6 +875,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       srsSummary,
       roiTopics,
       dailyReviewCapacity: bundle.practiceState.examTarget?.dailyReviewCapacity ?? null,
+      reviewShare: examStrategy.reviewShare,
       locale,
     };
     return {
@@ -879,7 +887,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         ? null
         : buildDailySrsPlan({ ...planInputs, targetCount: selectedDailyQuestionCount }),
     };
-  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule, selectedDailyQuestionCount]);
+  }, [bundle, coachExecutablePlan?.questionCount, curriculum, locale, penaltyRule, selectedDailyQuestionCount, examStrategy.reviewShare]);
 
   const {
     handleStartOfficialPractice,
@@ -1446,6 +1454,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             : todayPlanSessionMeta
                           : null
                     }
+                    examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
+                    onEditExamDate={() => setCurrentView('settings')}
                     goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
                       ? []
                       : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
@@ -1477,6 +1487,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                           primaryAction: coachPlan?.primaryAction ?? null,
                           source: 'todayPlanStrip',
                           durationMinutes: isFirstTimeUser ? null : dailyDuration,
+                          examHorizon: examStrategy.horizon,
                         },
                       });
                       if (isFirstTimeUser) {
