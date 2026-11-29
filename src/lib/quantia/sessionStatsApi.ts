@@ -51,6 +51,7 @@ import type {
   TestAnswer,
 } from '../../types';
 import { DEFAULT_CURRICULUM } from './constants';
+import { isOriginManagedCurriculum } from '../questionOriginPreference';
 import type { DashboardBundle } from './types';
 import {
   getAccessTokenForFunctionsInvoke,
@@ -712,6 +713,11 @@ export const getPracticeCatalogSummary = async (
 
     return { totalQuestions: 0 };
   };
+
+  // The C1 source preference is local to the current user; count the same pool used by practice.
+  if (isOriginManagedCurriculum(curriculum)) {
+    return { totalQuestions: await getQuestionCountFromTables(curriculum, questionScope) };
+  }
 
   if (hasSharedQuestionSources(curriculum, questionScope) || shouldUseExamSourceScopedTables(curriculum)) {
     return loadFallbackSummary();
