@@ -475,14 +475,21 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     await setupMockQuantia(page);
     await page.goto('/');
 
-    // 1. TodayPlanStrip renders hydrated with real SRS + ROI breakdown pill
+    // 1. TodayPlanStrip renders hydrated with the learner-facing adaptive objectives
     const strip = page.getByTestId('today-plan-strip');
     await expect(strip).toBeVisible();
     await expect(strip).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByTestId('today-plan-srs-meta')).toContainText(/SRS/i);
+    const goals = page.getByTestId('today-plan-goals');
+    await expect(goals).toContainText(/recuperar conocimientos/i);
+    const tenMinutes = strip.getByRole('button', { name: '10 min', exact: true });
+    await tenMinutes.click();
+    await expect(tenMinutes).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('today-plan-session-meta')).toContainText(/~10 min/);
+    await strip.getByRole('button', { name: 'Automático', exact: true }).click();
+    await expect(tenMinutes).toHaveAttribute('aria-pressed', 'false');
 
-    // 2. Launch 1-click SRS + ROI hybrid session
-    await strip.locator('button').click();
+    // 2. Launch the original automatic SRS + ROI hybrid session
+    await strip.getByTestId('today-plan-start').click();
     await expect(page.getByText(/artículo 1\.1|Ley 39\/2015/i).first()).toBeVisible();
 
     // 3. Toggle Modo Análisis and answer via letter-only button A

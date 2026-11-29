@@ -72,6 +72,7 @@ import { buildTopicRoiPriorities, readPenaltyRule, type PenaltyRuleId } from '..
 import { mergeTopicInsights } from '../../lib/statsInsights';
 import { buildDailySrsPlan } from '../../lib/srsEngine';
 import { estimateDailyQuestionCount, type DailyDuration } from '../../lib/dailyDuration';
+import { buildDailyPlanGoals } from '../../lib/dailyPlanGoals';
 import {
   fetchCloudUserPreferences,
   saveUserPreferences,
@@ -1445,7 +1446,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             : todayPlanSessionMeta
                           : null
                     }
-                    srsBreakdownLabel={isFirstTimeUser ? null : bundle ? (dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan)?.badgeLabel ?? null : null}
+                    goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
+                      ? []
+                      : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
                     ctaLabel={
                       isFirstTimeUser
                         ? t('Empezar primer test', 'Lehen testa hasi')

@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Flame, RefreshCw, Sparkles } from 'lucide-react';
 import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../lib/dailyDuration';
+import type { DailyPlanGoal } from '../lib/dailyPlanGoals';
 
 export interface TodayPlanStripProps {
   streakDays: number;
@@ -10,6 +11,7 @@ export interface TodayPlanStripProps {
   subtitle?: string | null;
   sessionMetaLabel?: string | null;
   srsBreakdownLabel?: string | null;
+  goals?: DailyPlanGoal[];
   ctaLabel: string;
   secondaryCtaLabel?: string | null;
   onSecondaryAction?: (() => void) | null;
@@ -64,6 +66,7 @@ export default function TodayPlanStrip({
   subtitle = null,
   sessionMetaLabel = null,
   srsBreakdownLabel = null,
+  goals = [],
   ctaLabel,
   secondaryCtaLabel = null,
   onSecondaryAction = null,
@@ -134,7 +137,7 @@ export default function TodayPlanStrip({
               </span>
             ) : null}
 
-            {srsBreakdownLabel ? (
+            {srsBreakdownLabel && goals.length === 0 ? (
               <span
                 data-testid="today-plan-srs-meta"
                 className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-200"
@@ -145,6 +148,27 @@ export default function TodayPlanStrip({
             ) : null}
           </div>
 
+          {goals.length > 0 ? (
+            <div className="space-y-2 pt-2" data-testid="today-plan-goals" aria-live="polite">
+              <p className="text-xs font-semibold text-slate-200">
+                {isBasque ? 'Gaur landuko duzuna' : 'Lo que vas a trabajar hoy'}
+              </p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {goals.map((goal) => (
+                  <div key={goal.kind} className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-2.5">
+                    {goal.kind === 'review' ? <RefreshCw size={16} className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" /> : <BookOpen size={16} className="mt-0.5 shrink-0 text-indigo-300" aria-hidden="true" />}
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white">{goal.count} · {goal.title}</p>
+                      <p className="mt-0.5 break-words text-[11px] leading-relaxed text-slate-300">{goal.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-300">
+                {isBasque ? 'Aurreikusitako banaketa; galderen erabilgarritasunaren arabera alda daiteke.' : 'Distribución prevista; puede variar según las preguntas disponibles.'}
+              </p>
+            </div>
+          ) : null}
           {onDurationChange ? (
             <div className="space-y-1.5 pt-1">
               <p className="text-xs font-medium text-slate-200">
@@ -194,6 +218,7 @@ export default function TodayPlanStrip({
           ) : null}
           <button
             type="button"
+            data-testid="today-plan-start"
             disabled={disabled}
             onClick={onStartPlan}
             className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-black shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto lg:px-5 lg:py-3 ${styles.ctaButton}`}
