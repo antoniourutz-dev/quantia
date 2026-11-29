@@ -465,7 +465,7 @@ export default function ShellSidebar({
                 </div>
                 <div className="min-w-0">
                   <div className="truncate text-xs font-semibold text-slate-200">{displayName}</div>
-                  {userEmail ? (
+                  {userEmail && !/@(?:oposik|quantia)\.app$/i.test(userEmail.trim()) ? (
                     <div className="truncate text-[10px] text-slate-500">{userEmail}</div>
                   ) : null}
                 </div>

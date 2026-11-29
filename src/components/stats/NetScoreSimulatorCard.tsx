@@ -104,7 +104,7 @@ export default function NetScoreSimulatorCard({
 
   const baseAccuracyPct = Math.min(
     100,
-    Math.max(0, readinessPct > 0 ? readinessPct : observedAccuracyPct),
+    Math.max(0, observedAccuracyPct > 0 ? observedAccuracyPct : readinessPct),
   );
   const effectiveAccuracyPct = accuracyOverride ?? baseAccuracyPct;
 

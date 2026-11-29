@@ -256,9 +256,13 @@ export default function StatsDashboard({
   const daysToExam = useMemo(() => {
     const raw = examTarget?.examDate ?? bundle?.practiceState.learningDashboard?.examDate ?? null;
     if (!raw) return null;
-    const exam = new Date(raw);
+    const exam = /^\d{4}-\d{2}-\d{2}/.test(raw.trim())
+      ? parseIsoDate(raw.trim().slice(0, 10))
+      : new Date(raw);
     if (Number.isNaN(exam.getTime())) return null;
-    return Math.max(0, Math.ceil((exam.getTime() - Date.now()) / 86_400_000));
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((exam.getTime() - todayStart.getTime()) / 86_400_000));
   }, [bundle?.practiceState.learningDashboard?.examDate, examTarget?.examDate]);
 
   const readinessStateLabel = buildVisibleStatusLabel({
@@ -443,19 +447,21 @@ export default function StatsDashboard({
   const effectiveTopicView: TopicDisplayView =
     topicView === 'laws' && lawBreakdown.length === 0 ? 'list' : topicView;
 
-  // Matrix Scatter Data
+  // Matrix Scatter Data (only practiced topics with real accuracy)
   const matrixData = useMemo(
     () =>
-      filteredTopics.map((topic) => ({
-        id: topic.id,
-        name: topic.label,
-        x: topic.coveragePct,
-        y: topic.accuracyPct ?? 15,
-        z: Math.max(20, topic.questionCount),
-        status: topic.status,
-        scope: topic.scope,
-        item: topic,
-      })),
+      filteredTopics
+        .filter((topic) => topic.accuracyPct != null)
+        .map((topic) => ({
+          id: topic.id,
+          name: topic.label,
+          x: topic.coveragePct,
+          y: topic.accuracyPct as number,
+          z: Math.max(20, topic.questionCount),
+          status: topic.status,
+          scope: topic.scope,
+          item: topic,
+        })),
     [filteredTopics],
   );
 
@@ -649,6 +655,24 @@ export default function StatsDashboard({
       questionBlocks.some((b) => b.attempts > 0)
     );
   }, [learningV2?.seenQuestions, questionBlocks, sessions.length, statsTelemetry?.memorySummary]);
+
+  if (hydrating && !hasAnyPracticeData) {
+    return (
+      <section
+        aria-busy="true"
+        aria-label={t('Cargando estadísticas', 'Estatistikak kargatzen')}
+        className="space-y-5 pb-12 sm:space-y-6 lg:pb-20"
+      >
+        <div className="h-44 animate-pulse rounded-[2rem] bg-slate-200/80" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
+        </div>
+        <div className="h-56 animate-pulse rounded-[2rem] bg-slate-200/60" />
+      </section>
+    );
+  }
 
   if (!hydrating && !hasAnyPracticeData) {
     const startAction = onStartRecommended ?? onPracticeMixed;

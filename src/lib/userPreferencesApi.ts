@@ -7,6 +7,7 @@ import {
   type PenaltyRuleId,
 } from './netScore';
 import {
+  clearVisibleCurriculumIds,
   readVisibleCurriculumIds,
   writeVisibleCurriculumIds,
 } from './curriculumVisibility';
@@ -66,7 +67,9 @@ export const writeLocalUserPreferences = (
   if (patch.penaltyRule !== undefined) {
     writePenaltyRule(userId, patch.penaltyRule);
   }
-  if (patch.visibleCurriculumIds !== undefined && patch.visibleCurriculumIds !== null) {
+  if (patch.visibleCurriculumIds === null) {
+    clearVisibleCurriculumIds(userId);
+  } else if (patch.visibleCurriculumIds !== undefined) {
     writeVisibleCurriculumIds(userId, patch.visibleCurriculumIds);
   }
   if (patch.visiblePracticeModeIds !== undefined) {
@@ -129,18 +132,27 @@ export const saveUserPreferences = async (
     return { preferences: merged, syncedToCloud: false };
   }
 
+  const cloudPayload: Record<string, unknown> = {
+    user_id: trimmed,
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.penaltyRule !== undefined) {
+    cloudPayload.penalty_rule = merged.penaltyRule;
+  }
+  if (patch.visibleCurriculumIds !== undefined) {
+    cloudPayload.visible_curriculum_ids = merged.visibleCurriculumIds;
+  }
+  if (patch.visiblePracticeModeIds !== undefined) {
+    cloudPayload.visible_practice_mode_ids = merged.visiblePracticeModeIds;
+  }
+  if (patch.customSupportMode !== undefined) {
+    cloudPayload.custom_support_mode = merged.customSupportMode;
+  }
+
   try {
-    const { error } = await supabase.from('user_preferences').upsert(
-      {
-        user_id: trimmed,
-        penalty_rule: merged.penaltyRule,
-        visible_curriculum_ids: merged.visibleCurriculumIds,
-        visible_practice_mode_ids: merged.visiblePracticeModeIds,
-        custom_support_mode: merged.customSupportMode,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id' },
-    );
+    const { error } = await supabase
+      .from('user_preferences')
+      .upsert(cloudPayload, { onConflict: 'user_id' });
 
     return { preferences: merged, syncedToCloud: !error };
   } catch {

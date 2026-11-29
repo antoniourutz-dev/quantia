@@ -96,4 +96,25 @@ describe('userPreferencesApi', () => {
     expect(saved.syncedToCloud).toBe(false);
     expect(readLocalUserPreferences('user-sync-3').penaltyRule).toBe('third');
   });
+
+  it('no sobrescribe columnas no modificadas en cloud y limpia visibleCurriculumIds cuando es null', async () => {
+    const upsertSpy = vi.fn().mockResolvedValue({ error: null });
+    vi.spyOn(supabase, 'from').mockImplementation(() => {
+      return {
+        upsert: upsertSpy,
+      } as unknown as ReturnType<typeof supabase.from>;
+    });
+
+    await saveUserPreferences('user-sync-4', { visibleCurriculumIds: ['administrativo'] });
+    expect(readLocalUserPreferences('user-sync-4').visibleCurriculumIds).toEqual(['administrativo']);
+
+    upsertSpy.mockClear();
+    await saveUserPreferences('user-sync-4', { penaltyRule: 'third' });
+    const partialPayload = upsertSpy.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(partialPayload).toMatchObject({ user_id: 'user-sync-4', penalty_rule: 'third' });
+    expect('visible_curriculum_ids' in partialPayload).toBe(false);
+
+    await saveUserPreferences('user-sync-4', { visibleCurriculumIds: null });
+    expect(readLocalUserPreferences('user-sync-4').visibleCurriculumIds).toBeNull();
+  });
 });

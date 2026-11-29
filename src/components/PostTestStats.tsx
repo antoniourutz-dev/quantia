@@ -13,7 +13,9 @@ import {
   Flag,
   Zap,
   Info,
+  Loader2,
   Scale,
+  TrendingUp,
 } from 'lucide-react';
 import type {
   ActivePracticeSession,
@@ -72,6 +74,9 @@ interface PostTestStatsProps {
   onGoBack: () => void;
   onGoHome: () => void;
   onOpenStudyTopic?: (topicNumber: number) => void;
+  onOpenStats?: () => void;
+  onOpenSettings?: () => void;
+  syncingSession?: boolean;
   homeVariant?: 'dashboard' | 'test-selection';
   penaltyRule?: PenaltyRuleId;
   userId?: string | null;
@@ -90,6 +95,9 @@ export default function PostTestStats({
   onGoBack,
   onGoHome,
   onOpenStudyTopic,
+  onOpenStats,
+  onOpenSettings,
+  syncingSession = false,
   homeVariant = 'dashboard',
   penaltyRule = DEFAULT_PENALTY_RULE,
   userId = null,
@@ -532,8 +540,8 @@ export default function PostTestStats({
                   {netScore.rawNetPoints < 0 ? (
                     <div className="mt-0.5 text-[11px] font-semibold text-rose-600 tabular-nums">
                       {isBasque
-                        ? `Garbi gordina: ${formatNetScore(netScore.rawScoreBase10)}/10`
-                        : `Neto bruto: ${formatNetScore(netScore.rawScoreBase10)}/10`}
+                        ? `Benetako nota (0 mugarik gabe): ${formatNetScore(netScore.rawScoreBase10)}/10`
+                        : `Nota real (sin suelo 0): ${formatNetScore(netScore.rawScoreBase10)}/10`}
                     </div>
                   ) : null}
                 </div>
@@ -550,8 +558,19 @@ export default function PostTestStats({
                   </span>
                 </div>
                 <div>
-                  <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 leading-none mb-1">
-                    {isBasque ? 'Emaitza' : 'Resultado'}
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 leading-none">
+                      {isBasque ? 'Emaitza' : 'Resultado'}
+                    </span>
+                    {onOpenSettings ? (
+                      <button
+                        type="button"
+                        onClick={onOpenSettings}
+                        className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        {isBasque ? 'Zigorrik gabe · Doitu' : 'Sin penalización · Configurar'}
+                      </button>
+                    ) : null}
                   </div>
                   <div className="text-[13px] font-bold text-slate-600 leading-none tabular-nums">
                     {score}/{total} {isBasque ? 'zuzen' : 'aciertos'} · {formatNetScore(netScore.scoreBase10)}/10
@@ -664,35 +683,53 @@ export default function PostTestStats({
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         <div className="space-y-3">
           {topicReview}
-          {!shouldHideDuplicatePrimaryReviewCta ? (
-            <button
-              onClick={() => {
-                trackEffect({
-                  surface: 'session_end',
-                  curriculum,
-                  action: 'cta_clicked',
-                  context: { cta: sessionEnd.primaryCta, mode, nextMoveKind: sessionEnd.nextMove.kind },
-                });
-                if (sessionEnd.nextMove.kind === 'review_on_page') {
-                  openMistakeReview();
-                  return;
-                }
-                if (sessionEnd.nextMove.kind === 'start_session' && onStartNextSession) {
-                  onStartNextSession({
-                    mode: sessionEnd.nextMove.mode,
-                    questionCount: sessionEnd.nextMove.questionCount,
-                    syllabus: sessionEnd.nextMove.syllabus,
+          {!shouldHideDuplicatePrimaryReviewCta ? (() => {
+            const waitingForReviewSync =
+              syncingSession &&
+              sessionEnd.nextMove.kind === 'start_session' &&
+              sessionEnd.nextMove.mode === 'review';
+            return (
+              <button
+                type="button"
+                disabled={waitingForReviewSync}
+                onClick={() => {
+                  if (waitingForReviewSync) return;
+                  trackEffect({
+                    surface: 'session_end',
+                    curriculum,
+                    action: 'cta_clicked',
+                    context: { cta: sessionEnd.primaryCta, mode, nextMoveKind: sessionEnd.nextMove.kind },
                   });
-                  return;
-                }
-                onRestart();
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-[15px] font-black text-white shadow-[0_4px_14px_0_rgba(79,70,229,0.39)] transition-all active:scale-[0.98] hover:bg-indigo-700"
-            >
-              {sessionEnd.nextMove.kind === 'review_on_page' ? <RotateCcw size={18} /> : null}
-              {sessionEnd.primaryCta}
-            </button>
-          ) : null}
+                  if (sessionEnd.nextMove.kind === 'review_on_page') {
+                    openMistakeReview();
+                    return;
+                  }
+                  if (sessionEnd.nextMove.kind === 'start_session' && onStartNextSession) {
+                    onStartNextSession({
+                      mode: sessionEnd.nextMove.mode,
+                      questionCount: sessionEnd.nextMove.questionCount,
+                      syllabus: sessionEnd.nextMove.syllabus,
+                    });
+                    return;
+                  }
+                  onRestart();
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-[15px] font-black text-white shadow-[0_4px_14px_0_rgba(79,70,229,0.39)] transition-all active:scale-[0.98] hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-75"
+              >
+                {waitingForReviewSync ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                    {isBasque ? 'Saioa gordetzen...' : 'Guardando sesión...'}
+                  </>
+                ) : (
+                  <>
+                    {sessionEnd.nextMove.kind === 'review_on_page' ? <RotateCcw size={18} /> : null}
+                    {sessionEnd.primaryCta}
+                  </>
+                )}
+              </button>
+            );
+          })() : null}
           {reviewableCount > 0 ? (
             <button
               type="button"
@@ -1131,8 +1168,14 @@ export default function PostTestStats({
                         </div>
                         <div className="flex shrink-0 flex-wrap gap-2">
                           {isSelected ? (
-                            <span className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-rose-700">
-                              <XCircle size={13} />
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+                                isCorrectOption
+                                  ? 'border-emerald-200 text-emerald-700'
+                                  : 'border-rose-200 text-rose-700'
+                              }`}
+                            >
+                              {isCorrectOption ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                               {isBasque ? 'Zure erantzuna' : 'Tu respuesta'}
                             </span>
                           ) : null}
@@ -1299,9 +1342,14 @@ export default function PostTestStats({
         </div>
       ) : null}
 
-      <div className={`grid grid-cols-1 gap-3 pt-2 pb-6 ${homeVariant === 'dashboard' ? 'sm:grid-cols-2' : ''}`}>
+      <div
+        className={`grid grid-cols-1 gap-3 pt-2 pb-6 ${
+          homeVariant === 'dashboard' || onOpenStats ? 'sm:grid-cols-2' : ''
+        }`}
+      >
         {homeVariant === 'dashboard' ? (
           <button
+            type="button"
             onClick={() => {
               trackEffect({ surface: 'session_end', curriculum, action: 'cta_clicked', context: { mode, cta: 'go_back' } });
               onGoBack();
@@ -1311,8 +1359,21 @@ export default function PostTestStats({
             <ArrowLeft size={16} />
             {isBasque ? 'Itzuli' : 'Volver'}
           </button>
+        ) : onOpenStats ? (
+          <button
+            type="button"
+            onClick={() => {
+              trackEffect({ surface: 'session_end', curriculum, action: 'cta_clicked', context: { mode, cta: 'open_stats' } });
+              onOpenStats();
+            }}
+            className="flex items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 text-[13px] font-black text-indigo-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-100/70"
+          >
+            <TrendingUp size={16} aria-hidden="true" />
+            {isBasque ? 'Ikusi nire estatistikak' : 'Ver mis estadísticas'}
+          </button>
         ) : null}
         <button
+          type="button"
           onClick={() => {
             trackEffect({ surface: 'session_end', curriculum, action: 'go_home', context: { mode } });
             onGoHome();

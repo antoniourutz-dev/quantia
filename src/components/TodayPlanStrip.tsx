@@ -1,4 +1,4 @@
-import { ArrowRight, Flame, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Flame, RefreshCw, Sparkles } from 'lucide-react';
 
 export interface TodayPlanStripProps {
   streakDays: number;
@@ -10,6 +10,8 @@ export interface TodayPlanStripProps {
   sessionMetaLabel?: string | null;
   srsBreakdownLabel?: string | null;
   ctaLabel: string;
+  secondaryCtaLabel?: string | null;
+  onSecondaryAction?: (() => void) | null;
   tone?: 'rescue' | 'protect' | 'build' | 'push' | 'maintain';
   onStartPlan: () => void;
   locale?: 'es' | 'eu';
@@ -60,6 +62,8 @@ export default function TodayPlanStrip({
   sessionMetaLabel = null,
   srsBreakdownLabel = null,
   ctaLabel,
+  secondaryCtaLabel = null,
+  onSecondaryAction = null,
   tone = 'maintain',
   onStartPlan,
   locale = 'es',
@@ -148,15 +152,27 @@ export default function TodayPlanStrip({
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onStartPlan}
-          className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-black shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-60 lg:w-auto lg:px-5 lg:py-3 ${styles.ctaButton}`}
-        >
-          <span>{ctaLabel}</span>
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          {secondaryCtaLabel && onSecondaryAction ? (
+            <button
+              type="button"
+              onClick={onSecondaryAction}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+            >
+              <BookOpen size={16} aria-hidden="true" />
+              <span>{secondaryCtaLabel}</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onStartPlan}
+            className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-black shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto lg:px-5 lg:py-3 ${styles.ctaButton}`}
+          >
+            <span>{ctaLabel}</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -490,20 +490,21 @@ describe('StatsDashboard', () => {
     const simulator = screen.getByRole('region', {
       name: /Simulador de nota neta y priorizador ROI/i,
     });
-    expect(within(simulator).getByText('6,80')).toBeInTheDocument();
+    // Base accuracy uses observedAccuracyPct (71%) instead of coverage-diluted readinessPct (68%)
+    expect(within(simulator).getByText('7,10')).toBeInTheDocument();
 
-    // Cambiar regla a -0,25: 68 - 32 * 0.25 = 60 -> 6,00 / 10
+    // Cambiar regla a -0,25: 71 - 29 * 0.25 = 63.75 -> 6,38 / 10
     const ruleGroup = within(simulator).getByRole('radiogroup', {
       name: /Regla de penalización del simulador/i,
     });
     await user.click(within(ruleGroup).getByRole('radio', { name: '-0,25' }));
     expect(onChangePenaltyRule).toHaveBeenCalledWith('quarter');
-    expect(within(simulator).getByText('6,00')).toBeInTheDocument();
+    expect(within(simulator).getByText('6,38')).toBeInTheDocument();
 
-    // Cambiar regla a -0,33: 68 - 32 / 3 = 57.333... -> 5,73 / 10
+    // Cambiar regla a -0,33: 71 - 29 / 3 = 61.333... -> 6,13 / 10
     await user.click(within(ruleGroup).getByRole('radio', { name: '-0,33' }));
     expect(onChangePenaltyRule).toHaveBeenCalledWith('third');
-    expect(within(simulator).getByText('5,73')).toBeInTheDocument();
+    expect(within(simulator).getByText('6,13')).toBeInTheDocument();
 
     // Ajustar longitud de examen a 50 preguntas y % respondidas a 80%
     await user.click(within(simulator).getByRole('button', { name: '50' }));

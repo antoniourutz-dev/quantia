@@ -494,5 +494,116 @@ describe('PostTestStats', () => {
     expect(screen.getByText('6,00/10')).toBeInTheDocument();
     expect(screen.getByText(/-1,00 pts \(-1,00\/10\) por 3 fallos/i)).toBeInTheDocument();
   });
+
+  it('muestra «Tu respuesta» en verde en aciertos, no trata blancos como fallos y expone «Ver mis estadísticas»', async () => {
+    const onOpenStats = vi.fn();
+    const user = userEvent.setup();
+    const questions: Question[] = Array.from({ length: 10 }, (_, idx) => ({
+      id: `qb-${idx + 1}`,
+      number: idx + 1,
+      text: `Pregunta blanco ${idx + 1}`,
+      options: [
+        { id: 'a', text: 'Opción A' },
+        { id: 'b', text: 'Opción B' },
+      ],
+      correctAnswer: 'a',
+      explanation: 'Exp',
+      syllabus: 'common',
+      category: 'Tema 1',
+      questionScope: 'common',
+    }));
+
+    // 1 correct answer + 9 blank -> 0 actual failures (must NOT trigger "Corregir mis fallos")
+    const payload: FinishedTestPayload = {
+      score: 1,
+      answers: [
+        {
+          questionId: 'qb-1',
+          selectedOption: 'a',
+          correctOption: 'a',
+          isCorrect: true,
+          answeredAt: '2026-11-29T10:00:00.000Z',
+          responseTimeMs: 1200,
+          timeToFirstSelectionMs: 1200,
+          changedAnswer: false,
+        },
+      ],
+    };
+
+    render(
+      <PostTestStats
+        payload={payload}
+        questions={questions}
+        mode="standard"
+        curriculum="osakidetza_admin"
+        homeVariant="test-selection"
+        onOpenStats={onOpenStats}
+        onRestart={() => undefined}
+        onGoBack={() => undefined}
+        onGoHome={() => undefined}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /Corregir mis fallos/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Hacer otro test/i })).toBeInTheDocument();
+
+    // Open review and switch to "Todas" so we inspect the correctly answered question #1
+    await user.click(screen.getByRole('button', { name: /Revisar 9 en blanco/i }));
+    await user.click(screen.getByRole('tab', { name: /Todas/i }));
+    const yourAnswerPill = screen.getByText('Tu respuesta');
+    expect(yourAnswerPill.className).toContain('text-emerald-700');
+    expect(yourAnswerPill.className).not.toContain('text-rose-700');
+
+    // Footer exposes "Ver mis estadísticas"
+    await user.click(screen.getByRole('button', { name: /Ver mis estadísticas/i }));
+    expect(onOpenStats).toHaveBeenCalledTimes(1);
+  });
+
+  it('deshabilita el CTA de repaso mientras syncingSession está activo', () => {
+    const questions: Question[] = Array.from({ length: 10 }, (_, idx) => ({
+      id: `qs-${idx + 1}`,
+      number: idx + 1,
+      text: `Pregunta fallo ${idx + 1}`,
+      options: [
+        { id: 'a', text: 'A' },
+        { id: 'b', text: 'B' },
+      ],
+      correctAnswer: 'a',
+      explanation: 'Exp',
+      syllabus: 'common',
+      category: 'Tema 1',
+      questionScope: 'common',
+    }));
+
+    const payload: FinishedTestPayload = {
+      score: 2,
+      answers: questions.map((q, idx) => ({
+        questionId: q.id,
+        selectedOption: idx < 2 ? 'a' : 'b',
+        correctOption: 'a',
+        isCorrect: idx < 2,
+        answeredAt: '2026-11-29T10:00:00.000Z',
+        responseTimeMs: 1000,
+        timeToFirstSelectionMs: 1000,
+        changedAnswer: false,
+      })),
+    };
+
+    render(
+      <PostTestStats
+        payload={payload}
+        questions={questions}
+        mode="standard"
+        curriculum="osakidetza_admin"
+        syncingSession={true}
+        onRestart={() => undefined}
+        onGoBack={() => undefined}
+        onGoHome={() => undefined}
+      />,
+    );
+
+    const btn = screen.getByRole('button', { name: /Guardando sesión/i });
+    expect(btn).toBeDisabled();
+  });
 });
 

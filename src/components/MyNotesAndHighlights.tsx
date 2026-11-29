@@ -307,139 +307,141 @@ export default function MyNotesAndHighlights({
       {topSlot}
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={t('Filtrar por tipo de contenido', 'Eduki motaren arabera iragazi')}
-              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
-            >
-              {(
-                [
-                  { id: 'all', label: t('Todo', 'Dena') },
-                  { id: 'notes', label: t('Con nota', 'Apunteekin') },
-                  { id: 'highlights', label: t('Con subrayados', 'Azpimarrekin') },
-                ] as Array<{ id: KindFilter; label: string }>
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={kindFilter === item.id}
-                  onClick={() => setKindFilter(item.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
-                    kindFilter === item.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div
-              role="group"
-              aria-label={t('Filtrar por categoría de subrayado', 'Azpimarra motaren arabera iragazi')}
-              className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
-            >
-              <button
-                type="button"
-                aria-pressed={typeFilter === 'all'}
-                onClick={() => setTypeFilter('all')}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-black transition ${
-                  typeFilter === 'all'
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-white'
-                }`}
+      {items.length > 0 ? (
+        <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label={t('Filtrar por tipo de contenido', 'Eduki motaren arabera iragazi')}
+                className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
               >
-                {t('Todas las marcas', 'Marka guztiak')}
-              </button>
-              {(Object.keys(HIGHLIGHT_TYPE_META) as HighlightType[]).map((type) => (
+                {(
+                  [
+                    { id: 'all', label: t('Todo', 'Dena') },
+                    { id: 'notes', label: t('Con nota', 'Apunteekin') },
+                    { id: 'highlights', label: t('Con subrayados', 'Azpimarrekin') },
+                  ] as Array<{ id: KindFilter; label: string }>
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={kindFilter === item.id}
+                    onClick={() => setKindFilter(item.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                      kindFilter === item.id
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                role="group"
+                aria-label={t('Filtrar por categoría de subrayado', 'Azpimarra motaren arabera iragazi')}
+                className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
+              >
                 <button
-                  key={type}
                   type="button"
-                  aria-pressed={typeFilter === type}
-                  onClick={() => setTypeFilter(type)}
+                  aria-pressed={typeFilter === 'all'}
+                  onClick={() => setTypeFilter('all')}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-black transition ${
-                    typeFilter === type
+                    typeFilter === 'all'
                       ? 'bg-slate-900 text-white shadow-sm'
                       : 'text-slate-600 hover:bg-white'
                   }`}
                 >
-                  {isBasque ? HIGHLIGHT_TYPE_META[type].eu : HIGHLIGHT_TYPE_META[type].es}
+                  {t('Todas las marcas', 'Marka guztiak')}
                 </button>
-              ))}
+                {(Object.keys(HIGHLIGHT_TYPE_META) as HighlightType[]).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    aria-pressed={typeFilter === type}
+                    onClick={() => setTypeFilter(type)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-black transition ${
+                      typeFilter === type
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    {isBasque ? HIGHLIGHT_TYPE_META[type].eu : HIGHLIGHT_TYPE_META[type].es}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label={t('Ámbito de oposición', 'Oposizio esparrua')}
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
+            >
+              <button
+                type="button"
+                aria-pressed={scopeFilter === 'current'}
+                onClick={() => setScopeFilter('current')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                  scopeFilter === 'current'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-white'
+                }`}
+              >
+                {t('Esta oposición', 'Oposizio hau')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={scopeFilter === 'all'}
+                onClick={() => setScopeFilter('all')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                  scopeFilter === 'all'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-white'
+                }`}
+              >
+                {t('Todas', 'Denak')}
+              </button>
             </div>
           </div>
 
-          <div
-            role="group"
-            aria-label={t('Ámbito de oposición', 'Oposizio esparrua')}
-            className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1"
-          >
-            <button
-              type="button"
-              aria-pressed={scopeFilter === 'current'}
-              onClick={() => setScopeFilter('current')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
-                scopeFilter === 'current'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-white'
-              }`}
-            >
-              {t('Esta oposición', 'Oposizio hau')}
-            </button>
-            <button
-              type="button"
-              aria-pressed={scopeFilter === 'all'}
-              onClick={() => setScopeFilter('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
-                scopeFilter === 'all'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-white'
-              }`}
-            >
-              {t('Todas', 'Denak')}
-            </button>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={t(
+                  'Buscar en tus notas, subrayados o enunciados...',
+                  'Bilatu zure apunteetan, azpimarretan edo galderetan...',
+                )}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            {availableTopics.length > 1 ? (
+              <select
+                aria-label={t('Filtrar por tema', 'Gaiaren arabera iragazi')}
+                value={topicFilter}
+                onChange={(event) => setTopicFilter(event.target.value)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700"
+              >
+                <option value="all">{t('Todos los temas', 'Gai guztiak')}</option>
+                {availableTopics.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+            ) : null}
           </div>
         </div>
-
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <div className="relative flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder={t(
-                'Buscar en tus notas, subrayados o enunciados...',
-                'Bilatu zure apunteetan, azpimarretan edo galderetan...',
-              )}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          {availableTopics.length > 1 ? (
-            <select
-              aria-label={t('Filtrar por tema', 'Gaiaren arabera iragazi')}
-              value={topicFilter}
-              onChange={(event) => setTopicFilter(event.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700"
-            >
-              <option value="all">{t('Todos los temas', 'Gai guztiak')}</option>
-              {availableTopics.map((topic) => (
-                <option key={topic} value={topic}>
-                  {topic}
-                </option>
-              ))}
-            </select>
-          ) : null}
-        </div>
-      </div>
+      ) : null}
 
       {/* Results List */}
       {loading ? (
@@ -465,14 +467,22 @@ export default function MyNotesAndHighlights({
               'Hautatu edozein testu-zati ikasten edo test bat berrikusten ari zaren bitartean kolorez azpimarratzeko edo apuntea gehitzeko.',
             )}
           </p>
-          {items.length === 0 && onOpenStudyBank ? (
+          {items.length === 0 && (onNavigateStudyTab || onOpenStudyBank) ? (
             <button
               type="button"
-              onClick={onOpenStudyBank}
+              onClick={() => {
+                if (onNavigateStudyTab) {
+                  onNavigateStudyTab('study');
+                } else {
+                  onOpenStudyBank?.();
+                }
+              }}
               className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white hover:bg-indigo-700"
             >
               <BookOpen size={13} aria-hidden="true" />
-              {t('Abrir banco de preguntas', 'Galdera-bankua ireki')}
+              {onNavigateStudyTab
+                ? t('Ir a Estudio guiado', 'Ikasketa gidatura joan')
+                : t('Abrir banco de preguntas', 'Galdera-bankua ireki')}
             </button>
           ) : null}
         </div>

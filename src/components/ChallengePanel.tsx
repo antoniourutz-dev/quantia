@@ -124,12 +124,18 @@ function FullChallenge({
       {currentBank?.error ? <p role="alert" className="text-sm text-rose-700">{isBasque ? 'Ezin izan da erronka kargatu.' : 'No se ha podido cargar el desafío.'}</p>
         : currentBank && gradedTotal === 0 ? <p role="alert" className="text-sm text-rose-700">{isBasque ? 'Galdera sorta osoa ez dago erabilgarri oposizio honetan.' : 'El bloque completo no está disponible para esta oposición.'}</p>
         : currentBank && gradedTotal < currentBank.questions.length ? <p className="text-sm text-slate-600">
-          {isBasque ? `${gradedTotal} galdera ebaluagarri. Erantzunik esleitu gabekoak ez dira puntuatzen.` : `${gradedTotal} preguntas evaluables. Las que no tienen respuesta asignada quedan fuera de la puntuación.`}
+          {isBasque
+            ? `${gradedTotal} galdera ebaluagarri. Erantzunik esleitu gabekoak ez dira puntuatzen.`
+            : `${gradedTotal} ${gradedTotal === 1 ? 'pregunta evaluable' : 'preguntas evaluables'}. Las que no tienen respuesta asignada quedan fuera de la puntuación.`}
         </p> : null}
       <button type="button" disabled={!currentBank || gradedTotal === 0}
         onClick={() => currentBank && onStart(randomize ? shuffleChallengeQuestions(currentBank.questions) : currentBank.questions, option.title)}
         className="rounded-xl bg-indigo-700 px-5 py-3 font-bold text-white hover:bg-indigo-800 disabled:opacity-60">
-        {!currentBank ? (isBasque ? 'Kargatzen…' : 'Cargando…') : (isBasque ? 'Erronka hasi' : 'Empezar desafío')} · {totalBankCount}
+        {!currentBank
+          ? isBasque ? 'Kargatzen…' : 'Cargando…'
+          : gradedTotal === 0
+            ? isBasque ? 'Ez dago erabilgarri' : 'No disponible'
+            : `${isBasque ? 'Erronka hasi' : 'Empezar desafío'} · ${totalBankCount}`}
       </button>
       {gradedTotal > 0 && <div aria-live="polite" className="space-y-2 border-t border-slate-100 pt-4">
         <h4 className="flex items-center gap-2 font-bold text-slate-900"><Trophy size={18} aria-hidden="true" />{isBasque ? 'Zure hiru marka onenak' : 'Tus tres mejores marcas'}</h4>
@@ -137,11 +143,18 @@ function FullChallenge({
           : current?.error ? <p className="text-sm text-rose-700">{isBasque ? 'Ezin izan da sailkapena kargatu.' : 'No se ha podido cargar la clasificación.'}</p>
           : !current?.rows.length ? <p className="text-sm text-slate-600">{isBasque ? 'Lehen proba osoak zure lehen marka ezarriko du.' : 'Tu primer desafío completo establecerá la primera marca.'}</p>
           : <ol className="space-y-2">
-              {current.rows.map((row, index) => <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-800">
-                <span className="font-bold">#{index + 1} · {percentage(row.correct, row.total)} {isBasque ? 'zuzen' : 'de acierto'}</span>
-                <span>{row.correct} {isBasque ? 'zuzen' : 'aciertos'} · {row.total - row.correct} {isBasque ? 'oker' : 'fallos'} ({percentage(row.total - row.correct, row.total)})</span>
-                <time className="text-slate-600" dateTime={row.startedAt}>{new Date(row.startedAt).toLocaleDateString(locale)}</time>
-              </li>)}
+              {current.rows.map((row, index) => {
+                const wrongCount = Math.max(0, row.total - row.correct);
+                return (
+                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-800">
+                    <span className="font-bold">#{index + 1} · {percentage(row.correct, row.total)} {isBasque ? 'zuzen' : 'de acierto'}</span>
+                    <span>
+                      {row.correct} {isBasque ? 'zuzen' : row.correct === 1 ? 'acierto' : 'aciertos'} · {wrongCount} {isBasque ? 'oker' : wrongCount === 1 ? 'fallo' : 'fallos'} ({percentage(wrongCount, row.total)})
+                    </span>
+                    <time className="text-slate-600" dateTime={row.startedAt}>{new Date(row.startedAt).toLocaleDateString(locale)}</time>
+                  </li>
+                );
+              })}
             </ol>}
       </div>}
     </>

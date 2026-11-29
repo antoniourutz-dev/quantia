@@ -130,6 +130,38 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
     return { safeReview, safeNew, total };
   }, [dailyNewCapacity, dailyReviewCapacity]);
 
+  const hasUnsavedChanges = useMemo(() => {
+    const sameSet = (a: string[], b: string[]) =>
+      a.length === b.length && a.every((item) => b.includes(item));
+    return (
+      examDate !== initialExamDate ||
+      derived.safeReview !== clampInt(initialDailyReview, 5, 200) ||
+      derived.safeNew !== clampInt(initialDailyNew, 0, 100) ||
+      !sameSet(selectedCurriculumIds, visibleCurriculumIds) ||
+      !sameSet(selectedPracticeModeIds, visiblePracticeModeIds) ||
+      selectedCustomSupport.showMarks !== customSupportMode.showMarks ||
+      selectedCustomSupport.showNotes !== customSupportMode.showNotes ||
+      selectedPenaltyRule !== penaltyRule
+    );
+  }, [
+    customSupportMode.showMarks,
+    customSupportMode.showNotes,
+    derived.safeNew,
+    derived.safeReview,
+    examDate,
+    initialDailyNew,
+    initialDailyReview,
+    initialExamDate,
+    penaltyRule,
+    selectedCurriculumIds,
+    selectedCustomSupport.showMarks,
+    selectedCustomSupport.showNotes,
+    selectedPenaltyRule,
+    selectedPracticeModeIds,
+    visibleCurriculumIds,
+    visiblePracticeModeIds,
+  ]);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 sm:space-y-10 sm:pb-20">
       <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-10">
@@ -145,11 +177,12 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             <p className="mt-2 text-base font-medium leading-relaxed text-slate-500 sm:text-lg">
               {isBasque
                 ? 'Hemen jartzen duzu zure data eta egunean benetan egin dezakezun kopurua. Horrekin hobeto doitzen dira gomendioak.'
-                : 'Aqui ajustas la fecha y la cantidad real que puedes sostener cada dia. Con eso la app afina mejor lo que te conviene hacer.'}
+                : 'Aquí ajustas la fecha y la cantidad real que puedes sostener cada día. Con eso la app afina mejor lo que te conviene hacer.'}
             </p>
           </div>
           {notice ? (
             <div
+              role="status"
               className={`hidden md:flex items-center gap-2 rounded-2xl border px-5 py-3 text-sm font-bold ${
                 notice.kind === 'success'
                   ? 'border-emerald-100 bg-emerald-50 text-emerald-800'
@@ -166,50 +199,52 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
           ) : null}
         </div>
 
-        <div className="mt-6 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:mt-10 sm:rounded-[2rem] sm:p-8">
-          <div className="flex items-start gap-3">
-            <div className="rounded-2xl bg-indigo-100 p-3 text-indigo-700">
-              <ListChecks size={20} />
-            </div>
-            <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                {isBasque ? 'Ikusgai dauden oposizioak' : 'Oposiciones visibles'}
+        {curriculumOptions.length > 1 ? (
+          <div className="mt-6 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:mt-10 sm:rounded-[2rem] sm:p-8">
+            <div className="flex items-start gap-3">
+              <div className="rounded-2xl bg-indigo-100 p-3 text-indigo-700">
+                <ListChecks size={20} />
               </div>
-              <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
-                {isBasque
-                  ? 'Aukeratu oposizioen goitibeherako menuan agertzea nahi dituzunak.'
-                  : 'Elige cuáles quieres ver en el desplegable de oposiciones.'}
-              </p>
+              <div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                  {isBasque ? 'Ikusgai dauden oposizioak' : 'Oposiciones visibles'}
+                </div>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
+                  {isBasque
+                    ? 'Aukeratu oposizioen goitibeherako menuan agertzea nahi dituzunak.'
+                    : 'Elige cuáles quieres ver en el desplegable de oposiciones.'}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {curriculumOptions.map((option) => {
+                const checked = selectedCurriculumIds.includes(option.id);
+                const disableOnlySelected = checked && selectedCurriculumIds.length === 1;
+                return (
+                  <label
+                    key={option.id}
+                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border bg-white px-4 py-4 transition-colors ${
+                      checked ? 'border-indigo-300 text-slate-900' : 'border-slate-100 text-slate-500'
+                    } ${disableOnlySelected ? 'cursor-not-allowed opacity-70' : ''}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disableOnlySelected}
+                      onChange={() => {
+                        setSelectedCurriculumIds((current) =>
+                          checked ? current.filter((id) => id !== option.id) : [...current, option.id],
+                        );
+                      }}
+                      className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span className="text-sm font-black">{option.label}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {curriculumOptions.map((option) => {
-              const checked = selectedCurriculumIds.includes(option.id);
-              const disableOnlySelected = checked && selectedCurriculumIds.length === 1;
-              return (
-                <label
-                  key={option.id}
-                  className={`flex cursor-pointer items-center gap-3 rounded-2xl border bg-white px-4 py-4 transition-colors ${
-                    checked ? 'border-indigo-300 text-slate-900' : 'border-slate-100 text-slate-500'
-                  } ${disableOnlySelected ? 'cursor-not-allowed opacity-70' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={disableOnlySelected}
-                    onChange={() => {
-                      setSelectedCurriculumIds((current) =>
-                        checked ? current.filter((id) => id !== option.id) : [...current, option.id],
-                      );
-                    }}
-                    className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span className="text-sm font-black">{option.label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
+        ) : null}
 
         <div className="mt-6 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:mt-10 sm:rounded-[2rem] sm:p-8">
           <div className="flex items-start gap-3">
@@ -298,32 +333,44 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
+              aria-pressed={selectedCustomSupport.showMarks}
               onClick={() =>
                 setSelectedCustomSupport((current) => ({ ...current, showMarks: !current.showMarks }))
               }
-              className={`rounded-2xl border-2 px-4 py-4 text-sm font-black transition-all ${
+              className={`rounded-2xl border-2 px-4 py-4 text-left transition-all ${
                 selectedCustomSupport.showMarks
-                  ? 'border-violet-600 bg-violet-50 text-violet-700'
-                  : 'border-slate-100 bg-white text-slate-600'
+                  ? 'border-violet-600 bg-violet-50 text-violet-900'
+                  : 'border-slate-100 bg-white text-slate-600 hover:border-slate-200'
               }`}
             >
-              {isBasque ? 'Markak' : 'Marcas'}
+              <span className="block text-sm font-black">{isBasque ? 'Markak' : 'Marcas'}</span>
+              <span className="mt-1 block text-xs font-medium text-slate-500">
+                {isBasque
+                  ? 'Erakutsi aurretik azpimarratutako hitzak galderan.'
+                  : 'Muestra tus subrayados guardados durante el test.'}
+              </span>
             </button>
             <button
               type="button"
+              aria-pressed={selectedCustomSupport.showNotes}
               onClick={() =>
                 setSelectedCustomSupport((current) => ({ ...current, showNotes: !current.showNotes }))
               }
-              className={`rounded-2xl border-2 px-4 py-4 text-sm font-black transition-all ${
+              className={`rounded-2xl border-2 px-4 py-4 text-left transition-all ${
                 selectedCustomSupport.showNotes
-                  ? 'border-violet-600 bg-violet-50 text-violet-700'
-                  : 'border-slate-100 bg-white text-slate-600'
+                  ? 'border-violet-600 bg-violet-50 text-violet-900'
+                  : 'border-slate-100 bg-white text-slate-600 hover:border-slate-200'
               }`}
             >
-              {isBasque ? 'Oharrak' : 'Notas'}
+              <span className="block text-sm font-black">{isBasque ? 'Oharrak' : 'Notas'}</span>
+              <span className="mt-1 block text-xs font-medium text-slate-500">
+                {isBasque
+                  ? 'Erakutsi galdera bakoitzeko zure apunte pertsonalak.'
+                  : 'Muestra tus apuntes personales guardados en cada pregunta.'}
+              </span>
             </button>
           </div>
         </div>
@@ -435,7 +482,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
               <div className="mt-2 text-sm font-medium text-slate-600 leading-relaxed">
                 {isBasque
                   ? 'Errepasoa + berriak. Erabili benetan eutsi diezaiokezun zenbaki bat.'
-                  : 'Repaso + nuevas. Usa un numero realista para no ir a tirones.'}
+                  : 'Repaso + nuevas. Usa un número realista para no ir a tirones.'}
               </div>
             </div>
           </div>
@@ -443,7 +490,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
           <div className="space-y-5 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:rounded-[2rem] sm:p-8 sm:space-y-6">
             <div>
               <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
-                {isBasque ? 'Errepasoa (galdera/egun)' : 'Repaso (preguntas/dia)'}
+                {isBasque ? 'Errepasoa (galdera/egun)' : 'Repaso (preguntas/día)'}
               </div>
               <input
                 type="number"
@@ -454,13 +501,13 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
               />
               <div className="mt-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                {isBasque ? 'Igo ezazu gauzak pilatzen bazaizkizu errepasatzeko.' : 'Subelo si se te acumulan cosas por repasar.'}
+                {isBasque ? 'Igo ezazu gauzak pilatzen bazaizkizu errepasatzeko.' : 'Súbelo si se te acumulan cosas por repasar.'}
               </div>
             </div>
 
             <div>
               <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
-                {isBasque ? 'Berriak (galdera/egun)' : 'Nuevas (preguntas/dia)'}
+                {isBasque ? 'Berriak (galdera/egun)' : 'Nuevas (preguntas/día)'}
               </div>
               <input
                 type="number"
@@ -471,7 +518,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
               />
               <div className="mt-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                {isBasque ? 'Igo ezazu gai berria ireki badezakezu haria galdu gabe.' : 'Subelo si puedes abrir materia nueva sin perder el hilo.'}
+                {isBasque ? 'Igo ezazu gai berria ireki badezakezu haria galdu gabe.' : 'Súbelo si puedes abrir materia nueva sin perder el hilo.'}
               </div>
             </div>
           </div>
@@ -479,18 +526,31 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
 
         {notice ? (
           <div
-            className={`mt-8 md:hidden rounded-2xl border px-5 py-4 text-sm font-bold ${
+            role="status"
+            className={`mt-8 flex items-center gap-2 rounded-2xl border px-5 py-4 text-sm font-bold ${
               notice.kind === 'success'
                 ? 'border-emerald-100 bg-emerald-50 text-emerald-800'
                 : 'border-rose-100 bg-rose-50 text-rose-800'
             }`}
           >
-            {notice.text}
+            {notice.kind === 'success' ? (
+              <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+            ) : (
+              <AlertTriangle size={18} className="shrink-0 text-rose-600" />
+            )}
+            <span>{notice.text}</span>
+          </div>
+        ) : hasUnsavedChanges ? (
+          <div className="mt-6 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs font-bold text-amber-900">
+            {isBasque
+              ? 'Gorde gabeko aldaketak dituzu. Sakatu «Doikuntzak gorde» aplikatzeko.'
+              : 'Tienes cambios sin guardar. Pulsa «Guardar ajustes» para aplicarlos.'}
           </div>
         ) : null}
 
         <div className="mt-8 flex flex-col gap-4 sm:mt-10 sm:flex-row">
           <button
+            type="button"
             onClick={() =>
               onSave({
                 examDate: examDate ? examDate : null,
@@ -530,12 +590,12 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
           ) : null}
           <div className="flex-1 rounded-[1.75rem] border border-slate-100 bg-white px-5 py-4 sm:rounded-[2rem] sm:px-6 sm:py-5">
             <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
-              {isBasque ? 'Honek zer aldatzen duen' : 'Que cambia con esto'}
+              {isBasque ? 'Honek zer aldatzen duen' : 'Qué cambia con esto'}
             </div>
             <div className="text-sm font-medium text-slate-600 leading-relaxed">
               {isBasque
                 ? 'Datu hauekin aplikazioak hobeto erabakitzen du noiz komeni zaizun errepasatzea, noiz aurrera egitea eta zenbat eskatu behar dizun. Zenbat eta errealistagoa izan, orduan eta erabilgarriagoak dira gomendioak.'
-                : 'Con estos datos la app decide mejor cuando te conviene repasar, cuando seguir avanzando y cuanto pedirte. Cuanto mas realista sea, mas utiles seran las recomendaciones.'}
+                : 'Con estos datos la app decide mejor cuándo te conviene repasar, cuándo seguir avanzando y cuánto pedirte. Cuanto más realista sea, más útiles serán las recomendaciones.'}
             </div>
           </div>
         </div>

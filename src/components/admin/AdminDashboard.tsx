@@ -8,7 +8,7 @@ type RangeKey = 'today' | '7d' | '30d';
 
 const startOfTodayIso = () => {
   const now = new Date();
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0));
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
   return start.toISOString();
 };
 

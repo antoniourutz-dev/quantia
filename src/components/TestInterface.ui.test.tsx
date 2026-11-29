@@ -261,5 +261,53 @@ describe('TestInterface', () => {
     expect(screen.queryByRole('button', { name: /Limpiar borrador/i })).not.toBeInTheDocument();
     vi.restoreAllMocks();
   });
+
+  it('pide confirmación al pulsar Salir si hay preguntas respondidas y sale directo con 0 respuestas', async () => {
+    window.scrollTo = vi.fn();
+    const onCancelZero = vi.fn();
+    const user = userEvent.setup();
+
+    const { unmount } = render(
+      <TestInterface
+        questions={sampleQuestions}
+        mode="standard"
+        onFinish={() => undefined}
+        onCancel={onCancelZero}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Salir$/i }));
+    expect(onCancelZero).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    unmount();
+
+    const onCancel = vi.fn();
+    const onFinish = vi.fn();
+    render(
+      <TestInterface
+        questions={sampleQuestions}
+        mode="standard"
+        onFinish={onFinish}
+        onCancel={onCancel}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /^Salir$/i }));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/1 de 3 pregunta respondida/i)).toBeInTheDocument();
+
+    // Pressing Escape dismisses confirmation without canceling
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onCancel).not.toHaveBeenCalled();
+
+    // Re-open and choose "Salir sin guardar"
+    await user.click(screen.getByRole('button', { name: /^Salir$/i }));
+    await user.click(screen.getByRole('button', { name: /Salir sin guardar/i }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onFinish).not.toHaveBeenCalled();
+  });
 });
 

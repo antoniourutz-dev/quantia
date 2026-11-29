@@ -910,10 +910,13 @@ export const mergeTopicInsights = (params: {
       null;
 
     const attempts = Math.max(topic.attempts ?? 0, evo?.attempts ?? 0);
-    const accuracyPct =
-      attempts > 0
-        ? Math.round((topic.accuracyRate ?? (evo ? evo.correct / Math.max(1, evo.attempts) : 0)) * 100)
-        : null;
+    const resolvedAccuracyRate =
+      (topic.attempts ?? 0) > 0 && Number.isFinite(topic.accuracyRate)
+        ? topic.accuracyRate
+        : evo && evo.attempts > 0
+          ? evo.correct / evo.attempts
+          : 0;
+    const accuracyPct = attempts > 0 ? Math.round(resolvedAccuracyRate * 100) : null;
     const riskItem = riskByKey.get(normalizeTopicKey(label));
     const excessRiskPct =
       typeof riskItem?.excessRisk === 'number' && Number.isFinite(riskItem.excessRisk)

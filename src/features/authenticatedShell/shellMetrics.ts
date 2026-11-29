@@ -94,13 +94,20 @@ export const computeHeaderStatus = (bundle: DashboardBundle | null, locale: AppL
   const observedAccuracy =
     learningV2?.observedAccuracyRate != null ? Math.round(learningV2.observedAccuracyRate * 100) : null;
   const pressureGapPct = pressureV2?.pressureGapRaw == null ? null : Math.round(pressureV2.pressureGapRaw * 100);
+  const hasReliableReading =
+    Boolean(learningV2?.observedAccuracySampleOk) || Boolean(pressureV2?.sampleOk);
+  const sessionsCount = bundle?.practiceState.recentSessions.length ?? 0;
+  const seenQuestions = learningV2?.seenQuestions ?? 0;
+  const isFirstTimeUser = Boolean(bundle) && sessionsCount === 0 && seenQuestions === 0;
+
   const confidence =
     learningV2?.observedAccuracySampleOk && (learningV2?.observedAccuracyN ?? 0) >= 15
       ? learningV2.retentionSeenConfidenceFlag ?? 'medium'
       : pressureV2?.confidenceFlag ?? 'low';
 
-  const dotClass =
-    confidence === 'high'
+  const dotClass = !hasReliableReading
+    ? 'bg-indigo-400'
+    : confidence === 'high'
       ? 'bg-emerald-500'
       : confidence === 'medium'
         ? 'bg-amber-500'
@@ -108,14 +115,14 @@ export const computeHeaderStatus = (bundle: DashboardBundle | null, locale: AppL
   const headerCopy = buildHeaderStatusCopy({
     locale,
     readiness,
-    hasReliableReading:
-      Boolean(learningV2?.observedAccuracySampleOk) || Boolean(pressureV2?.sampleOk),
+    hasReliableReading,
     confidence,
     backlogOverdueCount,
     weeklyQuestions,
     observedOk,
     observedAccuracy,
     pressureGapPct,
+    isFirstTimeUser,
   });
 
   return {
@@ -123,7 +130,7 @@ export const computeHeaderStatus = (bundle: DashboardBundle | null, locale: AppL
     readingLabel: headerCopy.readingLabel,
     readinessLabel: headerCopy.readinessLabel,
     dotClass,
-    sessions: bundle?.practiceState.recentSessions.length ?? 0,
+    sessions: sessionsCount,
   };
 };
 
@@ -144,7 +151,7 @@ export const computeDashboardMetrics = (params: {
       weakAreasBadge: undefined as string | undefined,
       weeklyInsightData: weekdayLabels.map((label) => ({ name: label, questions: 0 })),
       weeklyInsightSummary: t(
-        'Todavia no hay movimiento suficiente para sacar una lectura util de la semana.',
+        'Todavía no hay movimiento suficiente para sacar una lectura útil de la semana.',
         'Oraindik ez dago nahikoa mugimendurik astearen irakurketa erabilgarria egiteko.',
       ),
       weeklyInsightDelta: t('Semana por arrancar', 'Astea hasteko dago'),
@@ -211,7 +218,10 @@ export const computeDashboardMetrics = (params: {
     accuracyRate,
     weakAreasBadge:
       bundle.weakCategories.length > 0
-        ? t(`${bundle.weakCategories.length} temas`, `${bundle.weakCategories.length} gai`)
+        ? t(
+            bundle.weakCategories.length === 1 ? '1 tema' : `${bundle.weakCategories.length} temas`,
+            `${bundle.weakCategories.length} gai`,
+          )
         : undefined,
     weeklyInsightData: perDay,
     weeklyInsightSummary: [statsSurfaceCopy.line1, statsSurfaceCopy.line2].filter(Boolean).join(' '),
@@ -234,9 +244,9 @@ export const getMobileViewTitle = (
     : isStudyView
       ? t('Estudio', 'Ikasketa')
       : currentView === 'test-selection'
-        ? t('Test', 'Test')
+        ? t('Realizar test', 'Testa egin')
         : currentView === 'stats'
-          ? t('Stats', 'Stats')
+          ? t('Estadísticas', 'Estatistikak')
           : currentView === 'test-results'
             ? t('Análisis', 'Analisia')
             : currentView === 'settings'
@@ -251,7 +261,7 @@ export const getMobileViewSubtitle = (
   t: (es: string, eu: string) => string,
 ) => {
   if (currentView === 'dashboard') {
-    return t('Direccion clara y siguiente paso', 'Norabide argia eta hurrengo pausoa');
+    return t('Dirección clara y siguiente paso', 'Norabide argia eta hurrengo pausoa');
   }
   if (currentView === 'study-bank') return t('Banco de preguntas', 'Galdera-bankua');
   if (currentView === 'study') return t('Sesiones de estudio', 'Ikasketa-saioak');
@@ -264,7 +274,7 @@ export const getMobileViewSubtitle = (
     return t('Lectura ejecutiva de tu avance', 'Zure aurrerapenaren irakurketa exekutiboa');
   }
   if (currentView === 'test-results') {
-    return t('Cierre util antes del siguiente paso', 'Itxiera erabilgarria hurrengo pausoaren aurretik');
+    return t('Cierre útil antes del siguiente paso', 'Itxiera erabilgarria hurrengo pausoaren aurretik');
   }
   if (currentView === 'settings') {
     return t('Ajusta el plan real que puedes sostener', 'Doitu benetan eutsi diezaiokezun plana');

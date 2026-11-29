@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapPracticeMode, mapQuestion, readNumber, readText } from './quantiaMappers';
+import { mapLearningDashboard, mapPracticeMode, mapQuestion, readNumber, readText } from './quantiaMappers';
 
 describe('readText', () => {
   it('trims and returns null for empty', () => {
@@ -11,9 +11,14 @@ describe('readText', () => {
 });
 
 describe('readNumber', () => {
-  it('parses finite numbers and uses fallback', () => {
+  it('parses finite numbers and uses fallback for invalid/empty/nullish values while preserving 0', () => {
     expect(readNumber('42', 0)).toBe(42);
     expect(readNumber('nope', 7)).toBe(7);
+    expect(readNumber(null, 0.25)).toBe(0.25);
+    expect(readNumber('', 0.25)).toBe(0.25);
+    expect(readNumber(0, 0.25)).toBe(0);
+    expect(mapLearningDashboard({ readiness: 0 })?.readiness).toBe(0);
+    expect(mapLearningDashboard({ readiness: null })?.readiness).toBe(0.25);
   });
 });
 

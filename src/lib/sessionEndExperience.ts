@@ -42,7 +42,9 @@ export const buildSessionEndExperience = (input: {
   });
 
   const total = Math.max(input.questionsCount, 1);
-  const failed = total - input.payload.score;
+  const failed = input.payload.answers.filter(
+    (answer) => answer.selectedOption != null && !answer.isCorrect,
+  ).length;
 
   const coachPrimary = input.coachContext?.primaryAction ?? null;
   const wantsClose = coachPrimary === 'recovery';

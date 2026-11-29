@@ -35,3 +35,12 @@ export const writeVisibleCurriculumIds = (userId: string, curriculumIds: string[
     // The in-memory selection still applies when storage is unavailable.
   }
 };
+
+export const clearVisibleCurriculumIds = (userId: string) => {
+  if (!userId.trim()) return;
+  try {
+    window.localStorage.removeItem(storageKey(userId));
+  } catch {
+    // Ignore storage removal errors.
+  }
+};

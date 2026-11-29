@@ -504,7 +504,7 @@ export function usePracticeSessionHandlers(params: {
   );
 
   const handleStartCoachSession = useCallback(async () => {
-    if (dailySrsPlan && dailySrsPlan.dueQuestionIds.length > 0) {
+    if (dailySrsPlan && (dailySrsPlan.dueQuestionIds.length > 0 || dailySrsPlan.topRoiTopic)) {
       const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(null);
@@ -514,12 +514,15 @@ export function usePracticeSessionHandlers(params: {
       setActiveTestSupport(null);
 
       try {
-        const dueQuestions = await getPracticeQuestionsByIds({
-          curriculum,
-          questionIds: dailySrsPlan.dueQuestionIds,
-          questionScope: 'all',
-          limit: dailySrsPlan.srsDueTarget,
-        });
+        const dueQuestions =
+          dailySrsPlan.dueQuestionIds.length > 0
+            ? await getPracticeQuestionsByIds({
+                curriculum,
+                questionIds: dailySrsPlan.dueQuestionIds,
+                questionScope: 'all',
+                limit: dailySrsPlan.srsDueTarget,
+              })
+            : [];
         if (launchSeq !== launchSeqRef.current) return;
 
         const seenIds = new Set(dueQuestions.map((q) => q.id));

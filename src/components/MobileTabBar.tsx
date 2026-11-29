@@ -28,8 +28,8 @@ export default function MobileTabBar({
     { key: 'dashboard', label: t('Inicio', 'Hasiera'), Icon: LayoutDashboard },
     { key: 'study', label: t('Estudio', 'Ikasketa'), Icon: BookOpen },
     { key: 'test-selection', label: t('Test', 'Test'), Icon: ClipboardList },
-    { key: 'stats', label: t('Stats', 'Stats'), Icon: TrendingUp },
-    { key: 'settings', label: t('Perfil', 'Profila'), Icon: Settings },
+    { key: 'stats', label: t('Estadísticas', 'Estatistikak'), Icon: TrendingUp },
+    { key: 'settings', label: t('Ajustes', 'Doikuntzak'), Icon: Settings },
   ];
 
   const visibleTabs = showDashboard ? tabs : tabs.filter((tab) => tab.key !== 'dashboard');

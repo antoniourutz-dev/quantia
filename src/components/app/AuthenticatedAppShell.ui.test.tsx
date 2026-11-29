@@ -118,7 +118,7 @@ describe('AuthenticatedAppShell (student)', () => {
   it('no muestra el boton "Dashboard" en el sidebar', () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
 
-    expect(screen.getByText(/Realizar test/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Realizar test/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Dashboard/i)).not.toBeInTheDocument();
   });
 
@@ -160,7 +160,7 @@ describe('AuthenticatedAppShell (student)', () => {
       expect(loadDashboardPrimaryBundleMock).toHaveBeenCalledTimes(1);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Ajustes/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Ajustes/i })[0]);
     expect(await screen.findByTestId('settings-panel-mock')).toHaveTextContent('SettingsPanelMock:third');
 
     fireEvent.click(screen.getByRole('button', { name: /Realizar test/i }));

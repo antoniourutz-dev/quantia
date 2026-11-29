@@ -4,14 +4,28 @@ import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import AuthScreen from './components/AuthScreen';
 import AppErrorBoundary from './components/app/AppErrorBoundary';
 import { loginWithUsername } from './lib/auth';
-import { LocaleProvider, getLocaleForCurriculum } from './lib/locale';
+import { LocaleProvider, getLocaleForCurriculum, useAppLocale, type AppLocale } from './lib/locale';
 import { supabaseConfigError } from './lib/supabaseConfig';
 import { getSafeSupabaseSession, supabase } from './lib/supabaseClient';
 
 const AuthenticatedAppShell = lazy(() => import('./components/app/AuthenticatedAppShell'));
 const RestrictedQuestionBankShell = lazy(() => import('./components/app/RestrictedQuestionBankShell'));
 
+const PUBLIC_LOCALE_STORAGE_KEY = 'quantia.public_locale.v1';
+
+const readSavedPublicLocale = (): AppLocale | null => {
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_LOCALE_STORAGE_KEY);
+    return raw === 'es' || raw === 'eu' ? raw : null;
+  } catch {
+    return null;
+  }
+};
+
 function AssignmentGate({session, restricted}: {session: Session; restricted: boolean}) {
+  const locale = useAppLocale();
+  const isBasque = locale === 'eu';
+  const t = (es: string, eu: string) => (isBasque ? eu : es);
   const [scope, setScope] = useState<{manager:boolean; keys:string[]} | null>(null);
   const [failed, setFailed] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
@@ -58,23 +72,26 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           {!scope && !failed ? (
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <Loader2 className="h-6 w-6 animate-spin" />
+              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
             </div>
           ) : null}
           <h1 className="text-xl font-bold text-slate-900">
             {failed
-              ? 'No se pudieron comprobar los permisos'
+              ? t('No se pudieron comprobar los permisos', 'Ezin izan dira baimenak egiaztatu')
               : !scope
-                ? 'Consultando permisos…'
-                : 'Sin oposiciones asignadas'}
+                ? t('Consultando permisos…', 'Baimenak egiaztatzen…')
+                : t('Sin oposiciones asignadas', 'Ez daukazu oposiziorik esleituta')}
           </h1>
           {scope ? (
             <p className="mt-2 text-sm text-slate-600">
-              Tu administrador puede asignarte oposiciones desde tu ficha de alumno.
+              {t(
+                'Tu administrador puede asignarte oposiciones desde tu ficha de alumno.',
+                'Zure administratzaileak oposizioak esleitu diezazkizuke zure ikasle-fitxatik.',
+              )}
             </p>
           ) : failed ? (
             <p className="mt-2 text-sm text-slate-600">
-              Comprueba tu conexión e inténtalo de nuevo.
+              {t('Comprueba tu conexión e inténtalo de nuevo.', 'Egiaztatu konexioa eta saiatu berriro.')}
             </p>
           ) : null}
           <div className="mt-6 flex flex-col gap-2.5">
@@ -87,7 +104,7 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
                 }}
                 className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
               >
-                Reintentar
+                {t('Reintentar', 'Berriro saiatu')}
               </button>
             ) : null}
             {failed || scope ? (
@@ -96,7 +113,7 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
                 onClick={() => void supabase.auth.signOut()}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
-                Cerrar sesión
+                {t('Cerrar sesión', 'Saioa itxi')}
               </button>
             ) : null}
           </div>
@@ -141,10 +158,23 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [publicLocaleOverride, setPublicLocaleOverride] = useState<AppLocale | null>(() => readSavedPublicLocale());
 
-  const publicLocale = useMemo(() => getLocaleForCurriculum(readLastKnownCurriculum()), [session]);
+  const publicLocale = useMemo(
+    () => publicLocaleOverride ?? getLocaleForCurriculum(readLastKnownCurriculum()),
+    [publicLocaleOverride, session],
+  );
   const isBasque = publicLocale === 'eu';
   const t = useCallback((es: string, eu: string) => (isBasque ? eu : es), [isBasque]);
+
+  const handleChangePublicLocale = useCallback((next: AppLocale) => {
+    setPublicLocaleOverride(next);
+    try {
+      window.localStorage.setItem(PUBLIC_LOCALE_STORAGE_KEY, next);
+    } catch {
+      // Ignore blocked storage
+    }
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -158,7 +188,7 @@ export default function App() {
       .catch((error) => {
         if (disposed) return;
         setAuthError(
-          error instanceof Error ? error.message : t('No se ha podido leer la sesion.', 'Ezin izan da saioa irakurri.'),
+          error instanceof Error ? error.message : t('No se ha podido leer la sesión.', 'Ezin izan da saioa irakurri.'),
         );
         setSessionReady(true);
       });
@@ -184,7 +214,7 @@ export default function App() {
       setSession(nextSession);
     } catch (error) {
       setAuthError(
-        error instanceof Error ? error.message : t('No se ha podido iniciar sesion.', 'Ezin izan da saioa hasi.'),
+        error instanceof Error ? error.message : t('No se ha podido iniciar sesión.', 'Ezin izan da saioa hasi.'),
       );
     } finally {
       setAuthLoading(false);
@@ -193,9 +223,9 @@ export default function App() {
 
   if (supabaseConfigError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-10 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-10 text-center">
         <div className="mb-6 max-w-md rounded-3xl border border-rose-100 bg-rose-50 p-6 text-rose-600 shadow-sm">
-          <h2 className="mb-2 text-xl font-bold">{t('Error de configuracion', 'Konfigurazio errorea')}</h2>
+          <h1 className="mb-2 text-xl font-bold">{t('Error de configuración', 'Konfigurazio errorea')}</h1>
           <p className="font-medium">
             {t(
               'Faltan las variables de entorno de Supabase (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY).',
@@ -203,7 +233,7 @@ export default function App() {
             )}
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -222,6 +252,7 @@ export default function App() {
           error={authError}
           loading={authLoading}
           onSubmit={handleLogin}
+          onChangeLocale={handleChangePublicLocale}
         />
       </LocaleProvider>
     );
@@ -233,15 +264,17 @@ export default function App() {
 
   return (
     <AppErrorBoundary>
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600">
-            <Loader2 className="h-7 w-7 animate-spin" />
-          </div>
-        }
-      >
-        <AssignmentGate key={session.user.id} session={session} restricted={isRestrictedQuestionBankViewer} />
-      </Suspense>
+      <LocaleProvider locale={publicLocale}>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600">
+              <Loader2 className="h-7 w-7 animate-spin" />
+            </div>
+          }
+        >
+          <AssignmentGate key={session.user.id} session={session} restricted={isRestrictedQuestionBankViewer} />
+        </Suspense>
+      </LocaleProvider>
     </AppErrorBoundary>
   );
 }

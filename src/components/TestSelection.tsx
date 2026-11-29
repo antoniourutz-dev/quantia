@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   Hash,
+  Scale,
   SlidersHorizontal,
   Timer,
   Trophy,
@@ -36,6 +37,7 @@ import {
   normalizePracticeModeIds,
   type PracticeModeVisibilityId,
 } from '../lib/practiceModeVisibility';
+import { PENALTY_RULES, type PenaltyRuleId } from '../lib/netScore';
 import ChallengePanel from './ChallengePanel';
 import ChallengeTopics from './ChallengeTopics';
 import type { ChallengeScope } from '../lib/challenge';
@@ -76,6 +78,8 @@ interface TestSelectionProps {
   lawOptions: string[];
   lawOptionsLoading?: boolean;
   initialLaw?: string | null;
+  penaltyRule?: PenaltyRuleId;
+  onOpenSettings?: () => void;
   onStart: (
     mode: PracticeMode,
     syllabus?: SyllabusType,
@@ -133,6 +137,8 @@ export default function TestSelection({
   curriculum,
   lawOptions,
   initialLaw = null,
+  penaltyRule,
+  onOpenSettings,
   onStart,
   onStartLawTest,
   onStartChallenge,
@@ -271,7 +277,7 @@ export default function TestSelection({
     simulacro: { Icon: Timer, label: isBasque ? 'Simulakroa' : 'Simulacro' },
     challenge: { Icon: Trophy, label: isBasque ? 'Erronka' : 'Desafío' },
     custom: { Icon: SlidersHorizontal, label: isBasque ? 'Zure neurrira' : 'A tu medida' },
-    cases: { Icon: BookOpen, label: 'Casos prácticos' },
+    cases: { Icon: BookOpen, label: isBasque ? 'Kasu praktikoak' : 'Casos prácticos' },
   } satisfies Record<SelectionMode, { Icon: typeof Zap; label: string }>;
 
   const modeNeedsConfig =
@@ -1055,10 +1061,10 @@ export default function TestSelection({
             </button>
           ))}
         </div>
-        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600 leading-relaxed">
           {isBasque
-            ? 'Simulakroan ez duzu erantzun zuzena ikusiko amaierara arte.'
-            : 'Resultados al finalizar.'}
+            ? `Denbora-muga: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} galdera). Hautatutako aukera berriro sakatuta zuri uzten da. Emaitzak amaieran ikusiko dituzu.`
+            : `Tiempo límite: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} preguntas). Pulsa de nuevo la opción elegida para dejarla en blanco. Resultados al finalizar.`}
         </div>
       </div>
     </div>
@@ -1309,6 +1315,38 @@ export default function TestSelection({
           {selectionMode === 'errors' ? renderReviewConfiguration() : null}
           {selectionMode === 'simulacro' ? renderSimulacroConfiguration() : null}
           {selectionMode === 'custom' ? renderCustomConfiguration() : null}
+          {penaltyRule ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <div className="inline-flex items-center gap-1.5 font-semibold">
+                <Scale size={14} className="text-slate-400 shrink-0" aria-hidden="true" />
+                <span>
+                  {isBasque ? 'Zigor-araua:' : 'Penalización activa:'}{' '}
+                  <strong className="font-black text-slate-700">
+                    {penaltyRule === 'none'
+                      ? isBasque
+                        ? 'Zigorrik gabe (0)'
+                        : 'Sin penalización (0)'
+                      : penaltyRule === 'quarter'
+                        ? isBasque
+                          ? `4 hutsek 1 kentzen dute (${PENALTY_RULES[penaltyRule].shortLabel})`
+                          : `4 fallos restan 1 (${PENALTY_RULES[penaltyRule].shortLabel})`
+                        : isBasque
+                          ? `3 hutsek 1 kentzen dute (${PENALTY_RULES[penaltyRule].shortLabel})`
+                          : `3 fallos restan 1 (${PENALTY_RULES[penaltyRule].shortLabel})`}
+                  </strong>
+                </span>
+              </div>
+              {onOpenSettings ? (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="font-bold text-indigo-600 transition-colors hover:text-indigo-700 hover:underline"
+                >
+                  {isBasque ? 'Aldatu Doikuntzetan' : 'Cambiar en Ajustes'}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 

@@ -3,6 +3,7 @@ import {
   buildCoachPlanV2,
   buildCoachTwoLineMessageV2,
   buildExecutableSessionPlanFromCoach,
+  getDaysToExam,
 } from './coach';
 
 const referenceDate = new Date('2026-11-23T12:00:00.000Z');
@@ -163,5 +164,15 @@ describe('coach.ts (bilingual ES/EU + sessionSpec)', () => {
       expect(eu.text).toBe(`${eu.line1} ${eu.line2}`);
       expect(eu.line1).not.toBe(es.line1);
     }
+  });
+
+  it('calcula días hasta examDate YYYY-MM-DD usando calendario local sin desfase UTC', () => {
+    const localLateEvening = new Date(2026, 10, 23, 23, 30, 0);
+    const localEarlyMorning = new Date(2026, 10, 23, 0, 15, 0);
+    expect(getDaysToExam('2026-11-30', localLateEvening)).toBe(7);
+    expect(getDaysToExam('2026-11-30', localEarlyMorning)).toBe(7);
+    expect(getDaysToExam('2026-11-23', localLateEvening)).toBe(0);
+    expect(getDaysToExam('2026-11-24', localLateEvening)).toBe(1);
+    expect(getDaysToExam(null, localLateEvening)).toBeNull();
   });
 });

@@ -84,7 +84,7 @@ export const buildPracticeEmptyStateModel = (input: {
         'Ez duzu huts egindako galderarik gai-zerrendaren zati honetan. Ikusitako galdera batean huts egiten duzunean, hemen agertuko da.',
       ),
       primaryCta: { label: t('Hacer sesión recomendada', 'Gomendatutako saioa egin'), action: { type: 'start_recommended' } },
-      secondaryCta: { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } },
+      secondaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },
     };
   }
 
@@ -98,7 +98,7 @@ export const buildPracticeEmptyStateModel = (input: {
         'Iragazki honek ez du galderarik ematen une honetan. Probatu beste aukera batekin edo itzuli saio orokor batera.',
       ),
       primaryCta: { label: t('Ver otras opciones', 'Beste aukerak ikusi'), action: { type: 'go_test_selection' } },
-      secondaryCta: { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } },
+      secondaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },
     };
   }
 
@@ -112,7 +112,7 @@ export const buildPracticeEmptyStateModel = (input: {
         'Hemen ez dago eduki erabilgarririk. Beste temario batekin edo saio orokor batekin jarrai dezakezu.',
       ),
       primaryCta: { label: t('Ver otras opciones', 'Beste aukerak ikusi'), action: { type: 'go_test_selection' } },
-      secondaryCta: { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } },
+      secondaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },
     };
   }
 
@@ -125,7 +125,7 @@ export const buildPracticeEmptyStateModel = (input: {
         'Un momento: estamos cargando las preguntas.',
         'Itxaron une batez: galderak kargatzen ari gara.',
       ),
-      primaryCta: { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } },
+      primaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },
     };
   }
 
@@ -154,8 +154,8 @@ export const buildPracticeEmptyStateModel = (input: {
           action: { type: 'start_custom', from: input.request.from, to: input.request.to, randomize: input.request.randomize },
         };
       }
-      return { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } };
+      return { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } };
     })(),
-    secondaryCta: { label: t('Volver al panel', 'Panelera itzuli'), action: { type: 'go_dashboard' } },
+    secondaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },
   };
 };

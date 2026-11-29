@@ -95,6 +95,7 @@ export default function TestInterface({
   const [resolvedMistakeQuestionIds, setResolvedMistakeQuestionIds] = useState<string[]>([]);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
   const [isGridOpen, setIsGridOpen] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const finishStartedRef = useRef(false);
   const wasFinishingRef = useRef(false);
   const viewOccurrencesRef = useRef(new Map<string, number>());
@@ -587,6 +588,13 @@ export default function TestInterface({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (exitConfirmOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setExitConfirmOpen(false);
+        }
+        return;
+      }
       if (event.defaultPrevented || event.repeat || closingSession) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
 
@@ -666,6 +674,7 @@ export default function TestInterface({
     closingSession,
     currentIndex,
     currentQuestion,
+    exitConfirmOpen,
     handleAnswer,
     isMistakeReview,
     isSimulacro,
@@ -729,7 +738,7 @@ export default function TestInterface({
   if (!currentQuestion) {
     return (
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-800">
-        {isBasque ? 'Ez dago galderarik kargatuta saio honetarako.' : 'No hay preguntas cargadas para esta sesion.'}
+        {isBasque ? 'Ez dago galderarik kargatuta saio honetarako.' : 'No hay preguntas cargadas para esta sesión.'}
       </div>
     );
   }
@@ -826,7 +835,14 @@ export default function TestInterface({
                   </button>
                 )}
                 <button
-                  onClick={onCancel}
+                  type="button"
+                  onClick={() => {
+                    if (answeredCount > 0 && !isMistakeReview) {
+                      setExitConfirmOpen(true);
+                    } else {
+                      onCancel();
+                    }
+                  }}
                   disabled={closingSession}
                   className={`text-xs mx-1 font-bold transition-colors ${
                     closingSession ? 'cursor-not-allowed text-rose-200' : 'text-rose-500 hover:text-rose-600'
@@ -957,7 +973,7 @@ export default function TestInterface({
                       ? `${answeredCount} / ${activeQuestions.length}`
                       : currentIndex + 1}
                     {' · '}
-                    {currentQuestion.category || (isBasque ? 'Praktika' : 'Practica')}
+                    {currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}
                   </span>
                   {(currentQuestion.originLabel || officialMetadata) && <span className="block text-xs font-medium text-slate-500">{currentQuestion.originLabel ?? 'Externo'}</span>}
                   {officialMetadata ? (
@@ -1477,7 +1493,7 @@ export default function TestInterface({
             className="flex min-w-[240px] items-center justify-center gap-3 rounded-2xl bg-slate-900 px-6 py-4 font-bold text-white shadow-lg shadow-slate-900/10 cursor-wait sm:min-w-[260px] sm:px-8"
           >
             <Loader2 size={20} className="animate-spin" />
-            {isBasque ? 'Saioa ixten...' : 'Cerrando sesion...'}
+            {isBasque ? 'Saioa ixten...' : 'Cerrando sesión...'}
           </button>
         </div>
       ) : (
@@ -1610,7 +1626,7 @@ export default function TestInterface({
               {closingSession ? (
                 <>
                   <Loader2 size={20} className="animate-spin" />
-                  <span>{isBasque ? 'Saioa ixten...' : 'Cerrando sesion...'}</span>
+                  <span>{isBasque ? 'Saioa ixten...' : 'Cerrando sesión...'}</span>
                 </>
               ) : (
                 <>
@@ -1666,6 +1682,60 @@ export default function TestInterface({
           )}
         </>
       )}
+
+      {exitConfirmOpen ? (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="test-exit-confirm-title"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="space-y-1.5">
+              <h2
+                id="test-exit-confirm-title"
+                className="text-lg font-black tracking-tight text-slate-900"
+              >
+                {isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?'}
+              </h2>
+              <p className="text-sm font-medium leading-relaxed text-slate-600">
+                {isBasque
+                  ? `${answeredCount} ${answeredCount === 1 ? 'galdera erantzun duzu' : 'galdera erantzun dituzu'} (${activeQuestions.length}tik). Gorde gabe irteten bazara, saio hau ez da estatistiketan zenbatuko.`
+                  : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesión no contará en tus estadísticas.`}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setExitConfirmOpen(false)}
+                className="w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white transition hover:bg-indigo-700"
+              >
+                {isBasque ? 'Testean jarraitu' : 'Seguir en el test'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExitConfirmOpen(false);
+                  requestFinish();
+                }}
+                className="w-full rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
+              >
+                {isBasque ? 'Amaitu eta emaitzak ikusi' : 'Finalizar y ver resultados'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExitConfirmOpen(false);
+                  onCancel();
+                }}
+                className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
+              >
+                {isBasque ? 'Irten gorde gabe' : 'Salir sin guardar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

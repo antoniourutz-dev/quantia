@@ -78,7 +78,7 @@ export const computeSrsCardState = (
     if (event.isCorrect) {
       repetitions += 1;
       if (repetitions === 1) {
-        intervalDays = lapses > 0 ? 1 : 1;
+        intervalDays = 1;
       } else if (repetitions === 2) {
         intervalDays = 3;
       } else if (repetitions === 3) {
@@ -104,7 +104,7 @@ export const computeSrsCardState = (
   const isDue = nowMs >= dueAtMs;
   const isDueSoon = !isDue && dueAtMs - nowMs <= 2 * DAY_MS;
   const isRelearning = lapses > 0 && repetitions === 0;
-  const isMastered = repetitions >= 3 && intervalDays >= 14;
+  const isMastered = repetitions >= 4 && intervalDays >= 14;
 
   // Exponential forgetting curve R(t) = exp(-t / S), bounded in [0, 1]
   const stabilityDays = Math.max(0.5, intervalDays * 1.44);

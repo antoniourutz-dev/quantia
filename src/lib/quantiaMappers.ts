@@ -21,6 +21,7 @@ export const readText = (value: unknown) => {
 };
 
 export const readNumber = (value: unknown, fallback = 0) => {
+  if (value === null || value === undefined || value === '') return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
@@ -241,7 +242,7 @@ export const mapQuestion = (row: Record<string, unknown>): Question | null => {
               'rationale',
             ])!,
           )
-        : 'Sin explicacion disponible.',
+        : 'Sin explicación disponible.',
     syllabus: questionScope ?? 'common',
     category: pickFirstText(row, [
       'category',
@@ -267,7 +268,7 @@ export const mapQuestion = (row: Record<string, unknown>): Question | null => {
 export const mapSession = (value: Record<string, unknown>): PracticeSessionSummary => ({
   id: String(value.session_id ?? value.id ?? ''),
   mode: mapPracticeMode(value.mode),
-  title: String(value.title ?? 'Sesion'),
+  title: String(value.title ?? 'Sesión'),
   startedAt: String(value.started_at ?? value.startedAt ?? ''),
   finishedAt: String(value.finished_at ?? value.finishedAt ?? ''),
   score: readNumber(value.score),
@@ -282,14 +283,14 @@ export const mapLearningDashboard = (
   return {
     totalQuestions: readNumber(value.total_questions),
     seenQuestions: readNumber(value.seen_questions),
-    readiness: Number(value.readiness ?? 0.25) || 0.25,
+    readiness: readNumber(value.readiness, 0.25),
     overdueCount: readNumber(value.overdue_count),
     dailyReviewCapacity: readNumber(value.daily_review_capacity, 35),
     dailyNewCapacity: readNumber(value.daily_new_capacity, 10),
     examDate: readText(value.exam_date),
     focusMessage:
       readText(value.focus_message) ??
-      'Hoy te conviene hacer una sesion clara y seguir desde ahi.',
+      'Hoy te conviene hacer una sesión clara y seguir desde ahí.',
   };
 };
 
@@ -364,7 +365,7 @@ export const mapLearningDashboardV2 = (
     recommendedTodayCount: readNumber(value.recommended_today_count),
     recommendedMode: mapPracticeMode(value.recommended_mode),
     focusMessage:
-      readText(value.focus_message) ?? 'Todavia hace falta un poco mas para leer bien por donde seguir.',
+      readText(value.focus_message) ?? 'Todavía hace falta un poco más para leer bien por dónde seguir.',
     lawBreakdown: rawLawBreakdown.map((law: Record<string, unknown>) => {
       const rawBlocks = law.blocks ?? law.block_breakdown;
       const blocks = Array.isArray(rawBlocks)
@@ -376,7 +377,7 @@ export const mapLearningDashboardV2 = (
             consolidatedCount: readNumber(block.consolidated_count ?? block.consolidatedCount),
             attempts: readNumber(block.attempts),
             correctAttempts: readNumber(block.correct_attempts ?? block.correctAttempts),
-            accuracyRate: Number(block.accuracy_rate ?? block.accuracyRate ?? 0),
+            accuracyRate: readNumber(block.accuracy_rate ?? block.accuracyRate, 0),
           }))
         : undefined;
 
@@ -398,7 +399,7 @@ export const mapLearningDashboardV2 = (
         questionCount: readNumber(law.question_count),
         consolidatedCount: readNumber(law.consolidated_count),
         correctAttempts: readNumber(law.correct_attempts),
-        accuracyRate: Number(law.accuracy_rate ?? 0),
+        accuracyRate: readNumber(law.accuracy_rate, 0),
       };
     }),
     topicBreakdown: rawTopicBreakdown.flatMap((topic: Record<string, unknown>) => {
@@ -425,7 +426,7 @@ export const mapLearningDashboardV2 = (
           solidCount: readNumber(topic.solid_count),
           masteredCount: readNumber(topic.mastered_count),
           correctAttempts: readNumber(topic.correct_attempts),
-          accuracyRate: Number(topic.accuracy_rate ?? 0),
+          accuracyRate: readNumber(topic.accuracy_rate, 0),
         },
       ];
     }),
@@ -445,7 +446,7 @@ export const mapPressureInsights = (
     overconfidenceRate: toNullableNumber(value.overconfidence_rate),
     recommendedMode: readText(value.recommended_mode) as PracticePressureInsights['recommendedMode'],
     pressureMessage:
-      readText(value.pressure_message) ?? 'Todavia hacen falta mas respuestas para ver con claridad como llegas cuando aprietas.',
+      readText(value.pressure_message) ?? 'Todavía hacen falta más respuestas para ver con claridad cómo llegas cuando aprietas.',
   };
 };
 
@@ -471,7 +472,7 @@ export const mapPressureInsightsV2 = (
       value.recommended_mode,
     ) as PracticePressureInsightsV2['recommendedMode'],
     pressureMessage:
-      readText(value.pressure_message) ?? 'Todavia hace falta un poco mas para saber como respondes cuando sube la exigencia.',
+      readText(value.pressure_message) ?? 'Todavía hace falta un poco más para saber cómo respondes cuando sube la exigencia.',
   };
 };
 

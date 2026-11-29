@@ -945,6 +945,7 @@ export const buildHeaderStatusCopy = ({
   observedOk,
   observedAccuracy,
   pressureGapPct,
+  isFirstTimeUser = false,
 }: {
   locale: CopyLocale;
   readiness: number | null;
@@ -955,28 +956,36 @@ export const buildHeaderStatusCopy = ({
   observedOk: boolean;
   observedAccuracy: number | null;
   pressureGapPct: number | null;
+  isFirstTimeUser?: boolean;
 }) => {
-  const readingLabel = !hasReliableReading
+  const readingLabel = isFirstTimeUser
     ? locale === 'eu'
-      ? 'Oraindik egokitzen'
-      : 'Aun ajustando'
-    : confidence === 'high'
+      ? 'Hasteko prest'
+      : 'Primer día'
+    : !hasReliableReading
       ? locale === 'eu'
-        ? 'Irakurketa argia'
-        : 'Lectura clara'
-      : confidence === 'medium'
+        ? 'Oraindik egokitzen'
+        : 'Aún ajustando'
+      : confidence === 'high'
         ? locale === 'eu'
-          ? 'Irakurketa nahikoa'
-          : 'Lectura suficiente'
-        : locale === 'eu'
-          ? 'Irakurketa motza'
-          : 'Lectura corta';
+          ? 'Irakurketa argia'
+          : 'Lectura clara'
+        : confidence === 'medium'
+          ? locale === 'eu'
+            ? 'Irakurketa nahikoa'
+            : 'Lectura suficiente'
+          : locale === 'eu'
+            ? 'Irakurketa motza'
+            : 'Lectura corta';
 
-  const readinessLabel =
-    readiness == null
+  const readinessLabel = isFirstTimeUser
+    ? locale === 'eu'
+      ? 'Egin lehen testa'
+      : 'Listo para empezar'
+    : readiness == null
       ? locale === 'eu'
-        ? '-'
-        : '-'
+        ? 'Datuak biltzen'
+        : 'Reuniendo datos'
       : buildVisibleStatusLabel({
           locale,
           readiness,
@@ -1116,7 +1125,7 @@ export const buildWeeklyDeltaLabel = ({
         : 'Semana ya en marcha'
       : locale === 'eu'
         ? 'Oraindik mugimendu gutxi'
-        : 'Aun con poco movimiento';
+        : 'Aún con poco movimiento';
   }
 
   if (currentWeekQuestions >= previousWeekQuestions * 1.15) {

@@ -1249,6 +1249,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               isTestSelectionView={isTestSelectionView}
               isStudyView={isStudyView}
               userEmail={session.user.email}
+              username={bundle?.identity.current_username ?? null}
               dataLoading={dataLoading}
               syncingSession={syncingSession}
               headerStatus={headerStatus}
@@ -1373,45 +1374,87 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'test-selection' ? (
             <div className="mx-auto max-w-7xl space-y-4">
-              <TodayPlanStrip
-                streakDays={gamification.streak}
-                hydrated={Boolean(bundle)}
-                disabled={syncingSession}
-                eyebrow={t('Tu plan de hoy', 'Zure gaurko plana')}
-                title={
-                  bundle
-                    ? heroCopy.line1
-                    : homeFirstPaintModel?.coachTitle ??
-                      t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
-                }
-                subtitle={
-                  bundle
-                    ? heroCopy.line2 ?? continuityLine ?? null
-                    : homeFirstPaintModel?.coachDescription ?? null
-                }
-                sessionMetaLabel={bundle ? todayPlanSessionMeta : null}
-                srsBreakdownLabel={bundle ? dailySrsPlan?.badgeLabel ?? null : null}
-                ctaLabel={
-                  bundle
-                    ? heroCopy.cta ?? t('Empezar sesión', 'Saioa hasi')
-                    : homeFirstPaintModel?.coachCtaLabel ?? t('Practicar ahora', 'Orain praktikatu')
-                }
-                tone={coachPlan?.tone ?? 'maintain'}
-                locale={locale}
-                onStartPlan={() => {
-                  trackEffect({
-                    surface: 'home',
-                    curriculum,
-                    action: 'cta_clicked',
-                    context: {
-                      cta: heroCopy.cta ?? null,
-                      primaryAction: coachPlan?.primaryAction ?? null,
-                      source: 'todayPlanStrip',
-                    },
-                  });
-                  void handleStartCoachSession();
-                }}
-              />
+              {(() => {
+                const isFirstTimeUser =
+                  Boolean(bundle) &&
+                  !dashboardSecondaryHydrating &&
+                  (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
+                  (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
+
+                return (
+                  <TodayPlanStrip
+                    streakDays={gamification.streak}
+                    hydrated={Boolean(bundle)}
+                    disabled={syncingSession}
+                    eyebrow={
+                      isFirstTimeUser
+                        ? t('Primeros pasos', 'Lehen urratsak')
+                        : t('Tu plan de hoy', 'Zure gaurko plana')
+                    }
+                    title={
+                      isFirstTimeUser
+                        ? t(
+                            'Empieza con tu primer test diagnóstico de 10 preguntas',
+                            'Hasi zure 10 galderako lehen diagnostiko-testarekin',
+                          )
+                        : bundle
+                          ? heroCopy.line1
+                          : homeFirstPaintModel?.coachTitle ??
+                            t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
+                    }
+                    subtitle={
+                      isFirstTimeUser
+                        ? t(
+                            'Medirá tu punto de partida para activar tus estadísticas y tu plan diario. Si prefieres repasar teoría antes, abre Estudio.',
+                            'Zure abiapuntua neurtuko du estatistikak eta eguneroko plana aktibatzeko. Nahiago baduzu lehenik teoria ikusi, ireki Ikasketa.',
+                          )
+                        : bundle
+                          ? heroCopy.line2 ?? continuityLine ?? null
+                          : homeFirstPaintModel?.coachDescription ?? null
+                    }
+                    sessionMetaLabel={
+                      isFirstTimeUser
+                        ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
+                        : bundle
+                          ? todayPlanSessionMeta
+                          : null
+                    }
+                    srsBreakdownLabel={isFirstTimeUser ? null : bundle ? dailySrsPlan?.badgeLabel ?? null : null}
+                    ctaLabel={
+                      isFirstTimeUser
+                        ? t('Empezar primer test', 'Lehen testa hasi')
+                        : bundle
+                          ? heroCopy.cta ?? t('Empezar sesión', 'Saioa hasi')
+                          : homeFirstPaintModel?.coachCtaLabel ?? t('Practicar ahora', 'Orain praktikatu')
+                    }
+                    secondaryCtaLabel={
+                      isFirstTimeUser ? t('Ir a Estudio', 'Ikasketara joan') : null
+                    }
+                    onSecondaryAction={
+                      isFirstTimeUser ? () => setCurrentView(studyHomeView) : null
+                    }
+                    tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
+                    locale={locale}
+                    onStartPlan={() => {
+                      trackEffect({
+                        surface: 'home',
+                        curriculum,
+                        action: 'cta_clicked',
+                        context: {
+                          cta: isFirstTimeUser ? 'first_time_diagnostic_10' : heroCopy.cta ?? null,
+                          primaryAction: coachPlan?.primaryAction ?? null,
+                          source: 'todayPlanStrip',
+                        },
+                      });
+                      if (isFirstTimeUser) {
+                        void handleStartTest('standard', undefined, 10);
+                        return;
+                      }
+                      void handleStartCoachSession();
+                    }}
+                  />
+                );
+              })()}
               <Suspense fallback={screenLoader}>
                 <TestSelection
                   curriculum={curriculum}
@@ -1421,6 +1464,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   initialState={testSelectionState}
                   visiblePracticeModeIds={visiblePracticeModeIds}
                   customSupportMode={customPracticeSupport}
+                  penaltyRule={penaltyRule}
+                  onOpenSettings={() => setCurrentView('settings')}
                   onStart={handleStartTest}
                   onStartChallenge={handleStartChallenge}
                   syncingChallenge={syncingSession}
@@ -1715,10 +1760,21 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 mode={activeSession.mode}
                 curriculum={curriculum}
                 penaltyRule={penaltyRule}
+                syncingSession={syncingSession}
                 userId={session.user.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
+                onOpenStats={() => {
+                  setActiveSession(null);
+                  setLastTestPayload(null);
+                  setCurrentView('stats');
+                }}
+                onOpenSettings={() => {
+                  setActiveSession(null);
+                  setLastTestPayload(null);
+                  setCurrentView('settings');
+                }}
                 topicReview={
                   activeSession.topicPractice && (
                     <TopicReviewAction

@@ -518,7 +518,6 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
 
   test('StatsDashboard 3 tabs stay non-sticky on scroll with zero horizontal overflow', async ({
     page,
-    isMobile,
   }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -529,11 +528,7 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     await expect(page.getByTestId('today-plan-strip')).toBeVisible();
 
     // Navigate to Estadísticas via visible mobile bottom tab bar or desktop sidebar
-    if (isMobile) {
-      await page.getByRole('button', { name: /^Stats$/i }).click();
-    } else {
-      await page.getByRole('button', { name: /^Estadísticas$/i }).click();
-    }
+    await page.getByRole('button', { name: /^Estadísticas$/i }).click();
 
     const tabsNav = page.getByRole('navigation', { name: /Secciones de estadísticas/i });
     await expect(tabsNav).toBeVisible();

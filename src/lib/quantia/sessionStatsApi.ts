@@ -1001,7 +1001,7 @@ const getGranularAttemptRowsForCurriculum = async (curriculum: string) => {
       if (source.table === 'question_attempt_events') {
         const focused = await getSchemaClient(source.schema)
           .from(source.table)
-          .select('id,session_id,question_id,curriculum,is_correct,answered_at,response_time_ms,changed_answer')
+          .select('id,session_id,question_id,curriculum,is_correct,answered_at,response_time_ms,changed_answer,changed_from_correct')
           .eq('user_id', userId)
           .in('curriculum', curriculumCandidates)
           .order('answered_at', { ascending: false })

@@ -122,12 +122,20 @@ const createDefaultRecorder = () => {
   };
 };
 
-const getDaysToExam = (examDate: string | null | undefined, referenceDate: Date) => {
+export const getDaysToExam = (examDate: string | null | undefined, referenceDate: Date) => {
   if (!examDate) return null;
-  const exam = new Date(examDate);
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(examDate.trim());
+  const exam = isoMatch
+    ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+    : new Date(examDate);
   if (Number.isNaN(exam.getTime())) return null;
-  const diffMs = exam.getTime() - referenceDate.getTime();
-  return Math.max(0, Math.ceil(diffMs / 86_400_000));
+  const refStart = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+  const diffMs = exam.getTime() - refStart.getTime();
+  return Math.max(0, Math.round(diffMs / 86_400_000));
 };
 
 const toSessionTimestamp = (session: PracticeSessionSummary) => {
