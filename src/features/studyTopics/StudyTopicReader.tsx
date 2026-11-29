@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BookA,
   BookOpenCheck,
   Check,
   ChevronLeft,
@@ -18,9 +19,32 @@ import {
   Type,
   X,
   PanelLeftClose,
+  ChevronsDownUp,
+  ChevronsUpDown,
 } from 'lucide-react';
+import {
+  MARK_CATEGORIES,
+  MARK_CATEGORY,
+  groupBySection,
+  loadMarkFilter,
+  markKey,
+  matchesMarkFilter,
+  saveMarkFilter,
+  type MarkFilterKey,
+} from './marks';
+import { parseGlossary, lookupGlossary, type Glossary } from './glossary';
+import GlossaryPanel from './GlossaryPanel';
 import MarkdownBody from './MarkdownBody';
-import { applyMarks, BLOCK_ATTR, clearMarks, findQuote, MARK_ATTR, rangeToSpans, spansText } from './annotationDom';
+import {
+  applyMarks,
+  BLOCK_ATTR,
+  clearMarks,
+  findQuote,
+  MARK_ATTR,
+  rangeToSpans,
+  sectionOfBlock,
+  spansText,
+} from './annotationDom';
 import { readToc, resolveStudyLink, type TocEntry } from './markdown';
 import { attachSolutions, buildStudentViewContext, splitSolutions, toStudentView } from './studentView';
 import { docState } from './progress';
@@ -49,22 +73,6 @@ import {
 } from './types';
 import { useReaderPrefs, FONT_SIZES } from './readerPrefs';
 import './studyReader.css';
-
-const COLORS: Array<{ id: AnnotationColor; label: string; swatch: string }> = [
-  { id: 'yellow', label: 'Amarillo', swatch: 'bg-yellow-300' },
-  { id: 'green', label: 'Verde', swatch: 'bg-green-300' },
-  { id: 'blue', label: 'Azul', swatch: 'bg-blue-300' },
-  { id: 'pink', label: 'Rosa', swatch: 'bg-pink-300' },
-  { id: 'orange', label: 'Naranja', swatch: 'bg-orange-300' },
-];
-
-const COLOR_DOT: Record<AnnotationColor, string> = {
-  yellow: 'bg-yellow-300',
-  green: 'bg-green-300',
-  blue: 'bg-blue-300',
-  pink: 'bg-pink-300',
-  orange: 'bg-orange-300',
-};
 
 export interface ReaderLocation {
   code: string;
@@ -101,12 +109,22 @@ type OpenAnnotation = {
 } | null;
 
 const WIDE_QUERY = '(min-width: 1800px)';
+/** Barra de selección: seis colores con su nombre, nota y copiar. */
+const TOOLBAR_WIDTH = 392; // en el móvil se ajusta a la pantalla (max-w)
+const plainGlossaryText = (md: string) =>
+  md.replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 const TOC_HIDDEN_KEY = 'quantia.study.tocHidden';
 const isDesktop = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches);
 const isWide = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(WIDE_QUERY).matches);
 const isTouch = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
-type SearchHit = { kind: StudyDocumentKind; n: number; before: string; match: string; after: string };
+type SearchHit = {
+  kind: StudyDocumentKind;
+  n: number;
+  before: string;
+  match: string;
+  after: string;
+};
 
 const formatDate = (iso: string | null) => {
   if (!iso) return '';
@@ -138,7 +156,7 @@ export default function StudyTopicReader({
   const [toc, setToc] = useState<TocEntry[]>([]);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
   // En pantallas muy anchas el panel de notas queda abierto al lado del texto.
-  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | null>(() =>
+  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | 'glossary' | null>(() =>
     isWide() ? 'notes' : null,
   );
   // El índice lateral del escritorio se puede ocultar; la elección se recuerda en este navegador.
@@ -171,6 +189,23 @@ export default function StudyTopicReader({
   const [orphanIds, setOrphanIds] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Filtro de «Mis marcas» por significado (vacío = todas). Se aplica a la lista y al texto.
+  const [markFilter, setMarkFilterState] = useState<Set<MarkFilterKey>>(() => loadMarkFilter());
+  const setMarkFilter = (next: Set<MarkFilterKey>) => {
+    setMarkFilterState(next);
+    saveMarkFilter(next);
+  };
+  const toggleMarkFilter = (key: MarkFilterKey) => {
+    const next = new Set(markFilter);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setMarkFilter(next);
+  };
+  // Apartados plegados en «Mis marcas» (clave documento|ancla).
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [glossary, setGlossary] = useState<Glossary | null>(null);
+  const [glossaryQuery, setGlossaryQuery] = useState('');
+  const backfilledRef = useRef<Set<string>>(new Set());
   const maxRatioRef = useRef(0);
   const lastBlockRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
@@ -217,7 +252,8 @@ export default function StudyTopicReader({
         if (cancelled) return;
         const context = buildStudentViewContext(topic.code, manualMd, erroresMd);
         let view = toStudentView(value, context, document.kind);
-        if (solucionesMd) view = attachSolutions(view, splitSolutions(toStudentView(solucionesMd, context, 'soluciones')));
+        if (solucionesMd)
+          view = attachSolutions(view, splitSolutions(toStudentView(solucionesMd, context, 'soluciones')));
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
@@ -242,6 +278,20 @@ export default function StudyTopicReader({
       cancelled = true;
     };
   }, [version.id, topic.id]);
+
+  // Glosario del tema (abreviaturas y términos), si lo tiene.
+  useEffect(() => {
+    let cancelled = false;
+    setGlossary(null);
+    const glossaryVersion = topic.glossary?.current;
+    if (glossaryVersion)
+      getStudyVersionBody(glossaryVersion.id)
+        .then((md) => !cancelled && setGlossary(parseGlossary(md)))
+        .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [topic.id, topic.glossary?.current?.id]);
 
   // Save reading progress (debounced and on leave).
   const flushProgress = useCallback(
@@ -351,22 +401,37 @@ export default function StudyTopicReader({
     if (!root || body === null) return;
     clearMarks(root);
     const orphans = new Set<string>();
+    const missingSection: Array<{ id: string; anchor: string; title: string }> = [];
     const requests = documentAnnotations
       .filter((a) => a.kind !== 'bookmark')
       .map((a) => {
         let spans = a.spans;
         if (a.versionId !== version.id) spans = a.quote ? findQuote(root, a.quote, a.anchorBlock) : [];
         if (a.kind === 'highlight' && spans.length === 0) orphans.add(a.id);
+        if (!a.sectionAnchor && a.kind === 'highlight' && spans.length > 0 && !backfilledRef.current.has(a.id)) {
+          const section = sectionOfBlock(root, spans[0].b);
+          if (section) missingSection.push({ id: a.id, ...section });
+        }
         return {
           id: a.id,
-          spans: a.kind === 'highlight' ? spans : [],
+          spans: a.kind === 'highlight' && matchesMarkFilter(a, markFilter) ? spans : [],
           className: `sr-hl-${a.color ?? 'yellow'}${a.note ? ' sr-has-note' : ''}`,
-          title: a.note ?? undefined,
+          title: [MARK_CATEGORY[a.color ?? 'yellow']?.label, a.note].filter(Boolean).join(' · ') || undefined,
         };
       });
     applyMarks(root, requests);
     setOrphanIds(orphans);
-  }, [documentAnnotations, body, version.id]);
+    // Las marcas hechas antes de guardar el apartado lo reciben ahora, sin que el alumno haga nada.
+    for (const item of missingSection) {
+      backfilledRef.current.add(item.id);
+      updateStudyAnnotation(item.id, {
+        sectionAnchor: item.anchor,
+        sectionTitle: item.title.slice(0, 600),
+      })
+        .then((updated) => setAnnotations((current) => current.map((a) => (a.id === updated.id ? updated : a))))
+        .catch(() => undefined);
+    }
+  }, [documentAnnotations, body, version.id, markFilter]);
 
   // Abrir en un subrayado (desde «Mis notas y subrayados») o en un resultado de búsqueda.
   const jumpedRef = useRef(false);
@@ -453,7 +518,12 @@ export default function StudyTopicReader({
         const target =
           event.key === 'j'
             ? headings[offsets.findIndex((o) => o > 100)]
-            : headings[offsets.map((o, i) => (o < -10 ? i : -1)).filter((i) => i >= 0).pop() ?? -1];
+            : headings[
+                offsets
+                  .map((o, i) => (o < -10 ? i : -1))
+                  .filter((i) => i >= 0)
+                  .pop() ?? -1
+              ];
         target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } else if (event.key === '/') {
         event.preventDefault();
@@ -477,7 +547,7 @@ export default function StudyTopicReader({
     if (!root) return;
     const walker = window.document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (node) =>
-        (node.parentElement?.closest('details') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        node.parentElement?.closest('details') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     const nodes: Text[] = [];
     let text = '';
@@ -492,7 +562,8 @@ export default function StudyTopicReader({
     if (!hit) return;
     let idx = 0;
     while (idx + 1 < starts.length && starts[idx + 1] <= hit.start) idx += 1;
-    const block = (nodes[idx]?.parentElement?.closest(`[${BLOCK_ATTR}]`) as HTMLElement | null) ?? nodes[idx]?.parentElement;
+    const block =
+      (nodes[idx]?.parentElement?.closest(`[${BLOCK_ATTR}]`) as HTMLElement | null) ?? nodes[idx]?.parentElement;
     if (!block) return;
     block.scrollIntoView({ block: 'center', behavior: 'smooth' });
     block.classList.add('sr-find-flash');
@@ -512,7 +583,10 @@ export default function StudyTopicReader({
         topic.documents.map((doc) =>
           doc.current
             ? getStudyVersionBody(doc.current.id)
-                .then((md) => ({ kind: doc.kind, text: markdownToPlainText(md) }))
+                .then((md) => ({
+                  kind: doc.kind,
+                  text: markdownToPlainText(md),
+                }))
                 .catch(() => null)
             : Promise.resolve(null),
         ),
@@ -523,7 +597,13 @@ export default function StudyTopicReader({
           if (!doc) continue;
           findInText(doc.text, q)
             .slice(0, 30)
-            .forEach((m, n) => hits.push({ kind: doc.kind, n, ...snippetAround(doc.text, m.start, m.end) }));
+            .forEach((m, n) =>
+              hits.push({
+                kind: doc.kind,
+                n,
+                ...snippetAround(doc.text, m.start, m.end),
+              }),
+            );
         }
         setSearchHits(hits);
       });
@@ -537,31 +617,59 @@ export default function StudyTopicReader({
   const openHit = (hit: SearchHit) => {
     if (!isWide() || panel !== 'notes') setPanel(isWide() ? 'notes' : null);
     if (hit.kind === document.kind) revealMatch(searchQuery.trim(), hit.n);
-    else onNavigate({ code: topic.code, kind: hit.kind, anchor: null, find: { q: searchQuery.trim(), n: hit.n } });
+    else
+      onNavigate({
+        code: topic.code,
+        kind: hit.kind,
+        anchor: null,
+        find: { q: searchQuery.trim(), n: hit.n },
+      });
   };
 
-  /** Hoja imprimible (o PDF) con los subrayados y notas del tema. */
+  const filterLabel = [...markFilter].map((key) => (key === 'note' ? 'Notas' : MARK_CATEGORY[key].label)).join(', ');
+
+  /** Hoja imprimible (o PDF) con los subrayados y notas del tema (respeta el filtro). */
   const exportAnnotations = () => {
     const escape = (value: string) =>
-      value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+      value.replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          })[c] ?? c,
+      );
     const sections = topic.documents
       .map((doc) => {
-        const items = annotations.filter((a) => a.documentId === doc.id);
+        const items = annotations.filter((a) => a.documentId === doc.id && matchesMarkFilter(a, markFilter));
         if (!items.length) return '';
-        const rows = items
+        const groups = groupBySection(items, doc.id === document.id ? toc.map((t) => t.id) : []);
+        const rows = groups
           .map(
-            (a) =>
-              `<li class="${a.color ?? 'note'}">${a.quote ? `<q>${escape(a.quote)}</q>` : ''}${
-                a.note ? `<p>${escape(a.note).replace(/\n/g, '<br>')}</p>` : ''
-              }</li>`,
+            (group) =>
+              `<h3>${escape(group.title)}</h3><ul>${group.items
+                .map(
+                  (a) =>
+                    `<li class="${a.kind === 'note' ? 'note' : (a.color ?? 'yellow')}"><span class="cat">${escape(
+                      a.kind === 'note' ? 'Nota' : MARK_CATEGORY[a.color ?? 'yellow'].label,
+                    )}</span>${a.quote ? `<q>${escape(a.quote)}</q>` : ''}${
+                      a.note ? `<p>${escape(a.note).replace(/\n/g, '<br>')}</p>` : ''
+                    }</li>`,
+                )
+                .join('')}</ul>`,
           )
           .join('');
-        return `<h2>${escape(DOCUMENT_KIND_LABEL[doc.kind])}</h2><ul>${rows}</ul>`;
+        return `<h2>${escape(DOCUMENT_KIND_LABEL[doc.kind])}</h2>${rows}`;
       })
       .join('');
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis subrayados · Tema ${topic.topicNumber}</title>
-<style>body{font:15px/1.55 Georgia,serif;color:#1e293b;max-width:46em;margin:2em auto;padding:0 1.5em}h1{font:800 1.5em/1.2 system-ui,sans-serif}h2{font:700 1.1em system-ui,sans-serif;margin-top:1.8em;border-bottom:1px solid #cbd5e1}ul{list-style:none;padding:0}li{margin:.8em 0;padding-left:.8em;border-left:4px solid #facc15}li.green{border-color:#4ade80}li.blue{border-color:#60a5fa}li.pink{border-color:#f472b6}li.orange{border-color:#fb923c}li.note{border-color:#6366f1}q{quotes:'«' '»'}li p{margin:.3em 0 0;color:#475569;font-family:system-ui,sans-serif;font-size:.92em}</style></head>
-<body><h1>Tema ${topic.topicNumber}. ${escape(topic.title)}</h1><p>Mis subrayados y notas · ${new Date().toLocaleDateString('es-ES')}</p>${
+<style>body{font:15px/1.55 Georgia,serif;color:#1e293b;max-width:46em;margin:2em auto;padding:0 1.5em}h1{font:800 1.5em/1.2 system-ui,sans-serif}h2{font:700 1.1em system-ui,sans-serif;margin-top:1.8em;border-bottom:1px solid #cbd5e1}ul{list-style:none;padding:0}li{margin:.8em 0;padding-left:.8em;border-left:4px solid #facc15}li.green{border-color:#4ade80}li.blue{border-color:#60a5fa}li.pink{border-color:#f87171}li.orange{border-color:#fb923c}li.purple{border-color:#a78bfa}li.note{border-color:#6366f1}h3{font:700 .95em system-ui,sans-serif;margin:1.2em 0 .2em;color:#334155}.cat{display:block;font:700 .7em system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#64748b}q{quotes:'«' '»'}li p{margin:.3em 0 0;color:#475569;font-family:system-ui,sans-serif;font-size:.92em}</style></head>
+<body><h1>Tema ${topic.topicNumber}. ${escape(topic.title)}</h1><p>Mis marcas${
+      markFilter.size ? ` (solo: ${escape(filterLabel)})` : ''
+    } · ${new Date().toLocaleDateString('es-ES')}</p>${
       sections || '<p>Todavía no hay subrayados en este tema.</p>'
     }</body></html>`;
     const win = window.open('', '_blank');
@@ -579,6 +687,8 @@ export default function StudyTopicReader({
     if (!selection || busy) return;
     setBusy(true);
     try {
+      const root = articleRef.current;
+      const section = root ? sectionOfBlock(root, selection.spans[0]?.b ?? null) : null;
       const created = await createStudyAnnotation({
         documentId: document.id,
         versionId: version.id,
@@ -588,7 +698,11 @@ export default function StudyTopicReader({
         anchorBlock: selection.spans[0]?.b ?? null,
         quote: selection.quote,
         note: null,
+        sectionAnchor: section?.anchor ?? null,
+        sectionTitle: section?.title.slice(0, 600) ?? null,
       });
+      // Si el filtro oculta este color, quitarlo del filtro para que el alumno vea lo que acaba de marcar.
+      if (markFilter.size > 0 && !markFilter.has(color)) setMarkFilter(new Set([...markFilter, color]));
       setAnnotations((current) => [...current, created]);
       window.getSelection()?.removeAllRanges();
       const rect = selection.rect;
@@ -641,7 +755,10 @@ export default function StudyTopicReader({
         anchorBlock: heading?.getAttribute(BLOCK_ATTR) ?? null,
         quote: heading?.textContent?.trim() ?? null,
         note: text,
+        sectionAnchor: heading?.id ?? null,
+        sectionTitle: heading?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 600) ?? null,
       });
+      if (markFilter.size > 0 && !markFilter.has('note')) setMarkFilter(new Set([...markFilter, 'note']));
       setAnnotations((current) => [...current, created]);
       setNoteDraft('');
       setGeneralNoteOpen(false);
@@ -665,12 +782,21 @@ export default function StudyTopicReader({
   }, []);
 
   const goToAnnotation = (annotation: StudyAnnotation) => {
-    setPanel(null);
+    // En pantallas muy anchas el panel se queda abierto junto al texto.
+    setPanel(isWide() ? panel : null);
     if (annotation.documentId !== document.id) {
       const doc = topic.documents.find((d) => d.id === annotation.documentId);
-      if (doc) onNavigate({ code: topic.code, kind: doc.kind, anchor: null });
+      if (doc)
+        onNavigate({
+          code: topic.code,
+          kind: doc.kind,
+          anchor: null,
+          annotationId: annotation.id,
+        });
       return;
     }
+    // Si el filtro la oculta en el texto, se vuelve a pintar para poder verla.
+    if (!matchesMarkFilter(annotation, markFilter)) setMarkFilter(new Set([...markFilter, markKey(annotation)]));
     window.setTimeout(() => scrollToBlock(annotation.anchorBlock ?? annotation.spans[0]?.b ?? null, annotation.id), 60);
   };
 
@@ -726,15 +852,29 @@ export default function StudyTopicReader({
   const isCompleted = Boolean(progress[document.id]?.completedAt && progress[document.id]?.versionId === version.id);
   const openAnn = openAnnotation ? (annotations.find((a) => a.id === openAnnotation.id) ?? null) : null;
   const topicAnnotations = annotations;
+  const selectionGlossary = selection ? lookupGlossary(glossary, selection.quote) : null;
   const notesCount = topicAnnotations.length;
 
-  const toolbarStyle = (rect: DOMRect | null): React.CSSProperties => {
+  /** Posición de lectura de una marca en el documento abierto (número del bloque). */
+  const blockOrder = (a: StudyAnnotation) => {
+    const id = a.versionId === version.id ? (a.spans[0]?.b ?? a.anchorBlock) : a.anchorBlock;
+    const n = Number((id ?? '').replace(/^b/, ''));
+    return Number.isFinite(n) && n > 0 ? n : Number.MAX_SAFE_INTEGER;
+  };
+
+  const toolbarStyle = (rect: DOMRect | null, width = 300): React.CSSProperties => {
     // Sin posición (o en pantallas táctiles): abajo, lejos del menú Copiar del propio teléfono.
-    if (!rect) return { left: '50%', bottom: 'calc(20px + env(safe-area-inset-bottom))', transform: 'translateX(-50%)' };
-    const width = 300;
+    if (!rect)
+      return {
+        left: '50%',
+        bottom: 'calc(20px + env(safe-area-inset-bottom))',
+        transform: 'translateX(-50%)',
+        width: width === 300 ? undefined : width,
+      };
     const left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
-    const above = rect.top > 140;
-    const top = above ? rect.top - 58 : rect.bottom + 10;
+    const height = width === 300 ? 48 : 64;
+    const above = rect.top > height + 90;
+    const top = above ? rect.top - height - 10 : rect.bottom + 10;
     return {
       left,
       top: Math.max(8, Math.min(window.innerHeight - 72, top)),
@@ -767,6 +907,41 @@ export default function StudyTopicReader({
       ))}
     </nav>
   );
+
+  const toggleCollapsed = (key: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  // «Mis marcas» del tema: por documento y, dentro, por apartado, en el orden de lectura.
+  const markSections = topic.documents
+    .map((doc) => {
+      const items = topicAnnotations.filter(
+        (a) => a.documentId === doc.id && a.kind !== 'bookmark' && matchesMarkFilter(a, markFilter),
+      );
+      const ordered = doc.id === document.id ? [...items].sort((a, b) => blockOrder(a) - blockOrder(b)) : items;
+      return {
+        doc,
+        total: items.length,
+        groups: groupBySection(ordered, doc.id === document.id ? toc.map((t) => t.id) : []),
+      };
+    })
+    .filter((entry) => entry.total > 0);
+
+  const goToSection = (kind: StudyDocumentKind, sectionAnchor: string) => {
+    setPanel(isWide() ? panel : null);
+    if (kind !== document.kind) {
+      onNavigate({ code: topic.code, kind, anchor: sectionAnchor });
+      return;
+    }
+    window.setTimeout(() => {
+      const heading = articleRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(sectionAnchor)}"]`);
+      heading?.scrollIntoView({ block: 'start' });
+    }, 80);
+  };
 
   const notesList = (
     <div className="space-y-3">
@@ -816,74 +991,253 @@ export default function StudyTopicReader({
         )}
       </div>
       {notesCount > 0 ? (
-        <button
-          type="button"
-          onClick={exportAnnotations}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)] hover:text-[color:var(--sr-text)]"
-        >
-          <Download size={16} aria-hidden="true" /> Exportar o imprimir mis subrayados
-        </button>
+        <div className="space-y-2">
+          <p className="text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">Ver solo</p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar marcas por significado">
+            <button
+              type="button"
+              onClick={() => setMarkFilter(new Set())}
+              aria-pressed={markFilter.size === 0}
+              className={`rounded-full border px-2.5 py-1 text-xs font-bold ${
+                markFilter.size === 0
+                  ? 'border-[color:var(--sr-accent)] text-[color:var(--sr-accent)]'
+                  : 'border-[color:var(--sr-border)] text-[color:var(--sr-muted)]'
+              }`}
+            >
+              Todas · {notesCount}
+            </button>
+            {[
+              ...MARK_CATEGORIES.map((c) => ({
+                key: c.color as MarkFilterKey,
+                label: c.label,
+                swatch: c.swatch,
+                hint: c.hint,
+              })),
+              {
+                key: 'note' as MarkFilterKey,
+                label: 'Notas',
+                swatch: '',
+                hint: 'Notas sueltas en un apartado',
+              },
+            ]
+              .map((item) => ({
+                ...item,
+                count: topicAnnotations.filter((a) => markKey(a) === item.key).length,
+              }))
+              .filter((item) => item.count > 0 || markFilter.has(item.key))
+              .map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => toggleMarkFilter(item.key)}
+                  aria-pressed={markFilter.has(item.key)}
+                  title={item.hint}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                    markFilter.has(item.key)
+                      ? 'border-[color:var(--sr-accent)] bg-[color:var(--sr-surface)] text-[color:var(--sr-text)]'
+                      : 'border-[color:var(--sr-border)] text-[color:var(--sr-muted)]'
+                  }`}
+                >
+                  {item.swatch ? (
+                    <span className={`h-2.5 w-2.5 rounded-full ${item.swatch}`} aria-hidden="true" />
+                  ) : (
+                    <StickyNote size={12} aria-hidden="true" />
+                  )}
+                  {item.label} · {item.count}
+                </button>
+              ))}
+          </div>
+          {markFilter.size > 0 ? (
+            <p className="text-[12px] text-[color:var(--sr-muted)]">
+              En el texto solo se pintan las marcas elegidas. Toca «Todas» para verlas otra vez.
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              onClick={exportAnnotations}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)] hover:text-[color:var(--sr-text)]"
+            >
+              <Download size={14} aria-hidden="true" /> Exportar
+            </button>
+            <span className="flex-1" />
+            <button
+              type="button"
+              onClick={() => setCollapsed(new Set())}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)]"
+              title="Desplegar todo"
+            >
+              <ChevronsUpDown size={14} aria-hidden="true" /> Desplegar
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed(new Set(markSections.flatMap((d) => [`d:${d.doc.id}`])))}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)]"
+              title="Plegar todo"
+            >
+              <ChevronsDownUp size={14} aria-hidden="true" /> Plegar
+            </button>
+          </div>
+        </div>
       ) : null}
       {notesCount === 0 ? (
         <p className="text-sm text-[color:var(--sr-muted)]">
-          Selecciona texto para subrayarlo o añadir una nota. Aquí verás todo lo que marques en este tema.
+          Selecciona texto y elige qué es: clave, lo fallo, plazos y cifras, normas, ideas u otros. Aquí verás todo lo
+          que marques en este tema, por apartados.
         </p>
+      ) : notesCount > 0 && markSections.length === 0 ? (
+        <p className="text-sm text-[color:var(--sr-muted)]">No hay marcas de ese tipo en este tema.</p>
       ) : null}
-      {topic.documents.map((doc) => {
-        const items = topicAnnotations.filter((a) => a.documentId === doc.id);
-        if (items.length === 0) return null;
+      {markSections.map(({ doc, total, groups }) => {
+        const docKey = `d:${doc.id}`;
+        const docOpen = !collapsed.has(docKey);
         return (
-          <section key={doc.id}>
-            <h3 className="mb-1.5 text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
-              {DOCUMENT_KIND_LABEL[doc.kind]} · {items.length}
-            </h3>
-            <ul className="space-y-2">
-              {items.map((a) => (
-                <li key={a.id}>
-                  <button
-                    type="button"
-                    onClick={() => goToAnnotation(a)}
-                    className="w-full rounded-xl border border-[color:var(--sr-border)] p-2.5 text-left hover:bg-[color:var(--sr-surface)]"
-                  >
-                    <span className="flex items-start gap-2">
-                      {a.kind === 'note' ? (
-                        <StickyNote
-                          size={14}
-                          className="mt-0.5 shrink-0 text-[color:var(--sr-accent)]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <span
-                          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${COLOR_DOT[a.color ?? 'yellow']}`}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="min-w-0">
-                        {a.quote ? (
-                          <span className="line-clamp-3 text-[13px] leading-snug text-[color:var(--sr-text)]">
-                            {a.kind === 'note' ? <b>{a.quote}</b> : `«${a.quote}»`}
+          <section key={doc.id} className="rounded-xl border border-[color:var(--sr-border)]">
+            <button
+              type="button"
+              onClick={() => toggleCollapsed(docKey)}
+              aria-expanded={docOpen}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]"
+            >
+              <ChevronRight
+                size={14}
+                className={`shrink-0 transition-transform ${docOpen ? 'rotate-90' : ''}`}
+                aria-hidden="true"
+              />
+              <span className="flex-1">{DOCUMENT_KIND_LABEL[doc.kind]}</span>
+              <span>{total}</span>
+            </button>
+            {docOpen ? (
+              <div className="space-y-1 px-2 pb-2">
+                {groups.map((group) => {
+                  const key = `s:${doc.id}|${group.anchor}`;
+                  const open = !collapsed.has(key);
+                  return (
+                    <div key={key}>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleCollapsed(key)}
+                          aria-expanded={open}
+                          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[13px] font-bold text-[color:var(--sr-text)] hover:bg-[color:var(--sr-surface)]"
+                        >
+                          <ChevronRight
+                            size={13}
+                            className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span className="line-clamp-2 min-w-0 flex-1" title={group.title}>
+                            {group.title}
                           </span>
-                        ) : null}
-                        {a.note ? (
-                          <span className="mt-1 block whitespace-pre-wrap text-[13px] text-[color:var(--sr-muted)]">
-                            {a.note}
+                          <span className="shrink-0 text-[11px] font-bold text-[color:var(--sr-muted)]">
+                            {group.items.length}
                           </span>
+                        </button>
+                        {group.anchor ? (
+                          <button
+                            type="button"
+                            onClick={() => goToSection(doc.kind, group.anchor)}
+                            className="shrink-0 rounded-lg px-1.5 py-1 text-[11px] font-bold text-[color:var(--sr-accent)] hover:bg-[color:var(--sr-surface)]"
+                            title="Ir al apartado"
+                          >
+                            Ir
+                          </button>
                         ) : null}
-                        {orphanIds.has(a.id) && a.documentId === document.id ? (
-                          <span className="mt-1 block text-[11px] font-semibold text-amber-600">
-                            De una versión anterior: este texto ya no está igual en la versión actual.
-                          </span>
-                        ) : null}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+                      </div>
+                      {open ? (
+                        <ul className="mt-1 space-y-1.5 pl-5">
+                          {group.items.map((a) => (
+                            <li key={a.id}>
+                              <button
+                                type="button"
+                                onClick={() => goToAnnotation(a)}
+                                className="w-full rounded-xl border border-[color:var(--sr-border)] p-2 text-left hover:bg-[color:var(--sr-surface)]"
+                              >
+                                <span className="flex items-start gap-2">
+                                  {a.kind === 'note' ? (
+                                    <StickyNote
+                                      size={14}
+                                      className="mt-0.5 shrink-0 text-[color:var(--sr-accent)]"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <span
+                                      className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${MARK_CATEGORY[a.color ?? 'yellow'].swatch}`}
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  <span className="min-w-0">
+                                    <span className="block text-[10.5px] font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
+                                      {a.kind === 'note' ? 'Nota' : MARK_CATEGORY[a.color ?? 'yellow'].label}
+                                    </span>
+                                    {a.quote && a.kind !== 'note' ? (
+                                      <span className="line-clamp-3 text-[13px] leading-snug text-[color:var(--sr-text)]">
+                                        «{a.quote}»
+                                      </span>
+                                    ) : null}
+                                    {a.note ? (
+                                      <span className="mt-0.5 block whitespace-pre-wrap text-[13px] text-[color:var(--sr-muted)]">
+                                        {a.note}
+                                      </span>
+                                    ) : null}
+                                    {orphanIds.has(a.id) && a.documentId === document.id ? (
+                                      <span className="mt-1 block text-[11px] font-semibold text-amber-600">
+                                        De una versión anterior: este texto ya no está igual en la versión actual.
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
           </section>
         );
       })}
     </div>
+  );
+
+  const glossaryPanel = (
+    <GlossaryPanel
+      glossary={glossary}
+      loading={Boolean(topic.glossary?.current) && glossary === null}
+      query={glossaryQuery}
+      onQueryChange={setGlossaryQuery}
+      onOpenLink={(href) => {
+        const target = resolveStudyLink(href);
+        if (target.type === 'document' && target.code === topic.code) {
+          setPanel(isWide() ? panel : null);
+          if (target.kind === document.kind && target.anchor) {
+            const anchorId = target.anchor;
+            // Tras cerrar el panel (cambia el ancho del texto), para que el salto no se quede corto.
+            window.setTimeout(() => {
+              const found = articleRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(anchorId)}"]`);
+              const heading = (found?.closest('h2, h3, h4') as HTMLElement | null) ?? found;
+              heading?.scrollIntoView({ block: 'start' });
+              heading?.classList.add('sr-heading-flash');
+              window.setTimeout(() => heading?.classList.remove('sr-heading-flash'), 1400);
+            }, 80);
+          } else
+            onNavigate({
+              code: target.code,
+              kind: target.kind,
+              anchor: target.anchor,
+            });
+        } else if (target.type === 'document' && topics.some((t) => t.code === target.code)) {
+          onNavigate({
+            code: target.code,
+            kind: target.kind,
+            anchor: target.anchor,
+          });
+        }
+      }}
+    />
   );
 
   const settingsPanel = (
@@ -998,7 +1352,9 @@ export default function StudyTopicReader({
         />
       </label>
       {searchHits === null ? (
-        <p className="text-sm text-[color:var(--sr-muted)]">Escribe al menos dos letras. No distingue tildes ni mayúsculas.</p>
+        <p className="text-sm text-[color:var(--sr-muted)]">
+          Escribe al menos dos letras. No distingue tildes ni mayúsculas.
+        </p>
       ) : searchHits.length === 0 ? (
         <p className="text-sm text-[color:var(--sr-muted)]">Sin resultados en este tema.</p>
       ) : (
@@ -1038,10 +1394,14 @@ export default function StudyTopicReader({
     const state = docState(progress[document.id], version.id);
     return state.done ? 0 : Math.max(0, Math.round(total * (1 - Math.max(state.read, readRatio))));
   })();
-  const repasoCards = useMemo(() => (document.kind === 'repaso' && body ? parseRepasoCards(body) : []), [document.kind, body]);
+  const repasoCards = useMemo(
+    () => (document.kind === 'repaso' && body ? parseRepasoCards(body) : []),
+    [document.kind, body],
+  );
   const PANEL_TITLE = {
     toc: 'Índice',
-    notes: 'Mis subrayados y notas',
+    notes: 'Mis marcas',
+    glossary: 'Glosario del tema',
     settings: 'Ajustes de lectura',
     search: 'Buscar en el tema',
   } as const;
@@ -1106,7 +1466,7 @@ export default function StudyTopicReader({
             [
               ['search', 'Buscar', Search, 'Buscar en el tema (/)', ''],
               ['toc', 'Índice', List, 'Mostrar u ocultar el índice', ''],
-              ['notes', 'Notas', NotebookPen, 'Mis subrayados y notas', ''],
+              ['notes', 'Marcas', NotebookPen, 'Mis marcas: subrayados y notas', ''],
               ['settings', 'Letra', Type, 'Ajustes de lectura', ''],
             ] as const
           ).map(([id, label, Icon, title, extra]) => (
@@ -1127,7 +1487,7 @@ export default function StudyTopicReader({
             >
               <Icon size={18} aria-hidden="true" />
               <span className="text-[10px] font-bold leading-none sm:hidden">{label}</span>
-              {id === 'notes' ? <span className="hidden text-sm font-bold sm:inline">Mis notas</span> : null}
+              {id === 'notes' ? <span className="hidden text-sm font-bold sm:inline">Mis marcas</span> : null}
               {id === 'notes' && notesCount > 0 ? (
                 <span className="absolute right-0.5 top-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-black text-white sm:static">
                   {notesCount}
@@ -1152,7 +1512,14 @@ export default function StudyTopicReader({
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => !selected && onNavigate({ code: topic.code, kind: doc.kind, anchor: null })}
+                  onClick={() =>
+                    !selected &&
+                    onNavigate({
+                      code: topic.code,
+                      kind: doc.kind,
+                      anchor: null,
+                    })
+                  }
                   className={`relative shrink-0 rounded-full px-2.5 py-1.5 text-[12.5px] font-bold transition-colors sm:px-3.5 sm:text-[13px] ${
                     selected
                       ? 'bg-indigo-600 text-white'
@@ -1165,10 +1532,27 @@ export default function StudyTopicReader({
                 </button>
               );
             })}
+            {topic.glossary?.current ? (
+              <button
+                type="button"
+                onClick={() => setPanel(panel === 'glossary' ? null : 'glossary')}
+                aria-pressed={panel === 'glossary'}
+                title="Abreviaturas y términos del tema"
+                className={`ml-1 inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[12.5px] font-bold transition-colors sm:px-3.5 sm:text-[13px] ${
+                  panel === 'glossary'
+                    ? 'border-[color:var(--sr-accent)] text-[color:var(--sr-accent)]'
+                    : 'border-[color:var(--sr-border)] text-[color:var(--sr-muted)] hover:text-[color:var(--sr-text)]'
+                }`}
+              >
+                <BookA size={14} aria-hidden="true" /> Glosario
+              </button>
+            ) : null}
           </div>
           <div
             className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:hidden"
-            style={{ background: 'linear-gradient(to right, transparent, var(--sr-bg))' }}
+            style={{
+              background: 'linear-gradient(to right, transparent, var(--sr-bg))',
+            }}
             aria-hidden="true"
           />
         </div>
@@ -1265,7 +1649,9 @@ export default function StudyTopicReader({
               >
                 <Layers size={20} className="shrink-0" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-black">Practicar las {repasoCards.length} reglas en tarjetas</span>
+                  <span className="block text-sm font-black">
+                    Practicar las {repasoCards.length} reglas en tarjetas
+                  </span>
                   <span className="block text-xs">Ves el nombre de la regla, la recuerdas y compruebas.</span>
                 </span>
               </button>
@@ -1423,9 +1809,11 @@ export default function StudyTopicReader({
                   ? tocList
                   : panel === 'notes'
                     ? notesList
-                    : panel === 'search'
-                      ? searchPanel
-                      : settingsPanel}
+                    : panel === 'glossary'
+                      ? glossaryPanel
+                      : panel === 'search'
+                        ? searchPanel
+                        : settingsPanel}
               </div>
             </aside>
           </>
@@ -1435,24 +1823,55 @@ export default function StudyTopicReader({
       {/* Barra de selección */}
       {selection ? (
         <div
-          className="study-reader-chrome fixed z-[70] flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl"
-          style={isTouch() ? toolbarStyle(null) : toolbarStyle(selection.rect)}
+          className="study-reader-chrome fixed z-[70] flex max-w-[calc(100vw-16px)] flex-wrap items-center gap-0.5 rounded-2xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl"
+          style={isTouch() ? toolbarStyle(null, TOOLBAR_WIDTH) : toolbarStyle(selection.rect, TOOLBAR_WIDTH)}
           onMouseDown={(e) => e.preventDefault()}
           role="toolbar"
           aria-label="Subrayar selección"
         >
-          {COLORS.map((color) => (
+          {selectionGlossary ? (
+            <div className="w-full basis-full border-b border-slate-100 px-1.5 pb-1.5 text-[12.5px] leading-snug">
+              <span className="font-black">
+                {selectionGlossary.kind === 'abbr' ? selectionGlossary.entry.abbr : selectionGlossary.entry.term}
+              </span>
+              {': '}
+              <span className="text-slate-600">
+                {selectionGlossary.kind === 'abbr'
+                  ? selectionGlossary.entry.meaning
+                  : plainGlossaryText(selectionGlossary.entry.definition).slice(0, 220) +
+                    (plainGlossaryText(selectionGlossary.entry.definition).length > 220 ? '…' : '')}
+              </span>{' '}
+              <button
+                type="button"
+                className="font-bold text-indigo-600"
+                onClick={() => {
+                  setGlossaryQuery(
+                    selectionGlossary.kind === 'abbr' ? selectionGlossary.entry.abbr : selectionGlossary.entry.term,
+                  );
+                  window.getSelection()?.removeAllRanges();
+                  setSelection(null);
+                  setPanel('glossary');
+                }}
+              >
+                Ver en el glosario
+              </button>
+            </div>
+          ) : null}
+          {MARK_CATEGORIES.map((category) => (
             <button
-              key={color.id}
+              key={category.color}
               type="button"
               disabled={busy}
-              onClick={() => addHighlight(color.id, false)}
-              className={`h-8 w-8 rounded-full ${color.swatch} ring-offset-1 hover:ring-2 hover:ring-slate-400`}
-              aria-label={`Subrayar en ${color.label.toLowerCase()}`}
-              title={`Subrayar en ${color.label.toLowerCase()}`}
-            />
+              onClick={() => addHighlight(category.color, false)}
+              className="flex w-[41px] flex-col items-center gap-0.5 rounded-lg py-0.5 hover:bg-slate-100 sm:w-[46px]"
+              aria-label={`Subrayar como «${category.label}»`}
+              title={`${category.label}: ${category.hint}`}
+            >
+              <span className={`h-6 w-6 rounded-full ${category.swatch}`} aria-hidden="true" />
+              <span className="text-[9.5px] font-bold leading-none text-slate-600">{category.short}</span>
+            </button>
           ))}
-          <span className="mx-1 h-6 w-px bg-slate-200" aria-hidden="true" />
+          <span className="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
           <button
             type="button"
             disabled={busy}
@@ -1486,14 +1905,15 @@ export default function StudyTopicReader({
           aria-label="Subrayado"
         >
           <div className="flex items-center gap-1">
-            {COLORS.map((color) => (
+            {MARK_CATEGORIES.map((category) => (
               <button
-                key={color.id}
+                key={category.color}
                 type="button"
-                onClick={() => patchAnnotation(openAnn.id, { color: color.id })}
-                className={`h-7 w-7 rounded-full ${color.swatch} ${openAnn.color === color.id ? 'ring-2 ring-slate-500 ring-offset-1' : ''}`}
-                aria-label={`Cambiar a ${color.label.toLowerCase()}`}
-                aria-pressed={openAnn.color === color.id}
+                onClick={() => patchAnnotation(openAnn.id, { color: category.color })}
+                className={`h-7 w-7 rounded-full ${category.swatch} ${openAnn.color === category.color ? 'ring-2 ring-slate-500 ring-offset-1' : ''}`}
+                aria-label={`Cambiar a «${category.label}»`}
+                title={category.label}
+                aria-pressed={openAnn.color === category.color}
               />
             ))}
             <span className="flex-1" />
@@ -1515,6 +1935,10 @@ export default function StudyTopicReader({
               <X size={16} aria-hidden="true" />
             </button>
           </div>
+          <p className="mt-1 text-[11px] font-bold text-slate-500">
+            {MARK_CATEGORY[openAnn.color ?? 'yellow'].label}
+            {openAnn.sectionTitle ? <span className="font-semibold"> · {openAnn.sectionTitle}</span> : null}
+          </p>
           {openAnnotation.editingNote ? (
             <div className="mt-2 space-y-2">
               <textarea

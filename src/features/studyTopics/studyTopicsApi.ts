@@ -15,6 +15,8 @@ import { DOCUMENT_KIND_ORDER } from './types';
 
 type Row = Record<string, unknown>;
 
+export const GLOSSARY_KIND = 'glosario';
+
 const text = (value: unknown) => (typeof value === 'string' ? value : value == null ? '' : String(value));
 const nullableText = (value: unknown) => (typeof value === 'string' && value.length > 0 ? value : null);
 
@@ -50,8 +52,8 @@ const mapVersion = (row: Row): StudyDocumentVersionMeta => ({
 export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
   rows
     .map((row) => {
-      const documents = (Array.isArray(row.study_documents) ? (row.study_documents as Row[]) : [])
-        .map((doc): StudyDocumentSummary => {
+      const allDocuments = (Array.isArray(row.study_documents) ? (row.study_documents as Row[]) : []).map(
+        (doc): StudyDocumentSummary => {
           const versions = (
             Array.isArray(doc.study_document_versions) ? (doc.study_document_versions as Row[]) : []
           ).map(mapVersion);
@@ -62,9 +64,13 @@ export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
             sortOrder: Number(doc.sort_order ?? 0),
             current: pickCurrentVersion(versions),
           };
-        })
+        },
+      );
+      const documents = allDocuments
         .filter((doc) => doc.current !== null && DOCUMENT_KIND_ORDER.includes(doc.kind))
         .sort((a, b) => a.sortOrder - b.sortOrder);
+      const glossary =
+        allDocuments.find((doc) => doc.current !== null && (doc.kind as string) === GLOSSARY_KIND) ?? null;
       return {
         id: text(row.id),
         code: text(row.code),
@@ -72,6 +78,7 @@ export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
         title: text(row.title),
         status: text(row.status) as StudyStatus,
         documents,
+        glossary,
       };
     })
     .filter((topic) => topic.documents.length > 0)
@@ -118,12 +125,14 @@ const mapAnnotation = (row: Row): StudyAnnotation => ({
   anchorBlock: nullableText(row.anchor_block),
   quote: nullableText(row.quote),
   note: nullableText(row.note),
+  sectionAnchor: nullableText(row.section_anchor),
+  sectionTitle: nullableText(row.section_title),
   createdAt: text(row.created_at),
   updatedAt: text(row.updated_at),
 });
 
 const ANNOTATION_SELECT =
-  'id, document_id, version_id, kind, color, spans, anchor_block, quote, note, created_at, updated_at';
+  'id, document_id, version_id, kind, color, spans, anchor_block, quote, note, section_anchor, section_title, created_at, updated_at';
 
 export const listStudyAnnotations = async (documentIds: string[]): Promise<StudyAnnotation[]> => {
   if (documentIds.length === 0) return [];
@@ -156,6 +165,8 @@ export type NewAnnotation = {
   anchorBlock: string | null;
   quote: string | null;
   note: string | null;
+  sectionAnchor: string | null;
+  sectionTitle: string | null;
 };
 
 export const createStudyAnnotation = async (input: NewAnnotation): Promise<StudyAnnotation> => {
@@ -170,6 +181,8 @@ export const createStudyAnnotation = async (input: NewAnnotation): Promise<Study
       anchor_block: input.anchorBlock,
       quote: input.quote,
       note: input.note,
+      section_anchor: input.sectionAnchor,
+      section_title: input.sectionTitle,
     })
     .select(ANNOTATION_SELECT)
     .single();
@@ -179,11 +192,16 @@ export const createStudyAnnotation = async (input: NewAnnotation): Promise<Study
 
 export const updateStudyAnnotation = async (
   id: string,
-  patch: Partial<Pick<StudyAnnotation, 'color' | 'note' | 'kind'>>,
+  patch: Partial<Pick<StudyAnnotation, 'color' | 'note' | 'kind' | 'sectionAnchor' | 'sectionTitle'>>,
 ): Promise<StudyAnnotation> => {
+  const { sectionAnchor, sectionTitle, ...rest } = patch;
+  // Completar el apartado de una marca antigua no la convierte en «reciente».
+  const row: Row = Object.keys(rest).length ? { ...rest, updated_at: new Date().toISOString() } : {};
+  if (sectionAnchor !== undefined) row.section_anchor = sectionAnchor;
+  if (sectionTitle !== undefined) row.section_title = sectionTitle;
   const { data, error } = await supabase
     .from('user_study_annotations')
-    .update({ ...patch, updated_at: new Date().toISOString() })
+    .update(row)
     .eq('id', id)
     .select(ANNOTATION_SELECT)
     .single();

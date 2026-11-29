@@ -143,3 +143,25 @@ export const findQuote = (root: HTMLElement, quote: string, preferredBlock: stri
   }
   return [];
 };
+
+/**
+ * Apartado (último encabezado con `id` antes del bloque) donde está un bloque: su ancla y su
+ * título tal como lo ve el alumno. Sirve para agrupar las marcas por apartado.
+ */
+export const sectionOfBlock = (root: HTMLElement, blockId: string | null): { anchor: string; title: string } | null => {
+  if (!blockId) return null;
+  const block = root.querySelector<HTMLElement>(`[${BLOCK_ATTR}="${blockId}"]`);
+  if (!block) return null;
+  if (/^H[2-4]$/.test(block.tagName) && block.id) return { anchor: block.id, title: (block.textContent ?? '').trim() };
+  let found: HTMLElement | null = null;
+  for (const heading of Array.from(root.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'))) {
+    if (heading.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING) found = heading;
+    else break;
+  }
+  return found
+    ? {
+        anchor: found.id,
+        title: (found.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      }
+    : null;
+};
