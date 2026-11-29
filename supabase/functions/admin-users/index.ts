@@ -464,20 +464,23 @@ Deno.serve(async (req) => {
       let activeCurriculum: string | null = null;
 
       try {
-        const query = service
-          .schema('public')
-          .from('user_opposition_profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .order('is_primary', { ascending: false })
-          .order('updated_at', { ascending: false })
-          .limit(5);
+        const buildContextQuery = () =>
+          service
+            .schema('public')
+            .from('user_opposition_profiles')
+            .select('*')
+            .eq('user_id', userId)
+            .order('is_primary', { ascending: false })
+            .order('updated_at', { ascending: false })
+            .limit(5);
 
-        const { data: activeContexts } = await query.eq('is_active_context', true);
+        const { data: activeContexts } = await buildContextQuery().eq('is_active_context', true);
         const firstActive = Array.isArray(activeContexts) ? (activeContexts[0] as Record<string, unknown> | undefined) : undefined;
-        const { data: anyContexts } = await query;
-        const firstAny = Array.isArray(anyContexts) ? (anyContexts[0] as Record<string, unknown> | undefined) : undefined;
-        const first = firstActive ?? firstAny;
+        let first = firstActive;
+        if (!first) {
+          const { data: anyContexts } = await buildContextQuery();
+          first = Array.isArray(anyContexts) ? (anyContexts[0] as Record<string, unknown> | undefined) : undefined;
+        }
         if (first) activeOppositionId = readText(first.opposition_id) || null;
 
         if (activeOppositionId) {
@@ -677,6 +680,7 @@ Deno.serve(async (req) => {
       const userId = readText(body.userId);
       if (!userId) throw new Error('userId required.');
       const deletions: Array<{ schema: 'app' | 'public'; table: string }> = [
+        { schema: 'public', table: 'user_question_activity' },
         { schema: 'app', table: 'question_attempt_events' },
         { schema: 'app', table: 'practice_attempts' },
         { schema: 'app', table: 'user_question_state' },
@@ -684,16 +688,23 @@ Deno.serve(async (req) => {
         { schema: 'app', table: 'practice_profiles' },
         { schema: 'app', table: 'exam_targets' },
       ];
+      const failures: string[] = [];
       for (const entry of deletions) {
         try {
           const userIdColumn = await pickUserIdColumn(service, entry.schema, entry.table);
           const client = entry.schema === 'app' ? service.schema('app') : service.schema('public');
-          await client.from(entry.table).delete().eq(userIdColumn, userId);
-        } catch {
-          continue;
+          const { error: deleteError } = await client.from(entry.table).delete().eq(userIdColumn, userId);
+          if (deleteError) {
+            failures.push(`${entry.schema}.${entry.table}: ${deleteError.message}`);
+          }
+        } catch (err) {
+          failures.push(`${entry.schema}.${entry.table}: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
-      return jsonResponse({ ok: true });
+      if (failures.length > 0) {
+        console.warn('admin-users reset_progress partial failures:', failures);
+      }
+      return jsonResponse({ ok: true, warnings: failures.length > 0 ? failures : undefined });
     }
 
     return jsonResponse({ error: 'Unknown action' }, { status: 400 });

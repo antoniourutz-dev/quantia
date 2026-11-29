@@ -281,6 +281,7 @@ export default function StudyInterface({
             return (
               <button
                 key={option.id}
+                type="button"
                 onClick={() => handleAnswer(option.id)}
                 className={itemClass}
               >
@@ -304,8 +305,15 @@ export default function StudyInterface({
                     className={`text-[15px] sm:text-[17px] font-bold leading-snug transition-colors duration-300 ${
                       isSelected || (isAnswerCorrect && selectedAnswer !== null) ? 'text-inherit' : 'text-slate-600'
                     }`}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => {
+                      if (selectedAnswer !== null) e.stopPropagation();
+                    }}
+                    onClick={(e) => {
+                      const hasSelection =
+                        typeof window !== 'undefined' &&
+                        Boolean(window.getSelection()?.toString().trim());
+                      if (selectedAnswer !== null || hasSelection) e.stopPropagation();
+                    }}
                   >
                     <HighlightableText
                       text={option.text}
@@ -313,6 +321,7 @@ export default function StudyInterface({
                       onAddHighlight={(hl) => void handleAddAnswerHighlight(optionIndex, hl)}
                       onRemoveHighlight={(id) => void handleRemoveAnswerHighlight(optionIndex, id)}
                       maxSelectionChars={90}
+                      readOnly={selectedAnswer === null}
                     />
                   </div>
                 </div>

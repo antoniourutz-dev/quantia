@@ -254,7 +254,11 @@ export default function AdminQuestions({
     await refresh(1);
   };
 
+  const detailSeqRef = useRef(0);
+
   const startCreate = () => {
+    detailSeqRef.current += 1;
+    setDetailLoading(false);
     setEditorMode('create');
     setSelectedId(null);
     setDraft(emptyDraft(filterCurriculum.trim() || defaultCurriculum));
@@ -262,20 +266,25 @@ export default function AdminQuestions({
   };
 
   const openQuestion = async (id: string) => {
+    const seq = ++detailSeqRef.current;
     setSelectedId(id);
     setEditorMode('edit');
     setDetailLoading(true);
     setNotice(null);
     try {
       const loaded = await adminGetQuestionDetail(id);
+      if (seq !== detailSeqRef.current) return;
       setDraft(toDraftFromDetail(loaded));
     } catch (error) {
+      if (seq !== detailSeqRef.current) return;
       setNotice({
         kind: 'error',
         text: error instanceof Error ? error.message : t('No se ha podido cargar la pregunta.', 'Ezin izan da galdera kargatu.'),
       });
     } finally {
-      setDetailLoading(false);
+      if (seq === detailSeqRef.current) {
+        setDetailLoading(false);
+      }
     }
   };
 

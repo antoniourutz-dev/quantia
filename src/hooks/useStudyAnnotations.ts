@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TextHighlight } from '../components/HighlightableText';
 import { createId } from '../lib/id';
 import { getStudyData, saveStudyData, type StudyQuestionData } from '../lib/quantiaApi';
@@ -31,12 +31,18 @@ export function useStudyAnnotations(params: {
     () => initialData?.notes ?? {},
   );
   const [loading, setLoading] = useState(false);
+  const highlightsMapRef = useRef<Record<string, TextHighlight[]>>(highlightsMap);
+  highlightsMapRef.current = highlightsMap;
 
   const idsSignature = questionIds.join('|');
 
   useEffect(() => {
     if (initialData) {
-      setHighlightsMap((prev) => ({ ...prev, ...(initialData.highlights ?? {}) }));
+      setHighlightsMap((prev) => {
+        const merged = { ...prev, ...(initialData.highlights ?? {}) };
+        highlightsMapRef.current = merged;
+        return merged;
+      });
       setNotesMap((prev) => ({ ...prev, ...(initialData.notes ?? {}) }));
     }
   }, [initialData]);
@@ -49,7 +55,11 @@ export function useStudyAnnotations(params: {
     getStudyData(ids)
       .then((data) => {
         if (cancelled) return;
-        setHighlightsMap((prev) => ({ ...prev, ...(data.highlights ?? {}) }));
+        setHighlightsMap((prev) => {
+          const merged = { ...prev, ...(data.highlights ?? {}) };
+          highlightsMapRef.current = merged;
+          return merged;
+        });
         setNotesMap((prev) => ({ ...prev, ...(data.notes ?? {}) }));
       })
       .catch(() => {
@@ -70,28 +80,26 @@ export function useStudyAnnotations(params: {
       meta?: StudyAnnotationMeta,
     ) => {
       const key = buildKeyForMeta(questionId, meta);
-      const spanId = `${highlight.startIndex}:${highlight.endIndex}:${highlight.type}`;
-      let nextList: TextHighlight[] = [];
-      setHighlightsMap((prev) => {
-        const current = prev[key] ?? [];
-        if (
-          current.some(
-            (item) =>
-              item.startIndex === highlight.startIndex &&
-              item.endIndex === highlight.endIndex &&
-              item.type === highlight.type,
-          )
-        ) {
-          nextList = current;
-          return prev;
-        }
-        const created: TextHighlight = {
-          ...highlight,
-          id: spanId || createId(),
-        };
-        nextList = [...current, created];
-        return { ...prev, [key]: nextList };
-      });
+      const spanId = `${highlight.startIndex}:${highlight.endIndex}:${highlight.type}${highlight.color ? `:${highlight.color}` : ''}`;
+      const current = highlightsMapRef.current[key] ?? [];
+      const alreadyExists = current.some(
+        (item) =>
+          item.startIndex === highlight.startIndex &&
+          item.endIndex === highlight.endIndex &&
+          item.type === highlight.type &&
+          (item.color ?? null) === (highlight.color ?? null),
+      );
+      if (alreadyExists) return;
+
+      const created: TextHighlight = {
+        ...highlight,
+        id: spanId || createId(),
+      };
+      const nextList = [...current, created];
+      const nextMap = { ...highlightsMapRef.current, [key]: nextList };
+      highlightsMapRef.current = nextMap;
+      setHighlightsMap(nextMap);
+
       if (localOnly) return;
       await saveStudyData(
         key,
@@ -112,12 +120,12 @@ export function useStudyAnnotations(params: {
   const removeHighlight = useCallback(
     async (questionId: string, highlightId: string, meta?: StudyAnnotationMeta) => {
       const key = buildKeyForMeta(questionId, meta);
-      let nextList: TextHighlight[] = [];
-      setHighlightsMap((prev) => {
-        const current = prev[key] ?? [];
-        nextList = current.filter((item) => item.id !== highlightId);
-        return { ...prev, [key]: nextList };
-      });
+      const current = highlightsMapRef.current[key] ?? [];
+      const nextList = current.filter((item) => item.id !== highlightId);
+      const nextMap = { ...highlightsMapRef.current, [key]: nextList };
+      highlightsMapRef.current = nextMap;
+      setHighlightsMap(nextMap);
+
       if (localOnly) return;
       await saveStudyData(
         key,

@@ -61,6 +61,7 @@ export default function StudyQuestionBank({
   onStartOfficialPractice,
   onOpenGuidedStudy,
   onOpenNotesLibrary,
+  onNavigateStudyTab,
 }: {
   curriculum: string;
   generalLaw?: GeneralLaw | null;
@@ -90,6 +91,7 @@ export default function StudyQuestionBank({
   onStartOfficialPractice?: (questions: Question[], title: string) => void;
   onOpenGuidedStudy?: (() => void) | null;
   onOpenNotesLibrary?: (() => void) | null;
+  onNavigateStudyTab?: ((tab: StudySubView) => void) | null;
 }) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
@@ -310,12 +312,16 @@ export default function StudyQuestionBank({
           </p>
         </div>
 
-        {onOpenNotesLibrary ? (
+        {onNavigateStudyTab || onOpenNotesLibrary ? (
           <StudySubNav
             activeTab="study-bank"
             onChangeTab={(tab: StudySubView) => {
+              if (onNavigateStudyTab) {
+                onNavigateStudyTab(tab);
+                return;
+              }
               if (tab === 'study') onOpenGuidedStudy?.();
-              if (tab === 'study-notes') onOpenNotesLibrary();
+              if (tab === 'study-notes') onOpenNotesLibrary?.();
             }}
           />
         ) : onOpenGuidedStudy ? (

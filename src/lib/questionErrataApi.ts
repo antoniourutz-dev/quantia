@@ -39,9 +39,11 @@ const getStorageKey = (userId?: string | null) => {
 };
 
 const readLocalReports = (userId?: string | null): LocalErrataStore => {
-  if (typeof window === 'undefined' || !window.localStorage) return {};
+  if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(getStorageKey(userId));
+    const storage = window.localStorage;
+    if (!storage) return {};
+    const raw = storage.getItem(getStorageKey(userId));
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
@@ -58,11 +60,13 @@ const readLocalReports = (userId?: string | null): LocalErrataStore => {
 };
 
 const writeLocalReports = (userId: string | null | undefined, reports: LocalErrataStore) => {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(getStorageKey(userId), JSON.stringify(reports));
+    const storage = window.localStorage;
+    if (!storage) return;
+    storage.setItem(getStorageKey(userId), JSON.stringify(reports));
   } catch {
-    // Ignore storage quota errors
+    // Ignore storage quota or blocked storage errors
   }
 };
 

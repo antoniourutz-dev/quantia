@@ -221,8 +221,8 @@ Deno.serve(async (req) => {
 
   if (!email) {
     return jsonResponse(
-      { message: 'Usuario no encontrado.' },
-      { status: 404, headers: { ...corsHeaders } },
+      { message: 'Usuario o contraseña incorrectos.' },
+      { status: 401, headers: { ...corsHeaders } },
     );
   }
 

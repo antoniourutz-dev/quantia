@@ -1,4 +1,4 @@
-import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
@@ -12,6 +12,7 @@ import {
   type PracticeEmptyStateModel,
 } from '../../lib/practiceEmptyState';
 import {
+  enqueuePracticeSessionForSync,
   getCustomPracticeBatch,
   getMostFailedPracticeBatch,
   getPracticeBatchByCategory,
@@ -118,6 +119,13 @@ export function usePracticeSessionHandlers(params: {
     t,
   } = params;
 
+  const launchSeqRef = useRef(0);
+  const submittedSessionIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    launchSeqRef.current += 1;
+  }, [curriculum]);
+
   const captureTestReturnTarget = useCallback(() => {
     if (currentView === 'test-selection') {
       setTestReturnTarget({
@@ -215,6 +223,7 @@ export function usePracticeSessionHandlers(params: {
       coachContext?: ActivePracticeSession['coach'] | null,
       mistakeReviewPeriod?: MistakeReviewPeriod,
     ) => {
+      const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(syllabus ?? null);
       setSelectedLawFilter(null);
@@ -239,7 +248,7 @@ export function usePracticeSessionHandlers(params: {
               ? `${t('Simulacro', 'Simulakroa')} (${selectedScopeLabel})`
               : t('Simulacro', 'Simulakroa')
             : mode === 'quick_five'
-              ? t('Test rapido', 'Test azkarra')
+              ? t('Test rápido', 'Test azkarra')
               : mode === 'review'
                 ? t('Repaso de fallos', 'Akatsen errepasoa')
                 : selectedScopeLabel
@@ -256,6 +265,7 @@ export function usePracticeSessionHandlers(params: {
             questionScope: scope,
             mistakeReviewPeriod,
           });
+          if (launchSeq !== launchSeqRef.current) return;
           if (questions.length === 0) {
             const request = {
               kind: 'test' as const,
@@ -301,6 +311,8 @@ export function usePracticeSessionHandlers(params: {
         } else {
           questions = await getRandomPracticeBatch(batchSize, curriculum, scope);
         }
+
+        if (launchSeq !== launchSeqRef.current) return;
 
         if (questions.length === 0) {
           const request = {
@@ -357,6 +369,7 @@ export function usePracticeSessionHandlers(params: {
         setActiveSession(activePracticeSession);
         setCurrentView('test-active');
       } catch (error) {
+        if (launchSeq !== launchSeqRef.current) return;
         const request = {
           kind: 'test' as const,
           mode,
@@ -399,6 +412,7 @@ export function usePracticeSessionHandlers(params: {
         return;
       }
 
+      const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(null);
       setSelectedLawFilter(normalizedLaw);
@@ -423,6 +437,7 @@ export function usePracticeSessionHandlers(params: {
         const questions = normalizedFilters
           ? await getRandomPracticeBatch(count, curriculum, 'specific', normalizedFilters)
           : await getPracticeBatchByCategory(count, curriculum, normalizedLaw);
+        if (launchSeq !== launchSeqRef.current) return;
         if (questions.length === 0) {
           const request = { kind: 'law' as const, law: normalizedLaw, count };
           const kind = resolveEmptyStateReason({
@@ -460,6 +475,7 @@ export function usePracticeSessionHandlers(params: {
         setActiveSession(nextSession);
         setCurrentView('test-active');
       } catch (error) {
+        if (launchSeq !== launchSeqRef.current) return;
         const request = { kind: 'law' as const, law: normalizedLaw, count };
         const model = buildPracticeEmptyStateModel({
           locale,
@@ -489,6 +505,7 @@ export function usePracticeSessionHandlers(params: {
 
   const handleStartCoachSession = useCallback(async () => {
     if (dailySrsPlan && dailySrsPlan.dueQuestionIds.length > 0) {
+      const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(null);
       setSelectedLawFilter(null);
@@ -503,6 +520,7 @@ export function usePracticeSessionHandlers(params: {
           questionScope: 'all',
           limit: dailySrsPlan.srsDueTarget,
         });
+        if (launchSeq !== launchSeqRef.current) return;
 
         const seenIds = new Set(dueQuestions.map((q) => q.id));
         const combined: Question[] = [...dueQuestions];
@@ -519,6 +537,7 @@ export function usePracticeSessionHandlers(params: {
                 randomize: true,
               }).catch(() => [])
             : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
+          if (launchSeq !== launchSeqRef.current) return;
 
           for (const question of extraPool) {
             if (combined.length >= dailySrsPlan.targetCount) break;
@@ -533,6 +552,7 @@ export function usePracticeSessionHandlers(params: {
               curriculum,
               'all',
             ).catch(() => []);
+            if (launchSeq !== launchSeqRef.current) return;
             for (const question of fallbackPool) {
               if (combined.length >= dailySrsPlan.targetCount) break;
               if (seenIds.has(question.id)) continue;
@@ -541,6 +561,8 @@ export function usePracticeSessionHandlers(params: {
             }
           }
         }
+
+        if (launchSeq !== launchSeqRef.current) return;
 
         if (combined.length > 0) {
           trackEffect({
@@ -583,6 +605,7 @@ export function usePracticeSessionHandlers(params: {
           return;
         }
       } catch {
+        if (launchSeq !== launchSeqRef.current) return;
         // Fall back to standard coach session if hybrid assembly fails
       }
     }
@@ -648,6 +671,7 @@ export function usePracticeSessionHandlers(params: {
 
   const handleStartCustomTest = useCallback(
     async (customParams: { from: number; to: number; randomize: boolean; syllabus?: SyllabusType | null }) => {
+      const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setSelectedSyllabus(null);
       setDataError(null);
@@ -661,6 +685,7 @@ export function usePracticeSessionHandlers(params: {
           randomize: customParams.randomize,
           syllabus: customParams.syllabus ?? null,
         });
+        if (launchSeq !== launchSeqRef.current) return;
 
         if (questions.length === 0) {
           const request = {
@@ -712,6 +737,7 @@ export function usePracticeSessionHandlers(params: {
         setActiveSession(nextSession);
         setCurrentView('test-active');
       } catch (error) {
+        if (launchSeq !== launchSeqRef.current) return;
         const request = {
           kind: 'custom' as const,
           from: customParams.from,
@@ -744,6 +770,7 @@ export function usePracticeSessionHandlers(params: {
 
   const handleStartCustomPractice = useCallback(
     async (config: CustomPracticeConfig) => {
+      const launchSeq = ++launchSeqRef.current;
       captureTestReturnTarget();
       setDataError(null);
       setPracticeEmptyState(null);
@@ -751,6 +778,7 @@ export function usePracticeSessionHandlers(params: {
       setActiveTestSupport(null);
 
       const { buildExecutableSessionPlanFromCustomPractice } = await import('../../lib/customPracticePlan');
+      if (launchSeq !== launchSeqRef.current) return;
       const plan = buildExecutableSessionPlanFromCustomPractice(config);
       setSelectedSyllabus(plan.syllabus ?? null);
 
@@ -777,6 +805,7 @@ export function usePracticeSessionHandlers(params: {
                 topicId: plan.topicId,
                 randomize: plan.randomize,
               });
+        if (launchSeq !== launchSeqRef.current) return;
 
         if (questions.length === 0) {
           const request = {
@@ -796,6 +825,7 @@ export function usePracticeSessionHandlers(params: {
 
         if (plan.supportMode.showMarks || plan.supportMode.showNotes) {
           const studyData = await getStudyData(questions.map((q) => q.id));
+          if (launchSeq !== launchSeqRef.current) return;
           setActiveTestSupport({ supportMode: plan.supportMode, studyData });
         }
 
@@ -817,6 +847,7 @@ export function usePracticeSessionHandlers(params: {
         setActiveSession(activePracticeSession);
         setCurrentView('test-active');
       } catch (error) {
+        if (launchSeq !== launchSeqRef.current) return;
         const request = {
           kind: 'test' as const,
           mode: 'custom' as const,
@@ -896,33 +927,47 @@ export function usePracticeSessionHandlers(params: {
   const handleFinishTest = useCallback(
     async (payload: FinishedTestPayload) => {
       if (!activeSession) return;
+      if (submittedSessionIdsRef.current.has(activeSession.id)) return;
+      submittedSessionIdsRef.current.add(activeSession.id);
+
+      const sessionSnapshot = activeSession;
+      const curriculumSnapshot = curriculum;
+      const userIdSnapshot = session.user.id;
+
+      // Enqueue synchronously so an immediate reload/tab close never loses the completed session.
+      enqueuePracticeSessionForSync(
+        sessionSnapshot,
+        payload.answers,
+        curriculumSnapshot,
+        userIdSnapshot,
+      );
 
       setSyncingSession(true);
       setLastTestPayload(payload);
       setCurrentView('test-results');
       setDataError(null);
 
-      // Defer side effects to prioritize UI transition
+      // Defer network sync to prioritize UI transition
       setTimeout(() => {
         void (async () => {
           try {
             trackEffect({
               surface: 'session_end',
-              curriculum,
+              curriculum: curriculumSnapshot,
               action: 'session_completed',
               context: {
-                mode: activeSession.mode,
+                mode: sessionSnapshot.mode,
                 score: payload.score,
-                total: activeSession.questions.filter((question) => question.correctAnswer != null).length,
+                total: sessionSnapshot.questions.filter((question) => question.correctAnswer != null).length,
                 finishedAt: new Date().toISOString(),
-                coachPrimaryAction: activeSession.coach?.primaryAction ?? null,
+                coachPrimaryAction: sessionSnapshot.coach?.primaryAction ?? null,
               },
             });
             await recordPracticeSessionInCloud(
-              activeSession,
+              sessionSnapshot,
               payload.answers,
-              curriculum,
-              session.user.id,
+              curriculumSnapshot,
+              userIdSnapshot,
             );
             await refreshDashboardSilently();
           } catch (error) {
@@ -930,7 +975,7 @@ export function usePracticeSessionHandlers(params: {
             setDataError(
               error instanceof Error
                 ? error.message
-                : t('No se ha podido sincronizar la sesion con kuantia.', 'Ezin izan da saioa kuantiarekin sinkronizatu.'),
+                : t('No se ha podido sincronizar la sesión con kuantia.', 'Ezin izan da saioa kuantiarekin sinkronizatu.'),
             );
           } finally {
             setSyncingSession(false);
@@ -1007,6 +1052,7 @@ export function usePracticeSessionHandlers(params: {
       range?: [number, number];
       resumeId?: string;
     }) => {
+      const launchSeq = ++launchSeqRef.current;
       const { mode, scope, topic, count, range, resumeId } = studyParams;
 
       let selected: Question[] = [];
@@ -1047,12 +1093,14 @@ export function usePracticeSessionHandlers(params: {
           );
         }
         const filtered = await getQuestionsByNumberRange({ curriculum, from: fromValue, to: toValue, randomize: false, filters });
+        if (launchSeq !== launchSeqRef.current) return;
         if (filtered.length === 0) {
           throw new Error(t('No hay preguntas disponibles en ese rango numérico.', 'Ez dago galderarik tarte horretan.'));
         }
         selected = filtered;
       } else {
         const pool = await getStudyQuestionsSlice(500, 0, curriculum, filters);
+        if (launchSeq !== launchSeqRef.current) return;
         const normalizedTopic = topic.trim().toLowerCase();
         const filtered = pool.filter((q) => {
           if (scope !== 'all' && q.syllabus !== scope) return false;
@@ -1079,12 +1127,15 @@ export function usePracticeSessionHandlers(params: {
 
       if (resumeId) {
         const pool = await getStudyQuestionsSlice(1000, 0, curriculum, filters);
+        if (launchSeq !== launchSeqRef.current) return;
         const target = pool.find((q) => q.id === resumeId);
         if (target) {
           const others = selected.filter((q) => q.id !== resumeId);
           selected = [target, ...others.slice(0, count - 1)];
         }
       }
+
+      if (launchSeq !== launchSeqRef.current) return;
 
       const studySession: ActivePracticeSession = {
         id: createId(),

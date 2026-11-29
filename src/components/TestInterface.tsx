@@ -281,9 +281,14 @@ export default function TestInterface({
     if (!activityUserId || !activityCurriculum || !activitySessionId || !currentQuestion?.correctAnswer) return;
     const phase = isMistakeReview ? 'mistake-review' : 'test';
     const occurrenceKey = `${phase}:${currentQuestion.id}`;
-    const occurrence = (viewOccurrencesRef.current.get(occurrenceKey) ?? 0) + 1;
-    viewOccurrencesRef.current.set(occurrenceKey, occurrence);
-    const eventId = `${activitySessionId}:${occurrenceKey}:${occurrence}`;
+    let eventId: string;
+    if (isSimulacro && !isMistakeReview) {
+      eventId = `${activitySessionId}:${occurrenceKey}:1`;
+    } else {
+      const occurrence = (viewOccurrencesRef.current.get(occurrenceKey) ?? 0) + 1;
+      viewOccurrencesRef.current.set(occurrenceKey, occurrence);
+      eventId = `${activitySessionId}:${occurrenceKey}:${occurrence}`;
+    }
     currentViewEventIdRef.current = eventId;
     recordQuestionView({
       userId: activityUserId,
@@ -294,7 +299,7 @@ export default function TestInterface({
       mode,
       question: currentQuestion,
     });
-  }, [activityCurriculum, activitySessionId, activityUserId, currentIndex, currentQuestion, isMistakeReview]);
+  }, [activityCurriculum, activitySessionId, activityUserId, currentIndex, currentQuestion, isMistakeReview, isSimulacro, mode]);
 
   const requestFinish = useCallback(() => {
     if (mistakeReview) {
@@ -308,8 +313,47 @@ export default function TestInterface({
     if (finishStartedRef.current) return;
     finishStartedRef.current = true;
     setFinishRequested(true);
+
+    // In Simulacro mode, answers can be changed or cleared before submission;
+    // persist only final non-blank answers to user_question_activity on finish.
+    if (isSimulacro && activityUserId && activityCurriculum && activitySessionId) {
+      questions.forEach((question, index) => {
+        if (!question.correctAnswer) return;
+        const finalDetail = answerDetails[index];
+        if (!finalDetail) return;
+        const eventId = `${activitySessionId}:test:${question.id}:1`;
+        recordQuestionView({
+          userId: activityUserId,
+          curriculum: activityCurriculum,
+          sessionId: activitySessionId,
+          eventId,
+          surface: 'test',
+          mode,
+          question,
+        });
+        recordQuestionAnswer({
+          userId: activityUserId,
+          curriculum: activityCurriculum,
+          eventId,
+          isCorrect: finalDetail.isCorrect,
+        });
+      });
+    }
+
     void onFinish(finishPayload);
-  }, [finishPayload, isSimulacro, mistakeReview, onFinish, selectedAnswers]);
+  }, [
+    activityCurriculum,
+    activitySessionId,
+    activityUserId,
+    answerDetails,
+    finishPayload,
+    isSimulacro,
+    mistakeReview,
+    mode,
+    onFinish,
+    questions,
+    selectedAnswers,
+  ]);
 
   useEffect(() => {
     if (isSimulacro && timeLeft === 0) {
@@ -388,7 +432,13 @@ export default function TestInterface({
         changedAnswer,
         changedFromCorrect,
       };
-      if (currentQuestion.correctAnswer && activityUserId && activityCurriculum && currentViewEventIdRef.current) {
+      if (
+        (!isSimulacro || isMistakeReview) &&
+        currentQuestion.correctAnswer &&
+        activityUserId &&
+        activityCurriculum &&
+        currentViewEventIdRef.current
+      ) {
         recordQuestionAnswer({
           userId: activityUserId,
           curriculum: activityCurriculum,
@@ -1159,7 +1209,7 @@ export default function TestInterface({
                         <button
                           type="button"
                           onClick={() => handleAnswer(option.id)}
-                          disabled={closingSession}
+                          disabled={closingSession || waitingForCase}
                           aria-label={`${isBasque ? 'Erantzun aukera' : 'Responder opción'} ${option.id.toUpperCase()}`}
                           className={letterBadgeClass}
                         >

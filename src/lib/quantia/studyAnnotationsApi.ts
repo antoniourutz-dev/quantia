@@ -75,22 +75,54 @@ export interface StudyQuestionData {
 }
 
 const STUDY_STORE_KEY = 'quantia_study_state';
+const LAST_STUDY_QID_KEY = 'quantia_last_study_qid';
 
-const readStudyState = (): StudyQuestionData => {
+const getStudyStoreKey = (userId?: string | null) => {
+  const normalized = String(userId ?? '').trim();
+  return normalized ? `${STUDY_STORE_KEY}:${normalized}` : STUDY_STORE_KEY;
+};
+
+const getLastStudyQidKey = (userId?: string | null) => {
+  const normalized = String(userId ?? '').trim();
+  return normalized ? `${LAST_STUDY_QID_KEY}:${normalized}` : LAST_STUDY_QID_KEY;
+};
+
+const readStudyState = (userId?: string | null): StudyQuestionData => {
+  if (typeof window === 'undefined') return { highlights: {}, notes: {} };
   try {
-    const raw = window.localStorage.getItem(STUDY_STORE_KEY);
+    const raw = window.localStorage.getItem(getStudyStoreKey(userId));
     if (!raw) return { highlights: {}, notes: {} };
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Partial<StudyQuestionData> | null;
+    return {
+      highlights: parsed && typeof parsed.highlights === 'object' && parsed.highlights ? parsed.highlights : {},
+      notes: parsed && typeof parsed.notes === 'object' && parsed.notes ? parsed.notes : {},
+    };
   } catch {
     return { highlights: {}, notes: {} };
   }
 };
 
-const writeStudyState = (state: StudyQuestionData) => {
+const writeStudyState = (state: StudyQuestionData, userId?: string | null) => {
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STUDY_STORE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(getStudyStoreKey(userId), JSON.stringify(state));
   } catch {
-    // Ignore quota errors
+    // Ignore quota or blocked storage errors
+  }
+};
+
+export const clearStudyLocalState = (userId?: string | null) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(STUDY_STORE_KEY);
+    window.localStorage.removeItem(LAST_STUDY_QID_KEY);
+    const normalized = String(userId ?? '').trim();
+    if (normalized) {
+      window.localStorage.removeItem(getStudyStoreKey(normalized));
+      window.localStorage.removeItem(getLastStudyQidKey(normalized));
+    }
+  } catch {
+    // Ignore blocked storage errors
   }
 };
 
@@ -122,10 +154,10 @@ export interface UserStudyLibraryData {
 }
 
 export const getStudyData = async (questionIds: string[]): Promise<StudyQuestionData> => {
-  const session = await getSafeSupabaseSession();
-  const userId = session?.user?.id;
-  
-  const state = readStudyState();
+  const session = await getSafeSupabaseSession().catch(() => null);
+  const userId = session?.user?.id ?? null;
+
+  const state = readStudyState(userId);
   const res: StudyQuestionData = { highlights: {}, notes: {} };
 
   for (const qid of questionIds) {
@@ -246,7 +278,7 @@ export const getStudyData = async (questionIds: string[]): Promise<StudyQuestion
     Object.keys(res.notes).forEach((qid) => {
       newState.notes[qid] = res.notes[qid];
     });
-    writeStudyState(newState);
+    writeStudyState(newState, userId);
   } catch (err) {
     console.error('Error fetching study data from Supabase:', err);
   }
@@ -257,7 +289,7 @@ export const getStudyData = async (questionIds: string[]): Promise<StudyQuestion
 export const getAllUserStudyData = async (): Promise<UserStudyLibraryData> => {
   const session = await getSafeSupabaseSession().catch(() => null);
   const userId = session?.user?.id ?? null;
-  const state = readStudyState();
+  const state = readStudyState(userId);
   const highlights: Record<string, TextHighlight[]> = {};
   const notes: Record<string, string> = {};
   const updatedAtByQuestionId: Record<string, string> = {};
@@ -377,8 +409,8 @@ export const getAllUserStudyData = async (): Promise<UserStudyLibraryData> => {
 };
 
 export const saveStudyData = async (
-  questionId: string, 
-  data: { highlights?: TextHighlight[], notes?: string },
+  questionId: string,
+  data: { highlights?: TextHighlight[]; notes?: string },
   meta?: {
     contentType?: StudyHighlightContentType;
     answerIndex?: number | null;
@@ -386,15 +418,15 @@ export const saveStudyData = async (
     baseQuestionId?: string;
   },
 ) => {
-  // Always update local first for immediate UI response
-  const state = readStudyState();
+  const session = await getSafeSupabaseSession().catch(() => null);
+  const userId = session?.user?.id ?? null;
+
+  // Always update user-scoped local cache first for immediate UI response
+  const state = readStudyState(userId);
   if (data.highlights) state.highlights[questionId] = data.highlights;
   if (data.notes !== undefined) state.notes[questionId] = data.notes;
-  writeStudyState(state);
+  writeStudyState(state, userId);
 
-  // Attempt Cloud Sync
-  const session = await getSafeSupabaseSession();
-  const userId = session?.user?.id;
   if (!userId) return;
 
   try {
@@ -418,36 +450,47 @@ export const saveStudyData = async (
         ...(h.color ? { color: h.color } : {}),
       }));
 
-      const delRes = await supabase
-        .from('user_highlights_v2')
-        .delete()
-        .eq('user_id', userId)
-        .eq('question_id', baseQuestionId)
-        .eq('content_type', contentType)
-        .eq('answer_index', normalizedAnswerIndex);
-
-      const deleteError: PostgrestLikeError | null = delRes.error;
-      const v2Missing =
-        Boolean(deleteError) &&
-        (String(deleteError?.code ?? '') === '42P01' ||
-          String(deleteError?.message ?? '').toLowerCase().includes('relation'));
-
-      if (!v2Missing) {
-        if (spans.length > 0) {
-          await supabase.from('user_highlights_v2').upsert(
-            {
-              user_id: userId,
-              question_id: baseQuestionId,
-              content_type: contentType,
-              answer_index: normalizedAnswerIndex,
-              category,
-              spans,
-            },
-            { onConflict: 'user_id,question_id,content_type,answer_index' },
-          );
-        }
+      let v2Error: PostgrestLikeError | null = null;
+      if (spans.length > 0) {
+        const upsertRes = await supabase.from('user_highlights_v2').upsert(
+          {
+            user_id: userId,
+            question_id: baseQuestionId,
+            content_type: contentType,
+            answer_index: normalizedAnswerIndex,
+            category,
+            spans,
+          },
+          { onConflict: 'user_id,question_id,content_type,answer_index' },
+        );
+        v2Error = upsertRes.error;
       } else {
-        await supabase.from('user_highlights').delete().eq('question_id', questionId).eq('user_id', userId);
+        const delRes = await supabase
+          .from('user_highlights_v2')
+          .delete()
+          .eq('user_id', userId)
+          .eq('question_id', baseQuestionId)
+          .eq('content_type', contentType)
+          .eq('answer_index', normalizedAnswerIndex);
+        v2Error = delRes.error;
+      }
+
+      const v2Missing =
+        Boolean(v2Error) &&
+        (String(v2Error?.code ?? '') === '42P01' ||
+          String(v2Error?.message ?? '').toLowerCase().includes('relation'));
+
+      if (v2Error && !v2Missing) {
+        throw v2Error;
+      }
+
+      if (v2Missing) {
+        const legacyDel = await supabase
+          .from('user_highlights')
+          .delete()
+          .eq('question_id', questionId)
+          .eq('user_id', userId);
+        if (legacyDel.error) throw legacyDel.error;
 
         const rows = data.highlights.map((h) => ({
           user_id: userId,
@@ -458,33 +501,34 @@ export const saveStudyData = async (
         }));
 
         if (rows.length > 0) {
-          await supabase.from('user_highlights').insert(rows);
+          const legacyIns = await supabase.from('user_highlights').insert(rows);
+          if (legacyIns.error) throw legacyIns.error;
         }
       }
     }
 
     if (data.notes !== undefined) {
       const normalizedNote = String(data.notes ?? '');
-      const payload = {
-        user_id: userId,
-        question_id: questionId,
-        content: normalizedNote,
-      };
-
-      const deleteResult = await supabase
-        .from('user_notes')
-        .delete()
-        .eq('user_id', userId)
-        .eq('question_id', questionId);
-
-      if (deleteResult.error) {
-        throw deleteResult.error;
-      }
-
       if (normalizedNote.trim()) {
-        const insertResult = await supabase.from('user_notes').insert(payload);
-        if (insertResult.error) {
-          throw insertResult.error;
+        const upsertResult = await supabase.from('user_notes').upsert(
+          {
+            user_id: userId,
+            question_id: questionId,
+            content: normalizedNote,
+          },
+          { onConflict: 'user_id,question_id' },
+        );
+        if (upsertResult.error) {
+          throw upsertResult.error;
+        }
+      } else {
+        const deleteResult = await supabase
+          .from('user_notes')
+          .delete()
+          .eq('user_id', userId)
+          .eq('question_id', questionId);
+        if (deleteResult.error) {
+          throw deleteResult.error;
         }
       }
     }
@@ -493,15 +537,21 @@ export const saveStudyData = async (
   }
 };
 
-export const setLastVisitedStudyQuestion = (questionId: string) => {
+export const setLastVisitedStudyQuestion = (questionId: string, userId?: string | null) => {
+  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('quantia_last_study_qid', questionId);
-  } catch (e) {
-    // ignore
+    window.localStorage.setItem(getLastStudyQidKey(userId), questionId);
+  } catch {
+    // Ignore storage quota or blocked storage errors
   }
 };
 
-export const getLastVisitedStudyQuestion = (): string | null => {
-  return localStorage.getItem('quantia_last_study_qid');
+export const getLastVisitedStudyQuestion = (userId?: string | null): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(getLastStudyQidKey(userId));
+  } catch {
+    return null;
+  }
 };
 

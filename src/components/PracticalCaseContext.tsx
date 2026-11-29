@@ -41,7 +41,26 @@ export default function PracticalCaseContext({ questionId, onStatusChange }: {
     else if (!image && dialog.current?.open) dialog.current.close();
   }, [image]);
   if (state.questionId !== questionId || state.loading) return null;
-  if (state.error) return <div role="alert" className="m-3 rounded-xl bg-amber-50 p-4 text-amber-900">No se ha podido comprobar el enunciado asociado. <button type="button" className="font-bold underline" onClick={() => setAttempt(v => v + 1)}>Reintentar</button></div>;
+  if (state.error) return (
+    <div role="alert" className="m-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+      <span>No se ha podido comprobar el enunciado asociado.</span>
+      <button type="button" className="font-bold underline" onClick={() => setAttempt(v => v + 1)}>
+        Reintentar
+      </button>
+      {onStatusChange ? (
+        <button
+          type="button"
+          className="font-semibold text-amber-800 underline/70 hover:underline"
+          onClick={() => {
+            setState({ questionId, loading: false, error: false, context: null, assets: [] });
+            onStatusChange(questionId, true);
+          }}
+        >
+          Continuar sin caso
+        </button>
+      ) : null}
+    </div>
+  );
   if (!state.context) return null;
   const c = state.context;
   const statement = c.statement.split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).join('\n\n');

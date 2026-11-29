@@ -24,7 +24,7 @@ import {
   readHomeFirstPaintCache,
   type HomeFirstPaintModel,
 } from './homeFirstPaintStorage';
-import { requestIdle } from './shellIdle';
+import { cancelIdle, requestIdle, type IdleHandle } from './shellIdle';
 import { isGoiTeknikariaCurriculum, type HomeHeroFinalModel } from './shellMetrics';
 import type { ShellView as View } from './shellTypes';
 
@@ -61,15 +61,36 @@ export function useDashboardBundleLoader(params: {
   const homeCtaMarkedRef = useRef(false);
   const homeHeroFinalCycleRef = useRef<string | null>(null);
   const homeLcpNodeMarkedRef = useRef(false);
-  const recentSessionsFetchInFlightRef = useRef(false);
+  const recentSessionsAttemptedKeyRef = useRef<string | null>(null);
+  const pendingIdleHandlesRef = useRef<Set<IdleHandle>>(new Set());
   const currentViewRef = useRef(currentView);
   currentViewRef.current = currentView;
+
+  const cancelAllPendingIdle = useCallback(() => {
+    for (const handle of pendingIdleHandlesRef.current) {
+      cancelIdle(handle);
+    }
+    pendingIdleHandlesRef.current.clear();
+  }, []);
+
+  const scheduleTrackedIdle = useCallback((fn: () => void, idleTimeoutMs: number) => {
+    let handle: IdleHandle | null = null;
+    handle = requestIdle(() => {
+      if (handle != null) pendingIdleHandlesRef.current.delete(handle);
+      fn();
+    }, idleTimeoutMs);
+    pendingIdleHandlesRef.current.add(handle);
+  }, []);
+
+  useEffect(() => cancelAllPendingIdle, [cancelAllPendingIdle]);
 
   const refreshDashboard = useCallback(async () => {
     if (!session) return;
     if (restrictedCurriculum && !isGoiTeknikariaCurriculum(curriculum)) return;
 
+    cancelAllPendingIdle();
     const loadCycle = ++dashboardLoadCycleRef.current;
+    recentSessionsAttemptedKeyRef.current = null;
     hydratedCurriculumRef.current = curriculum;
     const trace = createHomeLoadTrace(curriculum);
     homeLoadTraceRef.current = trace;
@@ -97,7 +118,7 @@ export function useDashboardBundleLoader(params: {
         if (isStatsActive) {
           fn();
         } else {
-          requestIdle(fn, idleTimeoutMs);
+          scheduleTrackedIdle(fn, idleTimeoutMs);
         }
       };
 
@@ -206,7 +227,9 @@ export function useDashboardBundleLoader(params: {
     if (!session) return;
     if (restrictedCurriculum && !isGoiTeknikariaCurriculum(curriculum)) return;
 
+    cancelAllPendingIdle();
     const loadCycle = ++dashboardLoadCycleRef.current;
+    recentSessionsAttemptedKeyRef.current = null;
     hydratedCurriculumRef.current = curriculum;
     silentHydrationInFlightRef.current = curriculum;
     setDashboardSecondaryHydrating(true);
@@ -265,7 +288,7 @@ export function useDashboardBundleLoader(params: {
       });
       setDashboardSecondaryHydrating(false);
 
-      requestIdle(() => {
+      scheduleTrackedIdle(() => {
         void (async () => {
           const sharedOverride = await computeSharedCommonOverride(
             curriculum,
@@ -300,15 +323,18 @@ export function useDashboardBundleLoader(params: {
         silentHydrationInFlightRef.current = null;
       }
     }
-  }, [curriculum, restrictedCurriculum, session]);
+  }, [cancelAllPendingIdle, curriculum, restrictedCurriculum, scheduleTrackedIdle, session]);
 
   const resetBundleForCurriculumChange = useCallback(() => {
+    cancelAllPendingIdle();
+    dashboardLoadCycleRef.current += 1;
+    recentSessionsAttemptedKeyRef.current = null;
     bundleCurriculumRef.current = null;
     hydratedCurriculumRef.current = null;
     silentHydrationInFlightRef.current = null;
     setBundle(null);
     setDataError(null);
-  }, []);
+  }, [cancelAllPendingIdle]);
 
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -344,17 +370,27 @@ export function useDashboardBundleLoader(params: {
     }
   }, [curriculum, currentView, hasManagementAccess, refreshDashboard, refreshDashboardSilently, session]);
 
+  const hasBundle = Boolean(bundle);
+  const recentSessionsCount = bundle?.practiceState.recentSessions.length ?? 0;
+
   useEffect(() => {
     if (currentView !== 'stats') return;
-    if (!bundle) return;
-    if (bundle.practiceState.recentSessions.length > 0) return;
-    if (recentSessionsFetchInFlightRef.current) return;
-    recentSessionsFetchInFlightRef.current = true;
+    if (!hasBundle || recentSessionsCount > 0) return;
+    const attemptKey = `${curriculum}:${dashboardLoadCycleRef.current}`;
+    if (recentSessionsAttemptedKeyRef.current === attemptKey) return;
+    recentSessionsAttemptedKeyRef.current = attemptKey;
+
+    let cancelled = false;
+    const expectedCycle = dashboardLoadCycleRef.current;
 
     void getRecentSessionsForHome(curriculum)
       .then((recentSessions) => {
+        if (cancelled) return;
+        if (dashboardLoadCycleRef.current !== expectedCycle) return;
+        if (bundleCurriculumRef.current !== curriculum) return;
+        if (recentSessions.length === 0) return;
         setBundle((prev) => {
-          if (!prev) return prev;
+          if (!prev || bundleCurriculumRef.current !== curriculum) return prev;
           return {
             ...prev,
             practiceState: {
@@ -364,10 +400,12 @@ export function useDashboardBundleLoader(params: {
           };
         });
       })
-      .finally(() => {
-        recentSessionsFetchInFlightRef.current = false;
-      });
-  }, [bundle, curriculum, currentView]);
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [curriculum, currentView, hasBundle, recentSessionsCount]);
 
   useEffect(() => {
     if (currentView !== 'dashboard') return;

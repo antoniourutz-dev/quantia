@@ -24,6 +24,7 @@ interface StudyExplorerProps {
   onStartStudy: (params: StudyStartParams) => Promise<void>;
   onOpenQuestionBank: () => void;
   onOpenNotesLibrary?: (() => void) | null;
+  onNavigateStudyTab?: ((tab: StudySubView) => void) | null;
 }
 
 export default function StudyExplorer({
@@ -32,6 +33,7 @@ export default function StudyExplorer({
   onStartStudy,
   onOpenQuestionBank,
   onOpenNotesLibrary,
+  onNavigateStudyTab,
 }: StudyExplorerProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
@@ -194,12 +196,16 @@ export default function StudyExplorer({
           </p>
         </div>
 
-        {onOpenNotesLibrary ? (
+        {onNavigateStudyTab || onOpenNotesLibrary ? (
           <StudySubNav
             activeTab="study"
             onChangeTab={(tab: StudySubView) => {
+              if (onNavigateStudyTab) {
+                onNavigateStudyTab(tab);
+                return;
+              }
               if (tab === 'study-bank') onOpenQuestionBank();
-              if (tab === 'study-notes') onOpenNotesLibrary();
+              if (tab === 'study-notes') onOpenNotesLibrary?.();
             }}
           />
         ) : (

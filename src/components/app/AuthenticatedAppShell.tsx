@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
+import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
 import TopicReviewAction from '../TopicReviewAction';
 import type { TestSelectionStateSnapshot } from '../TestSelection';
@@ -199,7 +200,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [session.user.id]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<View>('dashboard');
+  const [currentView, setCurrentView] = useState<View>('test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
   const [testSelectionState, setTestSelectionState] = useState<TestSelectionStateSnapshot | null>(null);
   const [testReturnTarget, setTestReturnTarget] = useState<TestReturnTarget | null>(null);
@@ -217,6 +218,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
   const [mobileChromeCompact, setMobileChromeCompact] = useState(false);
   const preferredCurriculumAppliedRef = useRef<string | null>(null);
+  const initialManagerLandingAppliedRef = useRef(false);
   const mainScrollRef = useRef<HTMLElement | null>(null);
 
   const locale = getLocaleForCurriculum(curriculum);
@@ -230,6 +232,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [managementPermissions, setManagementPermissions] = useState<Record<string, boolean> | null>(null);
   useEffect(() => {
     let active = true;
+    initialManagerLandingAppliedRef.current = false;
     setManagementPermissions(null);
     setIsManagementOwner(false);
     void getQuantiaManagementPermissions()
@@ -240,7 +243,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         }
       })
       .catch(() => {
-        if (active) setManagementPermissions(null);
+        if (active) setManagementPermissions({});
       });
     return () => {
       active = false;
@@ -314,7 +317,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       return;
     }
 
-    if (currentView === 'dashboard') {
+    if (!initialManagerLandingAppliedRef.current) {
+      initialManagerLandingAppliedRef.current = true;
+      if (currentView === 'dashboard' || currentView === 'test-selection') {
+        setCurrentView('admin-dashboard');
+      }
+    } else if (currentView === 'dashboard') {
       setCurrentView('admin-dashboard');
     }
     if (hasManagementAccess && currentView === 'admin-questions' && !canManageQuestions) setCurrentView('admin-dashboard');
@@ -1187,6 +1195,27 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               void handleLogout();
             }}
           />
+        ) : isAdminView && !isTesting ? (
+          <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
+            <div className="flex h-14 items-center justify-between gap-3 px-4">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label={t('Abrir menú', 'Menua ireki')}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <div className="min-w-0 flex-1 text-left">
+                <div className="truncate text-sm font-black tracking-tight text-slate-900">
+                  {mobileTitle}
+                </div>
+                <div className="truncate text-[11px] font-medium text-slate-500">
+                  {activeCurriculumLabel}
+                </div>
+              </div>
+            </div>
+          </div>
         ) : null}
 
         {/* Main Content */}
@@ -1198,11 +1227,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-16 ${
                   showMobileTopBar
                     ? 'pt-[calc(5.15rem+env(safe-area-inset-top))]'
-                    : isTestSelectionView
-                      ? 'pt-5 sm:pt-7 lg:pt-8 [@media(max-height:800px)]:lg:pt-5'
-                      : isStudyView
-                        ? 'pt-5 sm:pt-6 lg:pt-7 [@media(max-height:800px)]:lg:pt-5'
-                        : 'pt-5 sm:pt-8 lg:pt-12 [@media(max-height:800px)]:pt-4 [@media(max-height:800px)]:sm:pt-6 [@media(max-height:800px)]:lg:pt-10'
+                    : isAdminView
+                      ? 'pt-[calc(4.5rem+env(safe-area-inset-top))] lg:pt-8'
+                      : isTestSelectionView
+                        ? 'pt-5 sm:pt-7 lg:pt-8 [@media(max-height:800px)]:lg:pt-5'
+                        : isStudyView
+                          ? 'pt-5 sm:pt-6 lg:pt-7 [@media(max-height:800px)]:lg:pt-5'
+                          : 'pt-5 sm:pt-8 lg:pt-12 [@media(max-height:800px)]:pt-4 [@media(max-height:800px)]:sm:pt-6 [@media(max-height:800px)]:lg:pt-10'
                 }`
           } ${
             showMobileBottomNav
@@ -1444,6 +1475,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onStartStudy={handleStartStudy}
                 onOpenQuestionBank={() => setCurrentView('study-bank')}
                 onOpenNotesLibrary={() => setCurrentView('study-notes')}
+                onNavigateStudyTab={(tab) => setCurrentView(tab)}
               />
             </Suspense>
           ) : null}
@@ -1479,6 +1511,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onStartOfficialPractice={handleStartOfficialPractice}
                 onOpenGuidedStudy={() => setCurrentView('study')}
                 onOpenNotesLibrary={() => setCurrentView('study-notes')}
+                onNavigateStudyTab={(tab) => setCurrentView(tab)}
               />
             </Suspense>
           ) : null}
@@ -1634,6 +1667,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'test-active' && activeSession ? (
             <Suspense fallback={screenLoader}>
               <TestInterface
+                key={activeSession.id}
                 questions={activeQuestions}
                 mode={activeSession.mode}
                 reviewPriority={activeSession.reviewPriority ?? null}
@@ -1656,6 +1690,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'study-active' && activeStudySession ? (
             <Suspense fallback={screenLoader}>
               <StudyInterface
+                key={activeStudySession.id}
                 questions={activeStudyQuestions}
                 mode={activeStudySession.mode}
                 curriculum={curriculum}

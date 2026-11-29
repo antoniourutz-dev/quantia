@@ -88,8 +88,10 @@ import {
   getRandomPracticeBatchPreview,
 } from './questionQueries';
 import { getQuestionBankIndex } from './questionBankApi';
+import { clearStudyLocalState } from './studyAnnotationsApi';
 
 const STATS_CLOUD_CACHE_TTL_MS = 20_000;
+let statsCacheEpoch = 0;
 const cloudActivityRowsInFlight = new Map<string, Promise<Array<Record<string, unknown>>>>();
 const cloudActivityRowsCache = new Map<
   string,
@@ -103,6 +105,7 @@ const practiceSessionsCache = new Map<
 
 export const invalidateCloudStatsCaches = (curriculum?: string) => {
   if (!curriculum) {
+    statsCacheEpoch += 1;
     cloudActivityRowsInFlight.clear();
     cloudActivityRowsCache.clear();
     practiceSessionsInFlight.clear();
@@ -116,8 +119,12 @@ export const invalidateCloudStatsCaches = (curriculum?: string) => {
   for (const key of cloudActivityRowsInFlight.keys()) {
     if (key.endsWith(`:${normalized}`)) cloudActivityRowsInFlight.delete(key);
   }
-  practiceSessionsCache.delete(normalized);
-  practiceSessionsInFlight.delete(normalized);
+  for (const key of practiceSessionsCache.keys()) {
+    if (key === normalized || key.endsWith(`:${normalized}`)) practiceSessionsCache.delete(key);
+  }
+  for (const key of practiceSessionsInFlight.keys()) {
+    if (key === normalized || key.endsWith(`:${normalized}`)) practiceSessionsInFlight.delete(key);
+  }
 };
 
 const sortSessionSummariesByRecency = <T extends { finishedAt?: string | null; startedAt?: string | null }>(
@@ -296,7 +303,10 @@ const fetchPracticeSessionsUncached = async (curriculum: string): Promise<Practi
 };
 
 const getPracticeSessions = async (curriculum: string): Promise<PracticeSessionSummary[]> => {
-  const cacheKey = String(curriculum ?? '').trim().toLowerCase() || DEFAULT_CURRICULUM;
+  const authSession = await getSafeSupabaseSession().catch(() => null);
+  const userId = readText(authSession?.user?.id) ?? 'anonymous';
+  const normalizedCurriculum = String(curriculum ?? '').trim().toLowerCase() || DEFAULT_CURRICULUM;
+  const cacheKey = `${userId}:${normalizedCurriculum}`;
   const cached = practiceSessionsCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
@@ -304,16 +314,21 @@ const getPracticeSessions = async (curriculum: string): Promise<PracticeSessionS
   const inFlight = practiceSessionsInFlight.get(cacheKey);
   if (inFlight) return inFlight;
 
+  const requestEpoch = statsCacheEpoch;
   const task = fetchPracticeSessionsUncached(curriculum)
     .then((data) => {
-      practiceSessionsCache.set(cacheKey, {
-        expiresAt: Date.now() + STATS_CLOUD_CACHE_TTL_MS,
-        data,
-      });
+      if (requestEpoch === statsCacheEpoch) {
+        practiceSessionsCache.set(cacheKey, {
+          expiresAt: Date.now() + STATS_CLOUD_CACHE_TTL_MS,
+          data,
+        });
+      }
       return data;
     })
     .finally(() => {
-      practiceSessionsInFlight.delete(cacheKey);
+      if (practiceSessionsInFlight.get(cacheKey) === task) {
+        practiceSessionsInFlight.delete(cacheKey);
+      }
     });
 
   practiceSessionsInFlight.set(cacheKey, task);
@@ -577,7 +592,7 @@ const buildIdentityFromAuthUser = async (): Promise<AccountIdentity | null> => {
   return {
     user_id: user.id,
     current_username: currentUsername,
-    is_admin: Boolean((metadata as Record<string, unknown>).is_admin),
+    is_admin: false,
     player_mode:
       String((metadata as Record<string, unknown>).player_mode ?? '').trim().toLowerCase() === 'generic'
         ? 'generic'
@@ -894,6 +909,19 @@ const invokePracticeSessionSync = async (payload: PracticeSessionSyncPayload) =>
   return data;
 };
 
+const inFlightSyncSessionIds = new Set<string>();
+
+export const enqueuePracticeSessionForSync = (
+  session: ActivePracticeSession,
+  answers: TestAnswer[],
+  curriculum = DEFAULT_CURRICULUM,
+  userId?: string | null,
+) => {
+  if (!userId) return false;
+  const payload = buildPracticeSessionSyncPayload(session, answers, curriculum);
+  return enqueuePracticeSessionSync(userId, payload);
+};
+
 export const recordPracticeSessionInCloud = async (
   session: ActivePracticeSession,
   answers: TestAnswer[],
@@ -903,10 +931,18 @@ export const recordPracticeSessionInCloud = async (
   const payload = buildPracticeSessionSyncPayload(session, answers, curriculum);
   const queued = userId ? enqueuePracticeSessionSync(userId, payload) : false;
 
-  const data = await invokePracticeSessionSync(payload);
-  if (queued && userId) removeQueuedPracticeSessionSync(userId, session.id);
-  invalidateCloudStatsCaches(curriculum);
-  return data;
+  if (inFlightSyncSessionIds.has(session.id)) {
+    return null;
+  }
+  inFlightSyncSessionIds.add(session.id);
+  try {
+    const data = await invokePracticeSessionSync(payload);
+    if (queued && userId) removeQueuedPracticeSessionSync(userId, session.id);
+    invalidateCloudStatsCaches(curriculum);
+    return data;
+  } finally {
+    inFlightSyncSessionIds.delete(session.id);
+  }
 };
 
 const pendingPracticeSessionSyncs = new Map<string, Promise<{ synced: number; pending: number }>>();
@@ -918,13 +954,18 @@ export const retryPendingPracticeSessionsInCloud = async (userId: string) => {
   const task = (async () => {
     let synced = 0;
     for (const item of readQueuedPracticeSessionSyncs(userId)) {
+      const sessionId = item.payload.session.id;
+      if (inFlightSyncSessionIds.has(sessionId)) continue;
+      inFlightSyncSessionIds.add(sessionId);
       try {
         await invokePracticeSessionSync(item.payload);
-        removeQueuedPracticeSessionSync(userId, item.payload.session.id);
+        removeQueuedPracticeSessionSync(userId, sessionId);
         invalidateCloudStatsCaches(item.payload.curriculum);
         synced += 1;
       } catch {
         // Se conserva en local para reintentarlo en la próxima sesión o recarga.
+      } finally {
+        inFlightSyncSessionIds.delete(sessionId);
       }
     }
     return { synced, pending: readQueuedPracticeSessionSyncs(userId).length };
@@ -1429,6 +1470,26 @@ export const loadDashboardBundle = async (
   return hydrateDashboardBundle(primaryBundle, curriculum);
 };
 
+const SHARED_LOCAL_KEYS_TO_CLEAR_ON_SIGNOUT = [
+  'quantia.session_close.v1',
+  'quantia.micro_reward.v1',
+  'quantia.telemetry.v1',
+  'quantia.telemetry.dedupe.v1',
+];
+
 export const signOut = async () => {
+  const session = await getSafeSupabaseSession().catch(() => null);
+  const userId = session?.user?.id ?? null;
+  invalidateCloudStatsCaches();
+  clearStudyLocalState(userId);
+  if (typeof window !== 'undefined') {
+    for (const key of SHARED_LOCAL_KEYS_TO_CLEAR_ON_SIGNOUT) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Ignore blocked storage errors
+      }
+    }
+  }
   await supabase.auth.signOut();
 };

@@ -14,6 +14,7 @@ const RestrictedQuestionBankShell = lazy(() => import('./components/app/Restrict
 function AssignmentGate({session, restricted}: {session: Session; restricted: boolean}) {
   const [scope, setScope] = useState<{manager:boolean; keys:string[]} | null>(null);
   const [failed, setFailed] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
   useEffect(() => {
     let active = true;
     let sequence = 0;
@@ -23,27 +24,90 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
         const {data,error} = await supabase.rpc('student_access_scope');
         if (!active || ticket !== sequence) return;
         if (error || !Array.isArray(data?.keys) || typeof data?.manager !== 'boolean') throw new Error();
-        setScope(data); setFailed(false);
+        const sortedKeys = [...data.keys].map(String).sort();
+        setScope((prev) => {
+          if (
+            prev &&
+            prev.manager === data.manager &&
+            prev.keys.length === sortedKeys.length &&
+            prev.keys.every((k, i) => k === sortedKeys[i])
+          ) {
+            return prev;
+          }
+          return { manager: data.manager, keys: sortedKeys };
+        });
+        setFailed(false);
       } catch {
-        if (active && ticket === sequence) { setFailed(true); setScope(null); }
+        // Keep the last valid scope on transient background/focus errors so active tests are never destroyed.
+        if (active && ticket === sequence) {
+          setScope((prev) => {
+            if (!prev) setFailed(true);
+            return prev;
+          });
+        }
       }
     };
     void refresh();
     window.addEventListener('focus', refresh);
     const interval = window.setInterval(refresh, 60000);
     return () => { active = false; window.removeEventListener('focus', refresh); window.clearInterval(interval); };
-  }, [session.user.id]);
-  if (!scope || (!scope.manager && !scope.keys.length)) return <main className="mx-auto max-w-md p-8">
-    <h1 className="text-xl font-bold">{failed ? 'No se pudieron comprobar los permisos' : !scope ? 'Consultando permisos…' : 'Sin oposiciones asignadas'}</h1>
-    {scope && <p>Tu administrador puede asignarte oposiciones desde tu ficha de alumno.</p>}
-    {failed && <button onClick={() => window.location.reload()}>Reintentar</button>}
-    <button className="mt-4 block" onClick={() => void supabase.auth.signOut()}>Cerrar sesión</button>
-  </main>;
+  }, [session.user.id, retryToken]);
+  if (!scope || (!scope.manager && !scope.keys.length)) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          {!scope && !failed ? (
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          ) : null}
+          <h1 className="text-xl font-bold text-slate-900">
+            {failed
+              ? 'No se pudieron comprobar los permisos'
+              : !scope
+                ? 'Consultando permisos…'
+                : 'Sin oposiciones asignadas'}
+          </h1>
+          {scope ? (
+            <p className="mt-2 text-sm text-slate-600">
+              Tu administrador puede asignarte oposiciones desde tu ficha de alumno.
+            </p>
+          ) : failed ? (
+            <p className="mt-2 text-sm text-slate-600">
+              Comprueba tu conexión e inténtalo de nuevo.
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-col gap-2.5">
+            {failed ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFailed(false);
+                  setRetryToken((prev) => prev + 1);
+                }}
+                className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              >
+                Reintentar
+              </button>
+            ) : null}
+            {failed || scope ? (
+              <button
+                type="button"
+                onClick={() => void supabase.auth.signOut()}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Cerrar sesión
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </main>
+    );
+  }
   const keys = scope.manager ? undefined : scope.keys;
-  const key = JSON.stringify(keys);
   return restricted
-    ? <RestrictedQuestionBankShell key={key} session={session} assignedKeys={keys} />
-    : <AuthenticatedAppShell key={key} session={session} assignedKeys={keys} />;
+    ? <RestrictedQuestionBankShell session={session} assignedKeys={keys} />
+    : <AuthenticatedAppShell session={session} assignedKeys={keys} />;
 }
 
 const CURRICULUM_STORAGE_KEY = 'quantia_curriculum';

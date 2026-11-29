@@ -123,7 +123,14 @@ export const syncQuestionActivity = async (context: ActivityContext): Promise<vo
         if (event.isCorrect != null) return [];
         return [{ ...event, pending: false }];
       });
-      if (changed) writeEvents(context, compactDurableEvents(next));
+      if (changed) {
+        const persisted = writeEvents(context, compactDurableEvents(next));
+        if (!persisted) {
+          break;
+        }
+      } else {
+        break;
+      }
       pending = readEvents(context).filter((event) => event.pending).slice(0, SYNC_BATCH_SIZE);
     }
   })().finally(() => runningSyncs.delete(key));
@@ -145,8 +152,8 @@ const scheduleSync = (context: ActivityContext) => {
   }, SYNC_DELAY_MS));
 };
 
-const writeEvents = (context: ActivityContext, events: QuestionActivityEvent[]) => {
-  if (typeof window === 'undefined') return;
+const writeEvents = (context: ActivityContext, events: QuestionActivityEvent[]): boolean => {
+  if (typeof window === 'undefined') return false;
   try {
     if (events.length === 0) {
       window.localStorage.removeItem(storageKey(context));
@@ -154,8 +161,10 @@ const writeEvents = (context: ActivityContext, events: QuestionActivityEvent[]) 
       window.localStorage.setItem(storageKey(context), JSON.stringify(events.slice(-MAX_EVENTS)));
     }
     window.dispatchEvent(new CustomEvent('quantia:question-activity-changed'));
+    return true;
   } catch {
     // El seguimiento no debe interrumpir una sesión si el navegador bloquea el almacenamiento.
+    return false;
   }
 };
 

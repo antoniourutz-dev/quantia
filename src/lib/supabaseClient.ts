@@ -10,9 +10,20 @@ const supabaseAuthStorageKeys = [
   'supabase.auth.token-code-verifier',
 ];
 
-const getBrowserStorages = () => {
+const getBrowserStorages = (): Storage[] => {
   if (typeof window === 'undefined') return [];
-  return [window.localStorage, window.sessionStorage];
+  const storages: Storage[] = [];
+  try {
+    if (window.localStorage) storages.push(window.localStorage);
+  } catch {
+    // Storage access may be blocked in private browsing or sandboxed iframes.
+  }
+  try {
+    if (window.sessionStorage) storages.push(window.sessionStorage);
+  } catch {
+    // Ignore blocked sessionStorage.
+  }
+  return storages;
 };
 
 const getErrorMessage = (error: unknown) => {
@@ -57,14 +68,23 @@ const hasSessionTokenShape = (value: unknown): boolean => {
 export const clearSupabaseAuthStorage = () => {
   for (const storage of getBrowserStorages()) {
     for (const key of supabaseAuthStorageKeys) {
-      storage.removeItem(key);
+      try {
+        storage.removeItem(key);
+      } catch {
+        // Ignore storage write errors.
+      }
     }
   }
 };
 
 const sanitizeSupabaseAuthStorage = () => {
   for (const storage of getBrowserStorages()) {
-    const rawValue = storage.getItem(supabaseAuthStorageKey);
+    let rawValue: string | null = null;
+    try {
+      rawValue = storage.getItem(supabaseAuthStorageKey);
+    } catch {
+      continue;
+    }
     if (!rawValue) continue;
 
     try {

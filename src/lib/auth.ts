@@ -13,8 +13,33 @@ const getLoginFunctionUrl = () =>
   import.meta.env.VITE_LOGIN_WITH_USERNAME_FUNCTION_URL ||
   `${supabaseUrl}/functions/v1/login-with-username`;
 
+const INVALID_CREDENTIALS_MESSAGE = 'Usuario o contraseña incorrectos. Revisa tus datos.';
+const GENERIC_LOGIN_ERROR = 'No se ha podido iniciar sesión. Inténtalo de nuevo.';
+const CONNECTION_LOGIN_ERROR = 'No se ha podido conectar con el servicio de acceso. Inténtalo de nuevo en unos momentos.';
+
+const normalizeAuthErrorMessage = (rawMessage?: string | null) => {
+  const message = String(rawMessage ?? '').trim();
+  if (!message) return GENERIC_LOGIN_ERROR;
+  if (/invalid login credentials|usuario o contrase|usuario no encontrado/i.test(message)) {
+    return INVALID_CREDENTIALS_MESSAGE;
+  }
+  if (/email not confirmed/i.test(message)) {
+    return 'Tu cuenta todavía no está confirmada. Contacta con tu administrador.';
+  }
+  if (/user is banned|banned/i.test(message)) {
+    return 'Tu cuenta está desactivada temporalmente. Contacta con tu administrador.';
+  }
+  if (/too many requests|rate limit/i.test(message)) {
+    return 'Demasiados intentos seguidos. Espera un minuto antes de volver a intentarlo.';
+  }
+  if (/fetch|network|failed to fetch/i.test(message)) {
+    return CONNECTION_LOGIN_ERROR;
+  }
+  return GENERIC_LOGIN_ERROR;
+};
+
 const signInWithLegacyEmail = async (username: string, password: string) => {
-  let lastMessage = 'No se ha podido iniciar sesion. Intentalo de nuevo.';
+  let lastMessage = GENERIC_LOGIN_ERROR;
 
   for (const email of buildLegacyInternalEmails(username)) {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -26,35 +51,32 @@ const signInWithLegacyEmail = async (username: string, password: string) => {
       return data.session;
     }
 
-    lastMessage = error?.message?.includes('Invalid login credentials')
-      ? 'Usuario o contrasena incorrectos. Revisa tus datos.'
-      : error?.message || lastMessage;
+    lastMessage = normalizeAuthErrorMessage(error?.message);
   }
 
   throw new Error(lastMessage);
 };
 
-const tryLegacyFallback = async (username: string, password: string, prefixMessage?: string) => {
+const tryLegacyFallback = async (username: string, password: string, technicalReason?: string) => {
   try {
     return await signInWithLegacyEmail(username, password);
   } catch (legacyError) {
+    if (technicalReason) {
+      console.error('[auth] Username login fallback failed:', technicalReason, legacyError);
+    }
     const legacyMessage =
       legacyError instanceof Error
-        ? legacyError.message
-        : 'No se ha podido iniciar sesion. Intentalo de nuevo.';
+        ? normalizeAuthErrorMessage(legacyError.message)
+        : GENERIC_LOGIN_ERROR;
 
-    throw new Error(prefixMessage ? `${prefixMessage} ${legacyMessage}` : legacyMessage);
+    throw new Error(legacyMessage);
   }
 };
 
 export const loginWithUsername = async (username: string, password: string) => {
   const normalizedUsername = username.trim();
   if (normalizedUsername.includes('@')) {
-    return await tryLegacyFallback(
-      normalizedUsername,
-      password,
-      'No se ha podido validar el acceso por email.',
-    );
+    return await tryLegacyFallback(normalizedUsername, password);
   }
 
   try {
@@ -64,7 +86,7 @@ export const loginWithUsername = async (username: string, password: string) => {
         'Content-Type': 'application/json',
         apikey: supabaseAnonKey,
       },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username: normalizedUsername, password }),
     });
 
     const payload = (await response.json().catch(() => null)) as
@@ -75,17 +97,22 @@ export const loginWithUsername = async (username: string, password: string) => {
       return await tryLegacyFallback(
         normalizedUsername,
         password,
-        'El servicio de acceso por usuario no esta disponible todavia. El acceso directo tambien ha fallado:',
+        'Edge Function login-with-username returned 404',
       );
     }
 
     if (!response.ok || !payload?.access_token || !payload.refresh_token) {
+      if (response.status === 401) {
+        return await tryLegacyFallback(
+          normalizedUsername,
+          password,
+          payload?.message || 'HTTP 401 from login-with-username',
+        );
+      }
       return await tryLegacyFallback(
         normalizedUsername,
         password,
-        payload?.message
-          ? `${payload.message} El acceso directo tambien ha fallado:`
-          : 'El acceso por usuario no se ha podido resolver. El acceso directo tambien ha fallado:',
+        payload?.message || `HTTP ${response.status} from login-with-username`,
       );
     }
 
@@ -95,7 +122,7 @@ export const loginWithUsername = async (username: string, password: string) => {
     });
 
     if (error || !data.session) {
-      throw new Error('No se ha podido iniciar sesion. Intentalo de nuevo.');
+      throw new Error(GENERIC_LOGIN_ERROR);
     }
 
     return data.session;
@@ -108,16 +135,14 @@ export const loginWithUsername = async (username: string, password: string) => {
       return await tryLegacyFallback(
         normalizedUsername,
         password,
-        'El servicio de acceso por usuario no esta disponible en este momento. El acceso directo tambien ha fallado:',
+        error instanceof Error ? error.message : 'Network failure',
       );
     }
 
     if (error instanceof Error && error.message) {
-      throw error;
+      throw new Error(normalizeAuthErrorMessage(error.message));
     }
 
-    throw new Error(
-      'El servicio de acceso por usuario no esta disponible. Publica la funcion `login-with-username`.',
-    );
+    throw new Error(CONNECTION_LOGIN_ERROR);
   }
 };

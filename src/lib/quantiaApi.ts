@@ -81,6 +81,7 @@ export {
   updateMyExamTarget,
   buildRandomPracticeSession,
   buildPracticeSessionSyncPayload,
+  enqueuePracticeSessionForSync,
   recordPracticeSessionInCloud,
   retryPendingPracticeSessionsInCloud,
   loadDashboardBundle,

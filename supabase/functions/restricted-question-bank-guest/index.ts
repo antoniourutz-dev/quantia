@@ -23,32 +23,13 @@ const getAuthToken = (req: Request) => {
   return token.trim();
 };
 
-const readAllowedCurriculumKeys = async (req: Request) => {
+const readAllowedCurriculumKeys = () => {
   const fromEnv = readText(Deno.env.get('RESTRICTED_QUESTION_BANK_GUEST_ALLOWED_CURRICULUM_KEYS') ?? '')
     .split(',')
     .map(canonicalizeAccessKey)
     .filter(Boolean);
 
   if (fromEnv.length > 0) return fromEnv;
-
-  try {
-    const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-    const rawAllowed =
-      (Array.isArray(body?.allowedCurriculumKeys)
-        ? (body?.allowedCurriculumKeys as unknown[])
-        : Array.isArray(body?.allowed_curriculum_keys)
-          ? (body?.allowed_curriculum_keys as unknown[])
-          : []) ?? [];
-
-    const allowed = rawAllowed
-      .map((value) => (typeof value === 'string' ? value : ''))
-      .map(canonicalizeAccessKey)
-      .filter(Boolean);
-
-    if (allowed.length > 0) return allowed;
-  } catch {
-    void 0;
-  }
 
   return Array.from(DEFAULT_ALLOWED_CURRICULUM_KEYS);
 };
@@ -80,7 +61,7 @@ Deno.serve(async (req) => {
     }
 
     const accessToken = getAuthToken(req);
-    const allowed = await readAllowedCurriculumKeys(req);
+    const allowed = readAllowedCurriculumKeys();
 
     const service = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false },
@@ -88,16 +69,32 @@ Deno.serve(async (req) => {
 
     const { data: userData, error: userError } = await service.auth.getUser(accessToken);
     if (userError || !userData.user) {
-      throw new Error('Sesion no valida.');
+      return jsonResponse({ message: 'Sesión no válida.' }, { status: 401 });
     }
 
-    const userId = userData.user.id;
+    const caller = userData.user as unknown as Record<string, unknown>;
+    const bannedUntilRaw = typeof caller.banned_until === 'string' ? caller.banned_until : null;
+    if (bannedUntilRaw && Date.parse(bannedUntilRaw) > Date.now()) {
+      return jsonResponse({ message: 'Acceso denegado.' }, { status: 403 });
+    }
+
+    const isAnonymous = caller.is_anonymous === true;
     const currentAppMetadata =
       userData.user.app_metadata && typeof userData.user.app_metadata === 'object'
         ? (userData.user.app_metadata as Record<string, unknown>)
         : {};
+    const existingRole = typeof currentAppMetadata.role === 'string' ? currentAppMetadata.role : '';
 
-    await service.auth.admin.updateUserById(userId, {
+    if (!isAnonymous || (existingRole && existingRole !== 'restricted_question_bank_viewer')) {
+      return jsonResponse(
+        { message: 'Solo las sesiones de invitado anónimo pueden activar el acceso restringido.' },
+        { status: 403 },
+      );
+    }
+
+    const userId = userData.user.id;
+
+    const { error: updateError } = await service.auth.admin.updateUserById(userId, {
       app_metadata: {
         ...currentAppMetadata,
         role: 'restricted_question_bank_viewer',
@@ -105,8 +102,9 @@ Deno.serve(async (req) => {
         allowedCurriculumKeys: allowed,
       },
     });
+    if (updateError) throw updateError;
 
-    await service
+    const { error: upsertError } = await service
       .schema('public')
       .from('restricted_question_bank_access')
       .upsert(
@@ -118,6 +116,7 @@ Deno.serve(async (req) => {
         },
         { onConflict: 'user_id' },
       );
+    if (upsertError) throw upsertError;
 
     return jsonResponse({ userId, role: 'restricted_question_bank_viewer', allowedCurriculumKeys: allowed });
   } catch (error) {
