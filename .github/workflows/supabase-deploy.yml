@@ -74,7 +74,7 @@ jobs:
         if: inputs.mode == 'check'
         run: |
           echo "=== Migration status ==="
-          supabase migration list --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
           echo "=== Edge Functions ==="
           supabase functions list --project-ref "$PROJECT_REF"
 
@@ -93,15 +93,15 @@ jobs:
           fi
           for v in $VERSIONS; do
             echo "Repairing migration $v as applied..."
-            supabase migration repair --status applied "$v" --password "$SUPABASE_DB_PASSWORD"
+            supabase migration repair --status applied "$v" --remote --password "$SUPABASE_DB_PASSWORD"
           done
-          supabase migration list --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
 
       - name: Push pending database migrations
         if: inputs.mode == 'db-push' || inputs.mode == 'deploy-all'
         run: |
-          supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
-          supabase migration list --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --remote --include-all --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
 
       - name: Deploy Edge Functions
         if: inputs.mode == 'deploy-functions' || inputs.mode == 'deploy-all'
