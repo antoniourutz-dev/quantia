@@ -408,9 +408,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                     <button
                       key={doc.id}
                       type="button"
+                      data-testid={`study-topic-material-${topic.topicNumber}-${doc.kind}`}
                       onClick={() => open({ code: topic.code, kind: doc.kind, anchor: null })}
                       className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                        done ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        done ? 'bg-emerald-50 text-emerald-700' : doc.kind === 'eskema' ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
                       {done ? '✓ ' : ''}
