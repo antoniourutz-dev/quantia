@@ -45,3 +45,29 @@ export function buildC1MasteryMission<T extends {id:string}>(questions:T[],activ
   state.batch=[...review.slice(0,takeReview),...fresh.slice(0,takeFresh),...review.slice(takeReview,takeReview+Math.max(0,n-takeReview-takeFresh))];
   return state;
 }
+
+export type MasteryTopicInput = {id:string;topic_number:number;title:string;questionIds:string[]};
+export type MasteryTopic = {id:string;number:number|null;title:string;total:number;mastered:number;fresh:number;reinforce:number;waiting:number;due:number;ready:number};
+export function buildC1MasteryMap<T extends {id:string}>(questions:T[],activity:ScoredActivity[],topics:MasteryTopicInput[],now=Date.now()):MasteryTopic[] {
+  const pool=new Map(questions.map(q=>[q.id,q]));
+  const assigned=new Set<string>();
+  const summarize=(id:string,number:number|null,title:string,ids:string[]):MasteryTopic=>{
+    const selected=[...new Set(ids)].flatMap(qid=>{
+      const q=pool.get(qid);
+      if(!q||assigned.has(qid))return [];
+      assigned.add(qid);return [q];
+    });
+    const state=buildC1MasteryMission(selected,activity,now,selected.length);
+    return {id,number,title,total:state.total,mastered:state.mastered,fresh:state.fresh,reinforce:state.reinforce,waiting:state.waiting,due:state.due,ready:state.batch.length};
+  };
+  const rows=[...topics].sort((a,b)=>a.topic_number-b.topic_number).map(t=>summarize(t.id,t.topic_number,t.title,t.questionIds));
+  const unmatched=[...pool.keys()].filter(id=>!assigned.has(id));
+  if(unmatched.length)rows.push(summarize('unassigned',null,'Sin asignación oficial comprobada',unmatched));
+  return rows;
+}
+export function recommendC1MasteryTopic(rows:MasteryTopic[]):MasteryTopic|null {
+  return [...rows].filter(r=>r.number!==null&&r.ready>0&&r.total>0).sort((a,b)=>
+    (b.due+b.reinforce)/b.total-(a.due+a.reinforce)/a.total ||
+    a.mastered/a.total-b.mastered/b.total ||
+    (a.number??0)-(b.number??0))[0]??null;
+}

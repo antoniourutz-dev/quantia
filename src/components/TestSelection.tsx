@@ -1264,9 +1264,8 @@ export default function TestSelection({
       <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-8 lg:rounded-[1.75rem] lg:p-4">
         <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
           <Zap className="text-indigo-600 w-5 h-5" />
-          {isGvC1 ? 'Entrenamiento · Administrativo C1' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
+          {isGvC1 ? 'Elige qué practicar' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
         </h2>
-        {isGvC1 && <p className="mb-4 text-sm text-slate-600">Prepara el programa de 34 temas y los casos prácticos. Elige cómo quieres trabajar hoy.</p>}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
           {normalizedVisiblePracticeModeIds.map((mode) => {
@@ -1311,7 +1310,6 @@ export default function TestSelection({
         ) : isGvC1 ? (
           <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-label="Biblioteca de casos prácticos">
             <h3 className="text-xl font-black text-slate-900">Casos prácticos</h3>
-            <p className="mt-2 text-sm text-slate-600">Entrena supuestos administrativos completos, con su enunciado y preguntas relacionadas.</p>
             {caseLoading ? <p role="status" className="mt-4 text-sm text-slate-600">Comprobando casos disponibles…</p>
               : caseLoadError ? <div className="mt-4 text-sm text-amber-800" role="alert">No se ha podido cargar la biblioteca. <button type="button" className="font-bold underline" onClick={() => { setCaseCatalog(null); setCaseRetry(n => n + 1); }}>Reintentar</button></div>
               : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay casos publicados para tu oposición. Aparecerán aquí cuando estén disponibles.</p>}

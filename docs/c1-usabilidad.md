@@ -1,0 +1,5 @@
+# Simplificación C1
+Revisión estática de inicio, temas, manual, desafío, casos, test y resultados. Se mantiene el Coach como entrada principal. Temas: búsqueda, refuerzo directo, práctica de apartado sin selección previa, tamaño opcional y acceso a manual sin banco. Manual: una acción prioritaria, opciones secundarias plegadas. Desafío: indicadores detallados plegados; caso principal y teoría alternativa. Casos: textos breves, acción masiva secundaria. Test: explicación automática tras error C1 no simulacro. Resultados: un CTA prioritario de revisión o regreso. Estudio: ayuda plegada. Sin eliminación de contenido educativo, cambios DB ni publicación. Requiere CI y revisión visual autenticada. No se han medido tiempos reales ni accesibilidad con usuarios.
+
+## Ajuste de usabilidad solicitado
+El selector de modos permanece visible según las preferencias existentes. El tiempo del Coach se interpreta por sesión y no como máximo diario. Al agotar el contenido adaptativo disponible, se ofrece repaso libre explícito; los intervalos del motor de consolidación permanecen intactos. No se obliga a cambiar de modo.

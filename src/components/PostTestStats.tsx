@@ -111,6 +111,7 @@ export default function PostTestStats({
 }: PostTestStatsProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
+  const simpleC1=curriculum==='gv_adm_c1_2026'&&!isBasque;
   const { score, answers } = payload;
   const dailySummary = useMemo(() => summarizeDailyPractice(dailyPractice, questions, answers), [dailyPractice, questions, answers]);
   const scorableQuestions = useMemo(
@@ -713,7 +714,7 @@ export default function PostTestStats({
         <div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
           {topicReview}
-          {!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&
@@ -760,7 +761,7 @@ export default function PostTestStats({
               </button>
             );
           })() : null}
-          {reviewableCount > 0 ? (
+          {!simpleC1&&reviewableCount > 0 ? (
             <button
               type="button"
               onClick={() => {
