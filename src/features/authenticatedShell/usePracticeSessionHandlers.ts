@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
@@ -119,10 +120,14 @@ export function usePracticeSessionHandlers(params: {
   } = params;
 
   const launchSeqRef = useRef(0);
+  const pendingTestLaunchRef = useRef<number | null>(null);
+  const [launchPending, setLaunchPending] = useState(false);
   const submittedSessionIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     launchSeqRef.current += 1;
+    pendingTestLaunchRef.current = null;
+    setLaunchPending(false);
   }, [curriculum]);
 
   const captureTestReturnTarget = useCallback(() => {
@@ -235,7 +240,23 @@ export function usePracticeSessionHandlers(params: {
       coachContext?: ActivePracticeSession['coach'] | null,
       mistakeReviewPeriod?: MistakeReviewPeriod,
     ) => {
+      if (pendingTestLaunchRef.current === launchSeqRef.current) return;
       const launchSeq = ++launchSeqRef.current;
+      pendingTestLaunchRef.current = launchSeq;
+      setLaunchPending(true);
+      const timeout = window.setTimeout(() => {
+        if (pendingTestLaunchRef.current !== launchSeq) return;
+        pendingTestLaunchRef.current = null;
+        setLaunchPending(false);
+        if (launchSeqRef.current !== launchSeq) return;
+        launchSeqRef.current += 1;
+        setPracticeEmptyState(buildPracticeEmptyStateModel({
+          locale,
+          kind: 'error',
+          request: { kind: 'test', mode, syllabus: syllabus ?? null, count: count ?? null },
+          errorMessage: t('La preparación está tardando demasiado. Inténtalo de nuevo.', 'Prestaketa gehiegi luzatu da. Saiatu berriro.'),
+        }));
+      }, 20000);
       captureTestReturnTarget();
       setSelectedSyllabus(syllabus ?? null);
       setSelectedLawFilter(null);
@@ -395,6 +416,12 @@ export function usePracticeSessionHandlers(params: {
           errorMessage: error instanceof Error ? error.message : null,
         });
         setPracticeEmptyState(model);
+      } finally {
+        window.clearTimeout(timeout);
+        if (pendingTestLaunchRef.current === launchSeq) {
+          pendingTestLaunchRef.current = null;
+          setLaunchPending(false);
+        }
       }
     },
     [
@@ -669,7 +696,6 @@ export function usePracticeSessionHandlers(params: {
 
   const handleRunFollowUp = useCallback(
     async (trigger: 'recommended' | 'clean' | 'errors') => {
-      const { resolveFollowUpSession } = await import('../../lib/followUpSession');
       const action = resolveFollowUpSession({
         trigger,
         executablePlan: coachExecutablePlan,
@@ -1221,6 +1247,7 @@ export function usePracticeSessionHandlers(params: {
   );
 
   return {
+    launchPending,
     handleStartOfficialPractice,
     handleStartChallenge,
     handleStartTest,

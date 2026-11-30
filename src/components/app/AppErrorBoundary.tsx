@@ -3,6 +3,7 @@ import { captureClientException } from '../../lib/observability';
 
 type Props = {
   children: ReactNode;
+  onBack?: () => void;
 };
 
 type State = {
@@ -27,14 +28,14 @@ export default class AppErrorBoundary extends Component<Props, State> {
 
     return (
       <div
-        className="flex min-h-screen items-center justify-center bg-slate-50 p-10 text-center text-slate-700 dark:bg-slate-950 dark:text-slate-200"
+        className={`flex ${this.props.onBack ? 'min-h-[280px]' : 'min-h-screen'} items-center justify-center bg-slate-50 p-10 text-center text-slate-700 dark:bg-slate-950 dark:text-slate-200`}
         role="alert"
         aria-live="assertive"
       >
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <div className="text-lg font-black">No se ha podido cargar la app</div>
+          <div className="text-lg font-black">{this.props.onBack ? 'No se ha podido cargar esta pantalla' : 'No se ha podido cargar la app'}</div>
           <div className="mt-1 text-sm font-semibold text-slate-600 dark:text-slate-400">
-            Ezin izan da aplikazioa kargatu.
+            {this.props.onBack ? 'Ezin izan da pantaila hau kargatu.' : 'Ezin izan da aplikazioa kargatu.'}
           </div>
           <div className="mt-2 text-sm font-medium text-slate-600 dark:text-slate-400">
             Actualiza la página. Si usas la app instalada, ciérrala y vuelve a abrirla.
@@ -42,6 +43,11 @@ export default class AppErrorBoundary extends Component<Props, State> {
           <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-500">
             Freskatu orria. Aplikazioa instalatuta baduzu, itxi eta berriro ireki.
           </div>
+          {this.props.onBack && (
+            <button type="button" onClick={this.props.onBack} className="mt-4 h-12 w-full rounded-2xl bg-slate-100 px-4 font-bold text-slate-800">
+              Volver al inicio / Hasierara itzuli
+            </button>
+          )}
           <button
             type="button"
             onClick={() => window.location.reload()}

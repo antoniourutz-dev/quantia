@@ -252,19 +252,20 @@ export const saveStudyProgress = async (
     lastBlock: string | null;
     completed?: boolean | null;
   },
-): Promise<void> => {
-  const row: Row = {
-    user_id: userId,
-    document_id: input.documentId,
-    version_id: input.versionId,
-    progress: Math.max(0, Math.min(1, Math.round(input.progress * 10000) / 10000)),
-    last_block: input.lastBlock,
-    updated_at: new Date().toISOString(),
-  };
-  if (input.completed === true) row.completed_at = new Date().toISOString();
-  if (input.completed === false) row.completed_at = null;
-  const { error } = await supabase.from('user_study_progress').upsert(row, { onConflict: 'user_id,document_id' });
+): Promise<StudyProgress> => {
+  const { data: authData, error: authError } = await supabase.auth.getSession();
+  if (authError || authData.session?.user.id !== userId) throw new Error('La sesión de estudio no está disponible.');
+  const { data, error } = await supabase.rpc('save_user_study_progress', {
+    p_document_id: input.documentId,
+    p_version_id: input.versionId,
+    p_progress: Math.max(0, Math.min(1, Math.round(input.progress * 10000) / 10000)),
+    p_last_block: input.lastBlock,
+    p_completed: input.completed ?? null,
+  });
   if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || row.document_id !== input.documentId || row.version_id !== input.versionId || row.user_id !== userId) throw new Error('No se pudo confirmar el progreso guardado.');
+  return mapProgress(row as Row);
 };
 
 /** Load the structured atlas only for an accessible Esquemas version. */

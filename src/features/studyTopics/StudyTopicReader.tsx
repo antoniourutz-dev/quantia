@@ -170,6 +170,9 @@ export default function StudyTopicReader({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const [progressSaveError, setProgressSaveError] = useState<string | null>(null);
+  const completionLock = useRef(false);
   const [toc, setToc] = useState<TocEntry[]>([]);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
   // En pantallas muy anchas el panel de notas queda abierto al lado del texto.
@@ -253,6 +256,7 @@ export default function StudyTopicReader({
     setBody(null);
     setAtlas(null);
     setLoadError(null);
+    setProgressSaveError(null);
     setSelection(null);
     setOpenAnnotation(null);
     maxRatioRef.current = 0;
@@ -315,18 +319,24 @@ export default function StudyTopicReader({
 
   // Save reading progress (debounced and on leave).
   const flushProgress = useCallback(
-    (completed?: boolean) => {
-      if (!dirtyRef.current && completed === undefined) return Promise.resolve();
+    async (completed?: boolean) => {
+      if (version.status !== 'published' || (!dirtyRef.current && completed === undefined)) return undefined;
       dirtyRef.current = false;
-      return saveStudyProgress(userId, {
-        documentId: document.id,
-        versionId: version.id,
-        progress: completed ? 1 : maxRatioRef.current,
-        lastBlock: lastBlockRef.current,
-        completed,
-      }).catch(() => undefined);
+      try {
+        return await saveStudyProgress(userId, {
+          documentId: document.id,
+          versionId: version.id,
+          progress: completed ? 1 : maxRatioRef.current,
+          lastBlock: lastBlockRef.current,
+          completed,
+        });
+      } catch (error) {
+        dirtyRef.current = true;
+        if (completed !== undefined) throw error;
+        return undefined;
+      }
     },
-    [document.id, version.id, userId],
+    [document.id, version.id, version.status, userId],
   );
   useEffect(() => {
     const timer = window.setInterval(() => void flushProgress(), 4000);
@@ -853,23 +863,28 @@ export default function StudyTopicReader({
   };
 
   const toggleCompleted = async () => {
+    if (completionLock.current || version.status !== 'published') return;
+    completionLock.current = true;
+    setSavingCompletion(true);
+    setProgressSaveError(null);
     const isDone = Boolean(progress[document.id]?.completedAt && progress[document.id]?.versionId === version.id);
-    await flushProgress(!isDone);
-    setProgress((current) => ({
-      ...current,
-      [document.id]: {
-        documentId: document.id,
-        versionId: version.id,
-        progress: !isDone ? 1 : maxRatioRef.current,
-        lastBlock: lastBlockRef.current,
-        completedAt: !isDone ? new Date().toISOString() : null,
-        updatedAt: new Date().toISOString(),
-      },
-    }));
-    showToast(!isDone ? 'Marcado como estudiado' : 'Marcado como pendiente');
+    try {
+      const saved = await flushProgress(!isDone);
+      if (!saved) throw new Error('No se ha confirmado el guardado.');
+      maxRatioRef.current = Math.max(maxRatioRef.current, saved.progress);
+      setProgress((current) => ({ ...current, [saved.documentId]: saved }));
+      showToast(saved.completedAt ? 'Marcado como estudiado' : 'Marcado como pendiente');
+    } catch {
+      setProgressSaveError('No se ha podido guardar el cambio. Tu estado anterior se conserva. Inténtalo de nuevo.');
+    } finally {
+      completionLock.current = false;
+      setSavingCompletion(false);
+    }
   };
 
   const isCompleted = Boolean(progress[document.id]?.completedAt && progress[document.id]?.versionId === version.id);
+  const priorProgress = progress[document.id];
+  const needsVersionReview = Boolean(priorProgress && priorProgress.versionId !== version.id && (priorProgress.progress > 0 || priorProgress.completedAt));
   const openAnn = openAnnotation ? (annotations.find((a) => a.id === openAnnotation.id) ?? null) : null;
   const topicAnnotations = annotations;
   const selectionGlossary = selection ? lookupGlossary(glossary, selection.quote) : null;
@@ -1694,6 +1709,11 @@ export default function StudyTopicReader({
               </button>
             ) : null}
 
+            {needsVersionReview && version.status === 'published' && (
+              <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                Versión actualizada. Habías leído el {Math.round((priorProgress?.progress ?? 0) * 100)} % de una versión anterior. Tu historial se conserva; revisa el material actualizado.
+              </p>
+            )}
             {loadError ? (
               <div className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                 No se ha podido cargar el documento. {loadError}
@@ -1734,15 +1754,18 @@ export default function StudyTopicReader({
 
             {body !== null ? (
               <footer className="study-reader-chrome mt-14 space-y-4 border-t border-[color:var(--sr-border)] pt-8">
+                {progressSaveError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{progressSaveError}</p>}
                 <button
                   type="button"
                   onClick={toggleCompleted}
-                  className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-black transition-colors ${
+                  disabled={savingCompletion || version.status !== 'published'}
+                  aria-busy={savingCompletion}
+                  className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-black transition-colors disabled:opacity-60 ${
                     isCompleted ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-600 text-white hover:bg-indigo-700'
                   }`}
                 >
                   <BookOpenCheck size={18} aria-hidden="true" />
-                  {isCompleted ? 'Estudiado · marcar como pendiente' : 'Marcar como estudiado'}
+                  {version.status !== 'published' ? 'Vista previa · sin guardado de progreso' : savingCompletion ? 'Guardando…' : isCompleted ? 'Estudiado · marcar como pendiente' : 'Marcar como estudiado'}
                 </button>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {nextDocument ? (

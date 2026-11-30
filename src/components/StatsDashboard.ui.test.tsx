@@ -245,7 +245,7 @@ describe('StatsDashboard', () => {
     expect(screen.getByText(/En foco \(1 tema\) vs\. Mezclado \/ Largo/i)).toBeInTheDocument();
     expect(screen.getByText(/Temas \(en foco\)/i)).toBeInTheDocument();
     expect(screen.getByText('Desafío')).toBeInTheDocument();
-    expect(screen.getByText(/60% recuperadas/i)).toBeInTheDocument();
+    expect(screen.getByText(/85% con último intento correcto/i)).toBeInTheDocument();
 
     // Pestaña Temario y bloques: temas individuales comprimidos inicialmente
     await user.click(screen.getByRole('tab', { name: /Temario y bloques/i }));

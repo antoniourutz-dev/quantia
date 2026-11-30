@@ -70,6 +70,8 @@ import StatsBlocksMosaicCard from './stats/StatsBlocksMosaicCard';
 type StatsDashboardSectionTab = 'overview' | 'syllabus' | 'evolution';
 
 import { extractTopicNumberFromLabel } from '../features/studyTopics/topicBridge';
+import { isC1TopicCurriculum } from '../lib/c1TopicPractice';
+import { computeGamification } from '../features/authenticatedShell/shellMetrics';
 
 interface StatsDashboardProps {
   results: TestResult[];
@@ -224,8 +226,14 @@ export default function StatsDashboard({
     () => results.reduce((sum, result) => sum + result.total, 0),
     [results],
   );
+  const c1Observed = isC1TopicCurriculum(curriculum);
+  const hasObservedAccuracy = c1Observed
+    ? Boolean(learningV2 && learningV2.observedAccuracyN > 0)
+    : historyQuestionCount > 0 || Boolean(learningV2 && learningV2.observedAccuracyN > 0);
   const observedAccuracy = Math.round(
-    historyAccuracy ?? (learningV2?.observedAccuracyRate ?? 0) * 100,
+    c1Observed && learningV2
+      ? learningV2.observedAccuracyRate * 100
+      : historyAccuracy ?? (learningV2?.observedAccuracyRate ?? 0) * 100,
   );
 
   const weeklyQuestions = useMemo(() => {
@@ -250,9 +258,9 @@ export default function StatsDashboard({
   }, [sessions]);
 
   const activeDayStreak = useMemo(() => {
-    const dayKeys = results.map((item) => item.date).filter(Boolean);
-    return calculateActiveDayStreak(dayKeys);
-  }, [results]);
+    if (bundle) return computeGamification(bundle).streak;
+    return calculateActiveDayStreak(results.map((item) => item.date).filter(Boolean));
+  }, [bundle, results]);
 
   const daysToExam = useMemo(() => {
     const raw = examTarget?.examDate ?? bundle?.practiceState.learningDashboard?.examDate ?? null;
@@ -481,12 +489,15 @@ export default function StatsDashboard({
     () => buildModeDistribution(sessions, locale),
     [locale, sessions],
   );
-  const errorRecovery = statsTelemetry?.errorRecovery ?? {
+  const errorRecovery = (c1Observed ? bundle?.observedPracticeSummary : statsTelemetry?.errorRecovery) ?? {
     totalFailed: 0,
     recovered: 0,
     recovering: 0,
+    pending: 0,
     reincident: 0,
   };
+  const recoveryAvailable = c1Observed ? Boolean(bundle?.observedPracticeSummary) : Boolean(statsTelemetry);
+  const correctedPercentage = errorRecovery.totalFailed > 0 ? Math.round(((errorRecovery.recovered + errorRecovery.recovering) / errorRecovery.totalFailed) * 100) : 0;
   const behavior = statsTelemetry?.behavior ?? null;
 
   // Calendar Data (unified with `sessions` and `classifyPracticeSessionKind`)
@@ -905,7 +916,7 @@ export default function StatsDashboard({
                     {readiness}%
                   </span>
                   <span className="text-xs font-bold text-indigo-200/80">
-                    {t('Acierto observado', 'Ikusitako doitasuna')}: {observedAccuracy}%
+                    {t('Acierto observado', 'Ikusitako doitasuna')}: {hasObservedAccuracy ? `${observedAccuracy}%` : t('Sin datos', 'Daturik ez')}
                   </span>
                 </div>
                 {readinessCiLow != null && readinessCiHigh != null ? (
@@ -914,12 +925,12 @@ export default function StatsDashboard({
                     <strong className="text-white">
                       {readinessCiLow}% – {readinessCiHigh}%
                     </strong>{' '}
-                    · {t('Visto', 'Ikusita')}: {coverage}%
+                    · {t('Visto', 'Ikusita')}: {learningV2 ? `${coverage}%` : '—'}
                   </p>
                 ) : (
                   <p className="mt-1 text-xs font-medium text-slate-300">
                     {t('Cobertura del banco', 'Bankuaren estaldura')}:{' '}
-                    <strong className="text-white">{coverage}%</strong>
+                    <strong className="text-white">{learningV2 ? `${coverage}%` : '—'}</strong>
                   </p>
                 )}
               </div>
@@ -2055,7 +2066,7 @@ export default function StatsDashboard({
               <span>{t('Recuperación de preguntas falladas', 'Huts egindako galderen berreskurapena')}</span>
               <span className="text-emerald-700 tabular-nums">
                 {errorRecovery.totalFailed > 0
-                  ? `${Math.round((errorRecovery.recovered / errorRecovery.totalFailed) * 100)}% ${t('recuperadas', 'berreskuratuak')}`
+                  ? `${correctedPercentage}% ${t('con último intento correcto', 'azken saiakera zuzenarekin')}`
                   : '—'}
               </span>
             </div>
@@ -2064,7 +2075,7 @@ export default function StatsDashboard({
                 <div
                   role="progressbar"
                   aria-label={t('Recuperación de preguntas falladas', 'Huts egindako galderen berreskurapena')}
-                  aria-valuenow={Math.round((errorRecovery.recovered / errorRecovery.totalFailed) * 100)}
+                  aria-valuenow={correctedPercentage}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   className="h-2.5 w-full rounded-full bg-white border border-slate-200 overflow-hidden flex gap-0.5"
@@ -2088,11 +2099,11 @@ export default function StatsDashboard({
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
                     <span>
                       <strong className="text-emerald-700">{errorRecovery.recovered}</strong>{' '}
-                      {t('recuperadas', 'berreskuratuak')}
+                      {c1Observed ? t('2+ aciertos tras el fallo', '2+ asmatze akatsaren ondoren') : t('recuperación reforzada', 'berreskurapen indartua')}
                     </span>
                     <span>
                       <strong className="text-amber-700">{errorRecovery.recovering}</strong>{' '}
-                      {t('en proceso', 'bidean')}
+                      {c1Observed ? t('1 acierto tras el fallo', 'asmatze 1 akatsaren ondoren') : t('en recuperación', 'berreskuratzen')}
                     </span>
                     {(errorRecovery.pending ?? 0) > 0 ? (
                       <span>
@@ -2119,7 +2130,7 @@ export default function StatsDashboard({
               </>
             ) : (
               <p className="text-xs font-medium text-slate-600">
-                {t('Aún no hay historial de fallos repetidos.', 'Oraindik ez dago huts errepikatuen historikorik.')}
+                {recoveryAvailable ? t('Aún no hay preguntas falladas.', 'Oraindik ez dago huts egindako galderarik.') : t('Historial de recuperación no disponible.', 'Berreskurapenaren historia ez dago eskuragarri.')}
               </p>
             )}
           </div>

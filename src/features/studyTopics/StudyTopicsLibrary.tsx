@@ -7,7 +7,7 @@ import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
 
 const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
-import { topicState, type TopicState } from './progress';
+import { docState, topicState, type TopicState } from './progress';
 import { formatStudyHash, parseStudyHash } from './route';
 import {
   DOCUMENT_KIND_LABEL,
@@ -255,7 +255,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     (recent
       ? {
           code: recent.code,
-          kind: recent.documents.find((d) => progress[d.id] && !progress[d.id].completedAt)?.kind ?? recent.documents[0].kind,
+          kind: recent.documents.find((d) => progress[d.id] && !docState(progress[d.id], d.current?.id).done)?.kind ?? recent.documents[0].kind,
           anchor: null,
         }
       : null);
@@ -368,7 +368,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
           const resume =
             last?.code === topic.code
               ? last.kind
-              : (topic.documents.find((d) => !progress[d.id]?.completedAt)?.kind ?? topic.documents[0].kind);
+              : (topic.documents.find((d) => !docState(progress[d.id], d.current?.id).done)?.kind ?? topic.documents[0].kind);
           return (
             <li key={topic.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <button
@@ -403,7 +403,9 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {topic.documents.map((doc) => {
-                  const done = Boolean(progress[doc.id]?.completedAt && progress[doc.id]?.versionId === doc.current?.id);
+                  const done = docState(progress[doc.id], doc.current?.id).done;
+                  const prior = progress[doc.id];
+                  const needsReview = Boolean(prior && doc.current && prior.versionId !== doc.current.id && (prior.progress > 0 || prior.completedAt));
                   return (
                     <button
                       key={doc.id}
@@ -416,6 +418,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                     >
                       {done ? '✓ ' : ''}
                       {DOCUMENT_KIND_LABEL[doc.kind]}
+                      {needsReview && <span className="ml-1 text-amber-800">· Actualizado</span>}
                     </button>
                   );
                 })}
