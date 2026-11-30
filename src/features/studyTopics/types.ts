@@ -1,4 +1,4 @@
-export type StudyDocumentKind = 'manual' | 'repaso' | 'cuaderno' | 'soluciones' | 'errores';
+export type StudyDocumentKind = 'manual' | 'repaso' | 'cuaderno' | 'soluciones' | 'errores' | 'eskema';
 /** Tipos de documento guardados; el glosario no es una pestaña del lector. */
 export type StoredDocumentKind = StudyDocumentKind | 'glosario';
 
@@ -70,10 +70,11 @@ export interface StudyProgress {
   updatedAt: string;
 }
 
-export const DOCUMENT_KIND_ORDER: StudyDocumentKind[] = ['manual', 'repaso', 'cuaderno', 'soluciones', 'errores'];
+export const DOCUMENT_KIND_ORDER: StudyDocumentKind[] = ['manual', 'eskema', 'repaso', 'cuaderno', 'soluciones', 'errores'];
 
 export const DOCUMENT_KIND_LABEL: Record<StudyDocumentKind, string> = {
   manual: 'Manual',
+  eskema: 'Esquemas',
   repaso: 'Repaso exprés',
   cuaderno: 'Cuaderno',
   soluciones: 'Solucionario',
