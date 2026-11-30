@@ -32,6 +32,7 @@ import type {
   CustomPracticeSupportMode,
 } from '../domain/customPractice/customPracticeTypes';
 import { getCurriculumTopicOptionsWithCounts, type CurriculumTopicOption } from '../lib/quantiaApi';
+import { readQuestionOriginPreference } from '../lib/questionOriginPreference';
 import {
   PRACTICE_MODE_IDS,
   normalizePracticeModeIds,
@@ -1127,6 +1128,11 @@ export default function TestSelection({
           {isBasque
             ? 'Curriculum honek ez du arrunta/espezifikoa bereizten. Test osoa erabiliko da.'
             : isGvC1 ? 'Programa único de 34 temas. Selecciona todos los temas disponibles o uno concreto.' : 'Este currículo no separa común/específico. Se usará todo el contenido.'}
+          {isGvC1 && <p className="mt-2 text-xs font-medium text-slate-600">
+            {isBasque ? 'Jatorriaren iragazkia: ' : 'Filtro de origen: '}
+            {readQuestionOriginPreference(userId ?? '') === 'own' ? (isBasque ? 'Kuantia bakarrik' : 'Solo Kuantia') : readQuestionOriginPreference(userId ?? '') === 'external' ? (isBasque ? 'Kanpokoak bakarrik' : 'Solo externas') : (isBasque ? 'Iturri guztiak' : 'Todas las fuentes')}.
+            {isBasque ? ' Gai bakoitzeko kopuruak iragazki hori aplikatzen du.' : ' Los recuentos por tema aplican ese filtro.'}
+          </p>}
         </div>
       )}
 

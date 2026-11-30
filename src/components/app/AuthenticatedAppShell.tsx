@@ -39,6 +39,7 @@ import {
 import ShellSidebar from './ShellSidebar';
 import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
+import AppErrorBoundary from './AppErrorBoundary';
 import StudySubNav from '../StudySubNav';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
@@ -903,6 +904,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const displayedDailyMinutes = displayedDailyCount === null ? null : estimateDailyMinutes(displayedDailyCount, coachPlan?.sessionSpec.targetQuestions, coachPlan?.sessionSpec.targetMinutes);
 
   const {
+    launchPending,
     handleStartOfficialPractice,
     handleStartChallenge,
     handleStartTest,
@@ -1312,6 +1314,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             />
           )}
 
+          {launchPending && (
+            <div role="status" aria-live="polite" className="mb-3 flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm font-bold text-indigo-800">
+              <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              {t('Preparando tu sesión…', 'Saioa prestatzen…')}
+            </div>
+          )}
           <PracticeEmptyStateBanner
             practiceEmptyState={practiceEmptyState}
             dataError={dataError}
@@ -1920,6 +1928,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'stats' && !(dataLoading && !bundle) ? (
+            <AppErrorBoundary key={curriculum} onBack={() => setCurrentView('dashboard')}>
             <Suspense fallback={screenLoader}>
               <StatsDashboard
                 key={curriculum}
@@ -2002,6 +2011,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 }}
               />
             </Suspense>
+            </AppErrorBoundary>
           ) : null}
         </main>
         {showMobileBottomNav ? (

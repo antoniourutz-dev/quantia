@@ -5,7 +5,9 @@ import type {
   PracticeSessionSummary,
 } from '../../types';
 import type { QuestionBlockPerformance } from '../questionBlockStats';
-import type { StatsAttemptTelemetry } from '../statsInsights';
+import type { ErrorRecoverySummary, StatsAttemptTelemetry } from '../statsInsights';
+
+export type C1ObservedPracticeSummary = ErrorRecoverySummary & { streak: number };
 
 export type DashboardBundle = {
   identity: AccountIdentity;
@@ -15,6 +17,7 @@ export type DashboardBundle = {
   weakCategories: PracticeCategoryRiskSummary[];
   questionBlocks: QuestionBlockPerformance[];
   statsTelemetry?: StatsAttemptTelemetry | null;
+  observedPracticeSummary?: C1ObservedPracticeSummary | null;
   hydrationStatus?: 'primary' | 'hydrating' | 'ready' | 'error';
   telemetryError?: string | null;
 };

@@ -51,7 +51,8 @@ import type {
   TestAnswer,
 } from '../../types';
 import { DEFAULT_CURRICULUM } from './constants';
-import type { DashboardBundle } from './types';
+import type { C1ObservedPracticeSummary, DashboardBundle } from './types';
+import { isC1TopicCurriculum } from '../c1TopicPractice';
 import {
   getAccessTokenForFunctionsInvoke,
   isMissingColumnError,
@@ -1381,13 +1382,28 @@ export const loadDashboardPrimaryBundle = async (
   };
 };
 
+const getC1ObservedPracticeSummary = async (): Promise<C1ObservedPracticeSummary> => {
+  const { data, error } = await supabase.schema('app').rpc('get_c1_observed_practice_summary');
+  if (error) throw new Error(error.message);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Resumen de aprendizaje no disponible.');
+  const row = data as Record<string, unknown>;
+  const count = (key: string) => {
+    const value = row[key];
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Resumen de aprendizaje inválido.');
+    return value;
+  };
+  const summary = { totalFailed: count('totalFailed'), recovered: count('recovered'), recovering: count('recovering'), pending: count('pending'), reincident: count('reincident'), streak: count('streak') };
+  if (summary.recovered + summary.recovering + summary.pending + summary.reincident !== summary.totalFailed) throw new Error('Resumen de recuperación incoherente.');
+  return summary;
+};
+
 export const hydrateDashboardBundle = async (
   primaryBundle: DashboardBundle,
   curriculum = DEFAULT_CURRICULUM,
   options?: { skipSharedCommonOverride?: boolean },
 ): Promise<DashboardBundle> => {
   let telemetryError: string | null = null;
-  const [learningDashboardV2, pressureInsightsV2, catalog, weakCategories, blockStatsResult] = await Promise.all([
+  const [learningDashboardV2, pressureInsightsV2, catalog, weakCategories, blockStatsResult, observedPracticeSummary] = await Promise.all([
     getMyLearningDashboardV2(curriculum).catch(() => null),
     getMyPressureDashboardV2(curriculum).catch(() => null),
     getPracticeCatalogSummary(curriculum).catch(async () => ({
@@ -1401,6 +1417,12 @@ export const hydrateDashboardBundle = async (
           : 'No se pudo cargar la telemetría detallada de estadísticas.';
       return { blocks: [], telemetry: null };
     }),
+    isC1TopicCurriculum(curriculum)
+      ? getC1ObservedPracticeSummary().catch((err: unknown) => {
+          telemetryError ??= err instanceof Error ? err.message : 'No se pudo cargar el resumen de recuperación.';
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
   const questionBlocks = blockStatsResult.blocks;
   const statsTelemetry = blockStatsResult.telemetry;
@@ -1458,6 +1480,7 @@ export const hydrateDashboardBundle = async (
     weakCategories,
     questionBlocks,
     statsTelemetry,
+    observedPracticeSummary,
     hydrationStatus: telemetryError ? 'error' : 'ready',
     telemetryError,
   };

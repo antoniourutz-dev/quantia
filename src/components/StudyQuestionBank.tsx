@@ -19,6 +19,7 @@ import ExternalQuestionPreview from './ExternalQuestionPreview';
 import StudySubNav, { type StudySubView } from './StudySubNav';
 import { createId } from '../lib/id';
 import { recordQuestionView } from '../lib/questionActivity';
+import { isC1TopicCurriculum } from '../lib/c1TopicPractice';
 
 type StudyScope = PracticeQuestionScopeFilter;
 
@@ -96,7 +97,7 @@ export default function StudyQuestionBank({
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   const t = (es: string, eu: string) => (isBasque ? eu : es);
-  const usesOnlySpecificScope = isSingleScopeCurriculum(curriculum) || isLawSelectionCurriculum(curriculum);
+  const usesOnlySpecificScope = isC1TopicCurriculum(curriculum) || isSingleScopeCurriculum(curriculum) || isLawSelectionCurriculum(curriculum);
   const initialScope = usesOnlySpecificScope ? 'specific' : 'common';
 
   const [scope, setScope] = useState<StudyScope>(initialScope);

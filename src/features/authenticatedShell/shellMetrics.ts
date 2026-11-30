@@ -62,7 +62,7 @@ export const computeGamification = (bundle: DashboardBundle | null) => {
     if (dateStr) sessionDays.add(dateStr);
   }
 
-  const streak = calculateActiveDayStreak(sessionDays);
+  const streak = bundle.observedPracticeSummary?.streak ?? calculateActiveDayStreak(sessionDays);
 
   return { xp, level, streak };
 };
