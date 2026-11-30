@@ -2,43 +2,93 @@ import { useState } from 'react';
 import type { AtlasBlock, StudyAtlasData } from './atlas';
 import type { StudyStatus } from './types';
 
-interface Props { atlas:StudyAtlasData; onManual:(anchor:string)=>void; manualCurrent:boolean; status:StudyStatus }
-const panel='rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] p-3 sm:p-4';
-function Block({block,id}:{block:AtlasBlock;id:string}){
- const mark=(n:string)=>({'data-b':id+'-'+n});
- if(block.type==='hierarchy')return <section className="my-5 not-prose" aria-label={block.root}>
- <div className="rounded-xl bg-indigo-700 px-4 py-3 text-center font-bold text-white" {...mark('root')}>{block.root}</div>
- <div className="mx-auto h-5 w-px bg-indigo-400" aria-hidden="true"/>
- <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{block.branches.map((branch,i)=><div key={i} className={panel}>
- <p className="font-bold text-[color:var(--sr-accent)]" {...mark('branch'+i)}>{branch.label}</p>
- <ul className="mt-2 space-y-2 pl-5 list-disc">{branch.items.map((item,j)=><li key={j} {...mark('branch'+i+'-'+j)}>{item}</li>)}</ul></div>)}</div></section>;
- if(block.type==='table')return <div className="my-5 max-w-full overflow-x-auto rounded-xl border border-[color:var(--sr-border)]" role="region" aria-label="Tabla comparativa" tabIndex={0}>
- <table className="eskema-table w-full border-collapse text-left text-sm"><thead className="bg-indigo-700 text-white"><tr>{block.columns.map((c,i)=><th key={i} scope="col" className="p-3" {...mark('head'+i)}>{c}</th>)}</tr></thead><tbody>{block.rows.map((row,i)=><tr key={i} className="border-t border-[color:var(--sr-border)]">{row.map((cell,j)=>j===0?<th key={j} scope="row" className="p-3 font-semibold" {...mark('cell'+i+'-'+j)}>{cell}</th>:<td key={j} className="p-3" {...mark('cell'+i+'-'+j)}>{cell}</td>)}</tr>)}</tbody></table></div>;
- return <section className={'my-5 '+panel}><p className="font-bold" {...mark('heading')}>{block.heading}</p><ol className="mt-3 space-y-2 pl-6 list-decimal">{block.items.map((item,i)=><li key={i} {...mark('item'+i)}>{item}</li>)}</ol></section>;
+interface Props {
+  atlas: StudyAtlasData;
+  onManual: (anchor: string) => void;
+  manualCurrent: boolean;
+  status: StudyStatus;
+  activeSheetId?: string;
 }
-function Recall({sheet,mode,onMode}:{sheet:StudyAtlasData['sheets'][number];mode:boolean;onMode:(value:boolean)=>void}){
- const [revealed,setRevealed]=useState<number[]>([]);
- return <section className={'mt-4 '+panel}>
- <button type="button" className="rounded-lg border border-[color:var(--sr-border)] px-3 py-2 font-semibold" aria-expanded={mode} onClick={()=>{onMode(!mode);setRevealed([])}}>{mode?'Cerrar recuperación':'Practicar de memoria'}</button>
- {mode&&<div className="mt-3 space-y-3"><p>Responde sin consultar el esquema y comprueba tu respuesta.</p>{sheet.recall.map((r,i)=><div key={i} className="border-t border-[color:var(--sr-border)] pt-3"><p>{r.question}</p><button type="button" className="mt-2 rounded-lg border border-[color:var(--sr-border)] px-3 py-2 text-sm font-semibold" aria-expanded={revealed.includes(i)} aria-controls={sheet.id+'-answer-'+i} onClick={()=>setRevealed(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i])}>{revealed.includes(i)?'Ocultar respuesta':'Mostrar respuesta'}</button><div id={sheet.id+'-answer-'+i} hidden={!revealed.includes(i)} className="mt-2">{revealed.includes(i)?r.answer:null}</div></div>)}</div>}
- </section>;
+type Mode = 'study' | 'reconstruct' | 'questions';
+type SheetData = StudyAtlasData['sheets'][number];
+const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria' };
+const signal = (value: string) => /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : /^solo\b/i.test(value) ? 'exception' : 'neutral';
+
+function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
+  const [open,setOpen]=useState(false);
+  if (!masked) return <span data-b={id}>{value}</span>;
+  return <button type="button" className={'esk-memory '+(open?'esk-memory-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?value:'¿Recuerdas?'}</button>;
 }
-function Sheet({sheet,onManual,manualCurrent}:{sheet:StudyAtlasData['sheets'][number];onManual:(anchor:string)=>void;manualCurrent:boolean}){
- const [recallMode,setRecallMode]=useState(false);
- return <section className="border-t border-[color:var(--sr-border)] pt-6">
- <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
- <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
- <div hidden={recallMode}>
- {sheet.blocks.map((block,i)=><Block key={i} block={block} id={sheet.id+'-b'+i}/>)}
- <div className="flex flex-wrap gap-2" aria-label="Fundamento normativo">{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="rounded-lg border border-[color:var(--sr-border)] px-3 py-2 text-sm font-semibold" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} · Manual</button>)}</div>
- </div>
- <Recall sheet={sheet} mode={recallMode} onMode={setRecallMode}/>
- </section>;
+
+function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolean;index:number}) {
+  const mark=(n:string)=>({'data-b':id+'-'+n});
+  const memory=(value:string,suffix:string)=><MemoryText key={id+'-'+suffix} id={id+'-'+suffix} value={value} masked={masked}/>;
+  return <section className="esk-block">
+    <div className="esk-kicker"><span>{String(index+1).padStart(2,'0')}</span> {typeLabel[block.type]}</div>
+    {block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
+      <div className="esk-root" {...mark('root')}>{block.root}</div>
+      <div className="esk-branches" style={{'--esk-cols':Math.min(3,block.branches.length)} as React.CSSProperties}>
+        {block.branches.map((branch,i)=><section key={i} className="esk-branch">
+          <h3 {...mark('branch'+i)}>{branch.label}</h3>
+          <ul>{branch.items.map((item,j)=><li key={j}>{memory(item,'branch'+i+'-'+j)}</li>)}</ul>
+        </section>)}
+      </div>
+    </div> : block.type==='table' ? <>
+      <div className="esk-matrix-wrap" role="region" aria-label="Tabla comparativa" tabIndex={0}>
+        <table className="eskema-table"><thead><tr>{block.columns.map((c,i)=><th key={i} scope="col" {...mark('head'+i)}>{c}</th>)}</tr></thead>
+          <tbody>{block.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=>j===0?<th key={j} scope="row" {...mark('cell'+i+'-'+j)}>{cell}</th>:<td key={j}>{masked?memory(cell,'cell'+i+'-'+j):<span data-b={id+'-cell'+i+'-'+j} className={'esk-signal esk-'+signal(cell)}>{cell}</span>}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      {block.rows.some(r=>r.slice(1).some(v=>signal(v)!=='neutral'))&&!masked&&<div className="esk-legend"><span className="esk-yes">Sí / aplicable</span><span className="esk-no">No / no aplicable</span><span className="esk-exception">Solo en el supuesto indicado</span></div>}
+    </> : <div className="esk-enum"><h3 {...mark('heading')}>{block.heading}</h3><ol>{block.items.map((item,i)=><li key={i}><span className="esk-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div>{memory(item,'item'+i)}</div></li>)}</ol></div>}
+  </section>;
 }
-export default function StudyAtlas({atlas,onManual,manualCurrent,status}:Props){
- return <div className="eskema-atlas min-w-0 space-y-8">
- <p className="text-sm text-[color:var(--sr-muted)]">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
- {!manualCurrent&&<p role="status" className="rounded-xl border border-amber-400 p-3">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
- {atlas.sheets.map(sheet=><Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} onManual={onManual} manualCurrent={manualCurrent}/>)}
- </div>;
+
+function Recall({sheet}:{sheet:SheetData}) {
+  const [revealed,setRevealed]=useState<number[]>([]);
+  const [rated,setRated]=useState<Record<number,boolean>>({});
+  return <section className="esk-block esk-questions">
+    <div className="esk-kicker">Recuperación activa · {Object.keys(rated).length}/{sheet.recall.length}</div>
+    <p>Intenta responder antes de revelar la solución. Tu autoevaluación solo dura esta sesión.</p>
+    {sheet.recall.map((r,i)=><div key={i} className="esk-question">
+      <h3>{i+1}. {r.question}</h3>
+      <button type="button" className="esk-control" aria-expanded={revealed.includes(i)} aria-controls={sheet.id+'-answer-'+i} onClick={()=>setRevealed(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i])}>{revealed.includes(i)?'Ocultar respuesta':'Mostrar respuesta'}</button>
+      <div id={sheet.id+'-answer-'+i} hidden={!revealed.includes(i)}>
+        {revealed.includes(i)&&<><p className="esk-answer">{r.answer}</p><div className="esk-rating"><button type="button" aria-pressed={rated[i]===true} onClick={()=>setRated(p=>({...p,[i]:true}))}>Lo sabía</button><button type="button" aria-pressed={rated[i]===false} onClick={()=>setRated(p=>({...p,[i]:false}))}>Necesito repasar</button></div></>}
+      </div>
+    </div>)}
+  </section>;
+}
+
+function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(anchor:string)=>void;manualCurrent:boolean;index:number}) {
+  const [mode,setMode]=useState<Mode>('study');
+  const [attempt,setAttempt]=useState(0);
+  return <section className="esk-sheet">
+    <header className="esk-sheet-header">
+      <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
+      <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
+      <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
+      <div className="esk-modes" aria-label="Modo de estudio">
+        <button type="button" aria-pressed={mode==='study'} onClick={()=>setMode('study')}>Estudiar</button>
+        <button type="button" aria-pressed={mode==='reconstruct'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
+        <button type="button" aria-pressed={mode==='questions'} onClick={()=>setMode('questions')}>Practicar de memoria</button>
+      </div>
+    </header>
+    {mode!=='questions'?<div className="esk-sheet-content">
+      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Pulsa cada respuesta para comprobarla.</p>}
+      {sheet.blocks.map((block,i)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'}/>)}
+    </div>:<Recall sheet={sheet}/>}
+    <footer className="esk-sources">
+      <div className="esk-kicker">Fundamento normativo · manual</div>
+      <div>{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="esk-control" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} · Manual</button>)}</div>
+    </footer>
+  </section>;
+}
+
+export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId}:Props) {
+  return <div className="eskema-atlas min-w-0">
+    <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
+    {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
+    {atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent}/>:null)}
+  </div>;
 }
