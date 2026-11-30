@@ -1023,7 +1023,7 @@
                   },
                   {
                     "id": "acceso",
-                    "label": "Archivos y registros",
+                    "label": "Acceso a archivos y registros · excepciones",
                     "article": "105.b",
                     "children": [
                       {
@@ -1038,7 +1038,8 @@
                         "id": "intimidad",
                         "label": "Intimidad de las personas"
                       }
-                    ]
+                    ],
+                    "detail": "Tres excepciones expresamente citadas por la Constitución; el desarrollo legal puede establecer otros límites."
                   },
                   {
                     "id": "acto",
