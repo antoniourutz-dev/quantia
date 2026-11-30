@@ -1,0 +1,50 @@
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {describe,it,expect,vi} from 'vitest';
+import ManualPracticePanel from './ManualPracticePanel';
+import type {Question} from '../../types';
+import type {StudyTopicSummary} from './types';
+const questions:Question[]=[{id:'1',number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific',studyLawReference:'11'},{id:'2',number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific',studyLawReference:'14'}];
+vi.mock('../../lib/c1TopicPractice',()=>({loadC1TopicQuestions:()=>Promise.resolve(questions)}));
+vi.mock('../../lib/c1TrainingProgressApi',()=>({loadC1ConceptActivity:()=>Promise.resolve([])}));
+const topic:StudyTopicSummary={id:'t1',code:'T01',topicNumber:1,title:'Constitución',status:'published',documents:[]};
+const toc=[{id:'T01-E01-R002',level:3,text:'Nacionalidad'},{id:'T01-E01-R003',level:3,text:'Igualdad'},{id:'h-1',level:2,text:'Otro apartado'}];
+const props={topic,versionId:'v1',version:'1.5',toc,activeHeading:'T01-E01-R002',userId:'u1',pending:false,manualRead:0.39,onPractice:vi.fn()};
+describe('Manual practice tab',()=>{
+ it('shows only one tab-sized action before opening and practices the active linked section',async()=>{
+   const onPractice=vi.fn();
+   render(<div data-manual-practice-host><ManualPracticePanel {...props} onPractice={onPractice}/></div>);
+   const toggle=screen.getByRole('button',{name:'Practicar',exact:true});
+   expect(toggle).toHaveAttribute('aria-expanded','false');
+   expect(screen.queryByTestId('manual-practice-popover')).not.toBeInTheDocument();
+   expect(screen.queryByText('Nacionalidad')).not.toBeInTheDocument();
+   fireEvent.click(toggle);
+   expect(await screen.findByText('Nacionalidad',{exact:true})).toBeInTheDocument();
+   fireEvent.click(await screen.findByRole('button',{name:'Practicar (1)'}));
+   expect(onPractice).toHaveBeenCalledWith(expect.objectContaining({anchor:'T01-E01-R002',limit:10}));
+   expect(screen.queryByTestId('manual-practice-popover')).not.toBeInTheDocument();
+ });
+ it('opens a portal outside the horizontally scrolling tab strip and closes with Escape',async()=>{
+   render(<div data-manual-practice-host><div data-testid="tab-strip"><ManualPracticePanel {...props}/></div></div>);
+   const toggle=screen.getByRole('button',{name:'Practicar',exact:true});
+   fireEvent.click(toggle);
+   const popup=screen.getByTestId('manual-practice-popover');
+   expect(popup).toHaveClass('absolute');
+   expect(screen.getByTestId('tab-strip')).not.toContainElement(popup);
+   expect(screen.getByText('Manual leído: 39%')).toBeInTheDocument();
+   await screen.findByText('Nacionalidad',{exact:true});
+   fireEvent.keyDown(toggle,{key:'Escape'});
+   expect(screen.queryByTestId('manual-practice-popover')).not.toBeInTheDocument();
+   expect(toggle).toHaveFocus();
+ });
+ it('does not silently practice an unrelated section',async()=>{
+   const onPractice=vi.fn();
+   render(<ManualPracticePanel {...props} activeHeading="h-1" onPractice={onPractice}/>);
+   fireEvent.click(screen.getByRole('button',{name:'Practicar',exact:true}));
+   await screen.findByText('Elige un apartado con preguntas vinculadas.');
+   expect(screen.queryByRole('button',{name:/Practicar \(/})).not.toBeInTheDocument();
+   fireEvent.change(screen.getByRole('combobox',{name:'Apartado del manual'}),{target:{value:'T01-E01-R003'}});
+   await waitFor(()=>expect(screen.getByRole('button',{name:'Practicar (1)'})).toBeEnabled());
+   fireEvent.click(screen.getByRole('button',{name:'Practicar (1)'}));
+   expect(onPractice).toHaveBeenCalledWith(expect.objectContaining({anchor:'T01-E01-R003'}));
+ });
+});
