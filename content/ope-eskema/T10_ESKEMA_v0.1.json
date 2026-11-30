@@ -1,0 +1,2835 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T10",
+  "topic_id": "33d62e55-2e9c-488a-9f42-b4b5152956b5",
+  "source": {
+    "document_id": "31b834d5-020e-45fd-8606-0934a59777dc",
+    "version_id": "39106ef4-b235-48f6-a718-15edd48c1a36",
+    "version": "1.5",
+    "body_sha256": "52b5d8796dbb943491b24de54c5bc2d0647c32ed63dc13057878271aa0e9dda6",
+    "legal_url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T10-ESK-001",
+      "title": "Ámbito: ¿se aplica el RGPD?",
+      "objective": "Distinguir ámbito material, territorial y regímenes excluidos; aplicar el texto corregido.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E01-R001",
+          "article": "RGPD 1–3; LOPDGDD 1–3; C18; CE 18.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Comprobar ámbito material",
+          "start": "dato",
+          "nodes": [
+            {
+              "id": "dato",
+              "label": "¿Datos personales de persona física viva?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "auto"
+                },
+                {
+                  "label": "No",
+                  "to": "fuera"
+                }
+              ]
+            },
+            {
+              "id": "fuera",
+              "label": "Fuera del ámbito ordinario",
+              "detail": "Datos anónimos o fallecidos; para estos, régimen específico LOPDGDD 3."
+            },
+            {
+              "id": "auto",
+              "label": "¿Tratamiento automatizado total/parcial o no automatizado en fichero/destinado a él?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ex"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No por RGPD 2.1",
+              "detail": "Comprobar otras reglas aplicables."
+            },
+            {
+              "id": "ex",
+              "label": "¿Concurre exclusión RGPD 2.2?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "esp"
+                },
+                {
+                  "label": "No",
+                  "to": "terr"
+                }
+              ]
+            },
+            {
+              "id": "esp",
+              "label": "Examinar régimen específico",
+              "detail": "No concluir ausencia de protección; LOPDGDD 2 establece salvedades."
+            },
+            {
+              "id": "terr",
+              "label": "Comprobar ámbito territorial",
+              "detail": "RGPD 3, tabla inferior."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "RGPD 2.2",
+            "Exclusión"
+          ],
+          "rows": [
+            [
+              "a",
+              "Actividad fuera Derecho UE"
+            ],
+            [
+              "b",
+              "Estados en PESC"
+            ],
+            [
+              "c",
+              "Persona física actividad exclusivamente personal/doméstica"
+            ],
+            [
+              "d",
+              "Autoridades competentes con fines penales y seguridad pública previstos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "RGPD 3",
+            "Conexión territorial"
+          ],
+          "rows": [
+            [
+              "1",
+              "Establecimiento responsable/encargado UE; tratamiento dentro o fuera"
+            ],
+            [
+              "2",
+              "No establecido UE: interesados que se encuentren en UE y oferta bienes/servicios (pago o no) o control comportamiento allí"
+            ],
+            [
+              "3",
+              "Responsable fuera UE en lugar de aplicación Derecho Estado miembro por Derecho internacional público"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Alcance y correcciones",
+          "items": [
+            {
+              "label": "Objeto",
+              "detail": "Protección persona física y libre circulación datos; no restringir circulación UE por protección datos; LO adapta/completa RGPD y garantiza derechos digitales (CE 18.4).",
+              "tone": "rule"
+            },
+            {
+              "label": "C18",
+              "detail": "Se encuentren, no residan; mera presencia no basta sin oferta dirigida o control comportamiento en 3.2.",
+              "tone": "trap"
+            },
+            {
+              "label": "LOPDGDD 2",
+              "detail": "Títulos I–IX y 89–94; excluye fallecidos salvo 3 y materias clasificadas; fuera Derecho UE legislación específica y supletoriedad; oficinas judicial/fiscal y procesos con sus normas específicas.",
+              "tone": "rule"
+            },
+            {
+              "label": "NV10-01",
+              "detail": "Manual 29-11-2026; corte del examen no acreditado. Usar texto con C18 y C21; no ampliar a sanciones o transferencias completas.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tratamiento no automatizado entra?",
+          "answer": "Datos contenidos o destinados a fichero."
+        },
+        {
+          "question": "Caso: agenda doméstica exclusivamente personal. ¿RGPD?",
+          "answer": "Exclusión 2.2.c."
+        },
+        {
+          "question": "Caso: establecimiento UE procesa fuera de UE. ¿Se excluye por ubicación?",
+          "answer": "No, 3.1."
+        },
+        {
+          "question": "Caso: proveedor sin establecimiento UE dirige servicio gratuito a personas presentes en UE. ¿Qué conexión?",
+          "answer": "3.2.a; pago no necesario, comprobar condiciones."
+        },
+        {
+          "question": "¿Qué cuatro exclusiones enumera 2.2?",
+          "answer": "Fuera Derecho UE, PESC, personal/doméstica y autoridades competentes fines penales previstos."
+        },
+        {
+          "question": "¿Fundamento constitucional?",
+          "answer": "CE 18.4."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-002",
+      "title": "Personas fallecidas: legitimación y límites",
+      "objective": "Distinguir acceso, rectificación y supresión del régimen especial español.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T10-E01-R001",
+          "article": "LOPDGDD 2–3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Legitimado",
+            "Facultades y límite"
+          ],
+          "rows": [
+            [
+              "Vínculo familiar/de hecho y herederos",
+              "Solicitar acceso, rectificación o supresión al responsable/encargado"
+            ],
+            [
+              "Prohibición expresa fallecido o ley",
+              "Impide facultades, salvo acceso hereditario a datos patrimoniales"
+            ],
+            [
+              "Designados expresamente",
+              "Según instrucciones; acreditación y registro en su caso por RD"
+            ],
+            [
+              "Menor fallecido",
+              "Además representantes legales o Ministerio Fiscal dentro competencias, de oficio o a instancia de interesado"
+            ],
+            [
+              "Persona con discapacidad fallecida",
+              "Además designados para apoyo si facultades comprendidas en medidas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Distinción esencial",
+          "items": [
+            {
+              "label": "Patrimonio",
+              "detail": "La salvedad de prohibición protege acceso de herederos a datos patrimoniales, no derecho ilimitado a rectificar o suprimir.",
+              "tone": "trap"
+            },
+            {
+              "label": "Régimen",
+              "detail": "Fallecidos fuera ámbito ordinario RGPD; art.3 LOPDGDD no resucita todos derechos del RGPD.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: fallecido prohibió acceso; heredero pide datos patrimoniales. ¿Puede?",
+          "answer": "Sí, excepción 3.1 para acceso patrimonial."
+        },
+        {
+          "question": "¿Esa excepción permite suprimirlos por sí sola?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién interviene además por menor fallecido?",
+          "answer": "Representantes legales o Ministerio Fiscal en términos del 3.3."
+        },
+        {
+          "question": "¿Qué condición tiene designado para apoyo?",
+          "answer": "Facultades comprendidas en medidas de apoyo prestadas."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-003",
+      "title": "Dato, operación, fichero y seudonimización",
+      "objective": "Diferenciar identificabilidad de anonimato y clasificar operaciones sin confundirlas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E01-R002",
+          "article": "RGPD 4.1–6; considerando 26"
+        },
+        {
+          "anchor": "T10-E01-R004",
+          "article": "RGPD 4.13–15; 9.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Conceptos de partida",
+          "root": {
+            "id": "datos",
+            "label": "Dato personal",
+            "article": "4.1",
+            "detail": "Información persona física identificada/identificable, directa o indirectamente.",
+            "children": [
+              {
+                "id": "op",
+                "label": "Tratamiento",
+                "article": "4.2",
+                "detail": "Cualquier operación automática o no: recoger, organizar, consultar, comunicar, limitar, suprimir, destruir, etc."
+              },
+              {
+                "id": "fic",
+                "label": "Fichero",
+                "article": "4.6",
+                "detail": "Conjunto estructurado accesible por criterios, centralizado o repartido."
+              },
+              {
+                "id": "lim",
+                "label": "Limitación",
+                "article": "4.3",
+                "detail": "Marcado de datos conservados para limitar tratamiento futuro."
+              },
+              {
+                "id": "perfil",
+                "label": "Perfiles",
+                "article": "4.4",
+                "detail": "Tratamiento automatizado para evaluar aspectos personales."
+              },
+              {
+                "id": "pseudo",
+                "label": "Seudonimización",
+                "article": "4.5",
+                "detail": "Atribución exige información adicional separada y protegida."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Resultado"
+          ],
+          "rows": [
+            [
+              "Nombre eliminado, código con tabla protegida separada",
+              "Puede ser seudonimización; sigue siendo personal"
+            ],
+            [
+              "Identificación razonablemente posible por otros medios",
+              "Sigue siendo dato personal"
+            ],
+            [
+              "Identificación no posible considerando medios razonables",
+              "Información anónima, fuera RGPD"
+            ],
+            [
+              "Fotografía corriente",
+              "Dato personal si identifica; no por sí sola biométrico 4.14"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Prueba de identificabilidad",
+          "items": [
+            {
+              "label": "Considerando 26",
+              "detail": "Medios razonables del responsable o cualquiera; costes, tiempo, tecnología disponible.",
+              "tone": "rule"
+            },
+            {
+              "label": "Perfiles",
+              "detail": "No toda elaboración de perfiles produce decisión del 22.1; comprobar automatización exclusiva y efecto significativo.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: código sustituye nombre, existe clave separada. ¿Anónimo?",
+          "answer": "No; dato personal, seudonimizado si reúne 4.5."
+        },
+        {
+          "question": "¿Qué tres factores considerar para identificabilidad?",
+          "answer": "Coste, tiempo, tecnología disponible entre medios razonables."
+        },
+        {
+          "question": "¿Qué distingue limitación y destrucción?",
+          "answer": "Marcado para limitar tratamiento futuro frente eliminación física."
+        },
+        {
+          "question": "¿Qué requiere elaboración de perfiles?",
+          "answer": "Tratamiento automatizado para evaluar aspectos personales."
+        },
+        {
+          "question": "¿Fichero tiene que ser centralizado?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-004",
+      "title": "Quién decide, quién ejecuta y quién recibe",
+      "objective": "Clasificar roles y reconocer brecha de seguridad sin confundir destinatario con tercero.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E01-R003",
+          "article": "RGPD 4.7–12"
+        },
+        {
+          "anchor": "T10-E04-R025",
+          "article": "RGPD 38–39,51 (apoyo funcional)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Roles en una cita administrativa",
+          "root": {
+            "id": "responsable",
+            "label": "Responsable · decide fines y medios",
+            "article": "4.7",
+            "detail": "Puede ser autoridad pública; solo o conjuntamente.",
+            "children": [
+              {
+                "id": "enc",
+                "label": "Encargado",
+                "article": "4.8",
+                "detail": "Trata por cuenta del responsable."
+              },
+              {
+                "id": "aut",
+                "label": "Personal autorizado",
+                "article": "4.10",
+                "detail": "Bajo autoridad directa; no tercero."
+              },
+              {
+                "id": "dest",
+                "label": "Destinatario",
+                "article": "4.9",
+                "detail": "Recibe datos, sea o no tercero; excepción autoridad pública en investigación concreta conforme Derecho."
+              },
+              {
+                "id": "ter",
+                "label": "Tercero",
+                "article": "4.10",
+                "detail": "No interesado, responsable, encargado ni autorizados bajo autoridad directa."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Definición",
+            "Elementos"
+          ],
+          "rows": [
+            [
+              "Consentimiento 4.11",
+              "Libre, específico, informado, inequívoco; declaración o clara acción afirmativa"
+            ],
+            [
+              "Violación seguridad 4.12",
+              "Destrucción, pérdida, alteración accidental/ilícita, comunicación o acceso no autorizado"
+            ],
+            [
+              "DPD (apoyo)",
+              "Asesora, supervisa y punto de contacto; no sustituye responsable"
+            ],
+            [
+              "Autoridad control",
+              "Órgano independiente; no es encargado ni DPD"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Caso de contraste",
+          "items": [
+            {
+              "label": "Empresa cita previa",
+              "detail": "Si sigue instrucciones por cuenta de departamento, encargada; si decide fines propios, examinar rol para ese tratamiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Destinatario",
+              "detail": "No es necesariamente tercero; excepción investigación concreta no dispensa tratamiento conforme normas aplicables.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: departamento decide fines y medios, proveedor ejecuta instrucciones. ¿Roles?",
+          "answer": "Departamento responsable; proveedor encargado."
+        },
+        {
+          "question": "¿Personal autorizado es tercero?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Destinatario siempre tercero?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: envío accidental a buzón ajeno no autorizado. ¿Qué concepto?",
+          "answer": "Violación de seguridad 4.12."
+        },
+        {
+          "question": "¿DPD es autoridad de control?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-005",
+      "title": "Principios: diagnosticar el fallo y diseñar la solución",
+      "objective": "Reconstruir seis letras del 5.1 y 5.2; detectar el principio directamente afectado sin excluir otros.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E02-R005",
+          "article": "RGPD 5"
+        },
+        {
+          "anchor": "T10-E02-R006",
+          "article": "RGPD 24–25 (apoyo)"
+        },
+        {
+          "anchor": "T10-E02-R007",
+          "article": "LOPDGDD 4–5"
+        },
+        {
+          "anchor": "T10-E02-R008",
+          "article": "RGPD 5.1.e,15.4,17.3; remisiones T14,19,21,23"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Principio",
+            "Prueba práctica"
+          ],
+          "rows": [
+            [
+              "5.1.a Licitud, lealtad, transparencia",
+              "Base válida, trato leal e información"
+            ],
+            [
+              "b Limitación finalidad",
+              "Fines determinados, explícitos, legítimos; no ulterior incompatible"
+            ],
+            [
+              "c Minimización",
+              "Adecuados, pertinentes, limitados a necesario"
+            ],
+            [
+              "d Exactitud",
+              "Exactos/actualizados cuando necesario; rectificar o suprimir sin dilación con medidas razonables"
+            ],
+            [
+              "e Plazo conservación",
+              "Identificables no más de necesario"
+            ],
+            [
+              "f Integridad/confidencialidad",
+              "Seguridad frente ilícito/no autorizado y pérdida, destrucción o daño accidental"
+            ],
+            [
+              "5.2 Responsabilidad proactiva",
+              "Cumplir y demostrar"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Principio directo"
+          ],
+          "rows": [
+            [
+              "Campo innecesario en formulario",
+              "Minimización"
+            ],
+            [
+              "Reutilizar lista para fin incompatible sin habilitación",
+              "Finalidad"
+            ],
+            [
+              "No corregir domicilio acreditado erróneo",
+              "Exactitud"
+            ],
+            [
+              "Conservar identificadores sin necesidad ni causa",
+              "Plazo"
+            ],
+            [
+              "Acceso no autorizado",
+              "Integridad/confidencialidad"
+            ],
+            [
+              "No documentar cumplimiento",
+              "Responsabilidad proactiva"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites y garantías",
+          "items": [
+            {
+              "label": "Archivo/investigación/estadística",
+              "detail": "Ulterior no incompatible conforme 89.1; conservación más larga exclusivamente para esos fines con medidas/garantías apropiadas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Diseño 25.1",
+              "detail": "Al determinar medios y durante tratamiento; medidas como seudonimización para aplicar principios.",
+              "tone": "rule"
+            },
+            {
+              "label": "Por defecto 25.2",
+              "detail": "Solo necesario: cantidad, extensión, plazo, accesibilidad; no acceso a número indeterminado sin intervención persona.",
+              "tone": "rule"
+            },
+            {
+              "label": "24",
+              "detail": "Medidas según naturaleza, ámbito, contexto, fines, riesgos; revisar; apoyo códigos/certificación. No ampliar régimen organizativo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión",
+              "detail": "Archivo y acceso expediente/público en otros temas; aquí 5.1.e,15.4,17.3.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Recupera los siete principios (seis letras + 5.2).",
+          "answer": "Licitud/lealtad/transparencia, finalidad, minimización, exactitud, plazo conservación, integridad/confidencialidad, responsabilidad proactiva."
+        },
+        {
+          "question": "Caso: pedir datos ajenos a finalidad. ¿Principio directo?",
+          "answer": "Minimización."
+        },
+        {
+          "question": "Caso: no poder acreditar cumplimiento. ¿Principio?",
+          "answer": "Responsabilidad proactiva."
+        },
+        {
+          "question": "¿Cuatro dimensiones por defecto?",
+          "answer": "Cantidad, extensión, plazo, accesibilidad."
+        },
+        {
+          "question": "¿Archivo de interés público autoriza conservar sin garantías?",
+          "answer": "No; 89.1 y medidas apropiadas."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-006",
+      "title": "Exactitud y confidencialidad: reglas españolas",
+      "objective": "Aplicar condiciones de inexactitud no imputable y deber que sobrevive al cese.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E02-R007",
+          "article": "LOPDGDD 4–5; RGPD 5.1.d"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede no imputarse la inexactitud?",
+          "start": "med",
+          "nodes": [
+            {
+              "id": "med",
+              "label": "¿Responsable adoptó todas las medidas razonables para suprimir/rectificar sin dilación?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ori"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No se acredita excepción",
+              "detail": "Examinar deber de exactitud."
+            },
+            {
+              "id": "ori",
+              "label": "¿Origen en uno de los cuatro supuestos 4.2?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "otro"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "No imputable en términos 4.2",
+              "detail": "No elimina obligación de corregir."
+            },
+            {
+              "id": "otro",
+              "label": "No por esta regla",
+              "detail": "Comprobar otras circunstancias."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Origen 4.2",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "a",
+              "Directamente afectado"
+            ],
+            [
+              "b",
+              "Mediador/intermediario previsto sector; responde si transmite datos distintos"
+            ],
+            [
+              "c",
+              "Otro responsable por portabilidad"
+            ],
+            [
+              "d",
+              "Registro público"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Confidencialidad 5 LOPDGDD",
+          "root": {
+            "id": "conf",
+            "label": "Deber de confidencialidad",
+            "article": "5",
+            "children": [
+              {
+                "id": "quien",
+                "label": "Responsable, encargado y toda persona interviniente"
+              },
+              {
+                "id": "secreto",
+                "label": "Complementario al secreto profesional"
+              },
+              {
+                "id": "fin",
+                "label": "Continúa tras terminar relación"
+              }
+            ]
+          }
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Basta que dato erróneo proceda de registro público?",
+          "answer": "No; también todas medidas razonables de corrección sin dilación."
+        },
+        {
+          "question": "Enumera cuatro orígenes.",
+          "answer": "Afectado, intermediario previsto, portabilidad, registro público."
+        },
+        {
+          "question": "Caso: administrativo deja puesto. ¿Cesa confidencialidad?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Confidencialidad sustituye secreto profesional?",
+          "answer": "No, complementa."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-007",
+      "title": "Las seis bases: finalidad, necesidad y norma",
+      "objective": "Seleccionar una base defendible y distinguir obligaciones legales, misión pública e interés legítimo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E03-R009",
+          "article": "RGPD 6.1"
+        },
+        {
+          "anchor": "T10-E03-R010",
+          "article": "RGPD 6.1 último párrafo,6.2–3; LOPDGDD 8"
+        },
+        {
+          "anchor": "T10-E03-R014",
+          "article": "RGPD 6 y 9; remisiones T09,T11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Base 6.1",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "a Consentimiento",
+              "Uno o varios fines específicos, válido"
+            ],
+            [
+              "b Contrato",
+              "Necesidad ejecución contrato interesado parte o medidas precontractuales a petición"
+            ],
+            [
+              "c Obligación legal",
+              "Necesidad cumplir obligación aplicable"
+            ],
+            [
+              "d Intereses vitales",
+              "Necesidad proteger interesado u otra persona física"
+            ],
+            [
+              "e Misión pública/poderes",
+              "Necesidad para misión o poderes conferidos"
+            ],
+            [
+              "f Interés legítimo",
+              "Necesidad interés responsable/tercero, si no prevalecen intereses/derechos; especial niño; no autoridad pública en ejercicio funciones"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Administración · situación ficticia",
+            "Base a examinar"
+          ],
+          "rows": [
+            [
+              "Tramitar ayuda dentro competencia legal",
+              "e; competencia atribuida ley y necesidad"
+            ],
+            [
+              "Comunicar a SS por obligación normativa",
+              "c; identificar obligación Derecho UE/rango ley"
+            ],
+            [
+              "Boletín voluntario separado del trámite",
+              "a; libertad real, retirada sin perjuicio"
+            ],
+            [
+              "Emergencia vital",
+              "d si necesario; salud exige además 9.2"
+            ],
+            [
+              "Contrato interesado parte",
+              "b si necesario para ese contrato"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos filtros legales",
+          "items": [
+            {
+              "label": "6.2–3",
+              "detail": "Derecho UE o Estado aplicable para c/e; fin determinado o necesidad misión/poderes; interés público y proporcionalidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "LOPDGDD 8",
+              "detail": "c: norma UE o rango ley; e: competencia atribuida norma rango ley.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consentimiento",
+              "detail": "No obligatorio además de otra base válida; no prohibido a toda AAPP, pero valorar desequilibrio y libertad real.",
+              "tone": "trap"
+            },
+            {
+              "label": "No elegir a posteriori",
+              "detail": "No seleccionar base retrospectiva solo para justificar tratamiento ilícito; datos personal/PRL remiten T09/11.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera seis bases.",
+          "answer": "Consentimiento, contrato, obligación legal, vitales, misión/poderes públicos, interés legítimo."
+        },
+        {
+          "question": "Caso: autoridad en ejercicio funciones invoca f. ¿Admisible?",
+          "answer": "No, último párrafo 6.1."
+        },
+        {
+          "question": "¿Qué rango exige LOPDGDD 8.2?",
+          "answer": "Competencia atribuida por norma rango ley."
+        },
+        {
+          "question": "Caso: ley obliga comunicar datos. ¿Pedir consentimiento además?",
+          "answer": "No para esa obligación; cumplir otros requisitos."
+        },
+        {
+          "question": "¿Interés vital puede proteger a otra persona física?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Ser AAPP basta para invocar e?",
+          "answer": "No; competencia, necesidad y finalidad."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-008",
+      "title": "Consentimiento y menores: capacidad, prueba y retirada",
+      "objective": "Distinguir consentimiento válido, explícito y la edad aplicable; no generalizar art.8.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E03-R011",
+          "article": "RGPD 4.11,7; LOPDGDD 6"
+        },
+        {
+          "anchor": "T10-E03-R012",
+          "article": "RGPD 8; LOPDGDD 7,12.6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Cuatro cualidades y una manifestación",
+          "root": {
+            "id": "cons",
+            "label": "Consentimiento",
+            "article": "4.11",
+            "children": [
+              {
+                "id": "lib",
+                "label": "Libre"
+              },
+              {
+                "id": "esp",
+                "label": "Específico"
+              },
+              {
+                "id": "inf",
+                "label": "Informado"
+              },
+              {
+                "id": "ine",
+                "label": "Inequívoco"
+              },
+              {
+                "id": "act",
+                "label": "Declaración o clara acción afirmativa"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Condición",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "7.1 Prueba",
+              "Responsable demuestra"
+            ],
+            [
+              "7.2 Escrito con otros asuntos",
+              "Solicitud distinguible, inteligible, accesible, clara; parte infractora no vinculante"
+            ],
+            [
+              "7.3 Retirada",
+              "En cualquier momento, igual facilidad que otorgar; informar antes; no afecta licitud previa"
+            ],
+            [
+              "7.4 / LO 6",
+              "Libertad real; no condicionar contrato a fines ajenos; varias finalidades específicas e inequívocas"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Edad",
+            "Ámbito y regla"
+          ],
+          "rows": [
+            [
+              "16",
+              "RGPD 8, oferta directa servicio sociedad información niño basada en consentimiento"
+            ],
+            [
+              "13",
+              "Mínimo permitido para reducción nacional del umbral 8"
+            ],
+            [
+              "14",
+              "España umbral 14 cumplidos según manual; literal 7.1 mayor de catorce años; excepción asistencia legal acto/negocio"
+            ],
+            [
+              "Menor 14",
+              "Consentimiento titular patria potestad/tutela, alcance determinado; titulares patria potestad ejercen derechos en nombre menor (12.6)"
+            ],
+            [
+              "18",
+              "Mayoría edad, no umbral consentimiento datos"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Verificación y efectos",
+          "items": [
+            {
+              "label": "RGPD 8.2–3",
+              "detail": "Esfuerzos razonables verificar autorización con tecnología disponible; sin afectar Derecho contractual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Retirar ≠ anular pasado",
+              "detail": "Cesa tratamiento por esa base, no invalida el tratamiento previo lícito ni sana ilícito.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué cuatro cualidades?",
+          "answer": "Libre, específico, informado, inequívoco."
+        },
+        {
+          "question": "¿Quién prueba consentimiento?",
+          "answer": "Responsable."
+        },
+        {
+          "question": "Caso: retirar requiere trámite más difícil que otorgar. ¿Correcto?",
+          "answer": "No, 7.3."
+        },
+        {
+          "question": "¿Umbral español según manual y literal?",
+          "answer": "14 cumplidos; literal mayor de catorce años; excepción asistencia legal."
+        },
+        {
+          "question": "¿RGPD 8 se aplica a todo tratamiento de menores?",
+          "answer": "No, oferta directa servicios sociedad información basada en consentimiento."
+        },
+        {
+          "question": "¿Retirada invalida tratamiento previo lícito?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-009",
+      "title": "Cambiar finalidad: no reutilizar por inercia",
+      "objective": "Resolver tratamientos ulteriores con fundamento y prueba de compatibilidad.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E03-R013",
+          "article": "RGPD 6.4; considerando 50; 13.3,14.4"
+        },
+        {
+          "anchor": "T10-E03-R010",
+          "article": "RGPD 6.1.e,f; LOPDGDD 8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede tratarse para un nuevo fin?",
+          "start": "base",
+          "nodes": [
+            {
+              "id": "base",
+              "label": "¿Consentimiento válido para nuevo fin o habilitación UE/estatal necesaria y proporcional para 23.1?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "gar"
+                },
+                {
+                  "label": "No",
+                  "to": "compat"
+                }
+              ]
+            },
+            {
+              "id": "gar",
+              "label": "Examinar fundamento y garantías",
+              "detail": "Informar nuevo fin salvo excepción; restantes requisitos."
+            },
+            {
+              "id": "compat",
+              "label": "¿Compatibilidad acreditada según cinco criterios y base inicial aún aplicable?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Puede examinarse continuidad",
+              "detail": "No es base autónoma; informar antes del nuevo fin salvo excepción."
+            },
+            {
+              "id": "no",
+              "label": "No por mera reutilización",
+              "detail": "Necesita fundamento válido; no inferir por recogida lícita."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "6.4",
+            "Criterio"
+          ],
+          "rows": [
+            [
+              "a",
+              "Relación fines iniciales/ulteriores"
+            ],
+            [
+              "b",
+              "Contexto y relación interesado/responsable"
+            ],
+            [
+              "c",
+              "Naturaleza, en particular especiales o penales"
+            ],
+            [
+              "d",
+              "Consecuencias para interesado"
+            ],
+            [
+              "e",
+              "Garantías: cifrado o seudonimización"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Caso administrativo",
+          "items": [
+            {
+              "label": "Lista de ayudas",
+              "detail": "No reutilizar automáticamente para publicidad institucional; justificar nueva finalidad, base y compatibilidad/habilitación; f no en funciones públicas.",
+              "tone": "trap"
+            },
+            {
+              "label": "Información",
+              "detail": "Antes del ulterior tratamiento, nuevo fin y datos pertinentes 13.2/14.2, salvo excepción.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera cinco criterios 6.4.",
+          "answer": "Relación fines, contexto, naturaleza, consecuencias, garantías."
+        },
+        {
+          "question": "¿Compatibilidad es base autónoma?",
+          "answer": "No; base inicial aún aplicable."
+        },
+        {
+          "question": "Caso: lista recogida lícitamente para ayudas, nuevo uso incompatible sin habilitación. ¿Puede?",
+          "answer": "No por la recogida previa."
+        },
+        {
+          "question": "¿Cuándo informar nuevo fin?",
+          "answer": "Antes de tratamiento ulterior, salvo excepción."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-010",
+      "title": "Información: origen de los datos y momento",
+      "objective": "Reconstruir obligaciones comunes y diferencias 13/14; aplicar límites temporales y capas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R015",
+          "article": "RGPD 13–14; LOPDGDD 11; C21"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Información",
+            "13 · directa",
+            "14 · indirecta"
+          ],
+          "rows": [
+            [
+              "Identidad/contacto responsable y representante, DPD si procede",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "Fines/base, destinatarios, transferencias/garantías",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "Conservación, derechos, retirada, reclamación, decisiones automatizadas con lógica/impacto",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "Intereses legítimos si f",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "Categorías de datos y fuente/origen público",
+              "No exigencia equivalente",
+              "Sí"
+            ],
+            [
+              "Obligatoriedad de datos y consecuencias",
+              "Sí 13.2.e",
+              "No exigencia equivalente"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Cuándo informar",
+          "note": "En obtención indirecta, no esperar un mes si antes hay primera comunicación al interesado o destinatario.",
+          "events": [
+            {
+              "label": "Directa",
+              "when": "Al obtener",
+              "detail": "13.1–2.",
+              "tone": "start"
+            },
+            {
+              "label": "Indirecta",
+              "when": "Plazo razonable, a más tardar un mes",
+              "detail": "Circunstancias específicas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Indirecta, comunicación al interesado",
+              "when": "A más tardar primera comunicación",
+              "detail": "14.3.b.",
+              "tone": "limit"
+            },
+            {
+              "label": "Indirecta, comunicación a destinatario",
+              "when": "A más tardar primera comunicación de datos",
+              "detail": "14.3.c.",
+              "tone": "limit"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Excepción",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "13.4 / 14.5.a",
+              "Ya dispone información, en esa medida"
+            ],
+            [
+              "14.5.b",
+              "Imposible/esfuerzo desproporcionado u obstaculización grave en términos legales; medidas protección incluida publicación"
+            ],
+            [
+              "14.5.c",
+              "Obtención/comunicación expresamente prevista Derecho aplicable, con medidas adecuadas"
+            ],
+            [
+              "14.5.d",
+              "Secreto profesional regulado, incluido legal"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Información por capas LO 11",
+          "items": [
+            {
+              "label": "Básica",
+              "detail": "Identidad responsable/representante, finalidad, posibilidad derechos 15–22; perfiles y oposición automatizada cuando proceda; indirecta también categorías y fuentes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Acceso resto",
+              "detail": "Dirección electrónica u otro medio sencillo e inmediato.",
+              "tone": "rule"
+            },
+            {
+              "label": "Base pública",
+              "detail": "No dispensa por sí sola deber información.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuándo informar si datos directos?",
+          "answer": "Al obtener."
+        },
+        {
+          "question": "Caso: datos indirectos y primera comunicación a los diez días. ¿Esperar un mes?",
+          "answer": "No, a más tardar primera comunicación."
+        },
+        {
+          "question": "¿Qué añade 14 respecto a origen?",
+          "answer": "Categorías y fuente, si pública."
+        },
+        {
+          "question": "¿Cuáles cuatro excepciones 14.5?",
+          "answer": "Ya informado; imposible/desproporcionado u obstaculización legal; obtención/comunicación prevista con medidas; secreto profesional."
+        },
+        {
+          "question": "¿Qué tres elementos mínimos capa básica directa?",
+          "answer": "Identidad, finalidad, posibilidad derechos."
+        },
+        {
+          "question": "¿Obligación legal excluye siempre información?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-011",
+      "title": "Ejercicio de derechos: un mes más dos, no tres por defecto",
+      "objective": "Distinguir plazo ordinario, prórroga, aviso y negativa motivada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R016",
+          "article": "RGPD 12; LOPDGDD 12; C21"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Reloj de respuesta art.12",
+          "note": "No esperar al vencimiento: sin dilación indebida; meses, no equivalencia automática en días.",
+          "events": [
+            {
+              "label": "Recepción solicitud",
+              "when": "Inicio",
+              "detail": "Facilitar ejercicio, medios accesibles; identidad adicional solo duda razonable y necesaria.",
+              "tone": "start"
+            },
+            {
+              "label": "Respuesta / aviso",
+              "when": "Dentro primer mes",
+              "detail": "Responder o informar prórroga motivada por complejidad/número; negativa sin dilación y máximo mes, razones y vías.",
+              "tone": "rule"
+            },
+            {
+              "label": "Prórroga",
+              "when": "Otros dos meses si necesario",
+              "detail": "No automática ni sin aviso.",
+              "tone": "limit"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Medio",
+              "Escrito/otros, electrónico si posible cuando solicitud electrónica salvo otra petición; verbal a petición con identidad demostrada"
+            ],
+            [
+              "Representación",
+              "Directa o representante legal/voluntario; encargado tramita si contrato/acto lo prevé"
+            ],
+            [
+              "Otro medio",
+              "No denegar solo por usarlo"
+            ],
+            [
+              "Coste",
+              "Gratuito por regla; manifiestamente infundado/excesivo permite canon razonable o negativa"
+            ],
+            [
+              "Prueba",
+              "Responsable acredita exceso/infundado y respuesta; dudas identidad: pedir solo necesario"
+            ],
+            [
+              "Régimen especial",
+              "LO 12.5 remite a leyes aplicables; salvedades 12.5,15.3 y LO 13.3–4"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Diferencias",
+          "items": [
+            {
+              "label": "C21",
+              "detail": "Literal sin dilación indebida y, en cualquier caso, un mes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Negativa",
+              "detail": "Informar reclamación autoridad y acciones judiciales además razones.",
+              "tone": "rule"
+            },
+            {
+              "label": "1+2",
+              "detail": "No plazo estándar tres meses.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Plazo ordinario?",
+          "answer": "Sin dilación indebida y máximo un mes desde recepción."
+        },
+        {
+          "question": "¿Prórroga y causas?",
+          "answer": "Otros dos meses si necesario por complejidad/número, aviso motivado primer mes."
+        },
+        {
+          "question": "Caso: avisa prórroga tras primer mes. ¿Cumple aviso?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién demuestra carácter excesivo?",
+          "answer": "Responsable."
+        },
+        {
+          "question": "¿Se deniega solo por canal no ofrecido?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué comunicar al no dar curso?",
+          "answer": "Razones y posibilidad reclamar/acción judicial, sin dilación máximo mes."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-012",
+      "title": "Acceso y rectificación: datos propios, no todo expediente",
+      "objective": "Distinguir alcance de copia, destinatarios concretos y corrección de datos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R017",
+          "article": "RGPD 15; LOPDGDD 13; STJUE C-154/21,C-487/21 (apoyo)"
+        },
+        {
+          "anchor": "T10-E04-R018",
+          "article": "RGPD 16; LOPDGDD 14"
+        },
+        {
+          "anchor": "T10-E02-R008",
+          "article": "RGPD 15.4; remisiones"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Acceso 15.1",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "Inicio",
+              "Confirmación tratamiento y acceso datos propios"
+            ],
+            [
+              "a–d",
+              "Fines, categorías, destinatarios/categorías, conservación/criterios"
+            ],
+            [
+              "e–h",
+              "Rectificación/supresión/limitación/oposición, reclamación, origen disponible, decisiones automatizadas/lógica/impacto"
+            ],
+            [
+              "15.2–4",
+              "Garantías transferencias art.46; copia, otras canon razonable costes administrativos; electrónico común si solicitado electrónico salvo otra petición; terceros"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LO 13",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Muchos datos",
+              "Pedir concreción si no especifica"
+            ],
+            [
+              "Acceso remoto",
+              "Directo, seguro, permanente todos datos; pedir información 15.1 ausente"
+            ],
+            [
+              "Repetitivo",
+              "Más de una vez en seis meses salvo causa legítima; puede considerarse, no automático"
+            ],
+            [
+              "Medio más caro",
+              "Si coste desproporcionado respecto ofrecido, asume exceso; satisfacer sin dilaciones indebidas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación y jurisprudencia del manual",
+          "items": [
+            {
+              "label": "Destinatarios C-154/21",
+              "detail": "Identidad concreta si pide y posible, salvo imposibilidad o exceso/infundado acreditado.",
+              "tone": "rule"
+            },
+            {
+              "label": "Copia C-487/21",
+              "detail": "Fiel y comprensible; extractos o documentos completos si indispensables; proteger terceros; no acceso indiscriminado expediente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Rectificación 16 / LO 14",
+              "detail": "Sin dilación; inexactos y completar incompletos incluso declaración; identificar dato/corrección y justificar cuando preciso.",
+              "tone": "rule"
+            },
+            {
+              "label": "No recurso",
+              "detail": "Disconformidad con resolución ≠ dato inexacto; recurso por vía procedimental.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Acceso concede todo expediente automáticamente?",
+          "answer": "No, datos propios y contexto indispensable, derechos terceros."
+        },
+        {
+          "question": "¿Cuándo canon por copia?",
+          "answer": "Por otras copias, razonable costes administrativos; primera por regla gratuita."
+        },
+        {
+          "question": "Caso: pide identidad destinatarios y se conocen. ¿Solo categorías siempre?",
+          "answer": "No, identidad concreta salvo excepciones acreditadas."
+        },
+        {
+          "question": "¿Más de una vez en seis meses implica rechazo automático?",
+          "answer": "No; posible repetición salvo causa legítima y condiciones 12.5."
+        },
+        {
+          "question": "Caso: domicilio incorrecto. ¿Derecho?",
+          "answer": "Rectificación 16."
+        },
+        {
+          "question": "Caso: desacuerdo con denegación de ayuda. ¿Rectificar resolución?",
+          "answer": "No por ese solo desacuerdo; recurso."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-013",
+      "title": "Supresión, bloqueo y limitación: tres estados distintos",
+      "objective": "Resolver causas y excepciones de supresión; separar bloqueo español de limitación RGPD.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R019",
+          "article": "RGPD 17; LOPDGDD 15.2,32"
+        },
+        {
+          "anchor": "T10-E04-R020",
+          "article": "RGPD 18–19; LOPDGDD 16.2"
+        },
+        {
+          "anchor": "T10-E02-R008",
+          "article": "RGPD 17.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "17.1 Causas",
+            "17.3 Excepciones si tratamiento necesario"
+          ],
+          "rows": [
+            [
+              "a Ya no necesario",
+              "a Expresión/información"
+            ],
+            [
+              "b Retirada sin otra base",
+              "b Obligación legal/misión pública/poderes"
+            ],
+            [
+              "c Oposición sin prevalencia o directa",
+              "c Salud pública en términos 9.2.h/i y 9.3"
+            ],
+            [
+              "d Tratamiento ilícito",
+              "d Archivo/investigación/estadística 89.1 si supresión obstaculiza gravemente/imposibilita"
+            ],
+            [
+              "e Obligación de suprimir",
+              "e Reclamaciones"
+            ],
+            [
+              "f Servicios sociedad información niños 8.1",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Si procede supresión o rectificación: bloqueo LO 32",
+          "stages": [
+            {
+              "label": "Rectificar/suprimir",
+              "tone": "purpose",
+              "items": [
+                "Comprobar causa y excepción; supresión pública 17.2: informar otros responsables con medidas razonables de enlaces/copias/réplicas"
+              ]
+            },
+            {
+              "label": "Bloquear",
+              "tone": "principle",
+              "items": [
+                "Reservar sin tratamiento ni visualización",
+                "Solo jueces/tribunales, Fiscal o AAPP competentes para responsabilidades, durante prescripción"
+              ]
+            },
+            {
+              "label": "Destruir",
+              "tone": "limit",
+              "items": [
+                "Al terminar plazo; excepciones autoridad 32.5 por riesgo elevado o coste desproporcionado",
+                "Si bloqueo técnico imposible/desproporcionado: copiado seguro con evidencia autenticidad, fecha y no manipulación"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Limitación 18.1",
+            "Cuándo"
+          ],
+          "rows": [
+            [
+              "a Exactitud impugnada",
+              "Plazo que permita verificar"
+            ],
+            [
+              "b Ilícito",
+              "Interesado se opone supresión y pide limitación"
+            ],
+            [
+              "c Responsable ya no necesita",
+              "Interesado necesita reclamaciones"
+            ],
+            [
+              "d Oposición 21.1",
+              "Mientras se verifica prevalencia"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Efectos y notificación",
+          "items": [
+            {
+              "label": "Limitación 18.2–3",
+              "detail": "Conservar; otros usos solo consentimiento, reclamaciones, derechos otra persona o interés público importante UE/Estado; informar antes levantar; constancia clara sistemas.",
+              "tone": "rule"
+            },
+            {
+              "label": "19",
+              "detail": "Comunicar rectificación/supresión/limitación a cada destinatario salvo imposible/esfuerzo desproporcionado; identificarlos si interesado pide.",
+              "tone": "rule"
+            },
+            {
+              "label": "Mercadotecnia LO 15.2",
+              "detail": "Tras supresión por oposición directa, conservar identificadores necesarios para impedir usos futuros de ese fin.",
+              "tone": "rule"
+            },
+            {
+              "label": "Bloqueo ≠ limitación",
+              "detail": "Bloqueo impide incluso visualización salvo responsabilidades; limitación permite excepciones específicas.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántas causas y excepciones de supresión?",
+          "answer": "Seis y cinco."
+        },
+        {
+          "question": "Caso: obligación legal de conservar. ¿Supresión automática?",
+          "answer": "No, 17.3.b si necesario."
+        },
+        {
+          "question": "Caso: impugna exactitud mientras se verifica. ¿Derecho?",
+          "answer": "Limitación 18.1.a."
+        },
+        {
+          "question": "¿Bloqueado puede consultarse para actividad ordinaria?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Cuándo destruir bloqueados?",
+          "answer": "Fin prescripción responsabilidades, salvo excepciones aplicables."
+        },
+        {
+          "question": "¿A quién comunicar rectificación, supresión o limitación?",
+          "answer": "Cada destinatario salvo imposible/esfuerzo desproporcionado."
+        },
+        {
+          "question": "¿Debe avisarse antes de levantar limitación?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-014",
+      "title": "Portabilidad, oposición y retirada: elegir derecho por base",
+      "objective": "Aplicar requisitos acumulativos y distinguir ponderación de oposición absoluta a mercadotecnia.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R021",
+          "article": "RGPD 20; LOPDGDD 17"
+        },
+        {
+          "anchor": "T10-E04-R022",
+          "article": "RGPD 21; LOPDGDD 18"
+        },
+        {
+          "anchor": "T10-E03-R011",
+          "article": "RGPD 7.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Procede portabilidad?",
+          "start": "datos",
+          "nodes": [
+            {
+              "id": "datos",
+              "label": "¿Datos facilitados por interesado?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "base"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No por 20",
+              "detail": "Examinar acceso u otro derecho."
+            },
+            {
+              "id": "base",
+              "label": "¿Consentimiento 6.1.a/9.2.a o contrato 6.1.b?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "auto"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "No por esa base",
+              "detail": "En especial misión pública/poderes necesarios excluidos."
+            },
+            {
+              "id": "auto",
+              "label": "¿Tratamiento automatizado?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no3"
+                }
+              ]
+            },
+            {
+              "id": "no3",
+              "label": "No cumple condición",
+              "detail": "No confundir con acceso."
+            },
+            {
+              "id": "si",
+              "label": "Portabilidad en términos 20",
+              "detail": "Formato estructurado, uso común, lectura mecánica; directo si técnicamente posible; proteger terceros; sin perjuicio supresión."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Base/finalidad",
+            "Vía y efecto"
+          ],
+          "rows": [
+            [
+              "Consentimiento",
+              "Retirar 7.3; no efecto retroactivo"
+            ],
+            [
+              "e/f, situación particular",
+              "Oposición 21.1; cesar salvo motivos legítimos imperiosos prevalentes o reclamaciones"
+            ],
+            [
+              "Mercadotecnia directa, perfiles relacionados",
+              "Oposición cualquier momento; cesar para esos fines sin ponderación"
+            ],
+            [
+              "Investigación/estadística 89.1",
+              "Oposición situación particular salvo misión interés público necesaria"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Garantías",
+          "items": [
+            {
+              "label": "21.4–5",
+              "detail": "Aviso explícito, claro y separado a más tardar primera comunicación; sociedad información permite medios automatizados.",
+              "tone": "rule"
+            },
+            {
+              "label": "Portabilidad ≠ acceso",
+              "detail": "No requiere consentimiento/contrato para acceso 15; portabilidad sí y automatización.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres condiciones portabilidad?",
+          "answer": "Datos facilitados, consentimiento/contrato, automatizado."
+        },
+        {
+          "question": "Caso: datos necesarios para poderes públicos. ¿Portabilidad?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: oposición a publicidad directa. ¿Ponderar interés comercial?",
+          "answer": "No, cesar para esa finalidad."
+        },
+        {
+          "question": "Caso: oposición a misión pública por situación particular. ¿Siempre cesa?",
+          "answer": "Salvo motivos legítimos imperiosos prevalentes o reclamaciones."
+        },
+        {
+          "question": "¿Retirar consentimiento es oposición 21.1?",
+          "answer": "No, 7.3."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-015",
+      "title": "Decisiones automatizadas: condición, excepción y garantías",
+      "objective": "Distinguir perfiles y automatización exclusiva con efectos; no equiparar RGPD 22 a LRJSP 41.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R023",
+          "article": "RGPD 22; LOPDGDD 18; STJUE C-203/22 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Se activa regla 22.1?",
+          "start": "auto",
+          "nodes": [
+            {
+              "id": "auto",
+              "label": "¿Decisión basada únicamente en automatización, incluida elaboración perfiles?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ef"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No por 22.1",
+              "detail": "Revisión humana real con capacidad modificar; mera formalidad no basta."
+            },
+            {
+              "id": "ef",
+              "label": "¿Efectos jurídicos o significativamente similares?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ex"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "No por 22.1",
+              "detail": "Otros requisitos RGPD siguen aplicando."
+            },
+            {
+              "id": "ex",
+              "label": "¿Excepción 22.2 acreditada?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "gar"
+                },
+                {
+                  "label": "No",
+                  "to": "no3"
+                }
+              ]
+            },
+            {
+              "id": "no3",
+              "label": "Regla de no sujeción",
+              "detail": "No justificar solo por usar ordenador."
+            },
+            {
+              "id": "gar",
+              "label": "Comprobar garantías y especiales",
+              "detail": "Contrato/consentimiento explícito: intervención humana, punto de vista e impugnación; ley con salvaguardas; especiales solo 9.2.a/g y medidas adecuadas."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "22.2",
+            "Excepción"
+          ],
+          "rows": [
+            [
+              "a",
+              "Necesaria contrato entre interesado/responsable"
+            ],
+            [
+              "b",
+              "Autorización Derecho UE/estatal con salvaguardas"
+            ],
+            [
+              "c",
+              "Consentimiento explícito"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Explicación efectiva",
+          "items": [
+            {
+              "label": "C-203/22 según manual",
+              "detail": "Datos propios y cómo contribuyeron, procedimientos/criterios concretos en lenguaje accesible; algoritmo complejo solo no basta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Secretos/derechos terceros",
+              "detail": "Someter información controvertida a autoridad/tribunal para ponderar; no negativa automática.",
+              "tone": "rule"
+            },
+            {
+              "label": "T07",
+              "detail": "LRJSP 41–42 puede concurrir, no sustituye RGPD 22.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Dos requisitos acumulativos del 22.1?",
+          "answer": "Únicamente automatizada y efectos jurídicos o significativos similares."
+        },
+        {
+          "question": "Caso: revisión humana real y capacidad cambiar resultado. ¿Exclusivamente automatizada?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Tres excepciones 22.2?",
+          "answer": "Contrato necesario, ley con salvaguardas, consentimiento explícito."
+        },
+        {
+          "question": "¿Tres garantías mínimas a/c?",
+          "answer": "Intervención humana, expresar punto de vista, impugnar."
+        },
+        {
+          "question": "¿Qué supuestos 9.2 permiten datos especiales en 22.4?",
+          "answer": "a o g, medidas adecuadas."
+        },
+        {
+          "question": "¿Entregar código incomprensible satisface explicación?",
+          "answer": "No por sí solo."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-016",
+      "title": "Límites legislativos, identificación y vías de tutela",
+      "objective": "Reconocer cuándo un derecho no puede ejercerse, qué garantías exige una limitación y qué autoridad interviene.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E04-R024",
+          "article": "RGPD 11,12.2,23; C21"
+        },
+        {
+          "anchor": "T10-E04-R025",
+          "article": "RGPD 77–79; LOPDGDD 57; Ley 16/2023 art.2 (identificación)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "RGPD 11",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Fines no exigen identificar",
+              "No obtener/mantener datos adicionales solo para cumplir RGPD"
+            ],
+            [
+              "Demuestra no puede identificar",
+              "Informar si posible; 15–20 no aplican salvo información adicional del interesado que permita identificar"
+            ],
+            [
+              "12.2",
+              "No negarse salvo demostrar imposibilidad"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Limitaciones art.23",
+          "root": {
+            "id": "lim",
+            "label": "Medida legislativa",
+            "article": "23.1",
+            "detail": "12–22,34 y 5 correspondiente; esencia derechos, necesidad y proporcionalidad sociedad democrática.",
+            "children": [
+              {
+                "id": "seg",
+                "label": "a–d Seguridad/defensa/penal"
+              },
+              {
+                "id": "pub",
+                "label": "e Objetivos importantes interés público",
+                "article": "23.1.e",
+                "detail": "Económicos, financieros, fiscales, presupuesto, monetario, sanidad pública, SS."
+              },
+              {
+                "id": "jud",
+                "label": "f–h Justicia, deontología y control",
+                "article": "23.1.f–h",
+                "detail": "Independencia/procedimientos; infracciones de profesiones; supervisión ligada a a–e/g."
+              },
+              {
+                "id": "der",
+                "label": "i–j Derechos y demandas",
+                "article": "23.1.i–j",
+                "detail": "Interesado/otros, ejecución demandas civiles."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "23.2 · garantías cuando proceda",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "a–c",
+              "Fines/categorías tratamiento, datos y alcance limitaciones"
+            ],
+            [
+              "d–f",
+              "Garantías contra accesos/transferencias ilícitos, responsables, conservación/garantías según naturaleza/alcance/objetivos"
+            ],
+            [
+              "g–h",
+              "Riesgos e información sobre limitación salvo perjuicio fines"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Vía",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "77 Reclamación",
+              "Autoridad residencia habitual, trabajo o infracción; informa curso/resultado y tutela 78"
+            ],
+            [
+              "79 Judicial",
+              "Establecimiento responsable/encargado o residencia habitual interesado; esta alternativa no si responsable autoridad pública Estado miembro ejerciendo poderes"
+            ],
+            [
+              "Vasco",
+              "Autoridad Vasca de Protección de Datos Ley 16/2023 art.2; manual indica derogación régimen anterior desde 5-1-2024"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No inventar limitaciones",
+          "items": [
+            {
+              "label": "23",
+              "detail": "Conveniencia del responsable no es medida legislativa.",
+              "tone": "trap"
+            },
+            {
+              "label": "Vías compatibles",
+              "detail": "Reclamación y tutela judicial sin perjuicio mutuo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Órganos",
+              "detail": "Responsable atiende; DPD asesora/supervisa; autoridad controla; organización y sanciones fuera alcance.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué derechos no aplican por 11.2 si no identifica?",
+          "answer": "15–20 salvo información adicional identificadora."
+        },
+        {
+          "question": "¿Puede responsable limitar por conveniencia?",
+          "answer": "No, medida legislativa necesaria/proporcionada y fin 23.1."
+        },
+        {
+          "question": "¿Qué tres lugares permite 77?",
+          "answer": "Residencia habitual, trabajo, supuesta infracción."
+        },
+        {
+          "question": "¿Reclamación impide tutela judicial?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué autoridad para tratamientos Gobierno Vasco comprendidos en ley?",
+          "answer": "Autoridad Vasca de Protección de Datos."
+        },
+        {
+          "question": "¿Alternativa residencia habitual siempre disponible en 79?",
+          "answer": "No si responsable autoridad pública Estado miembro ejerce poderes."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-017",
+      "title": "Categorías especiales: reconocer el dato antes de legitimar",
+      "objective": "Clasificar ocho grupos y distinguir biometría, datos penales e información confidencial.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E01-R004",
+          "article": "RGPD 4.13–15"
+        },
+        {
+          "anchor": "T10-E05-R026",
+          "article": "RGPD 9.1; C18"
+        },
+        {
+          "anchor": "T10-E05-R028",
+          "article": "RGPD 10; LOPDGDD 10 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Ocho grupos 9.1",
+          "root": {
+            "id": "esp",
+            "label": "Prohibición de principio",
+            "children": [
+              {
+                "id": "a",
+                "label": "Origen étnico o racial"
+              },
+              {
+                "id": "b",
+                "label": "Opiniones políticas"
+              },
+              {
+                "id": "c",
+                "label": "Convicciones religiosas o filosóficas"
+              },
+              {
+                "id": "d",
+                "label": "Afiliación sindical"
+              },
+              {
+                "id": "e",
+                "label": "Genéticos",
+                "detail": "Heredados/adquiridos; información única fisiología/salud, en particular muestra biológica."
+              },
+              {
+                "id": "f",
+                "label": "Biométricos para identificación unívoca",
+                "detail": "Tratamiento técnico específico de características físicas/fisiológicas/conductuales."
+              },
+              {
+                "id": "g",
+                "label": "Salud",
+                "detail": "Física/mental, incluida prestación sanitaria, revela estado."
+              },
+              {
+                "id": "h",
+                "label": "Vida sexual u orientación sexual"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Dato",
+            "Régimen a examinar"
+          ],
+          "rows": [
+            [
+              "DNI, nómina, cuenta bancaria",
+              "Personal, no automáticamente especial"
+            ],
+            [
+              "Foto ordinaria identificable",
+              "Personal; no biométrico especial por sí sola"
+            ],
+            [
+              "Huella tratada técnicamente para identificar unívocamente",
+              "9.1"
+            ],
+            [
+              "Diagnóstico médico",
+              "9.1 salud"
+            ],
+            [
+              "Condenas/infracciones penales y medidas conexas",
+              "10, no 9.1"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Datos penales · apoyo",
+          "items": [
+            {
+              "label": "RGPD 10",
+              "detail": "Base 6 + supervisión autoridades públicas o autorización Derecho UE/Estado con garantías; registro completo bajo control autoridades.",
+              "tone": "rule"
+            },
+            {
+              "label": "LO 10",
+              "detail": "Fines distintos de penales: norma UE/LO/otra ley; registro completo sistema Justicia; fuera supuestos solo abogados/procuradores con datos clientes para funciones.",
+              "tone": "rule"
+            },
+            {
+              "label": "Sanciones administrativas",
+              "detail": "No toda sanción entra ni se excluye por etiqueta nacional; concepto autónomo UE, C-439/19 según manual.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera ocho grupos 9.1.",
+          "answer": "Origen racial/étnico, política, religión/filosofía, sindicato, genética, biometría identificación unívoca, salud, vida/orientación sexual."
+        },
+        {
+          "question": "Caso: número de cuenta. ¿Categoría especial?",
+          "answer": "No automáticamente."
+        },
+        {
+          "question": "¿Foto corriente por sí sola biométrica?",
+          "answer": "No; tratamiento técnico específico y finalidad identificación unívoca para 9.1."
+        },
+        {
+          "question": "¿Datos penales son categoría especial 9.1?",
+          "answer": "No, art.10."
+        },
+        {
+          "question": "¿Quién controla registro completo condenas?",
+          "answer": "Autoridades públicas."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-018",
+      "title": "Doble legitimación: artículo 6 más excepción del 9",
+      "objective": "Reconstruir diez excepciones, restricciones españolas y garantías sin convertir ejemplos en autorizaciones.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E05-R027",
+          "article": "RGPD 9.2–4; LOPDGDD 9; RGPD 6"
+        },
+        {
+          "anchor": "T10-E03-R014",
+          "article": "RGPD 6 y 9; remisión T09,T11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede tratarse categoría especial?",
+          "start": "base",
+          "nodes": [
+            {
+              "id": "base",
+              "label": "¿Base 6.1 válida para finalidad y necesidad?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ex"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "Falta base general",
+              "detail": "Una excepción 9 no sustituye 6."
+            },
+            {
+              "id": "ex",
+              "label": "¿Supuesto 9.2 acreditado?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "esp"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "Prohibición 9.1 no levantada",
+              "detail": "Base 6 por sí sola no basta."
+            },
+            {
+              "id": "esp",
+              "label": "¿Cumple restricciones nacionales y garantías aplicables?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no3"
+                }
+              ]
+            },
+            {
+              "id": "no3",
+              "label": "No habilitado por lo acreditado",
+              "detail": "Examinar LOPDGDD 9, secreto, norma rango ley y otras condiciones."
+            },
+            {
+              "id": "si",
+              "label": "Doble legitimación acreditada",
+              "detail": "Aún deben cumplirse principios y restantes obligaciones."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "9.2",
+            "Excepción y condición"
+          ],
+          "rows": [
+            [
+              "a",
+              "Explícito, fines específicos, salvo prohibición no levantable"
+            ],
+            [
+              "b",
+              "Derechos/obligaciones laborales y SS/protección social; norma UE/Estado o convenio conforme ley con garantías"
+            ],
+            [
+              "c",
+              "Vitales, interesado incapaz física/jurídicamente consentir"
+            ],
+            [
+              "d",
+              "Entidad sin ánimo lucro política/filosófica/religiosa/sindical; actividades legítimas, miembros/antiguos/contacto regular, garantías, no fuera sin consentimiento"
+            ],
+            [
+              "e",
+              "Manifiestamente públicos por interesado"
+            ],
+            [
+              "f",
+              "Reclamaciones o tribunales función judicial"
+            ],
+            [
+              "g",
+              "Interés público esencial, Derecho UE/Estado proporcional, esencia y medidas específicas"
+            ],
+            [
+              "h",
+              "Medicina preventiva/laboral, capacidad, diagnóstico, atención/tratamiento/gestión sanitaria-social; Derecho o contrato profesional, 9.3"
+            ],
+            [
+              "i",
+              "Interés público salud pública, Derecho UE/Estado con garantías y secreto"
+            ],
+            [
+              "j",
+              "Archivo público/investigación/estadística 89.1, Derecho proporcional, esencia y medidas específicas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Filtros españoles",
+          "items": [
+            {
+              "label": "LO 9.1",
+              "detail": "Solo consentimiento no basta si finalidad principal identificar ideología, afiliación sindical, religión, orientación sexual, creencias u origen racial/étnico; pueden otros supuestos 9.2.",
+              "tone": "exception"
+            },
+            {
+              "label": "LO 9.2",
+              "detail": "g/h/i fundados Derecho español: norma rango ley, posibles requisitos seguridad/confidencialidad; asistencia sanitaria/social y seguro del que afectado sea parte en términos norma.",
+              "tone": "rule"
+            },
+            {
+              "label": "9.3–4",
+              "detail": "h: profesional sujeto a secreto o bajo responsabilidad u otra persona obligada a secreto; Estados pueden añadir condiciones genéticos/biométricos/salud.",
+              "tone": "rule"
+            },
+            {
+              "label": "Internet",
+              "detail": "Publicación por tercero no equivale a manifiestamente público por interesado.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué dos requisitos básicos acumulativos?",
+          "answer": "Base art.6 y excepción art.9.2; garantías restantes."
+        },
+        {
+          "question": "Recupera las diez excepciones.",
+          "answer": "Consentimiento explícito, laboral/SS, vitales incapaz consentir, entidad no lucrativa, manifiestamente público, reclamaciones/tribunales, interés público esencial, salud/asistencia, salud pública, archivo/investigación/estadística."
+        },
+        {
+          "question": "Caso: registro religión como finalidad principal, solo consentimiento explícito. ¿Basta en España?",
+          "answer": "No LO 9.1."
+        },
+        {
+          "question": "¿Qué letras españolas g/h/i requieren?",
+          "answer": "Norma rango ley si fundadas Derecho español."
+        },
+        {
+          "question": "Caso: dato de salud publicado por tercero. ¿9.2.e automático?",
+          "answer": "No, debe hacerlo manifiestamente público el interesado."
+        },
+        {
+          "question": "¿Qué añade 9.3 a h?",
+          "answer": "Secreto profesional u obligación equivalente en términos legales."
+        }
+      ]
+    },
+    {
+      "id": "T10-ESK-019",
+      "title": "Transferencia: expediente de ayuda, salud y derechos",
+      "objective": "Resolver supuestos inéditos encadenando dato, base, condición especial, principio y derecho.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T10-E02-R005",
+          "article": "RGPD 5"
+        },
+        {
+          "anchor": "T10-E03-R009",
+          "article": "RGPD 6"
+        },
+        {
+          "anchor": "T10-E03-R010",
+          "article": "LOPDGDD 8"
+        },
+        {
+          "anchor": "T10-E03-R013",
+          "article": "RGPD 6.4"
+        },
+        {
+          "anchor": "T10-E04-R015",
+          "article": "RGPD 13–14"
+        },
+        {
+          "anchor": "T10-E04-R016",
+          "article": "RGPD 12"
+        },
+        {
+          "anchor": "T10-E04-R017",
+          "article": "RGPD 15"
+        },
+        {
+          "anchor": "T10-E04-R019",
+          "article": "RGPD 17; LO 32"
+        },
+        {
+          "anchor": "T10-E04-R020",
+          "article": "RGPD 18–19"
+        },
+        {
+          "anchor": "T10-E04-R021",
+          "article": "RGPD 20"
+        },
+        {
+          "anchor": "T10-E04-R022",
+          "article": "RGPD 21"
+        },
+        {
+          "anchor": "T10-E04-R023",
+          "article": "RGPD 22"
+        },
+        {
+          "anchor": "T10-E05-R027",
+          "article": "RGPD 9; LO 9"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Método de análisis de un expediente ficticio",
+          "stages": [
+            {
+              "label": "Identificar",
+              "tone": "purpose",
+              "items": [
+                "Dato, interesado, responsable, encargado y finalidad",
+                "Determinar si dato especial/penal"
+              ]
+            },
+            {
+              "label": "Justificar",
+              "tone": "principle",
+              "items": [
+                "Base 6; si c/e norma y necesidad; especial añade 9.2 y requisitos españoles",
+                "Principios y compatibilidad ulterior; información"
+              ]
+            },
+            {
+              "label": "Responder",
+              "tone": "limit",
+              "items": [
+                "Elegir derecho por petición y base, comprobar excepción",
+                "Plazo 12 y garantías; bloqueo/limitación si procede; motivar negativa"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variante",
+            "Fundamento que debe examinarse (no habilitación automática)"
+          ],
+          "rows": [
+            [
+              "Prestación pública con salud",
+              "6.c/e según obligación/competencia; 9.b/g/h según finalidad y habilitación"
+            ],
+            [
+              "Vigilancia salud personal",
+              "6.c si obligación; 9.b/h, régimen y secreto"
+            ],
+            [
+              "Persona inconsciente, datos necesarios salvar vida",
+              "6.d + 9.c si imposibilidad consentir"
+            ],
+            [
+              "Defender reclamación con datos especiales",
+              "Base 6 aplicable + 9.f necesario"
+            ],
+            [
+              "Consentimiento voluntario especial",
+              "6.a libre + 9.a explícito; LO 9.1 y demás condiciones"
+            ],
+            [
+              "Solicita borrar dato exigido por ley",
+              "17.3.b si necesario; no olvido absoluto"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Reconstrucción sin ayudas",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Diferencia entre una base, un principio y un derecho; no son intercambiables.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reconstruir",
+              "detail": "Dibuja seis bases, diez excepciones y regla temporal 1+2.",
+              "tone": "rule"
+            },
+            {
+              "label": "Transferir",
+              "detail": "Cambia finalidad, dato, base o petición; justificar artículo y condición que cambia resultado.",
+              "tone": "rule"
+            },
+            {
+              "label": "Límite",
+              "detail": "No incorporar banco histórico no acreditado ni medir dominio por autoevaluación; mantener NV10-01.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: formulario ayuda pide religión sin necesidad, solo casilla aceptación. ¿Qué examinar?",
+          "answer": "Minimización, base válida y 9.2; si finalidad principal identificar religión, solo consentimiento insuficiente LO 9.1."
+        },
+        {
+          "question": "Caso: persona inconsciente necesita asistencia vital y tratamiento de salud necesario. ¿Qué combinación examinar?",
+          "answer": "6.d + 9.2.c, necesidad e incapacidad consentir."
+        },
+        {
+          "question": "Caso: interesado pide copia de datos y luego corrección de error. ¿Derechos?",
+          "answer": "15 acceso y 16 rectificación; comunicar rectificación según 19."
+        },
+        {
+          "question": "Caso: quiere traslado automatizado de datos de una misión pública. ¿20?",
+          "answer": "No para tratamiento necesario misión pública; examinar acceso."
+        },
+        {
+          "question": "Caso: pide supresión, ley exige conservar. ¿Resultado?",
+          "answer": "No automática; excepción 17.3.b en medida necesaria; motivar."
+        },
+        {
+          "question": "Caso: respuesta negativa sin indicar reclamación. ¿Qué falta?",
+          "answer": "12.4 razones y vías autoridad/judicial dentro plazo."
+        },
+        {
+          "question": "Caso: decisión automática deniega ayuda con efecto jurídico. ¿Qué verificar?",
+          "answer": "22.1, excepción 22.2, garantías, explicación y régimen especial si datos 9; LRJSP no sustituye RGPD."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 10 · Protección de datos: del dato al derecho",
+    "branches": [
+      {
+        "id": "conceptos",
+        "label": "01 · Conceptos",
+        "summary": "Ámbito, datos y roles.",
+        "sheet_ids": [
+          "T10-ESK-001",
+          "T10-ESK-002",
+          "T10-ESK-003",
+          "T10-ESK-004"
+        ]
+      },
+      {
+        "id": "principios",
+        "label": "02 · Principios",
+        "summary": "Diagnóstico, diseño y garantías.",
+        "sheet_ids": [
+          "T10-ESK-005",
+          "T10-ESK-006"
+        ]
+      },
+      {
+        "id": "bases",
+        "label": "03 · Bases",
+        "summary": "Finalidad, consentimiento y reutilización.",
+        "sheet_ids": [
+          "T10-ESK-007",
+          "T10-ESK-008",
+          "T10-ESK-009"
+        ]
+      },
+      {
+        "id": "derechos",
+        "label": "04 · Derechos",
+        "summary": "Información, respuesta y derechos materiales.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "info",
+            "label": "Información y ejercicio",
+            "summary": "Origen, plazo y garantías.",
+            "sheet_ids": [
+              "T10-ESK-010",
+              "T10-ESK-011"
+            ]
+          },
+          {
+            "id": "datos",
+            "label": "Derechos sobre datos",
+            "summary": "Acceso, corrección, supresión y limitación.",
+            "sheet_ids": [
+              "T10-ESK-012",
+              "T10-ESK-013"
+            ]
+          },
+          {
+            "id": "otros",
+            "label": "Otros derechos y tutela",
+            "summary": "Portabilidad, oposición, automatización, límites.",
+            "sheet_ids": [
+              "T10-ESK-014",
+              "T10-ESK-015",
+              "T10-ESK-016"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "especial",
+        "label": "05 · Especiales",
+        "summary": "Catálogo y doble legitimación.",
+        "sheet_ids": [
+          "T10-ESK-017",
+          "T10-ESK-018"
+        ]
+      },
+      {
+        "id": "transfer",
+        "label": "Transferencia",
+        "summary": "Caso integrador de oficina.",
+        "sheet_ids": [
+          "T10-ESK-019"
+        ]
+      }
+    ]
+  }
+}
