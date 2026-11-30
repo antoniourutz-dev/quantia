@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T30",
+  "topic_id": "983acc43-539a-47b6-8187-05d5808e4607",
+  "source": {
+    "document_id": "335ec742-59c3-43f1-a718-fd455537e540",
+    "version_id": "339c48a1-3b0f-421d-8dd2-c49dfba861c9",
+    "version": "1.2",
+    "body_sha256": "3584a78fe145bb1350a70f380a43599c28578337675b14f04f2839650d969dca",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T30-ESK-001",
+      "title": "El árbol del silencio administrativo",
+      "objective": "Determina la consecuencia del vencimiento efectivo del plazo, distinguiendo iniciación, materia, excepciones y doble silencio.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T30-E07-R047",
+          "article": "21.1"
+        },
+        {
+          "anchor": "T30-E07-R050",
+          "article": "24.1"
+        },
+        {
+          "anchor": "T30-E07-R051",
+          "article": "24.1"
+        },
+        {
+          "anchor": "T30-E07-R052",
+          "article": "24.1 y 122.2"
+        },
+        {
+          "anchor": "T30-E07-R056",
+          "article": "25.1"
+        },
+        {
+          "anchor": "T30-E07-R057",
+          "article": "25.1.a"
+        },
+        {
+          "anchor": "T30-E07-R058",
+          "article": "25.1.b"
+        },
+        {
+          "anchor": "T30-E07-R059",
+          "article": "25.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué ocurre al vencer el plazo?",
+          "start": "expired",
+          "nodes": [
+            {
+              "id": "expired",
+              "label": "¿Ha vencido el plazo máximo aplicable, sin resolución expresa notificada en plazo?",
+              "choices": [
+                {
+                  "label": "Sí; no concurre excepción al deber de resolver",
+                  "to": "origin"
+                },
+                {
+                  "label": "No o no consta",
+                  "to": "not-ready"
+                }
+              ]
+            },
+            {
+              "id": "not-ready",
+              "label": "No puede determinarse el efecto por vencimiento",
+              "detail": "Comprueba el plazo aplicable, suspensión, ampliación y, en su caso, intento de notificación acreditado (40.4)."
+            },
+            {
+              "id": "origin",
+              "label": "¿Cómo se inició el procedimiento?",
+              "choices": [
+                {
+                  "label": "A solicitud",
+                  "to": "material"
+                },
+                {
+                  "label": "De oficio",
+                  "to": "oficio"
+                }
+              ]
+            },
+            {
+              "id": "material",
+              "label": "¿Es una materia expresamente desestimatoria del art. 24.1 (petición, transferencia de facultades de dominio o servicio público, daño ambiental o responsabilidad patrimonial)?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "negative"
+                },
+                {
+                  "label": "No",
+                  "to": "challenge"
+                }
+              ]
+            },
+            {
+              "id": "challenge",
+              "label": "¿Es impugnación de actos o disposiciones, o revisión de oficio a solicitud?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "double"
+                },
+                {
+                  "label": "No",
+                  "to": "norm"
+                }
+              ]
+            },
+            {
+              "id": "double",
+              "label": "¿Alzada contra desestimación por silencio de una solicitud, sin resolución dictada y notificada en el plazo de alzada?",
+              "choices": [
+                {
+                  "label": "Sí, y no concurre excepción material ni otra regla especial aplicable",
+                  "to": "positive"
+                },
+                {
+                  "label": "No",
+                  "to": "negative"
+                },
+                {
+                  "label": "No se sabe si concurre otra norma especial",
+                  "to": "not-ready"
+                }
+              ]
+            },
+            {
+              "id": "norm",
+              "label": "¿Una norma con rango de ley, de la UE o internacional aplicable en España establece silencio desestimatorio?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "negative"
+                },
+                {
+                  "label": "No",
+                  "to": "positive"
+                },
+                {
+                  "label": "No se sabe",
+                  "to": "not-ready"
+                }
+              ]
+            },
+            {
+              "id": "positive",
+              "label": "Estimación por silencio",
+              "detail": "Acto que finaliza el procedimiento. La resolución expresa ulterior solo puede confirmarlo (24.2–3). No presupone adquisición válida de facultades sin requisitos esenciales (47.1.f)."
+            },
+            {
+              "id": "negative",
+              "label": "Desestimación por silencio",
+              "detail": "Permite el recurso procedente, sin vincular el sentido de la resolución expresa posterior (24.2–3)."
+            },
+            {
+              "id": "oficio",
+              "label": "¿Cuál es la naturaleza del procedimiento iniciado de oficio?",
+              "choices": [
+                {
+                  "label": "Reconocimiento de derechos o situación favorable",
+                  "to": "compare"
+                },
+                {
+                  "label": "Sancionador o intervención de efectos desfavorables o de gravamen",
+                  "to": "caducity"
+                },
+                {
+                  "label": "No consta",
+                  "to": "not-ready"
+                }
+              ]
+            },
+            {
+              "id": "compare",
+              "label": "¿El interesado ha comparecido?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "oficio-neg"
+                },
+                {
+                  "label": "No o no consta",
+                  "to": "oficio-unknown"
+                }
+              ]
+            },
+            {
+              "id": "oficio-neg",
+              "label": "Puede entender desestimada su pretensión",
+              "detail": "Art. 25.1.a: efecto para interesados comparecidos; persiste el deber de resolver."
+            },
+            {
+              "id": "oficio-unknown",
+              "label": "No se acredita el efecto para ese interesado",
+              "detail": "El art. 25.1.a se refiere a interesados comparecidos."
+            },
+            {
+              "id": "caducity",
+              "label": "Caducidad y archivo",
+              "detail": "La resolución declarativa de caducidad ordena el archivo conforme al art. 95. Persiste el deber de resolver; la caducidad no equivale por sí sola a prescripción."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Antes de elegir una rama",
+          "items": [
+            {
+              "label": "Acceso o ejercicio de actividades",
+              "detail": "La ley que imponga silencio desestimatorio debe justificarse por razones imperiosas de interés general.",
+              "tone": "rule"
+            },
+            {
+              "label": "Paralización imputable al interesado",
+              "detail": "En los supuestos del art. 25.2 se interrumpe el cómputo; no se presume vencimiento.",
+              "tone": "exception"
+            },
+            {
+              "label": "Doble silencio",
+              "detail": "Solo alzada contra desestimación presunta de una solicitud, no reposición; comprueba el límite material y la normativa especial.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuándo puede operar el doble silencio estimatorio?",
+          "answer": "Alzada contra desestimación presunta de una solicitud, vence su plazo sin dictar y notificar resolución, fuera de las materias exceptuadas y sin otra regla especial aplicable."
+        },
+        {
+          "question": "¿Qué ocurre en un sancionador de oficio vencido?",
+          "answer": "Caducidad y resolución que ordene el archivo; subsiste la obligación de resolver."
+        },
+        {
+          "question": "¿Qué presupuestos revisas antes de declarar producido el silencio?",
+          "answer": "Plazo efectivo, notificación, tipo de iniciación, materia y normativa especial."
+        }
+      ]
+    },
+    {
+      "id": "T30-ESK-002",
+      "title": "Efectos del silencio y resolución tardía",
+      "objective": "Distingue acto presunto, posibilidad de recurrir, resolución posterior y acreditación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T30-E07-R053",
+          "article": "24.2"
+        },
+        {
+          "anchor": "T30-E07-R054",
+          "article": "24.3"
+        },
+        {
+          "anchor": "T30-E07-R055",
+          "article": "24.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Aspecto",
+            "Estimación",
+            "Desestimación"
+          ],
+          "rows": [
+            [
+              "Naturaleza",
+              "Acto administrativo finalizador",
+              "Habilita el recurso procedente"
+            ],
+            [
+              "Resolución posterior",
+              "Solo confirmatoria",
+              "No vinculada al sentido del silencio"
+            ],
+            [
+              "Recurso",
+              "Conforme al régimen aplicable al acto",
+              "Administrativo o contencioso que proceda"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Acreditación de los actos por silencio",
+          "note": "Secuencia jurídica, no escala temporal.",
+          "events": [
+            {
+              "label": "Efectos",
+              "when": "Vencimiento efectivo",
+              "detail": "No dependen de la expedición del certificado.",
+              "tone": "start"
+            },
+            {
+              "label": "Prueba",
+              "when": "Cualquier medio admitido en Derecho",
+              "detail": "Puede hacerse valer frente a Administración y personas físicas o jurídicas, públicas o privadas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Certificado de oficio",
+              "when": "15 días",
+              "detail": "Lo expide el órgano competente para resolver, desde la expiración del plazo máximo.",
+              "tone": "limit"
+            },
+            {
+              "label": "Solicitud del interesado",
+              "when": "En cualquier momento",
+              "detail": "15 días desde el día siguiente a entrada en el registro electrónico de la Administración u organismo competente para resolver.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Trampas de examen",
+          "items": [
+            {
+              "label": "Silencio positivo ilegal",
+              "detail": "La falta de requisitos esenciales puede determinar nulidad del acto presunto; no se corrige mediante denegación tardía ordinaria.",
+              "tone": "trap"
+            },
+            {
+              "label": "Certificado",
+              "detail": "Es un medio de prueba, no un requisito constitutivo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Puede estimarse por resolución posterior una solicitud desestimada por silencio?",
+          "answer": "Sí; no hay vinculación al sentido del silencio desestimatorio."
+        },
+        {
+          "question": "¿Desde cuándo se cuenta el certificado pedido por el interesado?",
+          "answer": "Desde el día siguiente a la entrada de la petición en el registro electrónico competente para resolver; plazo de 15 días."
+        }
+      ]
+    },
+    {
+      "id": "T30-ESK-003",
+      "title": "Obligación de resolver y plazo máximo",
+      "objective": "Diferencia el plazo regulador, el techo y el supletorio; reconoce las excepciones al deber.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T30-E07-R047",
+          "article": "21.1"
+        },
+        {
+          "anchor": "T30-E07-R048",
+          "article": "21.2"
+        },
+        {
+          "anchor": "T30-E07-R049",
+          "article": "21.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "El reloj de la resolución",
+          "note": "Las reglas del art. 21.2–3 se refieren al plazo máximo de notificación; el intento acreditado del 40.4 puede cumplir la obligación a estos efectos.",
+          "events": [
+            {
+              "label": "Inicio de oficio",
+              "when": "Acuerdo de iniciación",
+              "detail": "Fecha del acuerdo.",
+              "tone": "start"
+            },
+            {
+              "label": "Inicio a solicitud",
+              "when": "Entrada en registro competente",
+              "detail": "Fecha de entrada en registro electrónico de Administración u organismo competente para tramitar.",
+              "tone": "start"
+            },
+            {
+              "label": "Duración",
+              "when": "Norma reguladora",
+              "detail": "Techo de seis meses salvo ley o Derecho UE; tres meses si no se fija plazo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Fin",
+              "when": "Dictar y notificar",
+              "detail": "El vencimiento no elimina el deber legal de resolver.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Respuesta"
+          ],
+          "rows": [
+            [
+              "Prescripción, renuncia, caducidad, desistimiento o desaparición del objeto",
+              "Resolución declarativa con hechos y normas aplicables"
+            ],
+            [
+              "Terminación por pacto o convenio",
+              "Excepción al deber del primer párrafo de 21.1"
+            ],
+            [
+              "Derechos sujetos únicamente a declaración responsable o comunicación",
+              "Excepción al deber del primer párrafo de 21.1"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Seis meses es el plazo general de resolución?",
+          "answer": "No; techo salvo ley o Derecho UE; la norma reguladora fija el plazo y, si falta, tres meses."
+        },
+        {
+          "question": "¿Qué ocurre con la obligación de resolver al caducar?",
+          "answer": "Se dicta resolución que declare la circunstancia, con hechos y normas aplicables."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Silencio administrativo · Tema 30",
+    "branches": [
+      {
+        "id": "plazo",
+        "label": "Obligación y plazo",
+        "summary": "Regla y vencimiento.",
+        "sheet_ids": [
+          "T30-ESK-003"
+        ]
+      },
+      {
+        "id": "silencio",
+        "label": "Consecuencias",
+        "summary": "Decisión y efectos.",
+        "sheet_ids": [
+          "T30-ESK-001",
+          "T30-ESK-002"
+        ]
+      },
+      {
+        "id": "resto",
+        "label": "Producción, eficacia e invalidez",
+        "summary": "Pendiente de desarrollo visual en este incremento.",
+        "sheet_ids": []
+      }
+    ]
+  }
+}
