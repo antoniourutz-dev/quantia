@@ -99,5 +99,11 @@ export async function loadC1PersonalCoach(userId:string,minutes:number,examNear=
     }
   }catch{practicalUnavailable=true;}
   if((await getSafeSupabaseSession())?.user.id!==userId)throw Error('El usuario activo ha cambiado.');
-  return buildC1TodayPlan({questions,concepts,cases,activity,minutes,examNear,practicalUnavailable});
+  const plan=buildC1TodayPlan({questions,concepts,cases,activity,minutes,examNear,practicalUnavailable});
+  if(import.meta.env.VITE_C1_INVALIDITY_PILOT!=='true'||examNear)return plan;
+  const {selectInvalidityFocus}=await import('./c1InvalidityPilot');
+  const topicIds=new Set(topics.filter(t=>t.topic_number===30).flatMap(t=>t.questions.map(q=>q.id)));
+  const pilotFocus=selectInvalidityFocus(questions.filter(q=>topicIds.has(q.id)),activity);
+  if((await getSafeSupabaseSession())?.user.id!==userId)throw Error('El usuario activo ha cambiado.');
+  return {...plan,pilotFocus};
 }
