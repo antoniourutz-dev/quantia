@@ -1,0 +1,42 @@
+import { getSafeSupabaseSession, supabase } from './supabaseClient';
+import { getPendingQuestionActivity } from './questionActivity';
+import { getCaseQuestions, type PracticalCase } from './practicalCases';
+import { getQuestionSnapshotFromTables } from './quantia/questionQueries';
+import { summarizeC1Cases, summarizeC1Theory, type ScoredActivity } from './c1CaseProgress';
+
+// Fresh, owner-scoped, paginated read; merge pending events by event ID so
+// offline activity and already-synced rows cannot inflate the score.
+async function loadScoredActivity(curriculum: string, userId: string): Promise<ScoredActivity[]> {
+  if (curriculum !== 'gv_adm_c1_2026' || !userId || (await getSafeSupabaseSession())?.user.id !== userId) throw new Error('Contexto de estudio no válido.');
+  const events = new Map<string, ScoredActivity>();
+  for (let offset = 0; ; offset += 500) {
+    const {data,error} = await supabase.from('user_question_activity').select('event_id,session_id,question_id,answered_at,is_correct').eq('user_id',userId).eq('curriculum',curriculum).eq('surface','test').order('event_id').range(offset,offset+499);
+    if (error) throw error;
+    const page = data ?? [];
+    for (const row of page) {
+      if (typeof row.is_correct !== 'boolean' || !row.answered_at) continue;
+      events.set(String(row.event_id),{sessionId:String(row.session_id),questionId:String(row.question_id),answeredAt:String(row.answered_at),isCorrect:row.is_correct});
+    }
+    if (page.length < 500) break;
+  }
+  for (const a of getPendingQuestionActivity({userId,curriculum})) {
+    if (a.surface !== 'test' || typeof a.isCorrect !== 'boolean' || !a.answeredAt) continue;
+    const old = events.get(a.eventId);
+    if (!old || Date.parse(a.answeredAt) >= Date.parse(old.answeredAt)) events.set(a.eventId,{sessionId:a.sessionId,questionId:a.questionId,answeredAt:a.answeredAt,isCorrect:a.isCorrect});
+  }
+  if ((await getSafeSupabaseSession())?.user.id !== userId) throw new Error('El usuario activo ha cambiado.');
+  return [...events.values()];
+}
+export async function loadC1CaseProgress(curriculum:string,userId:string,cases:PracticalCase[]) {
+  if (cases.some(c=>c.curriculum_key!==curriculum)) throw new Error('Caso de otro currículo.');
+  const [links,activity] = await Promise.all([getCaseQuestions(cases.map(c=>c.id)),loadScoredActivity(curriculum,userId)]);
+  return summarizeC1Cases(cases.flatMap(c=>{
+    const ids = links.filter(l=>l.case_id===c.id).map(l=>String(l.question_id));
+    if (!ids.length || (c.practical_case_questions?.[0] && c.practical_case_questions[0].count!==ids.length)) return [];
+    return [{id:c.id,title:c.title,caseNumber:c.case_number,questionIds:ids}];
+  }),activity);
+}
+export async function loadC1TheoryProgress(curriculum:string,userId:string) {
+  const [questions,activity] = await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId)]);
+  return summarizeC1Theory(questions.map(q=>q.id),activity);
+}

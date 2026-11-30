@@ -817,7 +817,7 @@ export function usePracticeSessionHandlers(params: {
             topicId: plan.topicId,
             randomize: plan.randomize,
           });
-        const questions =
+        let questions =
           config.contentScope === 'common_and_specific'
             ? await getBalancedMixedPracticeBatch({
                 count: plan.sessionLength,
@@ -830,6 +830,7 @@ export function usePracticeSessionHandlers(params: {
                 syllabus: plan.syllabus,
                 topicId: plan.topicId,
                 randomize: plan.randomize,
+                selection: config.selection,
               });
         if (launchSeq !== launchSeqRef.current) return;
 
@@ -849,6 +850,20 @@ export function usePracticeSessionHandlers(params: {
           return;
         }
 
+        let mixedCaseTitle: string | null = null;
+        if (config.practicalCaseId) {
+          if (plan.curriculum !== 'gv_adm_c1_2026') throw new Error('El entrenamiento combinado solo está disponible para Administrativo C1.');
+          const { getPracticalCases, startCaseQuestions } = await import('../../lib/practicalCases');
+          const publishedCases = await getPracticalCases(plan.curriculum);
+          const selectedCase = publishedCases.find(c => c.id === config.practicalCaseId);
+          if (!selectedCase) throw new Error('El caso ya no está disponible. Selecciona otro.');
+          const practical = await startCaseQuestions(plan.curriculum, [selectedCase]);
+          if (launchSeq !== launchSeqRef.current) return;
+          if (practical.some(q => questions.some(theory => theory.id === q.id))) throw new Error('No se ha podido separar la teoría del supuesto práctico.');
+          questions = [...questions, ...practical];
+          mixedCaseTitle = selectedCase.title;
+        }
+
         if (plan.supportMode.showMarks || plan.supportMode.showNotes) {
           const studyData = await getStudyData(questions.map((q) => q.id));
           if (launchSeq !== launchSeqRef.current) return;
@@ -856,7 +871,7 @@ export function usePracticeSessionHandlers(params: {
         }
 
         const topicLabel = plan.topicId ? ` · ${plan.topicId}` : '';
-        const title = t(`A tu medida${topicLabel}`, `Zure neurrira${topicLabel}`);
+        const title = mixedCaseTitle ? `A tu medida · Teoría + ${mixedCaseTitle}` : t(`A tu medida${topicLabel}`, `Zure neurrira${topicLabel}`);
 
         const activePracticeSession: ActivePracticeSession = {
           id: createId(),

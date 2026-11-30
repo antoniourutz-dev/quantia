@@ -1,3 +1,4 @@
+import { loadC1PracticalQuestionIds } from '../c1QuestionKind';
 import { supabase } from '../supabaseClient';
 import { isOriginManagedCurriculum, getQuestionOriginContext, allowedQuestionOrigins } from '../questionOriginPreference';
 import { readQuestionAuditPresentation } from '../questionAuditPresentation';
@@ -238,7 +239,9 @@ const queryQuestionBankRowsForTarget = async (
     if (page.length < pageSize) break;
   }
 
+  const practicalIds = originContext ? await loadC1PracticalQuestionIds() : null;
   return rawRows
+    .filter(row => !practicalIds?.has(String(row.id)))
     .map(mapQuestionBankCacheRow)
     .filter((row): row is QuestionBankCacheRow => Boolean(row))
     .filter((row) => target.scope === 'all' || row.syllabus === target.scope);
@@ -269,7 +272,7 @@ export const getQuestionBankIndex = async (
   const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
   const cacheKey = buildQuestionBankIndexCacheKey(curriculum, questionScope, filters) + '|' + (originContext?.userId ?? '') + '|' + (originContext?.preference ?? '');
   const existing = questionBankIndexCache.get(cacheKey);
-  if (existing) {
+  if (existing && !originContext) {
     return existing;
   }
 
@@ -394,7 +397,10 @@ export const getQuestionBankQuestionDetail = async (params: {
   const originContext = isOriginManagedCurriculum(params.curriculum) ? await getQuestionOriginContext() : null;
   const detailCacheKey = questionId + '|' + (originContext?.userId ?? '') + '|' + (originContext?.preference ?? '');
   const cached = questionBankDetailCache.get(detailCacheKey);
-  if (cached) return cached;
+  if (originContext && (await loadC1PracticalQuestionIds()).has(questionId)) {
+    throw new Error('Esta pregunta pertenece a un caso práctico. Abre la biblioteca de casos.');
+  }
+  if (cached && !originContext) return cached;
 
   try {
     const resolvedId = /^\d+$/.test(questionId) ? Number(questionId) : questionId;

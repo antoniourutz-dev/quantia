@@ -1,3 +1,4 @@
+import { selectC1ChallengeQuestions } from '../c1ChallengeSelection';
 import { supabase } from '../supabaseClient';
 import { isOriginManagedCurriculum } from '../questionOriginPreference';
 import type { AdaptiveSelectionProfile } from '../adaptiveQuestionSelection';
@@ -364,6 +365,7 @@ export const getCustomPracticeBatch = async (params: {
   syllabus: SyllabusType | null;
   topicId: string | null;
   randomize?: boolean;
+  selection?: 'challenge';
   filters?: PracticeFilters | null;
 }): Promise<Question[]> => {
   const curriculum = String(params.curriculum ?? '').trim() || DEFAULT_CURRICULUM;
@@ -389,6 +391,9 @@ export const getCustomPracticeBatch = async (params: {
 
   if (randomize && filtered.length > 0) {
     const coverage = await getQuestionCoverageContext(filtered, curriculum);
+    if (params.selection === 'challenge' && isOriginManagedCurriculum(curriculum)) {
+      return selectC1ChallengeQuestions(filtered, limit, coverage.seenIds, coverage.activity);
+    }
     return selectCoverageAwareQuestions({
       questions: filtered,
       count: limit,

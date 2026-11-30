@@ -20,6 +20,8 @@ export type CustomPracticeConfig = {
   contentScope: CustomPracticeContentScope;
   topicMode: CustomPracticeTopicMode;
   sessionLength: number;
+  selection?: 'challenge';
+  practicalCaseId?: string;
   order: 'sequence' | 'random';
   supportMode: CustomPracticeSupportMode;
 };

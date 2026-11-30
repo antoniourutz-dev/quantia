@@ -67,7 +67,40 @@ describe('practical cases UI', () => {
     rerender(<TestSelection {...props} curriculum="other" />);
     await waitFor(()=>expect(screen.queryByRole('button',{name:'Casos prácticos'})).not.toBeInTheDocument());
   });
-  it.each(['standard','simulacro','custom'] as const)('requires context in the existing %s engine before allowing an answer', async mode => {
+  it('keeps the C1 practical library visible when no cases have been published', async () => {
+    api.getPracticalCases.mockResolvedValue([]);
+    const props={lawOptions:[],onStart:vi.fn(),onStartChallenge:vi.fn(),onStartLawTest:vi.fn(),onStartCustomTest:vi.fn(),onStartCustomPractice:vi.fn(),initialSyllabus:null,userId:'learner'};
+    render(<TestSelection {...props} curriculum="gv_adm_c1_2026" />);
+    fireEvent.click(screen.getByRole('button',{name:'Casos prácticos'}));
+    expect(await screen.findByText(/Todavía no hay casos publicados/)).toBeInTheDocument();
+    expect(props.onStartChallenge).not.toHaveBeenCalled();
+  });
+  it('uses the whole C1 programme in Desafío rather than legacy fixed banks', async () => {
+    api.getPracticalCases.mockResolvedValue([]);
+    const props={lawOptions:[],onStart:vi.fn(),onStartChallenge:vi.fn(),onStartLawTest:vi.fn(),onStartCustomTest:vi.fn(),onStartCustomPractice:vi.fn(),initialSyllabus:null,userId:'learner'};
+    render(<TestSelection {...props} curriculum="gv_adm_c1_2026" />);
+    fireEvent.click(screen.getByRole('button',{name:'Desafío'}));
+    expect(screen.getByRole('heading',{name:'Desafío C1'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'20 preguntas del programa'}));
+    expect(props.onStartCustomPractice).toHaveBeenCalledWith(expect.objectContaining({curriculum:'gv_adm_c1_2026',contentScope:'all_opposition',topicMode:{type:'all_topics'},sessionLength:20,order:'random'}));
+    expect(props.onStartChallenge).not.toHaveBeenCalled();
+  });
+  it('opens C1 guided study without recording a scored session and reuses the practice engine on demand', async () => {
+    const c={...case1,curriculum_key:'gv_adm_c1_2026',source_title:'Material propio',source_pages:[]};
+    const question={id:'5608',number:1,text:'Pregunta de estudio',options:[{id:'a' as const,text:'Primera opción'},{id:'b' as const,text:'Segunda opción'}],correctAnswer:'a' as const,explanation:'Fundamento de estudio',syllabus:'specific' as const,category:'Tema 30',questionScope:'specific' as const};
+    api.startCaseQuestions.mockResolvedValue([question]); api.getQuestionCase.mockResolvedValue(c);
+    const onStart=vi.fn();
+    render(<PracticalCaseSelector cases={[c]} curriculum="gv_adm_c1_2026" onStart={onStart} />);
+    expect(screen.getByText('Material propio')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Estudiar caso 1 OSANEBI'}));
+    expect(await screen.findByText('Modo estudio · sin puntuación')).toBeInTheDocument();
+    expect(await screen.findByText(c.statement)).toBeInTheDocument();
+    expect(screen.getByText(/Primera opción · Correcta/)).toBeInTheDocument();
+    expect(onStart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'Practicar este caso'}));
+    expect(onStart).toHaveBeenCalledWith([question],'Caso 1 · OSANEBI');
+  });
+    it.each(['standard','simulacro','custom'] as const)('requires context in the existing %s engine before allowing an answer', async mode => {
     let finish!: (c: PracticalCase) => void;
     api.getQuestionCase.mockReturnValueOnce(new Promise(resolve=>{finish=resolve;}));
     const question={id:'5608',number:460,text:'Pregunta dependiente',options:[{id:'a' as const,text:'Respuesta primera'},{id:'b' as const,text:'Respuesta segunda'}],correctAnswer:'a' as const,explanation:'Explicación',syllabus:'specific' as const,category:'Procesos',questionScope:'specific' as const};
