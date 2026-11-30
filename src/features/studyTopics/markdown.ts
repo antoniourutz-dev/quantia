@@ -105,7 +105,7 @@ export type StudyLinkTarget =
   | { type: 'external'; href: string }
   | { type: 'none' };
 
-const KINDS: StudyDocumentKind[] = ['manual', 'repaso', 'cuaderno', 'soluciones', 'errores'];
+const KINDS: StudyDocumentKind[] = ['manual', 'eskema', 'repaso', 'cuaderno', 'soluciones', 'errores'];
 
 export const resolveStudyLink = (href: string | undefined | null): StudyLinkTarget => {
   const value = (href ?? '').trim();
