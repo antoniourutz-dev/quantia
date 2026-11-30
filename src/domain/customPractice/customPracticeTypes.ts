@@ -21,6 +21,7 @@ export type CustomPracticeConfig = {
   topicMode: CustomPracticeTopicMode;
   sessionLength: number;
   selection?: 'challenge';
+  practicalCaseId?: string;
   order: 'sequence' | 'random';
   supportMode: CustomPracticeSupportMode;
 };

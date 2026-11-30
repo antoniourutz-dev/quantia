@@ -3,9 +3,10 @@ import EditorialExplanation from './EditorialExplanation';
 import PracticalCaseContext from './PracticalCaseContext';
 import { startCaseQuestions, type PracticalCase } from '../lib/practicalCases';
 import type { Question } from '../types';
+import { type CaseProgress } from '../lib/c1CaseProgress';
 
-export default function PracticalCaseSelector({ cases, curriculum, onStart, syncing = false }: {
-  cases: PracticalCase[]; curriculum: string; syncing?: boolean;
+export default function PracticalCaseSelector({ cases, curriculum, onStart, syncing = false, userId = null }: {
+  cases: PracticalCase[]; curriculum: string; syncing?: boolean; userId?: string | null;
   onStart: (questions: Question[], title: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -14,6 +15,17 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
   const isGvC1 = curriculum === 'gv_adm_c1_2026';
   const active = useRef(true);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  const [progress, setProgress] = useState<CaseProgress[] | null>(null);
+  const [progressError, setProgressError] = useState(false);
+  const [progressRetry, setProgressRetry] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setProgress(null); setProgressError(false);
+    if (!isGvC1 || !userId || !cases.length) return;
+    void import('../lib/c1TrainingProgressApi').then(api => api.loadC1CaseProgress(curriculum, userId, cases)).then(rows => { if (current) setProgress(rows); }).catch(() => { if (current) setProgressError(true); });
+    return () => { current = false; };
+  }, [cases, curriculum, isGvC1, userId, progressRetry]);
+  const recommended = progress?.[0];
   const totalQuestions = cases.reduce((total, c) => total + (c.practical_case_questions?.[0]?.count ?? 0), 0);
   const start = async (selected: PracticalCase[], mode: 'practice' | 'study' = 'practice') => {
     if (busy || syncing) return;
@@ -58,6 +70,15 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
     {totalQuestions > 0 && <p className="mt-1 text-sm font-bold text-indigo-700">{cases.length} casos · {totalQuestions} preguntas</p>}
     <p className="mt-2 text-sm text-slate-600">{isGvC1 ? 'Estudia la resolución razonada de un supuesto o practica con el motor habitual de Kuantia.' : 'Elige un caso o resuélvelos todos en el orden del documento original.'}</p>
     {error && <p role="alert" className="my-4 text-rose-700">{error}</p>}
+    {isGvC1 && userId && <div className="mt-4 space-y-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+      <h3 className="font-black text-slate-900">Tu progreso práctico</h3>
+      {progressError ? <p role="alert" className="text-sm text-amber-800">No se ha podido consultar el historial. <button type="button" className="font-bold underline" onClick={() => setProgressRetry(n => n+1)}>Reintentar progreso</button></p> : !progress ? <p role="status" className="text-sm text-slate-600">Cargando progreso…</p> : <>
+        <p className="text-sm text-slate-700">{progress.filter(p => p.completeAttempts > 0).length} de {progress.length} casos con resolución completa · {progress.filter(p => p.latestCompleteScore !== null && p.latestCompleteScore >= 0.8).length} con al menos 80 % de aciertos en la última resolución completa.</p>
+        {progress.length < cases.length && <p className="text-xs text-amber-800">Hay casos sin vínculos completos; no se incluyen en estas recomendaciones.</p>}
+        {recommended && <div className="space-y-2"><p className="text-sm font-semibold text-indigo-900">Caso recomendado: {recommended.title} · {recommended.reason}</p><button type="button" disabled={busy || syncing} onClick={() => { const next = cases.find(c => c.id === recommended.id); if (next) void start([next]); }} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">Practicar caso recomendado</button></div>}
+        <p className="text-xs text-slate-500">Se cuentan respuestas de test, no lecturas del solucionario. El 80 % es una referencia de entrenamiento, no la nota oficial.</p>
+      </>}
+    </div>}
     <button type="button" disabled={busy || syncing} onClick={() => void start(cases)} className="my-5 w-full rounded-2xl bg-indigo-600 p-4 font-bold text-white disabled:opacity-50">{busy ? 'Cargando preguntas…' : `Todos los casos · ${cases.length} casos consecutivos`}</button>
     <div className="grid gap-3 sm:grid-cols-2">
       {cases.map(c => isGvC1 ? <article key={c.id} className="space-y-3 rounded-2xl border border-slate-200 p-4">
@@ -65,6 +86,7 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
           <span className="text-xs font-bold uppercase text-indigo-600">Caso {c.case_number}</span>
           <h3 className="mt-1 font-bold text-slate-900">{c.title}</h3>
           {c.practical_case_questions?.[0] && <p className="mt-1 text-sm text-slate-600">{c.practical_case_questions[0].count} preguntas</p>}
+          {progress?.find(p => p.id === c.id) && (() => { const p = progress.find(p => p.id === c.id)!; return <p className="mt-2 text-sm font-semibold text-slate-700">{p.answeredQuestions}/{p.questionCount} preguntas respondidas · {p.latestCompleteScore === null ? 'Sin resolución completa registrada' : Math.round(p.latestCompleteScore * 100) + '% en el último caso completo'}</p>; })()}
           <p className="mt-2 text-xs text-slate-500">{c.source_title}{c.source_pages.length ? ` · págs. ${c.source_pages.join(', ')}` : ''}</p>
         </div>
         <div className="grid grid-cols-2 gap-2">

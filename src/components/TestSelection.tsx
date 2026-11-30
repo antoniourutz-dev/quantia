@@ -43,6 +43,7 @@ import ChallengeTopics from './ChallengeTopics';
 import type { ChallengeScope } from '../lib/challenge';
 import GeneralLawStudySelector from './general-laws/GeneralLawStudySelector';
 import PracticalCaseSelector from './PracticalCaseSelector';
+import C1TheoryProgress from './C1TheoryProgress';
 import { getPracticalCases, type PracticalCase } from '../lib/practicalCases';
 
 type SelectionMode = PracticeModeVisibilityId | 'cases';
@@ -239,6 +240,8 @@ export default function TestSelection({
   });
   const [customTopicMode, setCustomTopicMode] = useState<'all' | 'single'>(initialState?.customTopicMode ?? 'all');
   const [customTopic, setCustomTopic] = useState(initialState?.customTopic ?? '');
+  const [customCaseId, setCustomCaseId] = useState('');
+  useEffect(() => { setCustomCaseId(''); }, [caseCatalogKey]);
   const [customTopics, setCustomTopics] = useState<CurriculumTopicOption[]>([]);
   const [customTopicsLoading, setCustomTopicsLoading] = useState(false);
   const initialCustomSessionLength = initialState?.customSessionLength ?? 50;
@@ -607,6 +610,7 @@ export default function TestSelection({
             ? { type: 'single_topic', topicId: customTopic.trim() }
             : { type: 'all_topics' },
         sessionLength: requestedLength,
+        ...(isGvC1 && customCaseId ? { practicalCaseId: customCaseId } : {}),
         order: customOrder,
         supportMode: { showMarks: customShowMarks, showNotes: customShowNotes },
       };
@@ -1183,6 +1187,14 @@ export default function TestSelection({
         'rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2',
       )}
 
+      {isGvC1 && userId && onStartChallenge && <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
+        <label className="block text-sm font-bold text-slate-700" htmlFor="c1-custom-case">Añadir un caso práctico completo</label>
+        <select id="c1-custom-case" value={customCaseId} onChange={e => setCustomCaseId(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" disabled={caseLoading || caseLoadError}>
+          <option value="">Solo teoría</option>{practicalCases.map(c => <option key={c.id} value={c.id}>Caso {c.case_number} · {c.title}</option>)}
+        </select>
+        <p className="text-xs text-slate-600">{caseLoading ? 'Cargando biblioteca…' : caseLoadError ? 'No se ha podido cargar la biblioteca.' : !practicalCases.length ? 'Todavía no hay casos publicados.' : 'El número de preguntas seleccionado corresponde a teoría. El caso se añade íntegro al final.'}</p>
+        <button type="button" onClick={() => setSelectionMode('cases')} className="text-sm font-bold text-indigo-700 underline">Solo casos prácticos</button>
+      </div>}
       {!isGvC1 && <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
         <div className="flex items-center justify-between">
           <button
@@ -1295,7 +1307,7 @@ export default function TestSelection({
       {caseLoadError && !isGvC1 && <p role="alert" className="text-sm text-amber-800">No se ha podido comprobar la disponibilidad de casos prácticos. Vuelve a entrar en Modo práctica para reintentar.</p>}
       {selectionMode === 'cases' && onStartChallenge && (
         practicalCases.length > 0 ? (
-          <PracticalCaseSelector key={caseCatalogKey} curriculum={curriculum} cases={practicalCases} onStart={onStartChallenge} syncing={syncingChallenge} />
+          <PracticalCaseSelector key={caseCatalogKey} curriculum={curriculum} cases={practicalCases} onStart={onStartChallenge} syncing={syncingChallenge} userId={userId} />
         ) : isGvC1 ? (
           <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-label="Biblioteca de casos prácticos">
             <h3 className="text-xl font-black text-slate-900">Casos prácticos</h3>
@@ -1314,9 +1326,11 @@ export default function TestSelection({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {[20, 50].map(count => <button key={count} type="button" disabled={syncingChallenge} className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-left font-bold text-indigo-900 disabled:opacity-50" onClick={() => onStartCustomPractice({ curriculum, contentScope: 'all_opposition', topicMode: { type: 'all_topics' }, sessionLength: count, selection: 'challenge', order: 'random', supportMode: { showMarks: customShowMarks, showNotes: customShowNotes } })}>{count} preguntas del programa</button>)}
+            {userId && onStartChallenge && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => setSelectionMode('cases')}>Desafío práctico</button>}
             {visiblePracticeModeSet.has('errors') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => { setQuestionCount(20); setSelectionMode('errors'); }}>Reforzar mis fallos</button>}
             {visiblePracticeModeSet.has('topics') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => setSelectionMode('topics')}>Elegir un tema</button>}
           </div>
+          {userId && <C1TheoryProgress key={caseCatalogKey} curriculum={curriculum} userId={userId} />}
         </section>
       )}
       {!isGvC1 && selectionMode === 'challenge' && visiblePracticeModeSet.has('challenge') && onStartChallenge && (
