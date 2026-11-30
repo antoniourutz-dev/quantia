@@ -13,7 +13,10 @@ describe('C1 personal coach',()=>{
  it('chooses a verified study entry for new material',()=>{const p=plan();expect(p.kind).toBe('study');expect(p.study?.anchor).toBe('T01-E01-R011');});
  it('prioritizes a weak concept and excludes already answered today',()=>{const p=plan([e('1',false,now-86400000),e('2',false,now-3600000)]);expect(p.kind).toBe('practice');expect(p.theory[0].id).toBe('1');expect(p.theory.some(x=>x.id==='2')).toBe(false);});
  it('fits complete case into remaining budget without splitting it',()=>{const p=plan([],10,[practical]);expect(p.kind).toBe('practice');expect(p.case?.id).toBe('c1');expect(p.caseQuestionCount).toBe(4);expect(p.theory.length).toBe(2);expect(p.estimatedMinutes).toBe(10);});
- it('stops at daily target and does not treat duplicate answers as extra progress',()=>{const today=questions.slice(0,10).map(x=>e(x.id,true,now-1000));expect(plan([...today,today[0]]).kind).toBe('done');expect(plan([...today,today[0]]).todayCount).toBe(10);});
+ it('continues beyond the previous daily limit without repeating today's questions',()=>{const today=questions.slice(0,10).map(x=>e(x.id,true,now-1000));const p=plan([...today,today[0]]);expect(p.kind).toBe('practice');expect(p.todayCount).toBe(10);expect(p.theory.map(q=>q.id)).toEqual(questions.slice(10).map(q=>q.id));});
+ it('offers voluntary review when every question was answered today',()=>{const p=plan(questions.map(x=>e(x.id,true,now-1000)));expect(p.kind).toBe('practice');expect(p.title).toBe('Repaso libre');expect(p.theory).toHaveLength(10);});
+ it('preserves priority for pending material over voluntary review',()=>{const today=questions.slice(0,19).map(x=>e(x.id,true,now-1000));const p=plan(today);expect(p.kind).toBe('practice');expect(p.theory.map(q=>q.id)).toEqual(['20']);});
+ it('offers additional whole-case practice when only cases remain',()=>{const p=buildC1TodayPlan({questions:[],concepts:[],cases:[practical],activity:[e('p1',true,now-1000)],minutes:10,now});expect(p.kind).toBe('practice');expect(p.case?.id).toBe('c1');expect(p.caseQuestionCount).toBe(4);});
  it('does not schedule another case on a day with practical activity',()=>{expect(plan([e('p1',false,now-1000)],20,[practical]).case).toBeNull();});
  it('near exam prefers active practice to reading-first recommendation',()=>{expect(plan([],10,[],true).kind).toBe('practice');});
 });
