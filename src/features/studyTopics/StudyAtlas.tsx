@@ -1,3 +1,4 @@
+import AtlasMotorVisuals, { NormativeNotice } from './AtlasMotorVisuals';
 import { useState } from 'react';
 import type { AtlasBlock, StudyAtlasData } from './atlas';
 import type { StudyStatus } from './types';
@@ -121,13 +122,15 @@ function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(a
       <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
       <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
       <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
+      {sheet.motor?.normative&&<NormativeNotice context={sheet.motor.normative} showRegimes={mode==='study'}/>}
       <div className="esk-modes" aria-label="Modo de estudio">
         <button type="button" aria-pressed={mode==='study'} onClick={()=>setMode('study')}>Estudiar</button>
-        <button type="button" aria-pressed={mode==='reconstruct'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
-        <button type="button" aria-pressed={mode==='questions'} onClick={()=>setMode('questions')}>Practicar de memoria</button>
+        <button type="button" aria-pressed={mode==='reconstruct'} disabled={sheet.motor?.normative?.recall_policy==='study-only'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
+        <button type="button" aria-pressed={mode==='questions'} disabled={sheet.motor?.normative?.recall_policy==='study-only'} onClick={()=>setMode('questions')}>Practicar de memoria</button>
       </div>
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
+      {mode==='study'&&sheet.motor&&<AtlasMotorVisuals motor={sheet.motor}/>}
       {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Pulsa cada respuesta para comprobarla.</p>}
       {sheet.blocks.map((block,i)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'}/>)}
     </div>:<Recall sheet={sheet}/>}
