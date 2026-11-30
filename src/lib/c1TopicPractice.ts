@@ -17,7 +17,7 @@ export function mapApprovedTopicQuestions(rows: Record<string, unknown>[], topic
     const question = mapQuestion(row);
     if (!question || question.correctAnswer == null || seen.has(question.id)) return [];
     seen.add(question.id);
-    return [{...question, category:c1TopicLabel(topic), originLabel:row.question_origin === 'own' ? 'Kuantia' : 'Externo'}];
+    return [{...question, studySectionKey:typeof row.study_section_key==='string'?row.study_section_key:null, studyLawReference:typeof row.ley_referencia==='string'?row.ley_referencia:null, category:c1TopicLabel(topic), originLabel:row.question_origin === 'own' ? 'Kuantia' : 'Externo'}];
   });
 }
 
@@ -62,7 +62,7 @@ export function mapExternalTopicQuestions(rows: ExternalRow[],topic:C1Topic):Que
     const answer=row.answer.trim().toLowerCase();
     if(!['a','b','c','d'].includes(answer))return [];
     seen.add(row.origin_item_key);
-    return [{id:'external-preview:'+row.origin_item_key,number:row.original_number,text:row.question_text,
+    return [{id:'external-preview:'+row.origin_item_key,studyLawReference:row.law_reference,number:row.original_number,text:row.question_text,
       options:[{id:'a',text:row.option_a},{id:'b',text:row.option_b},{id:'c',text:row.option_c},{id:'d',text:row.option_d}],
       correctAnswer:answer as OptionKey,explanation:[row.explanation,row.law_reference].filter(Boolean).join('\n\n'),
       syllabus:'specific',category:c1TopicLabel(topic),questionScope:'specific',originLabel:'Externo'}];

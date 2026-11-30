@@ -1,6 +1,6 @@
 import { getSafeSupabaseSession, supabase } from './supabaseClient';
 import { getPendingQuestionActivity } from './questionActivity';
-import { getCaseQuestions, type PracticalCase } from './practicalCases';
+import { getCaseQuestions, getPracticalCases, type PracticalCase } from './practicalCases';
 import { getQuestionSnapshotFromTables } from './quantia/questionQueries';
 import { summarizeC1Cases, summarizeC1Theory, type ScoredActivity } from './c1CaseProgress';
 
@@ -50,5 +50,13 @@ export async function loadC1MasteryMission(curriculum:string,userId:string) {
   const mission=buildC1MasteryMission(eligible,activity,now);
   const map=buildC1MasteryMap(eligible,activity,topics.map(t=>({id:t.id,topic_number:t.topic_number,title:t.title,questionIds:t.questions.map(q=>q.id)})),now);
   const recommendation=recommendC1MasteryTopic(map);
-  return {...mission,map,recommendation};
+  let practical: {total:number;completed:number;strong:number;recommended:PracticalCase|null;reason:string|null;unavailable:boolean};
+  try {
+    const cases=await getPracticalCases(curriculum);
+    const links=await getCaseQuestions(cases.map(c=>c.id));
+    const rows=summarizeC1Cases(cases.flatMap(c=>{const ids=links.filter(l=>l.case_id===c.id).map(l=>String(l.question_id));return ids.length&&(!c.practical_case_questions?.[0]||c.practical_case_questions[0].count===ids.length)?[{id:c.id,title:c.title,caseNumber:c.case_number,questionIds:ids}]:[];}),activity,now);
+    const next=rows[0];
+    practical={total:rows.length,completed:rows.filter(r=>r.completeAttempts>0).length,strong:rows.filter(r=>r.latestCompleteScore!==null&&r.latestCompleteScore>=0.8).length,recommended:cases.find(c=>c.id===next?.id)??null,reason:next?.reason??null,unavailable:rows.length!==cases.length};
+  } catch {practical={total:0,completed:0,strong:0,recommended:null,reason:null,unavailable:true};}
+  return {...mission,map,recommendation,practical};
 }
