@@ -1,5 +1,5 @@
 import type { Question } from '../../types';
-export type ManualPracticeSelection = {anchor:string;title:string;versionId:string;version:string;limit:number};
+export type ManualPracticeSelection = {anchor:string;title:string;versionId:string;version:string;limit:number;mode?:'all'|'ready'};
 type Rule={anchor:string;from:number;to:number;sub?:number};
 const rule=(n:number,from:number,to=from,sub?:number):Rule=>({anchor:'T01-E01-R'+String(n).padStart(3,'0'),from,to,sub});
 const ceRules:Rule[]=[

@@ -987,11 +987,17 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       if(!questions.length)throw new Error(t('Todavía no hay preguntas validadas de este tema.','Gai honetako galdera balioztaturik ez dago oraindik.'));
       const limit=section?section.limit:15;
       const ordered=orderTopicQuestions(questions,true);
-      const selected=limit?ordered.slice(0,limit):ordered;
+      let selected=limit?ordered.slice(0,limit):ordered;
+      if(section?.mode==='ready'){
+        const [{loadC1ConceptActivity},{selectC1ConceptMission}]=await Promise.all([import('../../lib/c1TrainingProgressApi'),import('../../lib/c1ConceptMastery')]);
+        selected=selectC1ConceptMission(questions,await loadC1ConceptActivity(session.user.id),limit);
+        if(!selected.length)throw Error('No quedan preguntas listas para consolidar ahora.');
+        if(studyLaunchContext.current.curriculum!==curriculum||studyLaunchContext.current.currentView!=='study-topics')return;
+      }
       if(section){const hash=formatStudyHash({topicNumber:studyTopic.topicNumber,kind:'manual',anchor:section.anchor,annotationId:null});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+hash);}
       handleStartChallenge(selected,(section?t('Test del apartado','Atalaren testa'):t('Test del tema','Gaiaren testa'))+' · '+label,{label,questions,randomize:true});
     },
-    [curriculum,handleStartChallenge,t],
+    [curriculum,handleStartChallenge,t,session.user.id],
   );
 
   const handleLogout = useCallback(async () => {

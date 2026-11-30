@@ -27,6 +27,9 @@ async function loadScoredActivity(curriculum: string, userId: string): Promise<S
   if ((await getSafeSupabaseSession())?.user.id !== userId) throw new Error('El usuario activo ha cambiado.');
   return [...events.values()];
 }
+export async function loadC1ConceptActivity(userId:string) {
+  return loadScoredActivity('gv_adm_c1_2026',userId);
+}
 export async function loadC1CaseProgress(curriculum:string,userId:string,cases:PracticalCase[]) {
   if (cases.some(c=>c.curriculum_key!==curriculum)) throw new Error('Caso de otro currículo.');
   const [links,activity] = await Promise.all([getCaseQuestions(cases.map(c=>c.id)),loadScoredActivity(curriculum,userId)]);

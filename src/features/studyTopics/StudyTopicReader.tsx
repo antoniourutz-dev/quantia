@@ -1511,7 +1511,7 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
-        {onPracticeSection && document.kind==='manual' && version.status==='published' && <ManualPracticePanel topic={topic} versionId={version.id} version={version.version} toc={toc} activeHeading={activeHeading} userId={userId} pending={practicePending} onPractice={selection=>onPracticeSection(topic,selection)}/>}
+        {onPracticeSection && document.kind==='manual' && version.status==='published' && <ManualPracticePanel topic={topic} versionId={version.id} version={version.version} toc={toc} activeHeading={activeHeading} userId={userId} pending={practicePending} manualRead={Math.max(docState(progress[document.id],version.id).read,readRatio)} onPractice={selection=>onPracticeSection(topic,selection)}/>}
         {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
         <div className="relative">
           <div
