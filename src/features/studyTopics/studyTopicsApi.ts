@@ -115,6 +115,13 @@ export const getStudyVersionBody = async (versionId: string): Promise<string> =>
   return body;
 };
 
+/** Only requested for atlas documents; older deployments keep using body_md. */
+export const getStudyAtlasPayload = async (versionId: string): Promise<unknown> => {
+  const { data, error } = await supabase.from('study_document_versions').select('body_json').eq('id', versionId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as Row | null)?.body_json ?? null;
+};
+
 const mapAnnotation = (row: Row): StudyAnnotation => ({
   id: text(row.id),
   documentId: text(row.document_id),
