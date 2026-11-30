@@ -33,6 +33,7 @@ describe('ESKEMA Motor 2 T09 pilot',()=>{
   render(<StudyAtlas atlas={atlas} status="draft" manualCurrent onManual={vi.fn()} activeSheetId="T09-ESK-009"/>);
   fireEvent.click(screen.getByRole('button',{name:'Practicar de memoria'}));
   expect(screen.getByLabelText('Contexto normativo')).toHaveTextContent('NV09-01');
+  expect(screen.getByLabelText('Contexto normativo')).not.toHaveTextContent('20/34 semanas');
   expect(screen.queryByText('Respuesta de referencia')).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
   fireEvent.click(screen.getByRole('button',{name:'Lo recordé'}));
