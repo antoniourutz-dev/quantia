@@ -69,6 +69,13 @@ export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
       const documents = allDocuments
         .filter((doc) => doc.current !== null && DOCUMENT_KIND_ORDER.includes(doc.kind))
         .sort((a, b) => a.sortOrder - b.sortOrder);
+      // Keep the established order of other materials; place Esquemas directly after Manual.
+      const atlasIndex = documents.findIndex(doc => doc.kind === 'eskema');
+      const manualIndex = documents.findIndex(doc => doc.kind === 'manual');
+      if (atlasIndex >= 0 && manualIndex >= 0) {
+        const [atlas] = documents.splice(atlasIndex, 1);
+        documents.splice(documents.findIndex(doc => doc.kind === 'manual') + 1, 0, atlas);
+      }
       const glossary =
         allDocuments.find((doc) => doc.current !== null && (doc.kind as string) === GLOSSARY_KIND) ?? null;
       return {
