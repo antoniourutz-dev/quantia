@@ -31,7 +31,7 @@ export function summarizeC1Cases(cases: CaseProgressInput[], activity: ScoredAct
     const reason = !seen.size ? 'Sin respuestas registradas' : latest === null ? 'Pendiente de resolución completa' : weak ? 'Reforzar errores' : 'Repasar y consolidar';
     return {id:c.id,title:c.title,caseNumber:c.caseNumber,questionCount:ids.size,answeredQuestions:seen.size,completeAttempts:complete.length,latestCompleteScore:latest,lastAnsweredAt,reason,priority};
   });
-  return ranked.sort((a,b)=>a.priority-b.priority || (a.latestCompleteScore??0)-(b.latestCompleteScore??0) || (a.lastAnsweredAt??0)-(b.lastAnsweredAt??0) || a.caseNumber-b.caseNumber).map(({priority,...row})=>row);
+  return ranked.sort((a,b)=>a.priority-b.priority || (a.latestCompleteScore??0)-(b.latestCompleteScore??0) || (a.lastAnsweredAt??0)-(b.lastAnsweredAt??0) || a.caseNumber-b.caseNumber).map(row => { const result: CaseProgress = {id:row.id,title:row.title,caseNumber:row.caseNumber,questionCount:row.questionCount,answeredQuestions:row.answeredQuestions,completeAttempts:row.completeAttempts,latestCompleteScore:row.latestCompleteScore,lastAnsweredAt:row.lastAnsweredAt,reason:row.reason}; return result; });
 }
 export function summarizeC1Theory(ids: string[], activity: ScoredActivity[]) {
   const valid = new Set(ids);
