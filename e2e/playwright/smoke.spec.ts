@@ -601,7 +601,7 @@ test('OPE ESKEMA renders real T01 inside the reader, recalls and navigates to ma
  await expect(atlas.getByRole('heading',{name:'Suspensión de derechos'})).toBeVisible();
  await expect(atlas.getByRole('heading',{name:'Principios administrativos'})).toBeVisible();
  await expect(atlas.getByRole('table')).toHaveCount(3);
- const first=atlas.locator('section').filter({has:atlas.getByRole('heading',{name:'Mapa de garantías'})}).first();
+ const first=atlas.locator('section:has(> h2#T01-ESK-001)');
  await first.getByRole('button',{name:'Practicar de memoria'}).click();
  await expect(first.getByText('Localiza el derecho',{exact:true})).toBeHidden();
  await expect(first.getByText('53.1 y 53.2.',{exact:true})).toHaveCount(0);
