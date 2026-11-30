@@ -21,9 +21,14 @@ const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste
 const signal = (value: string) => /^solo\b/i.test(value) ? 'exception' : /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
-  const [open,setOpen]=useState(false);
-  if (!masked) return <span data-b={id}>{value}</span>;
-  return <button type="button" className={'esk-memory '+(open?'esk-memory-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?value:'¿Recuerdas?'}</button>;
+ const [stage,setStage]=useState<'hidden'|'attempt'|'reference'>('hidden');
+ const [draft,setDraft]=useState('');
+ if(!masked)return <span data-b={id}>{value}</span>;
+ if(stage==='hidden')return <button type="button" className="esk-memory" aria-expanded={false} onClick={()=>setStage('attempt')}>Completar</button>;
+ return <span className="esk-memory-editor">
+  {stage==='attempt'?<><textarea aria-label="Reconstruye el contenido" rows={2} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria…"/><button type="button" className="esk-control" onClick={()=>setStage('reference')}>{draft.trim()?'Comparar con referencia':'Consultar referencia'}</button></>:<><span className="esk-small">Referencia</span><span className="esk-memory-reference">{value}</span>{draft.trim()&&<span className="esk-memory-draft">Tu respuesta: {draft}</span>}</>}
+  <button type="button" className="esk-control" onClick={()=>{setStage('hidden');setDraft('')}}>Volver a ocultar</button>
+ </span>;
 }
 
 function DecisionMap({block}:{block:Extract<AtlasBlock,{type:'decision_tree'}>}) {
@@ -152,7 +157,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
       </div>
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
-      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Pulsa cada respuesta para comprobarla.</p>}
+      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
       {sheet.blocks.map((block,i)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'}/>)}
     </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
