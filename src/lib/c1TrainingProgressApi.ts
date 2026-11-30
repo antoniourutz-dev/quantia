@@ -40,3 +40,9 @@ export async function loadC1TheoryProgress(curriculum:string,userId:string) {
   const [questions,activity] = await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId)]);
   return summarizeC1Theory(questions.map(q=>q.id),activity);
 }
+
+export async function loadC1MasteryMission(curriculum:string,userId:string) {
+  const { buildC1MasteryMission } = await import('./c1MasteryMission');
+  const [questions,activity] = await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId)]);
+  return buildC1MasteryMission(questions.filter(q=>q.correctAnswer!==null),activity);
+}

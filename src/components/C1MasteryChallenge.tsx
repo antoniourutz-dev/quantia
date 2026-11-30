@@ -1,0 +1,26 @@
+import { useEffect,useState } from 'react';
+import type { Question } from '../types';
+import type { MasteryMission } from '../lib/c1MasteryMission';
+export default function C1MasteryChallenge({curriculum,userId,syncing,onStart}:{curriculum:string;userId:string|null;syncing:boolean;onStart?: (questions:Question[],title:string)=>void}) {
+  const [result,setResult]=useState<MasteryMission<Question>|null>(null);
+  const [error,setError]=useState(false);
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    setResult(null);setError(false);
+    if(!userId||syncing)return;
+    void import('../lib/c1TrainingProgressApi').then(api=>api.loadC1MasteryMission(curriculum,userId)).then(data=>{if(active)setResult(data);}).catch(()=>{if(active)setError(true);});
+    return()=>{active=false;};
+  },[curriculum,userId,retry,syncing]);
+  const percent=result?.total ? Math.round(100*result.mastered/result.total):0;
+  return <section className="space-y-5 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
+    <div><p className="text-xs font-black uppercase tracking-widest text-indigo-600">Objetivo: consolidar el banco</p><h3 className="mt-1 text-xl font-black text-slate-900">Desafío C1</h3><p className="mt-2 text-sm text-slate-600">Acierta cada pregunta en dos sesiones distintas separadas por al menos 24 horas. Un fallo devuelve esa pregunta a refuerzo.</p></div>
+    {!userId?<p className="text-sm text-slate-600">Inicia sesión para recuperar tu progreso.</p>:error?<p role="alert" className="text-sm text-amber-800">No se ha podido recuperar el desafío. <button type="button" onClick={()=>setRetry(n=>n+1)} className="font-bold underline">Reintentar</button></p>:!result?<p role="status" className="text-sm text-slate-600">Preparando tu desafío…</p>:<>
+      <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-xs font-bold text-indigo-700">Preguntas consolidadas</p><p className="mt-1 text-3xl font-black text-indigo-900">{result.mastered} <span className="text-lg text-indigo-700">/ {result.total}</span></p><div role="progressbar" aria-label="Preguntas consolidadas" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-3 overflow-hidden rounded-full bg-indigo-100"><div className="h-full rounded-full bg-indigo-600" style={{width:percent+'%'}}/></div><p className="mt-2 text-xs text-slate-600">{percent}% del banco teórico elegible actual</p></div>
+      <div className="grid grid-cols-2 gap-2">{[{n:result.fresh,label:'Sin responder'},{n:result.reinforce,label:'En refuerzo'},{n:result.due,label:'Listas para confirmar'},{n:result.waiting,label:'Pendientes de consolidar'}].map(item=><div key={item.label} className="rounded-xl border border-slate-200 p-3"><p className="text-xl font-black text-slate-900">{item.n}</p><p className="text-xs text-slate-600">{item.label}</p></div>)}</div>
+      {result.total===0?<p className="text-sm text-slate-600">No hay preguntas teóricas elegibles para tu selección.</p>:result.mastered===result.total?<p className="font-bold text-emerald-700">¡Objetivo alcanzado! Has consolidado todo el banco elegible actual.</p>:result.batch.length===0?<p className="text-sm text-slate-600">No hay preguntas listas para un nuevo intento. El descanso entre respuestas forma parte del desafío.</p>:<button type="button" disabled={syncing||!onStart} onClick={()=>onStart?.(result.batch,'Desafío C1 · Dominio del banco')} className="w-full rounded-2xl bg-indigo-600 p-4 font-black text-white disabled:opacity-50">Continuar desafío · {result.batch.length} preguntas</button>}
+      <p className="text-xs text-slate-500">Cuenta respuestas reales de test, incluso las de otros modos. No mide la nota oficial ni incluye casos prácticos. El banco puede variar con tu filtro de origen.</p>
+      <button type="button" disabled={syncing} className="text-sm font-bold text-indigo-700 disabled:opacity-50" onClick={()=>setRetry(n=>n+1)}>Actualizar progreso</button>
+    </>}
+  </section>;
+}

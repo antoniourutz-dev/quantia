@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 const api = vi.hoisted(() => ({ getQuestionCase: vi.fn(), getCaseAssets: vi.fn(), startCaseQuestions: vi.fn(), getPracticalCases: vi.fn() }));
 vi.mock('../lib/practicalCases', () => api);
+const mission = vi.hoisted(() => vi.fn());
+vi.mock('../lib/c1TrainingProgressApi', async importOriginal => ({ ...await importOriginal<typeof import('../lib/c1TrainingProgressApi')>(), loadC1MasteryMission: mission }));
 import PracticalCaseContext from './PracticalCaseContext';
 import PracticalCaseSelector from './PracticalCaseSelector';
 import TestInterface from './TestInterface';
@@ -75,15 +77,18 @@ describe('practical cases UI', () => {
     expect(await screen.findByText(/Todavía no hay casos publicados/)).toBeInTheDocument();
     expect(props.onStartChallenge).not.toHaveBeenCalled();
   });
-  it('uses the whole C1 programme in Desafío rather than legacy fixed banks', async () => {
+  it('launches a mastery mission rather than another configurable test', async () => {
     api.getPracticalCases.mockResolvedValue([]);
+    const question={id:'5608',number:1,text:'Pregunta de misión',options:[{id:'a',text:'A'}],correctAnswer:'a',explanation:'Fundamento',syllabus:'specific',category:'Tema 30',questionScope:'specific'};
+    mission.mockResolvedValue({total:1,mastered:0,fresh:1,reinforce:0,waiting:0,due:0,batch:[question]});
     const props={lawOptions:[],onStart:vi.fn(),onStartChallenge:vi.fn(),onStartLawTest:vi.fn(),onStartCustomTest:vi.fn(),onStartCustomPractice:vi.fn(),initialSyllabus:null,userId:'learner'};
     render(<TestSelection {...props} curriculum="gv_adm_c1_2026" />);
     fireEvent.click(screen.getByRole('button',{name:'Desafío'}));
     expect(screen.getByRole('heading',{name:'Desafío C1'})).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'20 preguntas del programa'}));
-    expect(props.onStartCustomPractice).toHaveBeenCalledWith(expect.objectContaining({curriculum:'gv_adm_c1_2026',contentScope:'all_opposition',topicMode:{type:'all_topics'},sessionLength:20,order:'random'}));
-    expect(props.onStartChallenge).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button',{name:/Continuar desafío/}));
+    expect(props.onStartChallenge).toHaveBeenCalledWith([question],'Desafío C1 · Dominio del banco');
+    expect(props.onStartCustomPractice).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button',{name:'20 preguntas del programa'})).not.toBeInTheDocument();
   });
   it('opens C1 guided study without recording a scored session and reuses the practice engine on demand', async () => {
     const c={...case1,curriculum_key:'gv_adm_c1_2026',source_title:'Material propio',source_pages:[]};
