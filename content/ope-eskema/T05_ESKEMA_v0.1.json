@@ -1,0 +1,2736 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T05",
+  "topic_id": "0bd859fe-5ab3-4089-ab40-f85cd039e867",
+  "source": {
+    "document_id": "83e6fae7-a668-494f-bf2a-e8f82a79bfb6",
+    "version_id": "ab55cb4a-3171-4307-9100-4f2f4c168785",
+    "version": "1.6",
+    "body_sha256": "b888619008d695f514a7c9e2c5ab77217b3189a2ce33620cfe2cd3320586a2b8",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1979-30177"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T05-ESK-001",
+      "title": "Tres niveles de autogobierno y fuentes de competencia",
+      "objective": "Distinguir instituciones comunes, forales y locales y aplicar la cláusula residual.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E01-R001",
+          "article": "EAPV 3, 24.2, 37; LTH 1"
+        },
+        {
+          "anchor": "T05-E01-R003",
+          "article": "LTH 6; DA 5.ª LOTC"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Quién ejerce el poder y mediante qué norma",
+          "root": {
+            "id": "cae",
+            "label": "Organización institucional vasca",
+            "children": [
+              {
+                "id": "comun",
+                "label": "Instituciones comunes",
+                "article": "EAPV 24.1",
+                "detail": "Parlamento, Gobierno y Lehendakari.",
+                "children": [
+                  {
+                    "id": "ley",
+                    "label": "Parlamento",
+                    "article": "LTH 6.2",
+                    "detail": "Exclusividad de normas con rango de ley en el reparto interno."
+                  }
+                ]
+              },
+              {
+                "id": "foral",
+                "label": "Órganos forales de cada TH",
+                "article": "LTH 1.2",
+                "detail": "Régimen privativo; el Estatuto no altera su naturaleza ni competencias.",
+                "children": [
+                  {
+                    "id": "jjgg",
+                    "label": "Juntas Generales",
+                    "article": "8.1.a",
+                    "detail": "Normas Forales."
+                  },
+                  {
+                    "id": "df",
+                    "label": "Diputación Foral",
+                    "article": "5,16; CEc 1",
+                    "detail": "Gestión, convenios, aportaciones y recaudación."
+                  }
+                ]
+              },
+              {
+                "id": "local",
+                "label": "Municipios",
+                "article": "LTH 3; LILE 18",
+                "detail": "Ayuntamientos; autonomía y atribución por las normas competentes."
+              }
+            ]
+          }
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿A quién corresponde una materia de la CAE?",
+          "start": "materia",
+          "nodes": [
+            {
+              "id": "materia",
+              "label": "¿Es una materia de competencia de la CAE según el Estatuto?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "fuera"
+                },
+                {
+                  "label": "Sí",
+                  "to": "atrib"
+                }
+              ]
+            },
+            {
+              "id": "fuera",
+              "label": "Fuera de la cláusula residual interna",
+              "detail": "Comprobar el reparto constitucional Estado–CAE (T02–04)."
+            },
+            {
+              "id": "atrib",
+              "label": "¿Estatuto, LTH o ley posterior la atribuye a órganos forales?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "foral"
+                },
+                {
+                  "label": "No",
+                  "to": "comun"
+                }
+              ]
+            },
+            {
+              "id": "foral",
+              "label": "Competencia foral según atribución",
+              "detail": "Comprobar tipo y potestades del 7–8."
+            },
+            {
+              "id": "comun",
+              "label": "Instituciones comunes",
+              "detail": "Legislación y ejecución según LTH 6.1."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Rango y control",
+          "items": [
+            {
+              "label": "Norma Foral ≠ ley formal",
+              "detail": "Potestad normativa foral no equivale a rango de ley.",
+              "tone": "trap"
+            },
+            {
+              "label": "Normas forales fiscales del EAPV 41.2.a",
+              "detail": "Control especial ante TC respecto del bloque constitucional (DA 5.ª LOTC; STC 118/2016, según manual).",
+              "tone": "exception"
+            },
+            {
+              "label": "Control ordinario",
+              "detail": "Subsiste para otros vicios, tratados, Derecho UE y actos de aplicación; restantes normas forales por vía contenciosa.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué órganos forales reconoce LTH 1.2?",
+          "answer": "Juntas Generales y Diputaciones Forales."
+        },
+        {
+          "question": "¿A favor de quién juega la residual interna?",
+          "answer": "Instituciones comunes."
+        },
+        {
+          "question": "¿Opera sobre cualquier materia estatal?",
+          "answer": "No; sobre materias CAE según Estatuto no atribuidas a TH."
+        },
+        {
+          "question": "¿Quién dicta normas con rango de ley en el reparto interno?",
+          "answer": "Parlamento Vasco."
+        },
+        {
+          "question": "¿Son las normas forales fiscales leyes formales por tener control especial?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-002",
+      "title": "Principios, convenios y Comisión Arbitral",
+      "objective": "Diferenciar principios del reparto, controles y vías de resolución interna.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E01-R002",
+          "article": "LTH 2–5; EAPV 39; Ley 13/1994"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Artículo",
+            "Principio o instrumento",
+            "Aplicación"
+          ],
+          "rows": [
+            [
+              "2.1",
+              "Colaboración y solidaridad",
+              "Comunes–forales"
+            ],
+            [
+              "2.2",
+              "Eficacia y coordinación",
+              "Administraciones del País Vasco"
+            ],
+            [
+              "3",
+              "Autonomía municipal",
+              "Intereses privativos y recursos"
+            ],
+            [
+              "4",
+              "No discriminación",
+              "Entre territorios al atribuir facultades y competencias"
+            ],
+            [
+              "5",
+              "Convenios de servicios",
+              "Dentro de competencias respectivas; Gobierno–DF: LG 18.e; DF–DF: dar cuenta al Gobierno"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Comisión Arbitral · estructura",
+          "root": {
+            "id": "ca",
+            "label": "Comisión Arbitral",
+            "article": "EAPV 39; Ley 13/1994",
+            "detail": "Autonomía orgánica y funcional.",
+            "children": [
+              {
+                "id": "pres",
+                "label": "Presidente",
+                "article": "39",
+                "detail": "Presidente TSJPV."
+              },
+              {
+                "id": "vocal",
+                "label": "Seis vocales",
+                "article": "Ley 13/1994",
+                "detail": "Tres Gobierno y uno por DF, previa consulta informativa a Parlamento/Juntas."
+              },
+              {
+                "id": "pleno",
+                "label": "Pleno",
+                "article": "7 miembros",
+                "detail": "Cuestiones de competencia."
+              },
+              {
+                "id": "secc",
+                "label": "Tres secciones territoriales",
+                "article": "3 miembros por sección",
+                "detail": "Presidente, vocal Gobierno y vocal DF respectiva; conflictos."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Vía (apoyo)",
+            "Supuesto",
+            "Plazos y órgano"
+          ],
+          "rows": [
+            [
+              "Cuestión de competencia",
+              "Proyecto/proposición de ley o norma foral",
+              "20 días desde publicación iniciativa; Pleno"
+            ],
+            [
+              "Conflicto positivo",
+              "Disposición, resolución o acto invade competencias",
+              "Requerir en 20 días; un mes para atender/rechazar; plantear en 20 días siguientes a rechazo notificado o fin del plazo; sección"
+            ],
+            [
+              "Conflicto negativo",
+              "Requerido se declara incompetente o no actúa",
+              "Requerimiento ≥ 1 mes; plantear en 20 días desde fin o contestación desestimatoria; sección"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "Principios",
+              "detail": "No constituyen títulos de competencia.",
+              "tone": "trap"
+            },
+            {
+              "label": "Comisión Arbitral",
+              "detail": "Reparto competencial interno; no Junta Arbitral tributaria.",
+              "tone": "trap"
+            },
+            {
+              "label": "Varios órganos afectados",
+              "detail": "Aplicar reglas especiales de composición y actuación conjunta de Ley 13/1994.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué principios rigen relaciones comunes–forales?",
+          "answer": "Colaboración y solidaridad."
+        },
+        {
+          "question": "¿A quién se da cuenta de convenio entre DF?",
+          "answer": "Gobierno Vasco."
+        },
+        {
+          "question": "¿Quién preside Comisión Arbitral?",
+          "answer": "Presidente del TSJPV."
+        },
+        {
+          "question": "¿Qué órgano resuelve cuestiones de competencia?",
+          "answer": "Pleno."
+        },
+        {
+          "question": "¿Qué diferencia conflicto positivo y negativo?",
+          "answer": "Invasión competencial frente a no ejercicio de atribuciones."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-003",
+      "title": "Potestades forales: exclusiva, desarrollo y ejecución",
+      "objective": "Clasificar potestades y normas habilitantes de LTH 7–8.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E01-R004",
+          "article": "LTH 7–8; EAPV 37.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Potestad",
+            "Exclusiva 7.a/8.1",
+            "Desarrollo y ejecución 7.b/8.2",
+            "Ejecución 7.c/8.3"
+          ],
+          "rows": [
+            [
+              "Normativa",
+              "Sí; preferencia de norma foral; sustitución por Norma Foral de JJGG",
+              "Desarrollo, sin contradecir normas comunes",
+              "No"
+            ],
+            [
+              "Reglamentaria",
+              "Sí",
+              "Sí",
+              "Solo organización servicios propios"
+            ],
+            [
+              "Administrativa e inspección",
+              "Sí",
+              "Sí",
+              "Sí, conforme disposiciones generales comunes"
+            ],
+            [
+              "Revisora",
+              "Sí, vía administrativa",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "Fuente",
+              "Atribución exclusiva",
+              "Normas instituciones comunes",
+              "Legislación instituciones comunes"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede dictar un reglamento sustantivo?",
+          "start": "tipo",
+          "nodes": [
+            {
+              "id": "tipo",
+              "label": "¿Qué tipo de atribución foral tiene?",
+              "choices": [
+                {
+                  "label": "Exclusiva",
+                  "to": "ex"
+                },
+                {
+                  "label": "Desarrollo y ejecución",
+                  "to": "des"
+                },
+                {
+                  "label": "Ejecución",
+                  "to": "ej"
+                }
+              ]
+            },
+            {
+              "id": "ex",
+              "label": "Potestades normativa y reglamentaria",
+              "detail": "Según título exclusivo y límites aplicables."
+            },
+            {
+              "id": "des",
+              "label": "Desarrollo normativo y potestad reglamentaria",
+              "detail": "Sin contrariar normas de instituciones comunes; 7.d se refiere a bases estatales."
+            },
+            {
+              "id": "ej",
+              "label": "Reglamentos internos de organización",
+              "detail": "No potestad general de desarrollo normativo por la mera ejecución."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites y excepción",
+          "items": [
+            {
+              "label": "7.d",
+              "detail": "Desarrollo y ejecución de legislación básica estatal en materias exclusivas forales; no confundir con 7.b.",
+              "tone": "rule"
+            },
+            {
+              "label": "8.4–5",
+              "detail": "Plena capacidad presupuestaria y ámbito territorial propio, salvo eficacia personal prevista en Concierto.",
+              "tone": "exception"
+            },
+            {
+              "label": "Normativa ≠ reglamentaria",
+              "detail": "En exclusiva concurren ambas; en ejecución, reglamentación organizativa.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué cuatro potestades tiene competencia exclusiva?",
+          "answer": "Normativa, reglamentaria, administrativa (inspección) y revisora."
+        },
+        {
+          "question": "¿Qué reglamento permite ejecución?",
+          "answer": "Organización de propios servicios."
+        },
+        {
+          "question": "¿Qué diferencia 7.b y 7.d?",
+          "answer": "Normas comunes frente a legislación básica estatal en materias exclusivas forales."
+        },
+        {
+          "question": "¿Qué excepción territorial recoge 8.5?",
+          "answer": "Eficacia personal en casos del Concierto."
+        },
+        {
+          "question": "¿Tienen plena capacidad presupuestaria los TH?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-004",
+      "title": "Catálogo foral de competencias y reservas",
+      "objective": "Reconocer el catálogo EAPV 37 y LTH 7, sin convertir ejemplos en exclusiones.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E01-R005",
+          "article": "EAPV 37.3–5; LTH 7"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 37.3",
+            "Exclusivas en todo caso"
+          ],
+          "rows": [
+            [
+              "a",
+              "Organización, régimen y funcionamiento instituciones"
+            ],
+            [
+              "b",
+              "Elaboración y aprobación presupuestos"
+            ],
+            [
+              "c",
+              "Demarcaciones supramunicipales sin exceder provincia"
+            ],
+            [
+              "d",
+              "Bienes provinciales y municipales: dominio público, patrimoniales, propios, comunales"
+            ],
+            [
+              "e",
+              "Régimen electoral municipal"
+            ],
+            [
+              "f",
+              "Otras estatutarias o transferidas"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LTH 7.a",
+            "Exclusivas",
+            "Precisión"
+          ],
+          "rows": [
+            [
+              "1–4",
+              "Órganos forales; régimen electoral municipal; demarcaciones; presupuestos/cuentas",
+              "Derogada referencia a normas electorales del a.1 por Ley 1/1987"
+            ],
+            [
+              "5–7",
+              "Plan Foral Obras y Servicios y asistencia técnica; régimen tributario; bienes provinciales/municipales",
+              "EAPV 41 y Concierto"
+            ],
+            [
+              "8–9",
+              "Carreteras/caminos; montes, servicios forestales, vías pecuarias, pastos",
+              "Normas técnicas y señalización Plan General Carreteras común"
+            ],
+            [
+              "10",
+              "Obras públicas",
+              "Condiciones territoriales/interés general; reserva hidráulica Agencia Vasca Agua"
+            ],
+            [
+              "11–13",
+              "Miñones, Forales, Miqueletes; archivos, bibliotecas y museos TH; organismos culturales",
+              "Según título y territorio"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LTH 7.b",
+            "Desarrollo y ejecución"
+          ],
+          "rows": [
+            [
+              "1",
+              "Sanidad vegetal/desarrollo agrario, producción vegetal salvo semillas y viveros; reserva Agencia Vasca Agua"
+            ],
+            [
+              "2",
+              "Producción y sanidad animal"
+            ],
+            [
+              "3",
+              "Pesca continental y caza"
+            ],
+            [
+              "4",
+              "Policía aguas continentales"
+            ],
+            [
+              "5",
+              "Conservación, mejora, restauración y en su caso excavación patrimonio histórico-artístico, monumental y arqueológico"
+            ],
+            [
+              "6",
+              "Fomento deporte: escolar y para todos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LTH 7.c",
+            "Ejecución",
+            "Salvedad"
+          ],
+          "rows": [
+            [
+              "1",
+              "Asistencia social",
+              "Acción directa comunes"
+            ],
+            [
+              "2",
+              "Desarrollo comunitario, condición femenina, infancia, juventud, tercera edad, ocio",
+              "Acción directa comunes"
+            ],
+            [
+              "3",
+              "Espacios protegidos",
+              "Salvo Urdaibai"
+            ],
+            [
+              "4",
+              "Defensa contra incendios",
+              "—"
+            ],
+            [
+              "5",
+              "Urbanismo",
+              "Facultades sobre instrumentos de desarrollo; respetar atribuciones ajenas; excepción planes especiales sectoriales comunes; legislación posterior"
+            ],
+            [
+              "6",
+              "Medidas protectoras/correctoras actividades clasificadas",
+              "Municipios <10.000 o ≥10.000 si solicitan; sin afectar más de un TH ni ente extracomunitario; competencias municipales a salvo"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Contrastes de recuperación",
+          "items": [
+            {
+              "label": "Deporte vs. incendios",
+              "detail": "Fomento deporte: desarrollo y ejecución; defensa incendios: ejecución.",
+              "tone": "trap"
+            },
+            {
+              "label": "Carreteras",
+              "detail": "Exclusividad no elimina normas técnicas y señalización del Plan General.",
+              "tone": "rule"
+            },
+            {
+              "label": "37.4–5",
+              "detail": "Desarrollo y ejecución en materias señaladas por Parlamento; elección proporcional por sufragio universal, libre, directo y secreto, con representación adecuada de zonas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tipo tiene régimen tributario?",
+          "answer": "Exclusiva (7.a.6)."
+        },
+        {
+          "question": "¿Qué tipo tiene fomento del deporte?",
+          "answer": "Desarrollo y ejecución (7.b.6)."
+        },
+        {
+          "question": "¿Qué tipo tiene asistencia social?",
+          "answer": "Ejecución, sin perjuicio de acción directa común."
+        },
+        {
+          "question": "¿Qué espacio exceptúa 7.c.3?",
+          "answer": "Urdaibai."
+        },
+        {
+          "question": "¿Qué umbral usa 7.c.6?",
+          "answer": "Menos de 10.000; con 10.000 o más, a solicitud municipal, con restantes límites."
+        },
+        {
+          "question": "¿Qué normas aplican TH en carreteras?",
+          "answer": "Técnicas y señalización del Plan General común."
+        },
+        {
+          "question": "¿Es cerrado EAPV 37.3?",
+          "answer": "No; incluye otras estatutarias o transferidas."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-005",
+      "title": "Reglas especiales y ampliación del reparto",
+      "objective": "Distinguir estadística, transportes, alta inspección y transferencia/delegación.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T05-E01-R006",
+          "article": "LTH 9–13"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Materia",
+            "Instituciones comunes",
+            "Órganos forales"
+          ],
+          "rows": [
+            [
+              "Estadística · 9",
+              "Plan Estadístico CA",
+              "Propias fuera del Plan conforme ley; participación consultiva y ejecución territorial del Plan"
+            ],
+            [
+              "Transportes mecánicos carretera · 10",
+              "Legislación, desarrollo, alta inspección, planificación y coordinación",
+              "Facultades que ostenta Álava según convenios vigentes, en territorio respectivo"
+            ],
+            [
+              "Alta inspección · 11",
+              "Ley Parlamento regula alta inspección Gobierno",
+              "Actividades ejecución 7.c"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Instrumento",
+            "Norma",
+            "Objeto y garantías"
+          ],
+          "rows": [
+            [
+              "12",
+              "Ley Parlamento",
+              "Transferir/delegar competencias no atribuidas LTH"
+            ],
+            [
+              "13",
+              "Decreto Gobierno",
+              "Gestión/prestación servicios de su competencia; alcance y duración; reserva reglamentos ejecución, directrices, programas, información y requerimientos"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Titularidad y ejercicio",
+          "items": [
+            {
+              "label": "No confundir",
+              "detail": "Delegación de gestión por decreto no equivale a transferencia legislativa de competencia.",
+              "tone": "trap"
+            },
+            {
+              "label": "Estadística",
+              "detail": "Participación consultiva en Plan no equivale a aprobarlo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué papel tienen DF en elaboración del Plan Estadístico?",
+          "answer": "Consultivo."
+        },
+        {
+          "question": "¿Quién tiene planificación transportes mecánicos por carretera?",
+          "answer": "Instituciones comunes."
+        },
+        {
+          "question": "¿Quién regula alta inspección sobre 7.c?",
+          "answer": "Ley Parlamento Vasco."
+        },
+        {
+          "question": "¿Cómo puede ampliarse el catálogo del 12?",
+          "answer": "Ley del Parlamento."
+        },
+        {
+          "question": "¿Qué permite decreto del 13?",
+          "answer": "Delegar gestión y prestación de servicios de competencia del Gobierno, con controles y reservas."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-006",
+      "title": "Financiación interna y Consejo Vasco de Finanzas Públicas",
+      "objective": "Separar aportaciones, presupuestos y mayorías del CVFP.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T05-E01-R007",
+          "article": "LTH 14–16, 22, 28; EAPV 42.a; LILE 115–118"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Circuitos de financiación y presupuestos",
+          "note": "Flechas funcionales, no subordinación institucional.",
+          "actors": [
+            {
+              "id": "df",
+              "label": "Diputaciones",
+              "article": "16"
+            },
+            {
+              "id": "hgv",
+              "label": "Hacienda General País Vasco",
+              "article": "16"
+            },
+            {
+              "id": "jj",
+              "label": "Juntas Generales",
+              "article": "15"
+            },
+            {
+              "id": "gob",
+              "label": "Gobierno Vasco",
+              "article": "15"
+            },
+            {
+              "id": "pv",
+              "label": "Parlamento Vasco",
+              "article": "15"
+            },
+            {
+              "id": "cv",
+              "label": "CVFP",
+              "article": "22,28"
+            },
+            {
+              "id": "est",
+              "label": "Hacienda Estado",
+              "article": "CEc 49"
+            },
+            {
+              "id": "cae",
+              "label": "CAE",
+              "article": "CEc 60"
+            }
+          ],
+          "relations": [
+            {
+              "from": "df",
+              "to": "hgv",
+              "label": "Aportaciones",
+              "detail": "Cargas generales País Vasco no asumidas por TH."
+            },
+            {
+              "from": "cae",
+              "to": "est",
+              "label": "Cupo global",
+              "detail": "Cargas Estado no asumidas por CAE."
+            },
+            {
+              "from": "df",
+              "to": "jj",
+              "label": "Elabora presupuesto",
+              "detail": "JJGG aprueban."
+            },
+            {
+              "from": "gob",
+              "to": "pv",
+              "label": "Elabora presupuesto",
+              "detail": "Parlamento aprueba."
+            },
+            {
+              "from": "cv",
+              "to": "df",
+              "label": "Acuerda reparto y aportaciones",
+              "detail": "Coordinación y criterios homogéneos contables/presupuestarios."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "CVFP",
+            "Composición y acuerdos"
+          ],
+          "rows": [
+            [
+              "Núcleo",
+              "3 Gobierno + 3 DF (uno por TH); preside representante Gobierno"
+            ],
+            [
+              "Regla",
+              "Mayoría absoluta salvo cualificada"
+            ],
+            [
+              "Municipales",
+              "3, uno por TH; designa Lehendakari a propuesta asociación más implantada; criterios territoriales, género y tamaño; ≥1/3 electos en municipios <5.000"
+            ],
+            [
+              "LILE 115,116,117.3",
+              "Voz/voto municipal; mayoría absoluta con al menos uno de cada ámbito"
+            ],
+            [
+              "LILE 117.5",
+              "Mayoría absoluta forales y municipales; autonómica voz y voto dirimente empate"
+            ],
+            [
+              "LILE 118",
+              "Mayoría absoluta forales y municipales con ≥2 de cada ámbito; autonómica solo voz"
+            ],
+            [
+              "Resto",
+              "Municipales solo voz"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Periodos y coordinación",
+          "items": [
+            {
+              "label": "Aportaciones",
+              "detail": "Ley vasca 4/2021, 2022–2026 según manual; continuidad si no nueva ley. LTH 22.8: mínimo 3 ejercicios, excepcionalmente 1 o 2.",
+              "tone": "rule"
+            },
+            {
+              "label": "Presupuestos",
+              "detail": "Anuales y comprensivos de ingresos/gastos; consolidación informativa no presupuesto único.",
+              "tone": "trap"
+            },
+            {
+              "label": "Autonomía financiera",
+              "detail": "CAE y TH; coordinación con Hacienda General; elementos sustanciales tributarios regulados uniformemente por NF.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿A dónde van aportaciones?",
+          "answer": "Hacienda General País Vasco."
+        },
+        {
+          "question": "¿A dónde va cupo?",
+          "answer": "Hacienda Estado."
+        },
+        {
+          "question": "¿Quién preside CVFP?",
+          "answer": "Representante Gobierno."
+        },
+        {
+          "question": "¿Cuántos miembros tiene núcleo CVFP?",
+          "answer": "Seis, tres Gobierno y tres DF."
+        },
+        {
+          "question": "¿Siempre votan representantes municipales?",
+          "answer": "No, solo materias LILE 115,116,117.3,117.5 y 118."
+        },
+        {
+          "question": "¿Quién aprueba presupuesto foral?",
+          "answer": "Juntas Generales."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-007",
+      "title": "Concierto Económico: fundamento y potestades tributarias",
+      "objective": "Distinguir base normativa, funciones forales y reservas estatales.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E02-R008",
+          "article": "DA 1.ª CE; EAPV 40–42; Ley 12/2002"
+        },
+        {
+          "anchor": "T05-E02-R009",
+          "article": "CEc 1"
+        },
+        {
+          "anchor": "T05-E02-R011",
+          "article": "CEc 5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Fundamento del sistema concertado",
+          "root": {
+            "id": "concierto",
+            "label": "Concierto Económico",
+            "article": "EAPV 41; Ley 12/2002",
+            "detail": "Sistema foral tradicional de relaciones tributarias; aprobación por ley.",
+            "children": [
+              {
+                "id": "hist",
+                "label": "Derechos históricos",
+                "article": "DA 1.ª CE",
+                "detail": "Actualización constitucional y estatutaria."
+              },
+              {
+                "id": "hacienda",
+                "label": "Hacienda autónoma",
+                "article": "EAPV 40,42",
+                "detail": "Aportaciones forales; impuestos propios conforme CE/LOFCA; FCI y asignaciones PGE; patrimonio, ingresos privados, crédito y otros legales."
+              },
+              {
+                "id": "reg",
+                "label": "Régimen tributario territorial",
+                "article": "41.2.a",
+                "detail": "Mantener, establecer y regular respetando estructura estatal y coordinación/armonización/colaboración."
+              },
+              {
+                "id": "cupo",
+                "label": "Cupo global",
+                "article": "41.2.d–f",
+                "detail": "Cargas no asumidas; Comisión Mixta y ley; actualización anual y solidaridad."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Actor",
+            "Competencias",
+            "Límite"
+          ],
+          "rows": [
+            [
+              "Instituciones TH",
+              "Mantener, establecer y regular régimen tributario territorial",
+              "Concierto y armonización"
+            ],
+            [
+              "Diputaciones",
+              "Exacción, gestión, liquidación, inspección, revisión, recaudación",
+              "Mismas facultades/prerrogativas en gestión, inspección, revisión y recaudación concertados"
+            ],
+            [
+              "Estado · CEc 5",
+              "Regulación, gestión, inspección, revisión, recaudación de derechos importación y gravámenes importación IVA/IIEE; alta inspección",
+              "Informe anual con Gobierno Vasco y DF"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "EAPV 41.2.b",
+              "detail": "Salvedad Renta Aduanas y Monopolios Fiscales en formulación estatutaria; colaboración y alta inspección Estado.",
+              "tone": "exception"
+            },
+            {
+              "label": "IVA e IIEE",
+              "detail": "No son íntegramente estatales: reserva de importación; resto según puntos de conexión.",
+              "tone": "trap"
+            },
+            {
+              "label": "Fiscalidad excepcional coyuntural",
+              "detail": "Normas estatales aplicadas en TH por acuerdo de sus instituciones con igual vigencia (41.2.c).",
+              "tone": "rule"
+            },
+            {
+              "label": "Concierto vs cupo",
+              "detail": "Concierto indefinido; metodología cupo quinquenal; modificación del Concierto mismo procedimiento de aprobación.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué norma aprueba Concierto?",
+          "answer": "Ley 12/2002."
+        },
+        {
+          "question": "¿Quién regula régimen tributario propio?",
+          "answer": "Instituciones competentes TH."
+        },
+        {
+          "question": "¿Quién recauda tributos concertados?",
+          "answer": "DF según puntos de conexión."
+        },
+        {
+          "question": "¿Qué reserva estatal afecta a IVA/IIEE?",
+          "answer": "Gravámenes a importación."
+        },
+        {
+          "question": "¿Con qué periodicidad se informa alta inspección?",
+          "answer": "Anualmente."
+        },
+        {
+          "question": "¿Es quinquenal la duración del Concierto?",
+          "answer": "No, indefinida; quinquenal es metodología del cupo."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-008",
+      "title": "Principios, armonización y colaboración tributaria",
+      "objective": "Relacionar cada obligación con CEc 2, 3 o 4.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E02-R010",
+          "article": "CEc 2–4"
+        },
+        {
+          "anchor": "T05-E02-R008",
+          "article": "DA 2.ª CEc"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "CEc 2.Uno",
+            "Principio"
+          ],
+          "rows": [
+            [
+              "1",
+              "Solidaridad"
+            ],
+            [
+              "2",
+              "Estructura general impositiva estatal"
+            ],
+            [
+              "3",
+              "Coordinación, armonización y colaboración con Estado según Concierto"
+            ],
+            [
+              "4",
+              "Coordinación, armonización y colaboración entre TH según normas Parlamento Vasco"
+            ],
+            [
+              "5",
+              "Tratados internacionales, doble imposición, armonización UE y devoluciones procedentes"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Armonización fiscal · CEc 3",
+          "root": {
+            "id": "arm",
+            "label": "Autonomía con límites",
+            "article": "3",
+            "children": [
+              {
+                "id": "lgt",
+                "label": "Terminología y conceptos LGT",
+                "article": "a",
+                "detail": "Salvo peculiaridades Concierto."
+              },
+              {
+                "id": "pres",
+                "label": "Presión fiscal efectiva global equivalente",
+                "article": "b",
+                "detail": "No identidad de tipos."
+              },
+              {
+                "id": "lib",
+                "label": "Libertades de circulación y establecimiento",
+                "article": "c",
+                "detail": "Personas, bienes, capitales, servicios; no discriminación ni menoscabo competencia o distorsión recursos."
+              },
+              {
+                "id": "clas",
+                "label": "Misma clasificación actividades",
+                "article": "d",
+                "detail": "Admite mayor desglose."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "CEc 4",
+            "Colaboración"
+          ],
+          "rows": [
+            [
+              "1",
+              "Comunicar proyectos tributarios con debida antelación a entrada en vigor, recíprocamente"
+            ],
+            [
+              "2",
+              "Estado facilita colaboración vasca en acuerdos internacionales que incidan en Concierto"
+            ],
+            [
+              "3",
+              "Intercambio datos, intercomunicación técnica, plan informático conjunto anual y planes inspección coordinados"
+            ],
+            [
+              "4",
+              "Intercambio para tratados y asistencia mutua UE"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Adaptación y reglas",
+          "items": [
+            {
+              "label": "Interpretación",
+              "detail": "LGT (2.Dos).",
+              "tone": "rule"
+            },
+            {
+              "label": "DA 2.ª",
+              "detail": "Adaptación acordada por cambios estatales previstos, incluso figuras o pagos a cuenta; Comisión Mixta en 30 días desde aprobación modificación, prorrogables; efectos financieros.",
+              "tone": "rule"
+            },
+            {
+              "label": "Presión fiscal equivalente",
+              "detail": "Global efectiva, no obligación de identidad tributaria.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué norma guía interpretación Concierto?",
+          "answer": "LGT."
+        },
+        {
+          "question": "¿Qué presión fiscal exige 3.b?",
+          "answer": "Efectiva global equivalente al resto Estado."
+        },
+        {
+          "question": "¿Quién dicta normas de armonización mutua TH?",
+          "answer": "Parlamento Vasco."
+        },
+        {
+          "question": "¿Se permite mayor desglose clasificación de actividades?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Cuándo se comunican proyectos tributarios?",
+          "answer": "Con debida antelación a entrada en vigor."
+        },
+        {
+          "question": "¿Qué plazo DA 2.ª para reunión Comisión Mixta?",
+          "answer": "30 días, prorrogables si necesario."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-009",
+      "title": "Cupo: concepto, metodología y calendario",
+      "objective": "Reconstruir el cálculo conceptual y las anualidades sin confundir cupo con recaudación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E02-R012",
+          "article": "CEc 48–50, 52, 60; Ley 10/2023"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Del presupuesto estatal al cupo",
+          "stages": [
+            {
+              "label": "Punto de partida",
+              "tone": "purpose",
+              "items": [
+                "Gasto total presupuesto Estado"
+              ]
+            },
+            {
+              "label": "Cargas no asumidas",
+              "tone": "principle",
+              "items": [
+                "Deducir asignación íntegra de competencias efectivamente asumidas desde fecha traspaso",
+                "Incluye FCI, transferencias a entes de competencias no asumidas, intereses y amortización deuda"
+              ]
+            },
+            {
+              "label": "Cupo líquido",
+              "tone": "limit",
+              "items": [
+                "Aplicar índice imputación y ajustes/compensaciones legales",
+                "6,24 %: índice metodología 2022–2026 según manual, no porcentaje recaudado"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Quinquenio y pago anual",
+          "note": "Ley 10/2023: período 2022–2026. Revalidar metodología si el corte de examen es posterior.",
+          "events": [
+            {
+              "label": "Acuerdo Comisión Mixta",
+              "when": "Cada 5 años",
+              "detail": "Metodología del quinquenio.",
+              "tone": "start"
+            },
+            {
+              "label": "Ley Cortes",
+              "when": "Primer año",
+              "detail": "Aprueba metodología y cupo año base.",
+              "tone": "rule"
+            },
+            {
+              "label": "Actualizaciones",
+              "when": "Años siguientes",
+              "detail": "Comisión Mixta aplica metodología.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ingreso CAE",
+              "when": "Mayo · septiembre · diciembre",
+              "detail": "Tres plazos iguales a Hacienda estatal.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "CEc 48",
+            "Principio financiero"
+          ],
+          "rows": [
+            [
+              "1",
+              "Autonomía fiscal y financiera"
+            ],
+            [
+              "2",
+              "Solidaridad"
+            ],
+            [
+              "3",
+              "Coordinación y colaboración estabilidad presupuestaria"
+            ],
+            [
+              "4",
+              "Contribución cargas no asumidas"
+            ],
+            [
+              "5",
+              "Tutela financiera local"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Cupo ≠ aportación",
+          "items": [
+            {
+              "label": "Cupo",
+              "detail": "Global, integrado por los de cada TH; cargas Estado no asumidas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Riesgo recaudatorio",
+              "detail": "Cupo no depende de porcentaje fijo de recaudación foral.",
+              "tone": "trap"
+            },
+            {
+              "label": "Continuidad",
+              "detail": "Ley 10/2023 prevé aplicación provisional de metodología anterior si no se promulga siguiente; diferente de Ley vasca 4/2021.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué financia cupo?",
+          "answer": "Todas las cargas Estado no asumidas por CAE."
+        },
+        {
+          "question": "¿Cada cuánto se aprueba metodología?",
+          "answer": "Cada cinco años por ley Cortes previo acuerdo Comisión Mixta."
+        },
+        {
+          "question": "¿Quién actualiza años posteriores?",
+          "answer": "Comisión Mixta."
+        },
+        {
+          "question": "¿En qué meses se ingresa?",
+          "answer": "Mayo, septiembre, diciembre, tres iguales."
+        },
+        {
+          "question": "¿Qué índice fija Ley 10/2023 para 2022–2026?",
+          "answer": "6,24 %, dato fechado."
+        },
+        {
+          "question": "¿Es 6,24 % de recaudación foral?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-010",
+      "title": "Órganos del Concierto y financiación local",
+      "objective": "Diferenciar Comisión Mixta, CVFP, Comisión de Coordinación y Junta Arbitral.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E02-R013",
+          "article": "CEc 61–62"
+        },
+        {
+          "anchor": "T05-E02-R014",
+          "article": "CEc 48.5, 51"
+        },
+        {
+          "anchor": "T05-E02-R015",
+          "article": "CEc 63–68"
+        },
+        {
+          "anchor": "T05-E01-R007",
+          "article": "LTH 28"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Órgano",
+            "Composición",
+            "Función"
+          ],
+          "rows": [
+            [
+              "Comisión Mixta",
+              "3 DF + 3 Gobierno Vasco / 6 Estado; unanimidad de todos",
+              "Modificación Concierto, estabilidad, metodología cupo, nombramiento/régimen Junta Arbitral, acuerdos necesarios"
+            ],
+            [
+              "CVFP",
+              "3 Gobierno + 3 DF; municipales en términos LTH 28.10",
+              "Reparto/aportaciones; mayoría absoluta salvo especiales"
+            ],
+            [
+              "Comisión Coordinación y Evaluación Normativa",
+              "4 Estado + 4 CAE (3 propuesta DF)",
+              "Adecuación normativa, consultas conexión, observaciones 47 ter, articulación, datos, inspección, valoración e informes"
+            ],
+            [
+              "Junta Arbitral",
+              "3 expertos >15 años ejercicio; mandato 6 años",
+              "Conflictos tributarios, proporción IS/IVA, interpretación/aplicación individual y domicilio"
+            ],
+            [
+              "Comisión Arbitral EAPV 39",
+              "Presidente TSJPV y 6 vocales",
+              "Reparto interno común–foral, no tributario Concierto"
+            ]
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Financiación local · CEc 48.5 y 51",
+          "note": "No equiparar financiación y potestad tributaria.",
+          "actors": [
+            {
+              "id": "inst",
+              "label": "Instituciones vascas competentes",
+              "article": "48.5"
+            },
+            {
+              "id": "loc",
+              "label": "Entidades locales",
+              "article": "48.5,51"
+            },
+            {
+              "id": "df",
+              "label": "Diputaciones",
+              "article": "51"
+            }
+          ],
+          "relations": [
+            {
+              "from": "inst",
+              "to": "loc",
+              "label": "Tutela financiera",
+              "detail": "Autonomía no inferior a régimen común."
+            },
+            {
+              "from": "df",
+              "to": "loc",
+              "label": "Distribuyen cantidades",
+              "detail": "Si existe aportación indirecta por participación en tributos no concertados, conforme reglas generales reparto."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Mayorias y mandatos",
+          "items": [
+            {
+              "label": "Comisión Mixta",
+              "detail": "Unanimidad; 12 miembros derivados de 3 TH, no número literal.",
+              "tone": "rule"
+            },
+            {
+              "label": "Junta Arbitral",
+              "detail": "Nombramiento formalizado por ministro y consejero competentes; vacante por tiempo restante.",
+              "tone": "rule"
+            },
+            {
+              "label": "Junta Arbitral ≠ Comisión Arbitral",
+              "detail": "La primera resuelve conflictos tributarios; la segunda de reparto interno.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué mayoría exige Comisión Mixta?",
+          "answer": "Unanimidad de todos los miembros."
+        },
+        {
+          "question": "¿Cuántos miembros resultan con tres DF?",
+          "answer": "Doce, seis por cada parte."
+        },
+        {
+          "question": "¿Quién acuerda metodología cupo?",
+          "answer": "Comisión Mixta."
+        },
+        {
+          "question": "¿Cuántos expertos tiene Junta Arbitral y mandato?",
+          "answer": "Tres; seis años."
+        },
+        {
+          "question": "¿Quién resuelve consultas de conexión?",
+          "answer": "Comisión de Coordinación y Evaluación Normativa."
+        },
+        {
+          "question": "¿Quién distribuye participación indirecta en tributos no concertados a locales?",
+          "answer": "Diputaciones."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-011",
+      "title": "Puntos de conexión, consultas y conflictos tributarios",
+      "objective": "Comprender la aplicación del Concierto y los plazos de apoyo del manual.",
+      "priority": "C",
+      "rules": [
+        {
+          "anchor": "T05-E02-R015",
+          "article": "CEc 6, 43, 63–68; Ley 3/2025"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Puntos de conexión",
+          "root": {
+            "id": "puntos",
+            "label": "Identificar normativa y Administración competente",
+            "detail": "Según tributo y operación; no confundir normativa aplicable con Administración de exacción.",
+            "children": [
+              {
+                "id": "irpf",
+                "label": "IRPF",
+                "article": "6,43",
+                "detail": "Residencia habitual según reglas Concierto."
+              },
+              {
+                "id": "umbral",
+                "label": "Umbrales desde 1-5-2025 según manual",
+                "article": "Ley 3/2025",
+                "detail": "12 millones en arts.14,15,19,27,36; funciones distintas por artículo."
+              },
+              {
+                "id": "nuevos",
+                "label": "Nuevas figuras",
+                "article": "Ley 3/2025",
+                "detail": "Impuesto complementario grupos gran magnitud; margen intereses/comisiones determinadas entidades financieras; IRNR normativa autónoma conforme reglas."
+              },
+              {
+                "id": "iva",
+                "label": "IVA importación",
+                "article": "DA 7.ª",
+                "detail": "Colaboración para diferimiento; no desplaza reserva estatal 5."
+              }
+            ]
+          }
+        },
+        {
+          "type": "timeline",
+          "heading": "Consultas de conexión · 64.b",
+          "note": "Distinguir de observaciones a proyectos normativos (64.a: reunión máximo 15 días).",
+          "events": [
+            {
+              "label": "Consulta y propuesta",
+              "when": "2 meses desde recepción",
+              "detail": "Traslado a Administraciones concernidas.",
+              "tone": "start"
+            },
+            {
+              "label": "Observaciones",
+              "when": "2 meses",
+              "detail": "Sin observaciones, propuesta aprobada.",
+              "tone": "rule"
+            },
+            {
+              "label": "Desacuerdo",
+              "when": "2 meses desde observaciones",
+              "detail": "Intentar acuerdo Comisión.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión",
+              "when": "1 mes",
+              "detail": "Sin acuerdo, Comisión o Administración concernida puede trasladar a Junta Arbitral.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Junta Arbitral",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Conflicto",
+              "Estado–DF o estas–otras CCAA sobre conexiones, proporción IS/IVA, relaciones tributarias individuales y domicilio"
+            ],
+            [
+              "Tramitación",
+              "Notificación interrumpe prescripción; abstención actuaciones ulteriores; continuidad provisional de quien venía gravando"
+            ],
+            [
+              "Resolución",
+              "Rectificación/compensación retroactiva; acuerdos ejecutivos; recurso contencioso ante TS"
+            ],
+            [
+              "Abreviado",
+              "Admisión 1 mes; alegaciones comunes 10 días; resolución 1 mes desde fin alegaciones"
+            ],
+            [
+              "Otros",
+              "Extensión efectos: identidad razón resolución firme; incidente: incumplimiento ejecución"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Alcance de estudio",
+          "items": [
+            {
+              "label": "Prioridad C",
+              "detail": "Cálculo y umbrales específicos de cada tributo son apoyo, no exclusión oficial.",
+              "tone": "rule"
+            },
+            {
+              "label": "15 días vs 2 meses",
+              "detail": "Observaciones a proyectos (reunión) frente a consultas de conexión.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué determinan los puntos de conexión?",
+          "answer": "Normativa y Administración competente según tributo y operación."
+        },
+        {
+          "question": "¿Qué umbral recoge manual tras Ley 3/2025 en los artículos citados?",
+          "answer": "12 millones, con funciones distintas según artículo."
+        },
+        {
+          "question": "¿En cuánto se reúne Comisión por observaciones a proyectos?",
+          "answer": "Máximo 15 días."
+        },
+        {
+          "question": "¿Qué órgano conoce conflictos de domicilio?",
+          "answer": "Junta Arbitral."
+        },
+        {
+          "question": "¿Qué recurso cabe contra sus acuerdos?",
+          "answer": "Contencioso-administrativo ante Tribunal Supremo."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-012",
+      "title": "Competencias locales: propias, transferidas, delegadas y otras",
+      "objective": "Resolver clasificación y condiciones de atribución local.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R016",
+          "article": "LBRL 7; LILE 14,16"
+        },
+        {
+          "anchor": "T05-E03-R017",
+          "article": "LILE 15,18–21"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Tipo",
+            "LBRL",
+            "LILE"
+          ],
+          "rows": [
+            [
+              "Propias",
+              "Solo por ley; autonomía y responsabilidad propia, coordinación",
+              "Ámbitos 17 reconocidos por ley o norma foral; suficiencia, proximidad, subsidiariedad y diferenciación"
+            ],
+            [
+              "Transferidas",
+              "No clase expresa 7.1",
+              "Excepcional; ley Parlamento o NF con financiación y régimen jurídico"
+            ],
+            [
+              "Delegadas",
+              "Por delegación",
+              "Excepcional; aceptación y financiación; ejercicio controlado"
+            ],
+            [
+              "Otras",
+              "7.4: sostenibilidad y no ejecución simultánea; informes previos necesarios vinculantes",
+              "Cláusula universal 16; no duplicidad, reserva ajena ni riesgo financiero"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Competencia = haz de funciones",
+          "root": {
+            "id": "haz",
+            "label": "Ámbito material",
+            "article": "LILE 15",
+            "detail": "Atribución propia conlleva todas, salvo acotación funcional expresa en ley.",
+            "children": [
+              {
+                "id": "norm",
+                "label": "Normativas u ordenación"
+              },
+              {
+                "id": "plan",
+                "label": "Planificación"
+              },
+              {
+                "id": "prog",
+                "label": "Programación"
+              },
+              {
+                "id": "fom",
+                "label": "Fomento"
+              },
+              {
+                "id": "ges",
+                "label": "Gestión o ejecución"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LILE",
+            "Condiciones"
+          ],
+          "rows": [
+            [
+              "18",
+              "Ley Parlamento/NF; evaluar proximidad y subsidiariedad; anexo recursos también desarrollos reglamentarios; sin mayor gasto conjunto salvo CVFP previa consulta; potestades expresas, sin duplicidad"
+            ],
+            [
+              "19",
+              "Ejercicio municipal/asociativo; intermunicipalidad y demarcaciones complementarias/subsidiarias; asistencia técnica foral"
+            ],
+            [
+              "20–21",
+              "Transferencia por ley/NF con financiación suficiente; reserva posible de ordenación, planificación, coordinación general y control"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Atribuir ≠ enumerar",
+          "items": [
+            {
+              "label": "LILE 17",
+              "detail": "Ámbitos materiales; no atribución automática de todas las facultades sin ley/NF.",
+              "tone": "trap"
+            },
+            {
+              "label": "Diferenciación",
+              "detail": "Transferir o delegar permite atender capacidades distintas.",
+              "tone": "rule"
+            },
+            {
+              "label": "LBRL vs LILE",
+              "detail": "La clasificación vasca añade transferidas; interpretar dentro marco básico y peculiaridad foral.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué dos clases dice LBRL 7.1?",
+          "answer": "Propias y delegadas."
+        },
+        {
+          "question": "¿Qué tercera clase añade LILE?",
+          "answer": "Transferidas."
+        },
+        {
+          "question": "¿Cómo se atribuyen propias según LILE 18?",
+          "answer": "Ley Parlamento o norma foral."
+        },
+        {
+          "question": "¿Qué es una competencia según LILE 15?",
+          "answer": "Haz de facultades y funciones en ámbito material."
+        },
+        {
+          "question": "¿Qué garantía financiera exige 21?",
+          "answer": "Financiación suficiente."
+        },
+        {
+          "question": "¿Qué facultades pueden reservarse al transferir?",
+          "answer": "Ordenación, planificación, coordinación general y control."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-013",
+      "title": "Cláusula universal y duplicidades: LILE 16",
+      "objective": "Aplicar requisitos materiales, informes y plazos sin confundir silencio con autorización incondicional.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R016",
+          "article": "LBRL 7.4; LILE 16"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede ejercer una actividad distinta?",
+          "start": "reserva",
+          "nodes": [
+            {
+              "id": "reserva",
+              "label": "¿Reservada expresamente a otro nivel?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no"
+                },
+                {
+                  "label": "No",
+                  "to": "tipo"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No por cláusula universal",
+              "detail": "LILE 16.2."
+            },
+            {
+              "id": "tipo",
+              "label": "¿Es propia, transferida o delegada?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "regimen"
+                },
+                {
+                  "label": "No",
+                  "to": "duplic"
+                }
+              ]
+            },
+            {
+              "id": "regimen",
+              "label": "Aplicar régimen correspondiente",
+              "detail": "No usar 16 para eludir título existente."
+            },
+            {
+              "id": "duplic",
+              "label": "¿Hay duplicidad en sentido 16.3, sin excepción 16.4?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "impide"
+                },
+                {
+                  "label": "No",
+                  "to": "sost"
+                }
+              ]
+            },
+            {
+              "id": "impide",
+              "label": "No procede",
+              "detail": "Mismas funciones, materia, territorio/población y necesidad."
+            },
+            {
+              "id": "sost",
+              "label": "¿Riesgo para sostenibilidad?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "fin"
+                },
+                {
+                  "label": "No",
+                  "to": "informe"
+                }
+              ]
+            },
+            {
+              "id": "fin",
+              "label": "No habilitación ordinaria",
+              "detail": "Si incumple objetivos, aplicar plan económico-financiero y términos competentes."
+            },
+            {
+              "id": "informe",
+              "label": "Justificar y tramitar informes cuando proceda",
+              "detail": "Alcalde da cuenta a pleno; remisión a Administración material y DF tutelante; marco LBRL 7.4."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Informes del 16.7–8",
+          "note": "Supuesto y procedimiento conforme LILE; interpretar junto a LBRL 7.4.",
+          "events": [
+            {
+              "label": "Justificación municipal",
+              "when": "Inicio",
+              "detail": "Informe inexistencia duplicidad y sostenibilidad.",
+              "tone": "start"
+            },
+            {
+              "label": "Solicitud alcalde",
+              "when": "Da cuenta a pleno",
+              "detail": "Remite a administración competente por materia y DF con tutela financiera.",
+              "tone": "rule"
+            },
+            {
+              "label": "Informes",
+              "when": "20 días hábiles",
+              "detail": "Motivados y vinculantes; denegación solo por duplicidad o sostenibilidad.",
+              "tone": "limit"
+            },
+            {
+              "label": "Sin informe en plazo",
+              "when": "Puede proseguir",
+              "detail": "No exonera requisitos materiales ni declara automáticamente inexistencia duplicidad.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Cuatro elementos de duplicidad",
+          "items": [
+            {
+              "label": "16.3",
+              "detail": "Mismas funciones + materias + territorio/población + necesidad, por dos o más entes territoriales.",
+              "tone": "rule"
+            },
+            {
+              "label": "16.4",
+              "detail": "No duplicidad si financiación específica de otras administraciones o programas suyos.",
+              "tone": "exception"
+            },
+            {
+              "label": "16.5–6",
+              "detail": "Financia municipio salvo previsión expresa o subvención específica excepcional; incumplimiento objetivos sujeto a plan.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuáles son los cuatro elementos de duplicidad?",
+          "answer": "Funciones, materia, territorio/población y necesidad coincidentes."
+        },
+        {
+          "question": "¿Quién solicita informes?",
+          "answer": "Alcalde, dando cuenta al pleno."
+        },
+        {
+          "question": "¿Quién informa?",
+          "answer": "Administración material y DF con tutela financiera."
+        },
+        {
+          "question": "¿Plazo de informes?",
+          "answer": "20 días hábiles."
+        },
+        {
+          "question": "¿Qué dos causas permiten denegar?",
+          "answer": "Duplicidad o sostenibilidad financiera."
+        },
+        {
+          "question": "¿Silencio acredita inexistencia duplicidad?",
+          "answer": "No; puede proseguir sin quedar exento de requisitos."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-014",
+      "title": "Catálogo local: 37 ámbitos LILE y materias LBRL",
+      "objective": "Reconocer ámbitos y distinguir la fuente de atribución de la materia.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R018",
+          "article": "LILE 17"
+        },
+        {
+          "anchor": "T05-E03-R019",
+          "article": "LBRL 25"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "LILE 17 · grupo didáctico",
+            "Ordinales y materias"
+          ],
+          "rows": [
+            [
+              "Seguridad y convivencia",
+              "1 emergencias/protección civil/incendios; 2 convivencia; 4 policía/tráfico/seguridad vial; 5 seguridad actividades; 6 animales"
+            ],
+            [
+              "Servicios y territorio",
+              "3 servicios/instalaciones; 7 vivienda; 8 ambiente; 9 urbanismo; 12 cementerios; 15 agua; 16 alumbrado/limpieza/acceso/pavimento/parques; 17 residuos; 18 transporte urbano; 21 patrimonio histórico; 28 patrimonio municipal; 29 playas/lagos/montes; 31 vías; 32 movilidad"
+            ],
+            [
+              "Personas",
+              "10 salud; 11 consumo; 13 servicios sociales; 14 ingresos/inclusión; 19 deporte; 20 cultura; 23 enseñanza; 27 igualdad género; 35 inmigración; 36 juventud"
+            ],
+            [
+              "Economía",
+              "22 turismo; 24 actividades servicios; 25 desarrollo/empleo; 33 establecimientos/recreativas; 34 comercio/mercados/ferias"
+            ],
+            [
+              "Lengua y participación",
+              "26 euskera; 30 participación/transparencia/administración electrónica; 37 cooperación desarrollo"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LBRL 25.2",
+            "Materias"
+          ],
+          "rows": [
+            [
+              "a–d",
+              "Urbanismo/patrimonio/vivienda/rehabilitación; medio ambiente urbano; agua/residuales; infraestructura viaria/equipamientos propios"
+            ],
+            [
+              "e–h",
+              "Necesidad social y atención inmediata; policía/protección civil/incendios; tráfico/movilidad/transporte urbano; turismo local"
+            ],
+            [
+              "i–m",
+              "Ferias/abastos/mercados/lonjas/comercio ambulante; salubridad; cementerios/funerarias; deporte; cultura"
+            ],
+            [
+              "n–o",
+              "Escolaridad obligatoria/solares/conservación edificios infantil-primaria-especial; ñ participación TIC; igualdad y violencia género"
+            ],
+            [
+              "p–q · según manual vigente",
+              "p comunidades energéticas y transición energética; q igualdad oportunidades, no discriminación y accesibilidad discapacidad. Reserva temporal: p RDL 7/2026; q Ley 4/2026 desde 23-10-2026."
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Regla de atribución",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "LBRL 25.3–5",
+              "Ley; descentralización, eficiencia, estabilidad y sostenibilidad; memoria económica y recursos sin mayor gasto; informe Hacienda en proyectos estatales; no atribución simultánea"
+            ],
+            [
+              "25.6",
+              "Ponderar capacidad gestión y motivar instrumento"
+            ],
+            [
+              "LILE 17.2–3",
+              "Limitación expresa y motivada subsidiariedad/proporcionalidad; ampliación con suficiencia financiera"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Reservas",
+          "items": [
+            {
+              "label": "Euskera · 17.1.26",
+              "detail": "Sin perjuicio art. 7 LILE.",
+              "tone": "exception"
+            },
+            {
+              "label": "Playas, lagos, montes · 17.1.29",
+              "detail": "Sin perjuicio competencias TH.",
+              "tone": "exception"
+            },
+            {
+              "label": "Letras p y q",
+              "detail": "Se conservan como novedades fechadas del manual v1.6; verificar corte de examen antes de consolidar.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos ámbitos contiene LILE 17.1?",
+          "answer": "37."
+        },
+        {
+          "question": "¿Qué ordinal corresponde al euskera?",
+          "answer": "26."
+        },
+        {
+          "question": "¿Qué ordinal corresponde al ciclo integral agua?",
+          "answer": "15."
+        },
+        {
+          "question": "¿Qué exige limitación de facultades municipales?",
+          "answer": "Motivación subsidiariedad/proporcionalidad y expresión explícita."
+        },
+        {
+          "question": "¿Qué pondera LBRL 25.6?",
+          "answer": "Capacidad de gestión de entidad local."
+        },
+        {
+          "question": "¿Se confunden ámbitos 17 y servicios mínimos 26?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-015",
+      "title": "Servicios mínimos: umbrales acumulativos y coordinación",
+      "objective": "Determinar obligación municipal según población y coordinación provincial.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R020",
+          "article": "LBRL 26"
+        },
+        {
+          "anchor": "T05-E03-R022",
+          "article": "LBRL 36.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Población",
+            "Servicios añadidos (acumulativos)"
+          ],
+          "rows": [
+            [
+              "Todos",
+              "Alumbrado, cementerio, recogida residuos, limpieza viaria, agua potable domicilio, alcantarillado, acceso núcleos, pavimentación vías públicas"
+            ],
+            [
+              ">5.000",
+              "Parque, biblioteca, tratamiento residuos"
+            ],
+            [
+              ">20.000",
+              "Protección civil, evaluación/información necesidad social y atención inmediata exclusión, prevención/extinción incendios, instalaciones deportivas uso público"
+            ],
+            [
+              ">50.000",
+              "Transporte colectivo urbano viajeros y medio ambiente urbano"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué tramo de servicios mínimos corresponde?",
+          "start": "p50",
+          "nodes": [
+            {
+              "id": "p50",
+              "label": "¿Población superior a 50.000?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "t4"
+                },
+                {
+                  "label": "No",
+                  "to": "p20"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "label": "Todos los tramos",
+              "detail": "a + b + c + d."
+            },
+            {
+              "id": "p20",
+              "label": "¿Superior a 20.000?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "t3"
+                },
+                {
+                  "label": "No",
+                  "to": "p5"
+                }
+              ]
+            },
+            {
+              "id": "t3",
+              "label": "Tres tramos",
+              "detail": "a + b + c."
+            },
+            {
+              "id": "p5",
+              "label": "¿Superior a 5.000?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "t2"
+                },
+                {
+                  "label": "No",
+                  "to": "t1"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "label": "Dos tramos",
+              "detail": "a + b."
+            },
+            {
+              "id": "t1",
+              "label": "Tramo básico",
+              "detail": "a; exactamente 5.000 no activa b."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Coordinación · 26.2",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Menos de 20.000",
+              "Residuos recogida/tratamiento, agua/evacuación/tratamiento, limpieza, acceso, pavimento, alumbrado"
+            ],
+            [
+              "Forma",
+              "Con conformidad municipios, prestación directa o compartida"
+            ],
+            [
+              "Menor coste efectivo",
+              "Municipio acredita y Diputación lo considera: puede asumir prestación/coordinación"
+            ],
+            [
+              "Si presta Diputación",
+              "Repercute coste según uso; percibe tasas cuando financian servicio"
+            ],
+            [
+              "Control",
+              "STC 111/2016 anuló intervención decisoria ministerial y su informe autonómico asociado; asistencia preferente a mínimos (26.3)."
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Fronteras exactas",
+          "items": [
+            {
+              "label": "25 ≠ 26",
+              "detail": "Materia de competencia no equivale a obligación de servicio mínimo.",
+              "tone": "trap"
+            },
+            {
+              "label": "20.000 exactos",
+              "detail": "No activa tramo c ni es inferior a 20.000 para coordinación 26.2.",
+              "tone": "rule"
+            },
+            {
+              "label": "Diputación · 36",
+              "detail": "Tratamiento residuos <5.000 e incendios <20.000 si municipio no presta.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué ocho servicios deben prestar todos?",
+          "answer": "Alumbrado, cementerio, recogida residuos, limpieza, agua potable, alcantarillado, acceso núcleos, pavimentación."
+        },
+        {
+          "question": "¿Qué añade población >5.000?",
+          "answer": "Parque, biblioteca y tratamiento residuos."
+        },
+        {
+          "question": "¿Cuándo se exige transporte urbano?",
+          "answer": "Más de 50.000."
+        },
+        {
+          "question": "¿Un municipio de 18.000 debe prestar extinción incendios por 26.1.c?",
+          "answer": "No, ese tramo exige más de 20.000."
+        },
+        {
+          "question": "¿Con qué requisito propone Diputación forma prestación 26.2?",
+          "answer": "Conformidad municipios."
+        },
+        {
+          "question": "¿Qué ocurre con 20.000 exactos?",
+          "answer": "No supera 20.000 ni es inferior a 20.000."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-016",
+      "title": "Delegación local: aceptación, financiación y garantías",
+      "objective": "Contrastar LBRL 27 y LILE 22–24; distinguir nulidad de incumplimiento posterior.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R021",
+          "article": "LBRL 27; LILE 22–24"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Aspecto",
+            "LBRL 27",
+            "LILE 22–23"
+          ],
+          "rows": [
+            [
+              "Finalidad",
+              "Eficiencia, sin duplicidades, estabilidad",
+              "Eficiencia, homogeneidad, suficiencia, estabilidad y sostenibilidad"
+            ],
+            [
+              "Instrumento",
+              "Disposición/acuerdo Estado o CA",
+              "Disposición/acuerdo Gobierno Vasco; TH propio régimen"
+            ],
+            [
+              "Contenido",
+              "Alcance, condiciones, duración ≥5 años, control, medios y memoria económica",
+              "Normas, funciones, medios valoración/revisión, coste, fecha/plazo, instrucciones, control, reservas, requerimientos y obligaciones"
+            ],
+            [
+              "Aceptación",
+              "Municipio",
+              "Expresa entidad local; cesión uso medios materiales, dotaciones, adscripción RRHH cuando proceda"
+            ],
+            [
+              "Financiación",
+              "Adecuada y suficiente; nula sin ella",
+              "Nula sin dotación; garantía 24"
+            ],
+            [
+              "Control",
+              "Instrucciones, información, comisionados, requerimientos; revocación o ejecución por delegante; recursos ante delegante",
+              "Autoorganización/responsabilidad; incumplimiento: previa audiencia y acuerdo Consejo Gobierno, suspensión/sustitución"
+            ],
+            [
+              "Renuncia",
+              "Causas acuerdo; incumplimiento financiero o imposibilidad sobrevenida; pleno",
+              "Casos previstos; Gobierno liquida recursos/cargas"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Garantía financiera · LILE 24",
+          "note": "Aplicable a delegaciones y convenios con compromisos financieros.",
+          "events": [
+            {
+              "label": "Instrumento",
+              "when": "Cláusula obligatoria",
+              "detail": "Autoriza CVFP a retener transferencias impagadas y asignar a municipios.",
+              "tone": "start"
+            },
+            {
+              "label": "Impago",
+              "when": "Ejercicio anterior",
+              "detail": "No confundir con ausencia inicial de dotación (nulidad).",
+              "tone": "rule"
+            },
+            {
+              "label": "Compensación",
+              "when": "Primeros 3 meses ejercicio siguiente",
+              "detail": "CVFP establece procedimiento.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No omitir requisitos",
+          "items": [
+            {
+              "label": "Duración",
+              "detail": "LBRL ≥5 años; LILE fija fecha/plazo sin mínimo expreso, no autoriza incumplir norma básica.",
+              "tone": "trap"
+            },
+            {
+              "label": "Ejemplos 27.3",
+              "detail": "Contaminación, servicios sociales, infantil primer ciclo, cultura/deporte, inspección comercial, turismo, espectáculos, gestión tributaria; lista abierta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Prórroga instrumentos anteriores",
+              "detail": "Solo nueva prórroga si incorporan garantía del 24.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué duración mínima fija LBRL 27?",
+          "answer": "Cinco años."
+        },
+        {
+          "question": "¿Qué aceptación requiere LILE 23.3?",
+          "answer": "Expresa."
+        },
+        {
+          "question": "¿Qué ocurre sin dotación presupuestaria?",
+          "answer": "Delegación nula."
+        },
+        {
+          "question": "¿Qué órgano acuerda suspensión/sustitución en LILE?",
+          "answer": "Consejo de Gobierno previa audiencia."
+        },
+        {
+          "question": "¿Qué órgano acuerda retenciones del 24?",
+          "answer": "CVFP."
+        },
+        {
+          "question": "¿Cuándo se compensa impago?",
+          "answer": "Primeros tres meses ejercicio presupuestario siguiente."
+        },
+        {
+          "question": "¿Quién acuerda renuncia LBRL 27.7?",
+          "answer": "Pleno municipal."
+        }
+      ]
+    },
+    {
+      "id": "T05-ESK-017",
+      "title": "Diputaciones forales y régimen local especial",
+      "objective": "Distinguir funciones provinciales ordinarias, competencias forales y límites de aplicación LBRL.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T05-E03-R022",
+          "article": "LBRL 36, DA 2.ª; CEc 48.5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "LBRL 36.1 · selección manual",
+            "Función",
+            "Umbral"
+          ],
+          "rows": [
+            [
+              "a",
+              "Coordinar servicios municipales",
+              "—"
+            ],
+            [
+              "b",
+              "Asistencia/cooperación jurídica, económica y técnica; secretaría e intervención",
+              "Garantía en <1.000"
+            ],
+            [
+              "c",
+              "Servicios supramunicipales; tratamiento residuos e incendios si no prestan municipios",
+              "Residuos <5.000; incendios <20.000"
+            ],
+            [
+              "d",
+              "Desarrollo económico y social",
+              "—"
+            ],
+            [
+              "f",
+              "Apoyo recaudación",
+              "<20.000"
+            ],
+            [
+              "g",
+              "Administración electrónica y contratación centralizada",
+              "<20.000"
+            ],
+            [
+              "h",
+              "Seguimiento costes efectivos",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "DA 2.ª LBRL · peculiaridad foral",
+          "root": {
+            "id": "foral",
+            "label": "Diputaciones Forales",
+            "article": "DA 2.ª",
+            "children": [
+              {
+                "id": "org",
+                "label": "Organización libre TH",
+                "article": "1",
+                "detail": "No LBRL en organización provincial."
+              },
+              {
+                "id": "comp",
+                "label": "Competencias acumuladas",
+                "article": "2",
+                "detail": "EAPV + legislación autonómica + atribuciones generales diputaciones LBRL."
+              },
+              {
+                "id": "bases",
+                "label": "Desarrollo/ejecución legislación básica estatal",
+                "article": "3",
+                "detail": "Cuando se atribuya."
+              },
+              {
+                "id": "rel",
+                "label": "Relaciones institucionales",
+                "article": "4",
+                "detail": "Como diputación ordinaria: reglas ordinarias; como institución foral: solo en desarrollo/aplicación bases estatales o invasión competencias Estado."
+              },
+              {
+                "id": "hac",
+                "label": "Hacienda y tutela",
+                "article": "5",
+                "detail": "Concierto; tutela financiera 7.4 y 26.2 por instituciones vascas competentes."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Umbrales que se cruzan",
+          "items": [
+            {
+              "label": "Menos de 1.000",
+              "detail": "Garantía secretaría/intervención.",
+              "tone": "rule"
+            },
+            {
+              "label": "Menos de 5.000",
+              "detail": "Tratamiento residuos si municipio no presta; distinta regla municipal de más de 5.000.",
+              "tone": "trap"
+            },
+            {
+              "label": "Menos de 20.000",
+              "detail": "Incendios si no presta; apoyo recaudación, administración electrónica, contratación centralizada.",
+              "tone": "rule"
+            },
+            {
+              "label": "No solo provincial",
+              "detail": "Organización propia y competencias forales adicionales.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Aplica LBRL a organización provincial de TH?",
+          "answer": "No, DA 2.ª."
+        },
+        {
+          "question": "¿Qué competencias se suman a las forales?",
+          "answer": "Las generales de diputaciones provinciales LBRL."
+        },
+        {
+          "question": "¿Qué umbral garantiza secretaría e intervención?",
+          "answer": "Menos de 1.000."
+        },
+        {
+          "question": "¿Qué dos servicios del 36.1.g se garantizan en <20.000?",
+          "answer": "Administración electrónica y contratación centralizada."
+        },
+        {
+          "question": "¿Quién ejerce tutela financiera 7.4/26.2 en Euskadi?",
+          "answer": "Instituciones vascas competentes."
+        },
+        {
+          "question": "¿Cuándo se aplican reglas de relación ordinarias a instituciones forales como tales?",
+          "answer": "Al desarrollar/aplicar legislación básica estatal o invadir competencias Estado."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 05 · Instituciones comunes, Territorios Históricos y municipios",
+    "branches": [
+      {
+        "id": "foral",
+        "label": "01 · Reparto común–foral",
+        "summary": "Titularidad, potestades, controles y financiación interna.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "fund",
+            "label": "Instituciones y principios",
+            "summary": "Residual, normas y Comisión Arbitral.",
+            "sheet_ids": [
+              "T05-ESK-001",
+              "T05-ESK-002"
+            ]
+          },
+          {
+            "id": "pot",
+            "label": "Potestades y materias",
+            "summary": "Tipos, catálogo y reglas especiales.",
+            "sheet_ids": [
+              "T05-ESK-003",
+              "T05-ESK-004",
+              "T05-ESK-005"
+            ]
+          },
+          {
+            "id": "fin",
+            "label": "Financiación interna",
+            "summary": "Aportaciones y CVFP.",
+            "sheet_ids": [
+              "T05-ESK-006"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "concierto",
+        "label": "02 · Concierto Económico",
+        "summary": "Tributos, armonización, cupo y órganos.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "trib",
+            "label": "Potestades tributarias",
+            "summary": "Fundamento, límites y colaboración.",
+            "sheet_ids": [
+              "T05-ESK-007",
+              "T05-ESK-008"
+            ]
+          },
+          {
+            "id": "cupo",
+            "label": "Cupo y órganos",
+            "summary": "Quinquenio, financiación local y órganos.",
+            "sheet_ids": [
+              "T05-ESK-009",
+              "T05-ESK-010"
+            ]
+          },
+          {
+            "id": "aplic",
+            "label": "Aplicación tributaria",
+            "summary": "Conexión, consultas y conflictos.",
+            "sheet_ids": [
+              "T05-ESK-011"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "local",
+        "label": "03 · Instituciones locales",
+        "summary": "Clases, atribución, servicios y delegación.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "clases",
+            "label": "Clases y cláusula universal",
+            "summary": "Atribución y duplicidades.",
+            "sheet_ids": [
+              "T05-ESK-012",
+              "T05-ESK-013"
+            ]
+          },
+          {
+            "id": "materias",
+            "label": "Materias y servicios mínimos",
+            "summary": "Catálogos, umbrales y coordinación.",
+            "sheet_ids": [
+              "T05-ESK-014",
+              "T05-ESK-015"
+            ]
+          },
+          {
+            "id": "deleg",
+            "label": "Delegación y régimen foral",
+            "summary": "Garantías financieras y funciones diputaciones.",
+            "sheet_ids": [
+              "T05-ESK-016",
+              "T05-ESK-017"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
