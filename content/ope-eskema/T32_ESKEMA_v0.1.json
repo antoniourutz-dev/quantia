@@ -1,0 +1,483 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T32",
+  "topic_id": "02a9c4a2-2b52-4f37-954a-6865f874d97d",
+  "source": {
+    "document_id": "4e4503a5-e987-4278-88ec-17ccff598ff7",
+    "version_id": "08c99b92-5b5d-4187-ab2d-7618513dd693",
+    "version": "1.2",
+    "body_sha256": "68b242096672363e7dc6ff584b204ca2f134ece2aa98daf50d473f6958ca58f0",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T32-ESK-001",
+      "title": "Calendario jurídico manipulable",
+      "objective": "Calcula y reconstruye plazos en días, meses y años con supuestos de calendario explícitos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T32-E01-R012",
+          "article": "29"
+        },
+        {
+          "anchor": "T32-E01-R013",
+          "article": "30.1"
+        },
+        {
+          "anchor": "T32-E01-R014",
+          "article": "30.2"
+        },
+        {
+          "anchor": "T32-E01-R015",
+          "article": "30.3"
+        },
+        {
+          "anchor": "T32-E01-R016",
+          "article": "30.4"
+        },
+        {
+          "anchor": "T32-E01-R017",
+          "article": "30.5–6"
+        },
+        {
+          "anchor": "T32-E01-R018",
+          "article": "30.7–8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Unidad",
+            "Inicio",
+            "Regla de cómputo"
+          ],
+          "rows": [
+            [
+              "Horas",
+              "Hora y minuto de notificación o publicación",
+              "Horas de día hábil; máximo 24 horas, salvo otro cómputo legal o UE"
+            ],
+            [
+              "Días hábiles",
+              "Día siguiente",
+              "Excluye sábados, domingos y festivos"
+            ],
+            [
+              "Días naturales",
+              "Día siguiente",
+              "Todos los días; habilitación por ley o Derecho UE indicada en notificación"
+            ],
+            [
+              "Meses o años",
+              "Día siguiente",
+              "De fecha a fecha; si falta día equivalente, último día del mes"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Tres puntos del cómputo",
+          "note": "Ejercicio centrado en 30.2–7. Los plazos por horas se estudian en la matriz; no se simulan.",
+          "events": [
+            {
+              "label": "Hecho inicial",
+              "when": "Día 0",
+              "detail": "Notificación, publicación o silencio.",
+              "tone": "start"
+            },
+            {
+              "label": "Primer día",
+              "when": "Día siguiente",
+              "detail": "Inicio del cómputo por días, meses o años.",
+              "tone": "rule"
+            },
+            {
+              "label": "Último día",
+              "when": "Vencimiento nominal",
+              "detail": "Si es inhábil, prórroga hasta el siguiente hábil.",
+              "tone": "limit"
+            },
+            {
+              "label": "Vencimiento ajustado",
+              "when": "Primer hábil, si procede",
+              "detail": "Residencia y sede: inhábil si lo es en cualquiera (30.6).",
+              "tone": "outcome"
+            }
+          ],
+          "simulation": "deadline_calendar"
+        },
+        {
+          "type": "insight",
+          "heading": "Reglas complementarias",
+          "items": [
+            {
+              "label": "Sujetos",
+              "detail": "Obliga a autoridades y personal competente, así como a interesados (29).",
+              "tone": "rule"
+            },
+            {
+              "label": "Calendario",
+              "detail": "AGE y CCAA aprueban calendarios de inhábiles; incluyen los locales en el ámbito autonómico y se publican antes de comenzar el año.",
+              "tone": "rule"
+            },
+            {
+              "label": "Horario laboral",
+              "detail": "La habilitación de un día para cómputo no determina por sí sola horario ni jornada.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Notificación el 31 de marzo de 2027, un mes y sin festivos adicionales: ¿cuándo vence?",
+          "answer": "30 de abril de 2027, por inexistencia del día equivalente."
+        },
+        {
+          "question": "¿Qué sucede si la sede y el domicilio tienen calendarios diferentes?",
+          "answer": "Se considera inhábil si lo es en cualquiera; excepción del registro electrónico del art. 31.3."
+        }
+      ]
+    },
+    {
+      "id": "T32-ESK-002",
+      "title": "Registro electrónico: presentación y efectos",
+      "objective": "Diferencia presentación material, efectos para el interesado y cómputo administrativo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T32-E01-R019",
+          "article": "31"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Registro electrónico · caso de día inhábil",
+          "note": "Supuesto: plazo en días hábiles del interesado, sin norma que permita expresamente recepción en inhábil.",
+          "events": [
+            {
+              "label": "Presentación",
+              "when": "Sábado 13/02/2027",
+              "detail": "Registro disponible 24/7; hora oficial de la sede.",
+              "tone": "start"
+            },
+            {
+              "label": "Efectos de presentación",
+              "when": "Lunes 15/02/2027 (si hábil)",
+              "detail": "Primera hora del primer hábil; conserva orden efectivo de lo presentado en inhábil.",
+              "tone": "rule"
+            },
+            {
+              "label": "Administración",
+              "when": "Fecha y hora de presentación",
+              "detail": "Inicio de sus plazos según 31.2.c; se comunica fecha y hora efectiva.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Calendarios y asistencia",
+          "items": [
+            {
+              "label": "Calendario único",
+              "detail": "Para registros electrónicos, solo el calendario de la sede; no se aplica 30.6.",
+              "tone": "rule"
+            },
+            {
+              "label": "Oficinas",
+              "detail": "Publican días y horarios de asistencia y garantizan el derecho a asistencia electrónica.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Un escrito presentado en sábado es inexistente?",
+          "answer": "No. El registro admite presentación todo el año; para plazos hábiles del interesado se entiende presentada en primera hora del hábil siguiente, salvo norma expresa."
+        }
+      ]
+    },
+    {
+      "id": "T32-ESK-003",
+      "title": "Suspensión, ampliación y urgencia",
+      "objective": "Compara las cuatro figuras sin confundir el plazo máximo con el plazo de un trámite.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T32-E05-R102",
+          "article": "22.1"
+        },
+        {
+          "anchor": "T32-E05-R103",
+          "article": "22.2"
+        },
+        {
+          "anchor": "T32-E05-R104",
+          "article": "23"
+        },
+        {
+          "anchor": "T32-E01-R004",
+          "article": "21"
+        },
+        {
+          "anchor": "T32-E01-R020",
+          "article": "32"
+        },
+        {
+          "anchor": "T32-E01-R021",
+          "article": "33"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "El reloj administrativo",
+          "note": "Duraciones abstractas con condiciones explícitas; no representa acumulación de causas ni calcula fechas reales.",
+          "events": [
+            {
+              "label": "Plazo original",
+              "when": "Duración activa",
+              "detail": "Plazo legal o reglamentario aplicable.",
+              "tone": "start"
+            },
+            {
+              "label": "Suspensión",
+              "when": "Pausa",
+              "detail": "Solo en supuestos del art. 22; reanuda el cómputo al terminar la causa.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ampliación",
+              "when": "Más tiempo activo",
+              "detail": "Distingue art. 23 (máximo para resolver) y art. 32 (plazos de trámite).",
+              "tone": "limit"
+            },
+            {
+              "label": "Urgencia",
+              "when": "Mitad",
+              "detail": "Salvo presentación de solicitudes y recursos.",
+              "tone": "outcome"
+            }
+          ],
+          "simulation": "procedure_comparison"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Figura",
+            "Presupuesto",
+            "Límite",
+            "Acuerdo"
+          ],
+          "rows": [
+            [
+              "23 · máximo",
+              "Excepcional; medios agotados",
+              "Hasta otro plazo original",
+              "Motivado por órgano competente o superior, según 23; notificación; sin recurso autónomo"
+            ],
+            [
+              "32.1–3 · trámite",
+              "Antes de vencimiento, circunstancias aconsejan, sin perjuicio de tercero, salvo precepto contrario",
+              "Hasta la mitad",
+              "De oficio o a petición; notificación; recurso contra resolución final, no contra acuerdo"
+            ],
+            [
+              "33 · urgencia",
+              "Interés público",
+              "Mitad, salvo presentación solicitudes y recursos",
+              "De oficio o a petición; no recurso autónomo"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Supuestos especiales del art. 32",
+          "items": [
+            {
+              "label": "32.2",
+              "detail": "Máxima ampliación en misiones diplomáticas, oficinas consulares, trámites en el extranjero o interesados residentes fuera de España.",
+              "tone": "rule"
+            },
+            {
+              "label": "32.4",
+              "detail": "Incidencia técnica: ampliación de plazos no vencidos y publicación de incidencia y ampliación concreta en sede.",
+              "tone": "exception"
+            },
+            {
+              "label": "32.5",
+              "detail": "Ciberincidente que afecta gravemente a servicios y sistemas: posible ampliación general de plazos.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Puede ampliarse un plazo ordinario de alegaciones ya vencido?",
+          "answer": "No (32.3)."
+        },
+        {
+          "question": "¿El art. 23 limita la ampliación a la mitad?",
+          "answer": "No: la ampliación excepcional no supera el plazo original."
+        },
+        {
+          "question": "¿Se reduce a la mitad el plazo de presentación de recursos por urgencia?",
+          "answer": "No, excepción expresa del 33.1."
+        }
+      ]
+    },
+    {
+      "id": "T32-ESK-004",
+      "title": "Suspensión: siete causas potestativas y tres obligatorias",
+      "objective": "Recupera causa, carácter, inicio y fin de cada pausa.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T32-E05-R102",
+          "article": "22.1"
+        },
+        {
+          "anchor": "T32-E05-R103",
+          "article": "22.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "22.1 · potestativa",
+            "Inicio",
+            "Fin o límite"
+          ],
+          "rows": [
+            [
+              "a · Subsanación/documentos",
+              "Notificación del requerimiento",
+              "Cumplimiento efectivo o plazo concedido; art. 68"
+            ],
+            [
+              "b · Pronunciamiento previo preceptivo UE",
+              "Petición comunicada",
+              "Notificación a Administración instructora, comunicada"
+            ],
+            [
+              "c · Procedimiento UE pendiente que condiciona directamente",
+              "Constancia comunicada",
+              "Resolución notificada"
+            ],
+            [
+              "d · Informe preceptivo",
+              "Petición comunicada",
+              "Recepción comunicada; máximo 3 meses, si falta se continúa"
+            ],
+            [
+              "e · Prueba técnica o análisis contradictorio/dirimente propuesto por interesados",
+              "Realización",
+              "Tiempo necesario para incorporar resultados"
+            ],
+            [
+              "f · Negociación pacto o convenio art. 86",
+              "Declaración formal",
+              "Conclusión sin efecto, constatada por Administración o interesados"
+            ],
+            [
+              "g · Pronunciamiento jurisdiccional indispensable",
+              "Solicitud comunicada",
+              "Constancia comunicada"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "22.2 · obligatoria",
+            "Inicio",
+            "Fin"
+          ],
+          "rows": [
+            [
+              "a · Requerimiento interadministrativo art. 39.5",
+              "Requerimiento comunicado",
+              "Atención o resolución contenciosa, comunicada"
+            ],
+            [
+              "b · Actuaciones complementarias art. 87",
+              "Notificación acuerdo motivado",
+              "Terminación"
+            ],
+            [
+              "c · Recusación del interesado",
+              "Planteamiento",
+              "Resolución del superior jerárquico del recusado"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No confundas",
+          "items": [
+            {
+              "label": "Informe preceptivo",
+              "detail": "Máximo de tres meses de suspensión; si no se recibe, se prosigue.",
+              "tone": "rule"
+            },
+            {
+              "label": "Recusación",
+              "detail": "Suspensión obligatoria, no potestativa.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera las tres suspensiones obligatorias.",
+          "answer": "Requerimiento entre Administraciones (39.5), actuaciones complementarias (87), recusación promovida por interesados."
+        },
+        {
+          "question": "¿Qué ocurre si el informe preceptivo no llega tras tres meses de suspensión?",
+          "answer": "Se prosigue el procedimiento."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tiempo del procedimiento · Tema 32",
+    "branches": [
+      {
+        "id": "computo",
+        "label": "Cómputo y registros",
+        "summary": "Calendario y reglas de presentación.",
+        "sheet_ids": [
+          "T32-ESK-001",
+          "T32-ESK-002"
+        ]
+      },
+      {
+        "id": "ajustes",
+        "label": "Cambios en el plazo",
+        "summary": "Suspensión, ampliación y urgencia.",
+        "sheet_ids": [
+          "T32-ESK-003",
+          "T32-ESK-004"
+        ]
+      },
+      {
+        "id": "fases",
+        "label": "Fases y demás trámites",
+        "summary": "Pendientes de desarrollo visual.",
+        "sheet_ids": []
+      }
+    ]
+  }
+}
