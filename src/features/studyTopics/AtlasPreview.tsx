@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import StudyAtlas from './StudyAtlas';
 import { parseStudyAtlas } from './atlas';
-import data from './fixtures/T01_ESKEMA_v0.3.json';
+import data from './fixtures/T01_ESKEMA_v0.4.json';
 import './studyReader.css';
 
 const atlas=parseStudyAtlas(data,{topicId:data.topic_id,topicCode:data.topic_code});
@@ -25,14 +25,14 @@ export default function AtlasPreview(){
  const navigate=(anchor:string)=>{setReference(anchor);window.scrollTo({top:0,behavior:'instant'});};
  return <div className="study-reader min-h-screen" data-theme={theme} data-font="sans" style={{'--sr-font-size':'16px'} as React.CSSProperties}>
  <header className="border-b border-[color:var(--sr-border)] bg-[color:var(--sr-bg)]">
- <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+ <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
  <div><div className="text-xl font-black tracking-tight text-[color:var(--sr-accent)]">kuantia</div><div className="text-xs font-medium text-[color:var(--sr-muted)]">OPE ESKEMA · entorno de demostración aislado</div></div>
  <label className="flex items-center gap-2 text-sm">Lectura <select className="rounded-lg border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-2" value={theme} onChange={e=>setTheme(e.target.value)}><option value="light">Clara</option><option value="sepia">Sepia</option><option value="dark">Oscura</option></select></label>
  </div></header>
- <main className="mx-auto max-w-5xl px-4 pb-12 pt-7 sm:px-6">
+ <main className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6">
  <p className="text-sm text-[color:var(--sr-muted)]">Administrativo C1 · Gobierno Vasco</p>
  <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Tema 01 · Constitución Española</h1>
- <p className="mt-3 rounded-lg border border-[color:var(--sr-border)] p-3 text-sm">Edición de evaluación v0.3 · 3 láminas especializadas. Selecciona una lámina y alterna estudio, reconstrucción o preguntas. Demo aislada sin escritura en Supabase.</p>
+ <p className="mt-3 rounded-lg border border-[color:var(--sr-border)] p-3 text-sm">Atlas visual v0.4 · 3 láminas · rutas de decisión, arquitectura de la norma y claves de examen. Demo aislada sin escritura en Supabase.</p>
  <nav aria-label="Materiales de demostración" className="my-5 flex gap-2 border-b border-[color:var(--sr-border)] pb-3">
  <button type="button" onClick={()=>setReference(null)} className={'rounded-lg px-4 py-2 font-bold '+(!reference?'bg-indigo-700 text-white':'border border-[color:var(--sr-border)]')}>Esquemas</button>
  {reference&&<button type="button" className="rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white">Referencia del manual</button>}
