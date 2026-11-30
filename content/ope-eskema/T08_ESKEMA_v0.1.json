@@ -1,0 +1,2567 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T08",
+  "topic_id": "000aa135-9ef9-49cd-a3e1-c50aaa19c30e",
+  "source": {
+    "document_id": "ec26c994-cb03-4fc9-82d7-fb1f623e7dda",
+    "version_id": "e62e6ec0-6242-4a46-bac0-30c6d1cc94a2",
+    "version": "1.5",
+    "body_sha256": "76a1d58bf2beb01c3682cc91c9ced387117145435dae922fa90228b418615100",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-353"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T08-ESK-001",
+      "title": "Antes de estudiar: norma, fecha y reserva jurídica",
+      "objective": "Distinguir legislación, documento reglamentario y proyecto; interpretar sin cerrar NV08-01/02.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E01-R003",
+          "article": "Ley 5/2026; LEPV 187.11; LJCA 72.2; STSJ PV 316/2026 según manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Tres planos de conocimiento",
+          "root": {
+            "id": "fuente",
+            "label": "Elegir la fuente antes de resolver",
+            "detail": "Situación documental del manual v1.5, 29-11-2026; corte del examen no acreditado.",
+            "children": [
+              {
+                "id": "ley",
+                "label": "Núcleo legal",
+                "article": "CE, EAPV, LNE, LEPV",
+                "detail": "Incluida Ley 5/2026; aplicar ley frente a regla reglamentaria incompatible."
+              },
+              {
+                "id": "d19",
+                "label": "D19 original",
+                "article": "NV08-02",
+                "detail": "Lectura documental; reserva judicial no cerrada."
+              },
+              {
+                "id": "proy",
+                "label": "Proyecto y consulta",
+                "article": "Contexto",
+                "detail": "No son normas aprobadas ni reglas calificables."
+              }
+            ]
+          }
+        },
+        {
+          "type": "timeline",
+          "heading": "Cronología documental del manual",
+          "note": "No constituye comprobación nueva de estado procesal ni corte del examen.",
+          "events": [
+            {
+              "label": "Ley 5/2026 entra en vigor",
+              "when": "7-7-2026",
+              "detail": "LEPV 187.11: proporcionalidad, sin índices generales; diferimiento OPE. DF 1.ª y 2.ª: actualización y desarrollo.",
+              "tone": "start"
+            },
+            {
+              "label": "Sentencia STSJ PV 316/2026",
+              "when": "16-9-2026",
+              "detail": "Anulación por insuficiencia memoria económica; inicialmente no firme.",
+              "tone": "rule"
+            },
+            {
+              "label": "Anuncio recurso casación",
+              "when": "25-9-2026",
+              "detail": "No prueba presentación, admisión o resolución.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consulta previa nuevo proyecto",
+              "when": "9-10 a 2-11-2026",
+              "detail": "Comunicación de cierre 6-11; no aprobación/entrada en vigor.",
+              "tone": "rule"
+            },
+            {
+              "label": "Revisión del manual",
+              "when": "29-11-2026",
+              "detail": "No acreditados nuevo reglamento, firmeza, publicación fallo o estado procesal; NV08-01/02 abiertas.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Qué puede y qué no puede concluirse",
+          "items": [
+            {
+              "label": "LJCA 72.2",
+              "detail": "Efectos generales de sentencia firme anulatoria desde publicación fallo y preceptos anulados en mismo diario oficial.",
+              "tone": "rule"
+            },
+            {
+              "label": "Bases de OPE",
+              "detail": "Remisión D19 37.4 en bases generales 23-4-2026 acredita su redacción, no aplicabilidad íntegra tras ley y sentencia.",
+              "tone": "trap"
+            },
+            {
+              "label": "LEPV 187.5",
+              "detail": "Según manual sigue en consolidado; inadmisión cuestión inconstitucionalidad no valida toda aplicación; auto íntegro no recuperado.",
+              "tone": "rule"
+            },
+            {
+              "label": "Corte",
+              "detail": "NV08-01: no se acredita fecha normativa del examen; no anticipar decisión tribunal.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres planos debes separar?",
+          "answer": "Legislación, lectura documental del D19 y contexto de proyecto/consulta."
+        },
+        {
+          "question": "Caso: una regla del D19 contradice LEPV 187.11. ¿Qué prevalece?",
+          "answer": "La ley; no aplicar automáticamente la regla reglamentaria."
+        },
+        {
+          "question": "¿Anuncio de casación acredita que recurso fue admitido?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué exige LJCA 72.2 para efectos generales de anulación?",
+          "answer": "Sentencia firme y publicación del fallo y preceptos anulados en diario oficial correspondiente."
+        },
+        {
+          "question": "¿Consulta previa equivale a reglamento en vigor?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué reservas mantiene el manual?",
+          "answer": "NV08-01 (corte del examen) y NV08-02 (estado/aplicabilidad D19)."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-002",
+      "title": "Cooficialidad y derechos: fundamento del sistema",
+      "objective": "Explicar la relación entre lengua propia, cooficialidad, no discriminación y garantía efectiva.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E01-R001",
+          "article": "CE 3; EAPV 6; LEPV 187.1–4"
+        },
+        {
+          "anchor": "T08-E02-R004",
+          "article": "LNE 1–5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "De la cooficialidad a los derechos",
+          "root": {
+            "id": "lenguas",
+            "label": "Dos lenguas oficiales en Euskadi",
+            "children": [
+              {
+                "id": "ce",
+                "label": "Constitución",
+                "article": "3",
+                "detail": "Castellano oficial estatal, deber de conocer y derecho a usar; otras lenguas oficiales según Estatutos; riqueza lingüística protegida."
+              },
+              {
+                "id": "eapv",
+                "label": "Estatuto",
+                "article": "6",
+                "detail": "Euskera lengua propia, ambas oficiales; habitantes derecho conocer y usar; instituciones comunes garantizan según diversidad sociolingüística; no discriminación; Euskaltzaindia consultiva oficial."
+              },
+              {
+                "id": "lne",
+                "label": "Ley normalización",
+                "article": "1–5",
+                "detail": "Uso según ley y desarrollo Parlamento/Gobierno; derechos oral y escrito; poderes garantizan ejercicio efectivo y real."
+              },
+              {
+                "id": "lepv",
+                "label": "Empleo público",
+                "article": "187.1–4",
+                "detail": "Garantizar ambas lenguas en relaciones internas/externas; procurar capacitación y uso del euskera; planificación."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LNE 5.2",
+            "Derecho"
+          ],
+          "rows": [
+            [
+              "a",
+              "Relacionarse en ambas lenguas con Administración y organismos/entidades radicados en CA"
+            ],
+            [
+              "b",
+              "Recibir enseñanza en ambas"
+            ],
+            [
+              "c",
+              "Recibir en euskera publicaciones periódicas, radio, TV y otros medios"
+            ],
+            [
+              "d",
+              "Desarrollar actividades profesionales, laborales, políticas y sindicales en euskera"
+            ],
+            [
+              "e",
+              "Expresarse en euskera en cualquier reunión"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Contrastes imprescindibles",
+          "items": [
+            {
+              "label": "Propia ≠ única",
+              "detail": "Euskera lengua propia; las dos lenguas son oficiales.",
+              "tone": "trap"
+            },
+            {
+              "label": "Deber ≠ derecho",
+              "detail": "CE impone deber de conocer castellano; EAPV/LNE derecho a conocer y usar euskera.",
+              "tone": "rule"
+            },
+            {
+              "label": "Garantía institucional",
+              "detail": "No discriminación por lengua; la política de capacitación es medio para garantizar derechos, no anulación de elección.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué diferencia lengua propia y oficial?",
+          "answer": "El euskera es propio y oficial; el castellano también es oficial."
+        },
+        {
+          "question": "¿Qué lengua tiene deber constitucional de conocimiento?",
+          "answer": "Castellano, CE 3.1."
+        },
+        {
+          "question": "Enumera cinco derechos LNE 5.2.",
+          "answer": "Relación administrativa, enseñanza en ambas, medios en euskera, actividades profesionales/laborales/políticas/sindicales en euskera, expresión en euskera en reuniones."
+        },
+        {
+          "question": "¿Qué institución consultiva oficial para euskera?",
+          "answer": "Euskaltzaindia."
+        },
+        {
+          "question": "Caso: administración garantiza uso solo en atención externa. ¿Satisface LEPV 187.1?",
+          "answer": "No: también relaciones internas."
+        },
+        {
+          "question": "¿Qué deben procurar las AAPP según 187.2?",
+          "answer": "Capacitación lingüística del personal y uso del euskera."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-003",
+      "title": "Elección de lengua, registro y publicidad oficial",
+      "objective": "Resolver supuestos de atención, documentos y notificaciones aplicando LNE sin recuperar incisos nulos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E02-R005",
+          "article": "LNE 6–7,14; STC 82/1986 (apoyo)"
+        },
+        {
+          "anchor": "T08-E02-R006",
+          "article": "LNE 8, Ley 6/2022; STC 82/1986"
+        },
+        {
+          "anchor": "T08-E02-R008",
+          "article": "LNE 6.1; remisión T24"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Regla legal"
+          ],
+          "rows": [
+            [
+              "Relación con Administración",
+              "LNE 6.1: uso y atención en lengua oficial elegida; garantía progresiva"
+            ],
+            [
+              "Varias personas",
+              "LNE 6.2: lengua acordada de mutuo acuerdo; inciso final anulado, no aplicar elección del promotor por desacuerdo"
+            ],
+            [
+              "Registro dependiente CA",
+              "Inscribir en lengua oficial en que documento extendido (7.1)"
+            ],
+            [
+              "Registro no dependiente CA",
+              "Gobierno promueve normalización con órganos competentes (7.2)"
+            ],
+            [
+              "Exhibición/certificación registral",
+              "Garantizar traducción a cualquiera oficial (7.3)"
+            ],
+            [
+              "Publicación oficial de norma/resolución",
+              "Bilingüe (8.1)"
+            ],
+            [
+              "Disposición general Gobierno Vasco",
+              "Informe preceptivo asesoramiento lingüístico; propone medidas y adecuación normativa (8.1)"
+            ],
+            [
+              "Actos, notificaciones y comunicaciones",
+              "Bilingües salvo elección expresa de interesados privados (8.2)"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué regla de lengua se aplica según LNE 8?",
+          "start": "tipo",
+          "nodes": [
+            {
+              "id": "tipo",
+              "label": "¿Disposición normativa o resolución oficial a efectos de publicidad oficial?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "pub"
+                },
+                {
+                  "label": "No",
+                  "to": "acto"
+                }
+              ]
+            },
+            {
+              "id": "pub",
+              "label": "Bilingüe",
+              "detail": "Si disposición general del Gobierno, además informe preceptivo asesoramiento."
+            },
+            {
+              "id": "acto",
+              "label": "¿Acto, notificación o comunicación administrativa del 8.2?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "elige"
+                },
+                {
+                  "label": "No",
+                  "to": "otro"
+                }
+              ]
+            },
+            {
+              "id": "otro",
+              "label": "Consultar régimen aplicable",
+              "detail": "No extrapolar regla del 8.2 a cualquier documento."
+            },
+            {
+              "id": "elige",
+              "label": "¿Interesado privado eligió expresamente una lengua oficial?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "una"
+                },
+                {
+                  "label": "No",
+                  "to": "dos"
+                }
+              ]
+            },
+            {
+              "id": "una",
+              "label": "Excepción a bilingüismo",
+              "detail": "Redacción en lengua elegida, dentro del supuesto del 8.2."
+            },
+            {
+              "id": "dos",
+              "label": "Bilingüe",
+              "detail": "Regla general del 8.2."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites y apoyo",
+          "items": [
+            {
+              "label": "STC 82/1986",
+              "detail": "Anuló 8.3, 12.1 e inciso final 6.2 LNE. No anuló 14; exigencias concretas sujetas a razonabilidad y proporcionalidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "LNE 14",
+              "detail": "Euskaldunización progresiva, plazas preceptivas de ambas lenguas; en acceso a demás plazas, mérito ponderado por nivel profesional.",
+              "tone": "rule"
+            },
+            {
+              "label": "Elebide · apoyo",
+              "detail": "Servicio información/asesoramiento y consultas, sugerencias y quejas; no acreditación IVAP ni recurso administrativo; queja no suspende automáticamente plazos.",
+              "tone": "trap"
+            },
+            {
+              "label": "Atención T24",
+              "detail": "Aquí derecho legal de elección; desarrollo especializado en tema 24.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: resolución oficial para publicación. ¿Una lengua basta por elección particular?",
+          "answer": "No; publicidad oficial bilingüe LNE 8.1."
+        },
+        {
+          "question": "Caso: interesado privado elige expresamente castellano en notificación. ¿Qué excepción?",
+          "answer": "LNE 8.2 permite excepción a bilingüismo."
+        },
+        {
+          "question": "Caso: varias partes discrepan. ¿El promotor decide por inciso final 6.2?",
+          "answer": "No, ese inciso fue anulado; procurar acuerdo y respetar derechos vigentes."
+        },
+        {
+          "question": "¿En qué lengua inscribir documento en registro dependiente CA?",
+          "answer": "En la oficial en que esté extendido."
+        },
+        {
+          "question": "¿Qué distingue informe 8.1 y derecho de atención?",
+          "answer": "Informe preceptivo para disposiciones generales Gobierno Vasco; atención en lengua elegida es LNE 6.1."
+        },
+        {
+          "question": "¿Elebide expide perfil lingüístico?",
+          "answer": "No, IVAP acredita perfiles; Elebide atiende derechos lingüísticos."
+        },
+        {
+          "question": "¿Qué hace LNE 14 con plazas no preceptivas?",
+          "answer": "En pruebas selectivas de acceso se valora como mérito según nivel profesional."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-004",
+      "title": "D19 ORIGINAL [documental] · finalidad, ámbito y principios",
+      "objective": "Leer el texto de 2024 bajo NV08-02, diferenciando principios de sus sujetos y de la ley.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E01-R002",
+          "article": "D19 original 1–4; reserva NV08-02"
+        },
+        {
+          "anchor": "T08-E01-R003",
+          "article": "LEPV 187.11; Ley 5/2026"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Finalidades y objetivos del texto original",
+          "root": {
+            "id": "d19",
+            "label": "D19 1 y 4.1",
+            "detail": "Lectura documental.",
+            "children": [
+              {
+                "id": "fin",
+                "label": "Finalidades",
+                "article": "1",
+                "detail": "Garantizar ambas oficiales sin discriminación; euskera también servicio/trabajo normal y general sin limitar castellano; igualdad real."
+              },
+              {
+                "id": "obj",
+                "label": "Objetivos",
+                "article": "4.1",
+                "detail": "Uso normal/general, garantía derechos, acción resuelta por lengua propia, diversidad/no regresión y capacitación continua."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 2–3 original",
+            "Ámbito/salvedad"
+          ],
+          "rows": [
+            [
+              "Funcionarios y laborales en lo procedente",
+              "General CAE, institucional/instrumental, foral y local; UPV/EHU solo PAS; órganos independientes"
+            ],
+            [
+              "Docentes no universitarios y estatutarios Osakidetza",
+              "Preferencia específica en carrera, promoción, selección/provisión, complementarias, movilidad voluntaria y dirección pública profesional"
+            ],
+            [
+              "Parlamento, Ararteko, TVCP, JJGG, Ertzaintza, Justicia gestionada CAE",
+              "Supletorio y cuando legislación/normativa específica lo establezca"
+            ],
+            [
+              "Capital >50 % público vasco conjunto",
+              "Personal de esas entidades, directo o indirecto"
+            ],
+            [
+              "Contratos y subvenciones",
+              "Criterios uso (sección 2 capítulo I); entidades locales D179/2019 supletoriamente"
+            ],
+            [
+              "Sedes fuera CAE",
+              "Aplica sin perjuicio lenguas oficiales del lugar"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 4.2 original",
+            "Significado"
+          ],
+          "rows": [
+            [
+              "No discriminación",
+              "Lengua oficial elegida o deseada"
+            ],
+            [
+              "Eficacia y eficiencia",
+              "Recursos racionales, planificación/evaluación"
+            ],
+            [
+              "Autoorganización",
+              "Órganos y responsabilidad propia entidad"
+            ],
+            [
+              "Acción positiva",
+              "Eliminar obstáculos, igualdad, situaciones peculiares vascohablantes; proporcionalidad"
+            ],
+            [
+              "Proporcionalidad",
+              "Idoneidad, ausencia alternativa menos lesiva igual eficaz, ponderación beneficios/perjuicios"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué obliga legalmente LEPV 187.1 con independencia de D19?",
+          "answer": "Garantizar uso de ambas lenguas en relaciones internas y externas."
+        },
+        {
+          "question": "¿Puede inferirse aplicabilidad de todo D19 porque una finalidad coincida con LNE?",
+          "answer": "No; mantener reserva NV08-02 y distinguir normas."
+        },
+        {
+          "question": "¿Qué criterio legal de asignación exige 187.11?",
+          "answer": "Justificación proporcionada según puesto, criterios uso, realidad sociolingüística y ámbito."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-005",
+      "title": "D19 ORIGINAL [documental] · lengua de servicio y de trabajo",
+      "objective": "Comprender el contraste funcional del texto original sin convertirlo en exigencia vigente autónoma.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E02-R007",
+          "article": "D19 original 6,11–12; reserva NV08-02"
+        },
+        {
+          "anchor": "T08-E02-R008",
+          "article": "LNE 6.1; remisión T24"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Dimensión",
+            "Servicio · D19 6.2,11 original",
+            "Trabajo · D19 6.2,12 original"
+          ],
+          "rows": [
+            [
+              "Relación",
+              "Ciudadanía, oral/escrita, presencial, teléfono, electrónica, directa o terceros",
+              "Internas y otras entidades"
+            ],
+            [
+              "Objetivo",
+              "Garantizar elección; todo personal respeta derechos incluso sin fecha vencida, atención o derivación según protocolos",
+              "Ambas oficiales y plena validez; impulsar también euskera"
+            ],
+            [
+              "Oral",
+              "Ayuda compañero bilingüe si no conoce euskera; no pedir lengua concreta",
+              "Colegiados: euskera si todos vascohablantes; principalmente euskera si todos comprenden, garantizando expresión castellano"
+            ],
+            [
+              "Escrito",
+              "Responder lengua usada; sin destinatario determinado ambas; formularios ambas",
+              "Planificar internas también euskera; actuaciones sin notificación/publicación según criterios y derechos"
+            ],
+            [
+              "Digital",
+              "Automatizadas: opción oficial; euskera primera respuesta/consulta, castellano segunda, otras tercera",
+              "Web por defecto euskera con enlace castellano; trámites ambas"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Reglas documentales de atención y comunicación",
+          "root": {
+            "id": "reg",
+            "label": "D19 11 original",
+            "children": [
+              {
+                "id": "proc",
+                "label": "Procedimiento",
+                "article": "11.1–2",
+                "detail": "Euskera si único interesado inicia en euskera o todos lo usan; discrepancia según ley procurando acuerdo; documentos en lengua elegida por parte; cambio comunicado."
+              },
+              {
+                "id": "claro",
+                "label": "Accesibilidad",
+                "article": "11.3",
+                "detail": "Lenguaje claro, formatos según necesidades, lectura fácil."
+              },
+              {
+                "id": "mod",
+                "label": "Modelos normalizados",
+                "article": "11.6",
+                "detail": "Euskera o bilingües con euskera destacado; versiones separadas si extensión/complejidad, aviso ambas."
+              },
+              {
+                "id": "info",
+                "label": "Información y acceso",
+                "article": "11.8",
+                "detail": "General bilingüe salvo promoción euskera; documentación en original, mecanismos traducción electrónica para interesados; acceso información pública original; impulso publicidad activa."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Otros detalles del texto de 2024",
+          "items": [
+            {
+              "label": "Arnasgune · 12",
+              "detail": "Más del 80 % euskaldunes y uso normal del euskera; no confundir con unidad administrativa 17.6.",
+              "tone": "rule"
+            },
+            {
+              "label": "Sesiones públicas",
+              "detail": "Ciudadanía puede expresarse en ambas sin traducir; traduce entidad si necesario.",
+              "tone": "rule"
+            },
+            {
+              "label": "Mensajes automáticos",
+              "detail": "Ambas lenguas en atención oral; no confundir con orden de opciones de actuaciones automatizadas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso legal: persona elige lengua oficial en atención. ¿Qué derecho reconoce LNE 6.1?",
+          "answer": "Uso y atención en lengua elegida, con garantía progresiva."
+        },
+        {
+          "question": "¿La lengua de trabajo de una entidad elimina la cooficialidad legal?",
+          "answer": "No, LEPV 187.1 garantiza ambas."
+        },
+        {
+          "question": "¿Puede usarse D19 11 por sí solo como respuesta actual segura?",
+          "answer": "No, el manual mantiene NV08-02."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-006",
+      "title": "Perfil del puesto, acreditación y fecha: cuatro conceptos",
+      "objective": "Construir un modelo mental que permita separar requisito, mérito, acreditación y asignación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E03-R009",
+          "article": "LEPV 187.5–7"
+        },
+        {
+          "anchor": "T08-E03-R013",
+          "article": "LEPV 187.8–10"
+        },
+        {
+          "anchor": "T08-E04-R016",
+          "article": "LEPV 187.6"
+        },
+        {
+          "anchor": "T08-E03-R014",
+          "article": "LEPV 188; remisión T18"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Cuatro piezas, dos sujetos",
+          "root": {
+            "id": "sistema",
+            "label": "Sistema de perfiles lingüísticos",
+            "article": "LEPV 187–188",
+            "children": [
+              {
+                "id": "puesto",
+                "label": "Puesto",
+                "article": "187.5–6",
+                "children": [
+                  {
+                    "id": "perfil",
+                    "label": "Perfil asignado",
+                    "article": "187.5–6",
+                    "detail": "Todos los puestos incluso temporales/coyunturales; necesidades comunicativas y destrezas."
+                  },
+                  {
+                    "id": "fecha",
+                    "label": "Fecha de preceptividad",
+                    "article": "187.6",
+                    "detail": "En su caso, determina cuándo cumplimiento se exige."
+                  }
+                ]
+              },
+              {
+                "id": "persona",
+                "label": "Persona",
+                "article": "189–190",
+                "children": [
+                  {
+                    "id": "acred",
+                    "label": "Acreditación",
+                    "article": "189",
+                    "detail": "Nivel demostrado; IVAP u otras vías reconocidas normativamente."
+                  }
+                ]
+              },
+              {
+                "id": "conv",
+                "label": "Convocatoria",
+                "article": "187.6,188",
+                "detail": "Antes de preceptividad: mérito; desde ella: requisito de acceso/desempeño, salvo régimen aplicable."
+              }
+            ]
+          }
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Es mérito o requisito según la ley?",
+          "start": "dif",
+          "nodes": [
+            {
+              "id": "dif",
+              "label": "¿Plaza expresamente con fecha diferida en OPE conforme al 187.11?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "especial"
+                },
+                {
+                  "label": "No",
+                  "to": "fecha"
+                }
+              ]
+            },
+            {
+              "id": "especial",
+              "label": "Régimen legal de diferimiento",
+              "detail": "Acceso sin haber acreditado perfil; mérito, formación y plazo hasta fecha fijada. No asumir diferimiento de una plaza concreta."
+            },
+            {
+              "id": "fecha",
+              "label": "¿Perfil ya preceptivo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "req"
+                },
+                {
+                  "label": "No",
+                  "to": "mer"
+                }
+              ]
+            },
+            {
+              "id": "req",
+              "label": "Requisito",
+              "detail": "Acceso y desempeño, con excepciones legalmente previstas y bases aplicables."
+            },
+            {
+              "id": "mer",
+              "label": "Mérito",
+              "detail": "Selección externa y provisión; no equivale a perfil inexistente."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Qué no se deduce",
+          "items": [
+            {
+              "label": "Perfil acreditado",
+              "detail": "No modifica por sí solo el perfil o fecha del puesto.",
+              "tone": "trap"
+            },
+            {
+              "label": "Clasificación perfiles",
+              "detail": "Gobierno Vasco a propuesta departamento política lingüística y, en su caso, sectorial; fija criterios periódicamente (187.7).",
+              "tone": "rule"
+            },
+            {
+              "label": "Fecha",
+              "detail": "No todo puesto con perfil tiene fecha vencida.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tiene todo puesto, incluso temporal?",
+          "answer": "Perfil lingüístico, LEPV 187.5."
+        },
+        {
+          "question": "¿De quién es perfil asignado y de quién acreditación?",
+          "answer": "Del puesto y de la persona, respectivamente."
+        },
+        {
+          "question": "Caso: puesto B2 sin fecha preceptiva. ¿Mérito o requisito en provisión?",
+          "answer": "Mérito."
+        },
+        {
+          "question": "Caso: fecha vencida y no diferimiento ni excepción. ¿Qué cambia?",
+          "answer": "Cumplimiento perfil requisito de acceso/desempeño."
+        },
+        {
+          "question": "¿Quién clasifica y caracteriza perfiles?",
+          "answer": "Gobierno Vasco a propuesta departamento competente y en su caso sectorial."
+        },
+        {
+          "question": "Explica por qué tener perfil no equivale a estar obligado a acreditarlo ya.",
+          "answer": "Asignación universal; exigencia depende de preceptividad y régimen legal."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-007",
+      "title": "D19 ORIGINAL [documental] · destrezas, tipos y prelación",
+      "objective": "Visualizar los niveles de escrito y oral y evitar invertirlos; no aplicar automáticamente el catálogo original.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E03-R009",
+          "article": "D19 original 22.2–5; LEPV 187.5"
+        },
+        {
+          "anchor": "T08-E03-R010",
+          "article": "D19 original 22.6–7"
+        },
+        {
+          "anchor": "T08-E03-R011",
+          "article": "D19 original 22.8–9"
+        },
+        {
+          "anchor": "T08-E03-R015",
+          "article": "D19 original DT 1.ª (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Cuatro destrezas del texto original",
+          "root": {
+            "id": "mc",
+            "label": "Perfil D19 22",
+            "article": "MCER",
+            "children": [
+              {
+                "id": "es",
+                "label": "Escrito · primera posición",
+                "children": [
+                  {
+                    "id": "ce",
+                    "label": "Comprensión escrita"
+                  },
+                  {
+                    "id": "ee",
+                    "label": "Expresión escrita"
+                  }
+                ]
+              },
+              {
+                "id": "or",
+                "label": "Oral · segunda posición",
+                "children": [
+                  {
+                    "id": "co",
+                    "label": "Comprensión oral"
+                  },
+                  {
+                    "id": "eo",
+                    "label": "Expresión oral"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Orden documental 22.9",
+            "Escrito",
+            "Oral",
+            "Tipo"
+          ],
+          "rows": [
+            [
+              "1",
+              "A2",
+              "B1",
+              "Asimétrico"
+            ],
+            [
+              "2",
+              "B1",
+              "B1",
+              "Simétrico · PL1"
+            ],
+            [
+              "3",
+              "B1",
+              "B2",
+              "Asimétrico"
+            ],
+            [
+              "4",
+              "B2",
+              "B2",
+              "Simétrico · PL2"
+            ],
+            [
+              "5",
+              "B2",
+              "C1",
+              "Asimétrico"
+            ],
+            [
+              "6",
+              "C1",
+              "C1",
+              "Simétrico · PL3"
+            ],
+            [
+              "7",
+              "C2",
+              "C1",
+              "Asimétrico (escrito superior)"
+            ],
+            [
+              "8",
+              "C2",
+              "C2",
+              "Simétrico · PL4"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Parcial no equivale a exención general",
+          "items": [
+            {
+              "label": "D19 22.8 original",
+              "detail": "Discapacidad e informe órgano valoración: eximir destrezas escritas u orales no evaluables; perfil parcial escrito u oral; mismo valor que simétrico del nivel acreditado como mérito/requisito en selección y provisión.",
+              "tone": "rule"
+            },
+            {
+              "label": "Tres figuras",
+              "detail": "Perfil parcial, acreditación de lo evaluable y exención de régimen de preceptividad del titular son conceptos distintos.",
+              "tone": "trap"
+            },
+            {
+              "label": "RPT y análisis",
+              "detail": "D19 22 diferencia destrezas escritas/orales, análisis comunicativo y funciones; nomenclatura propia Ertzaintza/Educación fuera alcance.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué criterio legal determina perfil del puesto según LEPV 187.5?",
+          "answer": "Características, necesidades comunicativas y destrezas exigibles."
+        },
+        {
+          "question": "¿La tabla del D19 original prueba que un título concreto acredita un perfil hoy?",
+          "answer": "No; verificar régimen aplicable y convalidaciones; reserva NV08-02."
+        },
+        {
+          "question": "¿Por qué no se evalúa aquí la prelación como derecho vigente?",
+          "answer": "El manual conserva la reserva judicial del D19."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-008",
+      "title": "Acreditación, IVAP y convalidación",
+      "objective": "Distinguir organismo acreditador, órgano regulador y prueba, conservando el detalle D19 como documento.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E03-R012",
+          "article": "LEPV 189–190; D19 original 26,30 [documental]"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Quién hace qué según LEPV",
+          "note": "La acreditación de un perfil no es equivalente a regular una convalidación.",
+          "actors": [
+            {
+              "id": "ivap",
+              "label": "IVAP",
+              "article": "189"
+            },
+            {
+              "id": "personas",
+              "label": "Personas aspirantes/personal",
+              "article": "189"
+            },
+            {
+              "id": "trib",
+              "label": "Tribunales y comisiones",
+              "article": "189.4"
+            },
+            {
+              "id": "gob",
+              "label": "Gobierno Vasco",
+              "article": "190"
+            },
+            {
+              "id": "dep",
+              "label": "Departamento política lingüística",
+              "article": "190"
+            },
+            {
+              "id": "habe",
+              "label": "HABE",
+              "article": "189.6"
+            }
+          ],
+          "relations": [
+            {
+              "from": "ivap",
+              "to": "personas",
+              "label": "Acredita",
+              "detail": "Único organismo habilitado; determina contenido y forma de pruebas comunes; convoca periódicamente y realiza en selección/provisión."
+            },
+            {
+              "from": "ivap",
+              "to": "trib",
+              "label": "Representante",
+              "detail": "En pruebas acreditación y comisiones calificadoras de concursos de provisión a esos efectos."
+            },
+            {
+              "from": "dep",
+              "to": "gob",
+              "label": "Propone",
+              "detail": "Regulación convalidación por reglamento."
+            },
+            {
+              "from": "ivap",
+              "to": "habe",
+              "label": "Convenios",
+              "detail": "Euskaldunización del personal; también convenios con administraciones (189.5)."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 original (lectura documental)",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "26.1.a",
+              "Pruebas ordinarias/extraordinarias IVAP o específicas selección/provisión/prácticas"
+            ],
+            [
+              "26.1.b",
+              "Otros sistemas regulados: euskera vehicular en pruebas o uso en puesto"
+            ],
+            [
+              "26.2",
+              "Perfil acreditado por quien no accede: validez indefinida"
+            ],
+            [
+              "30",
+              "Convalidación D297/2010; exención estudios D47/2012 o normas sustitutivas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No extrapolar",
+          "items": [
+            {
+              "label": "Núcleo legal",
+              "detail": "LEPV 189–190: IVAP y regulación gubernamental de convalidaciones; no deducir equivalencia concreta sin tabla aplicable.",
+              "tone": "rule"
+            },
+            {
+              "label": "D19 26 y 30",
+              "detail": "Lectura del texto original bajo NV08-02; no usar como evaluación actual ni como confirmación de vigencia.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién determina contenido y forma de pruebas?",
+          "answer": "IVAP."
+        },
+        {
+          "question": "¿Quién es único organismo habilitado para acreditar perfiles según 189.2?",
+          "answer": "IVAP."
+        },
+        {
+          "question": "¿Quién regula convalidaciones por reglamento?",
+          "answer": "Gobierno Vasco, a propuesta departamento competente."
+        },
+        {
+          "question": "Caso: aspirante aporta certificado. ¿Puede concluirse equivalencia solo porque existe una vía legal?",
+          "answer": "No, debe comprobarse regulación y tabla aplicable."
+        },
+        {
+          "question": "¿Qué intervención IVAP exige 189.4?",
+          "answer": "Una persona representante en tribunales de pruebas de perfil y comisiones calificadoras de provisión a esos efectos."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-009",
+      "title": "Asignar o revisar: competencia, informe, RPT y procesos convocados",
+      "objective": "Aplicar los pasos legales y evitar efectos retroactivos sobre concursos ya convocados.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E03-R013",
+          "article": "LEPV 187.8–10"
+        },
+        {
+          "anchor": "T08-E04-R018",
+          "article": "LEPV 187.8,11"
+        },
+        {
+          "anchor": "T08-E05-R021",
+          "article": "LEPV 187.3–4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Cadena legal de asignación",
+          "stages": [
+            {
+              "label": "Justificación",
+              "tone": "purpose",
+              "items": [
+                "Necesidades del puesto y destrezas (187.5)",
+                "Objetivos de instrumento planificación y proporcionalidad (187.8,11)"
+              ]
+            },
+            {
+              "label": "Informe y decisión",
+              "tone": "principle",
+              "items": [
+                "Informe preceptivo previo departamento política lingüística",
+                "Órganos de gobierno de cada Administración asignan"
+              ]
+            },
+            {
+              "label": "Constancia y efectos",
+              "tone": "limit",
+              "items": [
+                "RPT e instrumentos complementarios: perfil y, en su caso, fecha",
+                "Cambio de régimen de acreditar perfil solo en procesos convocados después de aprobación"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Afecta el cambio a un proceso selectivo o de provisión?",
+          "start": "cambio",
+          "nodes": [
+            {
+              "id": "cambio",
+              "label": "¿Cambio de régimen de desempeño consistente en acreditar perfil?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "orden"
+                },
+                {
+                  "label": "No",
+                  "to": "otro"
+                }
+              ]
+            },
+            {
+              "id": "otro",
+              "label": "Comprobar régimen aplicable",
+              "detail": "187.10 no resuelve cualquier modificación."
+            },
+            {
+              "id": "orden",
+              "label": "¿Proceso convocado después de aprobarse el cambio?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "poster"
+                },
+                {
+                  "label": "No",
+                  "to": "prev"
+                }
+              ]
+            },
+            {
+              "id": "poster",
+              "label": "Puede producir efectos en el proceso posterior",
+              "detail": "Aplicar 187.10, bases y régimen legal."
+            },
+            {
+              "id": "prev",
+              "label": "No afecta por esa modificación",
+              "detail": "Procesos ya convocados no quedan afectados por el cambio del 187.10."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir actores",
+          "items": [
+            {
+              "label": "187.8",
+              "detail": "Órgano de gobierno asigna; departamento informa; planificación condiciona decisión.",
+              "tone": "rule"
+            },
+            {
+              "label": "187.9",
+              "detail": "RPT e instrumentos complementarios contienen perfil y fecha en su caso.",
+              "tone": "rule"
+            },
+            {
+              "label": "Informe legal",
+              "detail": "Preceptivo; no deducir automáticamente excepciones reglamentarias del D19 original.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién asigna perfil y fecha?",
+          "answer": "Órganos de gobierno de cada Administración, previo informe preceptivo departamento política lingüística."
+        },
+        {
+          "question": "¿Qué instrumento debe tenerse necesariamente en cuenta al poner fecha?",
+          "answer": "Objetivos de instrumentos de planificación."
+        },
+        {
+          "question": "¿Dónde figuran perfil y fecha?",
+          "answer": "RPT e instrumentos complementarios."
+        },
+        {
+          "question": "Caso: concurso convocado en febrero; cambio de acreditación aprobado en abril. ¿Afecta?",
+          "answer": "No al ya convocado, 187.10."
+        },
+        {
+          "question": "Caso: convocatoria posterior al cambio. ¿Qué debes comprobar?",
+          "answer": "Régimen legal, cambio aprobado, bases y requisitos; 187.10 permite efectos en posteriores."
+        },
+        {
+          "question": "¿Informe es lo mismo que decisión de asignación?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-010",
+      "title": "Preceptividad después de la Ley 5/2026: proporcionalidad e índice propio",
+      "objective": "Resolver con los cuatro criterios legales y distinguir índice general prohibido de índice propio previsto.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E04-R017",
+          "article": "LEPV 187.11; Ley 5/2026 DF 1.ª; D19 original 25 [documental]"
+        },
+        {
+          "anchor": "T08-E04-R018",
+          "article": "LEPV 187.8,11"
+        },
+        {
+          "anchor": "T08-E01-R003",
+          "article": "Ley 5/2026; reserva NV08-02"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Cuatro factores de justificación legal",
+          "root": {
+            "id": "prop",
+            "label": "LEPV 187.11 · máximo rigor",
+            "detail": "Plazas con y sin fecha vencida o diferida por período; justificar proporcionalidad.",
+            "children": [
+              {
+                "id": "tipo",
+                "label": "Tipo y nivel de función o puesto"
+              },
+              {
+                "id": "uso",
+                "label": "Criterios lingüísticos de uso aprobados"
+              },
+              {
+                "id": "real",
+                "label": "Realidad sociolingüística de zona"
+              },
+              {
+                "id": "amb",
+                "label": "Ámbito de actuación"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 25 original · documental",
+            "LEPV 187.11 · ley incorporada en 2026"
+          ],
+          "rows": [
+            [
+              "Índice general: euskaldunes + mitad cuasi euskaldunes según últimos datos censo/estadística",
+              "No se aplicarán determinaciones generales de índices de obligado cumplimiento"
+            ],
+            [
+              "Porcentaje general por entidad y período",
+              "Reglamento fijará bases para que cada Administración determine índice propio"
+            ],
+            [
+              "No aplicar fórmula automáticamente",
+              "Justificación proporcional, objetivos planificación e informe preceptivo; aplicar régimen en acceso, provisión, movilidad y promoción interna"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Basta una cifra demográfica para fijar la fecha?",
+          "start": "base",
+          "nodes": [
+            {
+              "id": "base",
+              "label": "¿Se pretende aplicar una fórmula general automática?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no"
+                },
+                {
+                  "label": "No",
+                  "to": "factor"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No conforme al 187.11",
+              "detail": "No determinaciones generales; requiere índice propio según bases reglamentarias."
+            },
+            {
+              "id": "factor",
+              "label": "¿Se han justificado los cuatro factores y relacionado con planificación?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "inf"
+                },
+                {
+                  "label": "No",
+                  "to": "comp"
+                }
+              ]
+            },
+            {
+              "id": "inf",
+              "label": "Continuar análisis legal",
+              "detail": "Informe preceptivo y decisión de órgano de gobierno; no garantiza resultado predeterminado."
+            },
+            {
+              "id": "comp",
+              "label": "Justificación insuficiente",
+              "detail": "Documentar puesto, uso, realidad sociolingüística y ámbito."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos extremos incorrectos",
+          "items": [
+            {
+              "label": "Prohibición general",
+              "detail": "No significa prohibición de todo índice: la ley prevé propio con bases reglamentarias.",
+              "tone": "trap"
+            },
+            {
+              "label": "Documentación",
+              "detail": "La consulta previa del nuevo decreto no acredita aprobación; el atlas no inventa fórmula propia ni fecha concreta.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera los cuatro factores legales.",
+          "answer": "Tipo/nivel de función, criterios uso aprobados, realidad sociolingüística, ámbito de actuación."
+        },
+        {
+          "question": "Caso: dos puestos del mismo municipio tienen funciones comunicativas distintas. ¿Basta la misma cifra demográfica?",
+          "answer": "No; análisis y justificación proporcionados de los cuatro criterios."
+        },
+        {
+          "question": "¿Prohíbe ley todo índice?",
+          "answer": "No; prohíbe determinaciones generales y prevé bases para índice propio."
+        },
+        {
+          "question": "¿Se puede aplicar automáticamente fórmula D19 25 original?",
+          "answer": "No, contradice el régimen del 187.11."
+        },
+        {
+          "question": "¿Qué procesos deben aplicar régimen legal?",
+          "answer": "Acceso, provisión, movilidad y promoción interna."
+        },
+        {
+          "question": "¿Quién asigna las fechas tras informe?",
+          "answer": "Órganos de gobierno, LEPV 187.8."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-011",
+      "title": "Diferimiento en OPE y valoración del euskera",
+      "objective": "Distinguir acceso con requisito, mérito y diferimiento legal; calcular límites sin extrapolar bases.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E04-R019",
+          "article": "LEPV 187.11; Ley 5/2026 DF 2.ª"
+        },
+        {
+          "anchor": "T08-E03-R014",
+          "article": "LEPV 188.1–4; remisión T18; bases Anexo II 2026/3653 (documental)"
+        },
+        {
+          "anchor": "T08-E04-R016",
+          "article": "LEPV 187.6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Plaza ficticia",
+            "Acceso",
+            "Después"
+          ],
+          "rows": [
+            [
+              "A: perfil y fecha vencida, sin diferimiento/excepción",
+              "Requisito, según bases y régimen",
+              "Cumplimiento para desempeño"
+            ],
+            [
+              "B: perfil sin fecha o no preceptivo",
+              "Mérito en selección externa/provisión",
+              "No equivale a falta de perfil"
+            ],
+            [
+              "C: expresamente diferida en OPE (187.11)",
+              "Acceso sin perfil acreditado; mérito",
+              "Institución facilita formación; hasta fecha fijada para acreditar; no exención permanente"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Diferimiento legal OPE",
+          "root": {
+            "id": "ope",
+            "label": "LEPV 187.11 y Ley 5/2026 DF 2.ª",
+            "children": [
+              {
+                "id": "rpt",
+                "label": "Administración determina número de plazas",
+                "article": "187.11",
+                "detail": "Modifica RPT."
+              },
+              {
+                "id": "ac",
+                "label": "Acceso sin acreditación",
+                "article": "187.11",
+                "detail": "Euskera como mérito en supuesto legal."
+              },
+              {
+                "id": "form",
+                "label": "Formación facilitada por institución",
+                "article": "187.11"
+              },
+              {
+                "id": "fecha",
+                "label": "Acreditación hasta fecha fijada",
+                "article": "187.11",
+                "detail": "Sin plazo único legal."
+              },
+              {
+                "id": "reg",
+                "label": "Desarrollo de condiciones y excepciones",
+                "article": "DF 2.ª",
+                "detail": "Pendiente acreditación reglamento según manual; no presuponer plazas concretas."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LEPV 188 · valoración cuando mérito",
+            "Base"
+          ],
+          "rows": [
+            [
+              "Máximo total euskera",
+              "20 % puntuación máxima alcanzable conjunto proceso"
+            ],
+            [
+              "Mínimo nivel específico puesto",
+              "5 % mismo máximo; no todo título"
+            ],
+            [
+              "Ejemplo ficticio, máximo conjunto 200",
+              "Máximo euskera 40; mínimo nivel específico 10"
+            ],
+            [
+              "Niveles inferiores/superiores",
+              "Coherentes y proporcionados respecto predominante; también provisión"
+            ],
+            [
+              "Acreditación requisito",
+              "Previa o prueba específica; también prácticas; bases pueden prever acreditación en prácticas sin límites temporales 76"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Bases de nuestra convocatoria: lectura documental, no conocimiento normativo general",
+          "items": [
+            {
+              "label": "Anexo II 2026/3653",
+              "detail": "Oposición 100 y concurso 45; apartado 4.3 euskera en puestos donde no requisito por fecha no vencida: A2B1 7,25; PL1 10,15; B1B2 11,6; B2B2, B2C1, C1C1, C2C1, C2C2 14,5. Reproducido según manual, sin confirmar modificaciones.",
+              "tone": "rule"
+            },
+            {
+              "label": "No extrapolar",
+              "detail": "Mismo baremo PL2 y PL3 no significa PL2 válido para plaza que exige PL3; 14,5 es 10 % del subtotal 145, no identificar subtotal sin más con máximo final.",
+              "tone": "trap"
+            },
+            {
+              "label": "No derecho automático",
+              "detail": "No puede exigirse diferimiento de cualquier plaza ni inferirse exención permanente.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: plaza expresamente diferida, sin perfil acreditado. ¿Impide automáticamente acceso?",
+          "answer": "No por ese perfil; se aplica 187.11 y restantes requisitos."
+        },
+        {
+          "question": "¿Qué facilita institución y hasta cuándo?",
+          "answer": "Formación; acreditación hasta fecha de preceptividad fijada."
+        },
+        {
+          "question": "¿Hay plazo único de años en ley?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: máximo conjunto 150 puntos. ¿Máximo euskera y mínimo específico?",
+          "answer": "30 y 7,5 puntos."
+        },
+        {
+          "question": "¿El 5 % legal aplica a cualquier nivel inferior?",
+          "answer": "No, al nivel específico del puesto."
+        },
+        {
+          "question": "¿En qué se distingue requisito de mérito?",
+          "answer": "El requisito condiciona acceso/desempeño; el mérito puntúa según valoración aplicable."
+        },
+        {
+          "question": "¿Puede inferirse diferimiento de plaza concreta por existir ley?",
+          "answer": "No; debe estar expresamente determinada y comprobar bases/régimen."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-012",
+      "title": "D19 ORIGINAL [documental] · asignación, prioridades e informes",
+      "objective": "Organizar las decisiones y plazos del decreto original sin sustituir el análisis legal.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E03-R013",
+          "article": "D19 original 31–33; LEPV 187.8–10"
+        },
+        {
+          "anchor": "T08-E04-R018",
+          "article": "D19 original 34,36; LEPV 187.8,11"
+        },
+        {
+          "anchor": "T08-E04-R016",
+          "article": "D19 original 23–24; LEPV 187.6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 31–33 original",
+            "Criterio"
+          ],
+          "rows": [
+            [
+              "31",
+              "RPT o complementario no estructural; perfil y fecha en su caso por dotación"
+            ],
+            [
+              "32",
+              "Escrito esporádico puede A2; oral habitual ciudadanía nivel avanzado mínimo B2; normalización/traducción/interpretación C2 simétrico preceptivo creación, TP; excluidos de índice original (no reactivar fórmula)"
+            ],
+            [
+              "33",
+              "Modificar perfil si no adecuado; revisión progresiva con departamento si no todo simultáneo"
+            ],
+            [
+              "23–24",
+              "Fecha única del conjunto incluso asimétrico; plan estratégico por período y excepcional cambio dotaciones; formación adaptada/accesible; criterios uso trabajo con perfil acreditado/fecha vencida y cursos en euskera para escrito C1/C2"
+            ]
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "D19 34.2 original · prioridades por tipo de puesto",
+          "items": [
+            "Relación directa con ciudadanía.",
+            "Transversales: jurídico, informática, personal, gestión económica, igualdad, medio ambiente y calidad.",
+            "Comunicación habitual con entidades externas.",
+            "Vacantes no incluidas anteriormente."
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "D19 34.4 original · dotaciones indistinguibles",
+          "items": [
+            "Titular que lo solicite.",
+            "Accedió antes del primer período con euskera requisito.",
+            "Mayor nivel acreditado.",
+            "Menor edad al inicio del período.",
+            "Menor antigüedad en puesto."
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Informe D19 36 original",
+            "Plazo desde correcta recepción"
+          ],
+          "rows": [
+            [
+              "Primer año período",
+              "2 meses"
+            ],
+            [
+              "Resto",
+              "1 mes"
+            ],
+            [
+              "No estructural fuera RPT urgente, urgencia indicada",
+              "15 días hábiles"
+            ],
+            [
+              "No recibido en plazo",
+              "Puede continuar tramitación"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Condiciones documentales",
+          "items": [
+            {
+              "label": "Informe",
+              "detail": "Preceptivo no vinculante; datos actualizados, ubicación/características y memoria funciones. Excepciones 36.2: ajuste a perfil informado, cambio inferior a B2 oral habitual ciudadanía, adecuación titulación en puestos sin comunicación oral habitual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Prioridades 34.3,5",
+              "detail": "Instrumentales: primero comunicación oral ciudadanía, luego restantes; trato equitativo/proporcionado sin diferenciación cuerpo/escala/agrupación sin titulación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Límite",
+              "detail": "No trasladar excepciones 36.2 a obligación legal 187.8 sin resolver reserva; LEPV 187.11 prevalece.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué exige LEPV 187.8 antes de asignar perfil/fecha?",
+          "answer": "Informe preceptivo del departamento competente."
+        },
+        {
+          "question": "¿Qué norma impide automatizar fechas por una fórmula general?",
+          "answer": "LEPV 187.11."
+        },
+        {
+          "question": "¿Puede aplicarse sin más excepción de informe D19 36.2?",
+          "answer": "No, el manual no resuelve su articulación con ley bajo NV08-02."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-013",
+      "title": "D19 ORIGINAL [documental] · diferimiento personal y exenciones",
+      "objective": "Separar las figuras del decreto original del diferimiento legal en OPE y la habilitación legal de exención.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E04-R019",
+          "article": "D19 original 35; LEPV 187.11"
+        },
+        {
+          "anchor": "T08-E04-R020",
+          "article": "LEPV 187.6; D19 original 40–43"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Figura",
+            "Sujeto y efecto"
+          ],
+          "rows": [
+            [
+              "Diferimiento OPE · ley 187.11",
+              "Plaza expresamente diferida; acceso sin acreditar, formación, mérito y fecha fijada"
+            ],
+            [
+              "D19 35.1 original",
+              "Persona que desempeña puesto sin perfil al asignarse fecha; plazo según nivel inicial, perfil y plan"
+            ],
+            [
+              "D19 35.2 original",
+              "Titular con reserva fuera servicio activo, incluido laboral suspensión con reserva; plazo desde reincorporación"
+            ],
+            [
+              "Exención legal 187.6",
+              "Gobierno determina reglamentariamente supuestos excepcionales objetivamente apreciables para titular del puesto"
+            ],
+            [
+              "D19 40–43 original",
+              "Exención vinculada al puesto del que es titular al reconocerla, mientras razones persistan"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 40.1 original · causa",
+            "D19 41–42 original · procedimiento"
+          ],
+          "rows": [
+            [
+              "Edad >45 al inicio período de asignación fecha o al aprobar modificación perfil previamente asignado; conformidad",
+              "Entidad resuelve y comunica IVAP; personal Administración CAE resuelve IVAP"
+            ],
+            [
+              "No superar Bachiller Elemental/EGB/ESO o sustitutos",
+              "Declaración responsable; entidad resuelve/comunica, salvo CAE"
+            ],
+            [
+              "Discapacidad con dificultad aprendizaje en programas adultos",
+              "Certificado/informe euskaltegi si procede; comisión técnico-médica IVAP informa 3 meses; entidad resuelve salvo CAE"
+            ],
+            [
+              "Carencia manifiesta/contrastada aptitudes",
+              "Historial, declaración títulos; 300 horas seguidas o 500 discontinuas, ≥80 % cursos; comisión técnica informe máx 3 meses, comparación IVAP/HABE, informes/pruebas; entidad resuelve salvo CAE"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Alcance del texto original",
+          "items": [
+            {
+              "label": "Inicio 40.2–41",
+              "detail": "Entidad a solicitud o de oficio con conformidad; IVAP peticiones razonadas.",
+              "tone": "rule"
+            },
+            {
+              "label": "42",
+              "detail": "Personal CAE resuelve IVAP; seis meses desde inicio sin resolución expresa: estimada (texto original, no respuesta vigente segura).",
+              "tone": "rule"
+            },
+            {
+              "label": "43",
+              "detail": "Si razones cambian sustancialmente, estudio individual departamento, informe preceptivo fecha término, resolución entidad, registro y comunicación IVAP.",
+              "tone": "rule"
+            },
+            {
+              "label": "Edad",
+              "detail": "No es exención general de aspirantes; aun en texto original se refiere al puesto del titular.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué habilita LEPV 187.6 en materia de exención?",
+          "answer": "Reglamentación de casos excepcionales objetivamente apreciables para titular del puesto."
+        },
+        {
+          "question": "Caso: aspirante de 47 años. ¿La mera edad le da por ley exención automática?",
+          "answer": "No; no confundir figura del titular ni aplicar D19 bajo reserva automáticamente."
+        },
+        {
+          "question": "¿Qué diferencia el diferimiento legal OPE de una exención permanente?",
+          "answer": "Acceso sin acreditar inicialmente, formación y fecha límite; no dispensa permanente."
+        },
+        {
+          "question": "¿Puede resolverse un expediente actual de exención solo con los seis meses del D19 original?",
+          "answer": "No; reserva NV08-02 y régimen aplicable a verificar."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-014",
+      "title": "Planificación lingüística: instrumento legal y ciclo de gestión",
+      "objective": "Reconstruir quién aprueba, informa y aporta datos y explicar por qué la planificación sirve a la asignación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E05-R021",
+          "article": "LEPV 187.3–4"
+        },
+        {
+          "anchor": "T08-E03-R013",
+          "article": "LEPV 187.8"
+        },
+        {
+          "anchor": "T08-E04-R017",
+          "article": "LEPV 187.11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Relaciones legales de planificación",
+          "note": "Flujo de funciones, no jerarquía entre todas las entidades.",
+          "actors": [
+            {
+              "id": "gob",
+              "label": "Gobierno Vasco",
+              "article": "187.3"
+            },
+            {
+              "id": "ent",
+              "label": "Administración/institución/organismo",
+              "article": "187.3–4"
+            },
+            {
+              "id": "dep",
+              "label": "Departamento política lingüística",
+              "article": "187.4"
+            },
+            {
+              "id": "inst",
+              "label": "Instrumento planificación",
+              "article": "187.3"
+            },
+            {
+              "id": "cg",
+              "label": "Consejo de Gobierno",
+              "article": "187.4"
+            },
+            {
+              "id": "puesto",
+              "label": "Asignación perfil/fecha",
+              "article": "187.8,11"
+            }
+          ],
+          "relations": [
+            {
+              "from": "gob",
+              "to": "ent",
+              "label": "Fija criterios marco",
+              "detail": "Cada entidad aprueba su instrumento."
+            },
+            {
+              "from": "ent",
+              "to": "inst",
+              "label": "Aprueba",
+              "detail": "Objetivos, medidas y medios por período."
+            },
+            {
+              "from": "dep",
+              "to": "inst",
+              "label": "Informe preceptivo previo",
+              "detail": "Incidencia normalización y adecuación normativa."
+            },
+            {
+              "from": "ent",
+              "to": "dep",
+              "label": "Aporta datos",
+              "detail": "Personal y aspectos necesarios; fichero automatizado conforme protección datos."
+            },
+            {
+              "from": "dep",
+              "to": "cg",
+              "label": "Elabora informes",
+              "detail": "Coordina política lingüística."
+            },
+            {
+              "from": "inst",
+              "to": "puesto",
+              "label": "Orienta",
+              "detail": "Objetivos necesariamente considerados al fijar fechas, junto proporcionalidad."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Distinguir ley y reglamento",
+          "items": [
+            {
+              "label": "LEPV 187.3",
+              "detail": "Instrumento por período; ley no fija duración de cinco años.",
+              "tone": "rule"
+            },
+            {
+              "label": "Plan y puesto",
+              "detail": "Objetivos de planificación no sustituyen justificación individual conforme 187.11.",
+              "tone": "trap"
+            },
+            {
+              "label": "Bikain · apoyo",
+              "detail": "Evaluación/acreditación de entidad (D97/2023), no perfil individual ni exención; Elebide derechos; IVAP perfiles.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién aprueba instrumento de planificación?",
+          "answer": "Cada administración, institución y organismo en marco criterios Gobierno Vasco."
+        },
+        {
+          "question": "¿Qué tres elementos fija?",
+          "answer": "Objetivos, medidas y medios."
+        },
+        {
+          "question": "¿Quién informa previamente y sobre qué?",
+          "answer": "Departamento política lingüística; incidencia normalización y adecuación normativa."
+        },
+        {
+          "question": "¿La LEPV fija duración de cinco años?",
+          "answer": "No; esa duración figura en D19 original bajo reserva."
+        },
+        {
+          "question": "Caso: plan fija objetivo global; ¿sustituye análisis de puesto?",
+          "answer": "No; considerar objetivos y justificar proporcionalidad conforme 187.11."
+        },
+        {
+          "question": "¿Bikain acredita el perfil lingüístico individual?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-015",
+      "title": "D19 ORIGINAL [documental] · criterios, planes y evaluación",
+      "objective": "Mostrar cómo se conectaban herramientas del texto original, distinguiendo objetivos, ejecución y medición.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T08-E05-R021",
+          "article": "D19 original 5–6; LEPV 187.3–4"
+        },
+        {
+          "anchor": "T08-E05-R022",
+          "article": "D19 original 7–9"
+        },
+        {
+          "anchor": "T08-E05-R023",
+          "article": "D19 original 17–18"
+        },
+        {
+          "anchor": "T08-E05-R024",
+          "article": "D19 original 20"
+        },
+        {
+          "anchor": "T08-E05-R025",
+          "article": "D19 original 19,21"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Lectura documental, no regla actual incontrovertida",
+          "items": [
+            {
+              "label": "NV08-02 abierta",
+              "detail": "D19 original de 2024; manual revisado 29-11-2026: sentencia anulatoria inicialmente no firme, anuncio de casación, firmeza/publicación/estado procesal no acreditados. No inferir aplicabilidad indiscutida ni recuperación automática del D86/1997.",
+              "tone": "exception"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "No usar estas reglas documentales como solución calificable de un caso actual. Las actividades de esta lámina solo recuperan la distinción con la ley.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Ciclo de gestión previsto en el D19 original",
+          "stages": [
+            {
+              "label": "Criterios de uso",
+              "tone": "purpose",
+              "items": [
+                "Pautas permanentes, no ligadas a duración período; servicio y trabajo sin limitar castellano",
+                "Aprobación entidad, web; comunicación en 1 mes; revisión inicio y durante, seguimiento sistemático"
+              ]
+            },
+            {
+              "label": "Plan estratégico",
+              "tone": "principle",
+              "items": [
+                "Período 5 años, aprobación primer año; diagnóstico cuantitativo/cualitativo, plantilla, perfiles/fechas, objetivos/medidas/medios",
+                "Indicadores anexo y propios; publicación y comunicación; consulta representación y negociación si condiciones; informe previo no vinculante en 2 meses, si no remite puede continuar; prórroga si no nuevo plan, informar departamento"
+              ]
+            },
+            {
+              "label": "Planes de gestión",
+              "tone": "limit",
+              "items": [
+                "Al menos dos por período; unitarios o sectoriales; publicar",
+                "Acciones, responsables, plazos y seguimiento; evaluar anterior antes de aprobar siguiente"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Evaluación D19 original",
+            "Quién / cuándo / resultado"
+          ],
+          "rows": [
+            [
+              "Interna · 19.1–2",
+              "Entidad: sistemática; cuantitativa/cualitativa al menos mitad y final; web; final diagnóstico siguiente"
+            ],
+            [
+              "Externa · 19.4",
+              "Fomento departamento para Bikain; no acreditación individual"
+            ],
+            [
+              "General · 21",
+              "Departamento al final período; informe Parlamento, Consejo Gobierno, HAKOBA; disponible entidades y ciudadanía"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Detalles y contrastes",
+          "items": [
+            {
+              "label": "17.6",
+              "detail": "Unidad administrativa en euskera: al menos 80 % personal incluida responsable con perfil acreditado o superior; diferente arnasgune >80 % euskaldunes y uso normal.",
+              "tone": "rule"
+            },
+            {
+              "label": "17.5,8",
+              "detail": "Posibles planes por áreas; datos actualizados antes de informe.",
+              "tone": "rule"
+            },
+            {
+              "label": "5–6",
+              "detail": "Objetivo estratégico transversal; impacto en plan Gobierno y presupuestos; todo personal según red relacional, servicio/trabajo.",
+              "tone": "rule"
+            },
+            {
+              "label": "VII período",
+              "detail": "2023–2027 en página institucional citada por manual: contexto fechado, no prueba de vigencia D19.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué instrumento legal de planificación reconoce 187.3?",
+          "answer": "Instrumento de cada entidad con objetivos, medidas y medios por período."
+        },
+        {
+          "question": "¿Quién emite informe preceptivo previo según ley?",
+          "answer": "Departamento de política lingüística."
+        },
+        {
+          "question": "¿Puede afirmarse que la duración quinquenal es una regla de LEPV?",
+          "answer": "No; aparece en texto original D19, bajo reserva."
+        },
+        {
+          "question": "¿El contexto institucional 2023–2027 cierra NV08-02?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T08-ESK-016",
+      "title": "Transferencia: resolver un supuesto nuevo sin confundir planos",
+      "objective": "Integrar derechos, perfil, fecha, informe y planificación exclusivamente con el núcleo legal.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T08-E01-R001",
+          "article": "EAPV 6; LEPV 187.1–4"
+        },
+        {
+          "anchor": "T08-E02-R005",
+          "article": "LNE 6,14"
+        },
+        {
+          "anchor": "T08-E02-R006",
+          "article": "LNE 8"
+        },
+        {
+          "anchor": "T08-E03-R009",
+          "article": "LEPV 187.5–7"
+        },
+        {
+          "anchor": "T08-E03-R012",
+          "article": "LEPV 189–190"
+        },
+        {
+          "anchor": "T08-E03-R013",
+          "article": "LEPV 187.8–10"
+        },
+        {
+          "anchor": "T08-E03-R014",
+          "article": "LEPV 188"
+        },
+        {
+          "anchor": "T08-E04-R017",
+          "article": "LEPV 187.11"
+        },
+        {
+          "anchor": "T08-E04-R019",
+          "article": "LEPV 187.11"
+        },
+        {
+          "anchor": "T08-E05-R021",
+          "article": "LEPV 187.3–4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Caso integrador ficticio: una entidad revisa puestos y publica una convocatoria",
+          "stages": [
+            {
+              "label": "Derecho y función",
+              "tone": "purpose",
+              "items": [
+                "Garantizar ambas lenguas; identificar tareas y necesidades comunicativas del puesto",
+                "No confundir atención elegida con imposición de lengua a ciudadanía"
+              ]
+            },
+            {
+              "label": "Decisión motivada",
+              "tone": "principle",
+              "items": [
+                "Perfil asignado y posible fecha; cuatro criterios de 187.11",
+                "Objetivos planificación, informe previo, órgano de gobierno decide, RPT"
+              ]
+            },
+            {
+              "label": "Convocatoria y acreditación",
+              "tone": "limit",
+              "items": [
+                "No aplicar cambio de acreditación a proceso ya convocado",
+                "Requisito, mérito o plaza expresamente diferida; IVAP acredita; comprobar bases y régimen"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Cambia una condición",
+            "Reconstruye la respuesta"
+          ],
+          "rows": [
+            [
+              "Mismo puesto, fecha no vencida",
+              "Mérito; no desaparece perfil"
+            ],
+            [
+              "Fecha vencida sin excepción ni diferimiento",
+              "Requisito de acceso/desempeño"
+            ],
+            [
+              "OPE expresa diferimiento",
+              "Acceso sin acreditar perfil, formación y fecha límite; mérito"
+            ],
+            [
+              "Proceso convocado antes del cambio",
+              "No afectado por cambio acreditación 187.10"
+            ],
+            [
+              "Dos puestos, misma zona, tareas distintas",
+              "Justificación diferenciada 187.11; no fórmula general"
+            ],
+            [
+              "Duda estado reglamentario",
+              "Mantener reserva y responder con ley; no fabricar solución vigente"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Método de reconstrucción",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Dibuja de memoria puesto → perfil/fecha, persona → acreditación, convocatoria → mérito/requisito/diferimiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Justificar",
+              "detail": "En cada variante cita artículo y condición que cambia la solución; no contestar solo con una etiqueta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Verificar",
+              "detail": "Recuperación sin mirar y diferida; transferencia a un caso inédito. La autoevaluación de la IA no acredita dominio.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: un organismo decide fecha solo por población euskaldun. ¿Qué falta?",
+          "answer": "Justificación proporcional de cuatro factores del 187.11, objetivos planificación, informe preceptivo; no índice general."
+        },
+        {
+          "question": "Caso: se modifica régimen acreditación tras convocatoria. ¿Qué efecto?",
+          "answer": "No afecta a proceso ya convocado, 187.10."
+        },
+        {
+          "question": "Caso: plaza sin fecha y otra expresamente diferida. ¿Qué comparten y qué las distingue?",
+          "answer": "Mérito en acceso; diferida tiene formación y obligación acreditar hasta fecha fijada."
+        },
+        {
+          "question": "Caso: convocatoria exige perfil ya preceptivo y persona acredita otro nivel. ¿Es suficiente porque ambos tienen mismos puntos en otro baremo?",
+          "answer": "No; comprobar perfil exigido y equivalencia aplicable."
+        },
+        {
+          "question": "Caso: interesado pide notificación en euskera expresamente. ¿Qué regla legal?",
+          "answer": "LNE 8.2 excepción a bilingüismo; elección lengua."
+        },
+        {
+          "question": "Explica diferencia entre informe previo, asignación y acreditación.",
+          "answer": "Departamento informa; órgano gobierno asigna; IVAP acredita."
+        },
+        {
+          "question": "Caso: se publica proyecto reglamentario. ¿Puedes cambiar regla del atlas vigente sin comprobar aprobación?",
+          "answer": "No; proyecto no norma y corte/estado deben acreditarse."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 08 · Normalización lingüística del euskera — ley y D19 documental separados",
+    "branches": [
+      {
+        "id": "norm",
+        "label": "01 · Normalización",
+        "summary": "Comenzar por reserva jurídica; fundamento legal y lectura separada D19.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "fuente",
+            "label": "Marco y estado documental",
+            "summary": "Núcleo legal, reserva y proyecto.",
+            "sheet_ids": [
+              "T08-ESK-001",
+              "T08-ESK-002"
+            ]
+          },
+          {
+            "id": "d19",
+            "label": "D19 original [documental]",
+            "summary": "Ámbito y principios del texto de 2024.",
+            "sheet_ids": [
+              "T08-ESK-004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "derechos",
+        "label": "02 · Principios y derechos",
+        "summary": "LNE y lectura documental de servicio/trabajo.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "legal",
+            "label": "Núcleo legal",
+            "summary": "Derechos y elección.",
+            "sheet_ids": [
+              "T08-ESK-002",
+              "T08-ESK-003"
+            ]
+          },
+          {
+            "id": "serv",
+            "label": "D19 original [documental]",
+            "summary": "Servicio/trabajo.",
+            "sheet_ids": [
+              "T08-ESK-005"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "perfil",
+        "label": "03 · Perfil lingüístico",
+        "summary": "Asignación, acreditación y tipos.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "per",
+            "label": "Núcleo legal",
+            "summary": "Puesto, persona, IVAP y RPT.",
+            "sheet_ids": [
+              "T08-ESK-006",
+              "T08-ESK-008",
+              "T08-ESK-009"
+            ]
+          },
+          {
+            "id": "tipos",
+            "label": "D19 original [documental]",
+            "summary": "Destrezas, tipos y prelación.",
+            "sheet_ids": [
+              "T08-ESK-007"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "precept",
+        "label": "04 · Preceptividad",
+        "summary": "Ley 2026 y detalle documental separado.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "ley",
+            "label": "Núcleo legal",
+            "summary": "Fecha, proporcionalidad, índice propio y OPE.",
+            "sheet_ids": [
+              "T08-ESK-006",
+              "T08-ESK-009",
+              "T08-ESK-010",
+              "T08-ESK-011"
+            ]
+          },
+          {
+            "id": "doc",
+            "label": "D19 original [documental]",
+            "summary": "Prioridades, plazos, diferimiento personal/exenciones.",
+            "sheet_ids": [
+              "T08-ESK-012",
+              "T08-ESK-013"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "label": "05 · Planes normalización",
+        "summary": "Planificación y transferencia.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "instr",
+            "label": "Núcleo legal",
+            "summary": "Instrumento de planificación.",
+            "sheet_ids": [
+              "T08-ESK-014"
+            ]
+          },
+          {
+            "id": "ciclo",
+            "label": "D19 original [documental]",
+            "summary": "Criterios, estratégico, gestión y evaluación.",
+            "sheet_ids": [
+              "T08-ESK-015"
+            ]
+          },
+          {
+            "id": "repaso",
+            "label": "Transferencia legal",
+            "summary": "Caso integrador y variantes.",
+            "sheet_ids": [
+              "T08-ESK-016"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
