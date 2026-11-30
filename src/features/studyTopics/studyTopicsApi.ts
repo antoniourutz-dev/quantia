@@ -259,3 +259,10 @@ export const saveStudyProgress = async (
   const { error } = await supabase.from('user_study_progress').upsert(row, { onConflict: 'user_id,document_id' });
   if (error) throw new Error(error.message);
 };
+
+/** Load the structured atlas only for an accessible Esquemas version. */
+export const getStudyAtlasPayload = async (versionId: string): Promise<unknown> => {
+  const { data, error } = await supabase.from('study_document_versions').select('body_json').eq('id', versionId).single();
+  if (error) throw error;
+  return (data as Row).body_json;
+};
