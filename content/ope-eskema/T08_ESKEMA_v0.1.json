@@ -793,7 +793,7 @@
                     "id": "acred",
                     "label": "Acreditación",
                     "article": "189",
-                    "detail": "Nivel demostrado; IVAP u otras vías reconocidas normativamente."
+                    "detail": "Nivel demostrado; IVAP es el único organismo habilitado para acreditar perfiles; convalidaciones y otros sistemas según regulación aplicable."
                   }
                 ]
               },
@@ -1459,7 +1459,7 @@
             {
               "id": "no",
               "label": "No conforme al 187.11",
-              "detail": "No determinaciones generales; requiere índice propio según bases reglamentarias."
+              "detail": "No determinaciones generales; la ley prevé bases reglamentarias para que cada Administración determine su propio índice, sin presumir desarrollo aprobado."
             },
             {
               "id": "factor",
@@ -1694,6 +1694,10 @@
         {
           "question": "¿Puede inferirse diferimiento de plaza concreta por existir ley?",
           "answer": "No; debe estar expresamente determinada y comprobar bases/régimen."
+        },
+        {
+          "question": "Explica sin mirar el régimen de tres plazas: perfil no preceptivo, preceptivo ordinario y expresamente diferido en OPE.",
+          "answer": "No preceptivo: mérito. Preceptivo ordinario: requisito salvo régimen aplicable. Diferido OPE: acceso sin acreditar inicialmente, mérito, formación y plazo hasta fecha fijada; LEPV 187.6 y 187.11."
         }
       ]
     },
@@ -2163,32 +2167,72 @@
         },
         {
           "type": "concept_flow",
-          "heading": "Ciclo de gestión previsto en el D19 original",
+          "heading": "D19 original: tres herramientas, tres funciones",
           "stages": [
             {
               "label": "Criterios de uso",
               "tone": "purpose",
               "items": [
-                "Pautas permanentes, no ligadas a duración período; servicio y trabajo sin limitar castellano",
-                "Aprobación entidad, web; comunicación en 1 mes; revisión inicio y durante, seguimiento sistemático"
+                "Reglas de actuación permanentes",
+                "Orientan servicio y trabajo sin limitar castellano"
               ]
             },
             {
               "label": "Plan estratégico",
               "tone": "principle",
               "items": [
-                "Período 5 años, aprobación primer año; diagnóstico cuantitativo/cualitativo, plantilla, perfiles/fechas, objetivos/medidas/medios",
-                "Indicadores anexo y propios; publicación y comunicación; consulta representación y negociación si condiciones; informe previo no vinculante en 2 meses, si no remite puede continuar; prórroga si no nuevo plan, informar departamento"
+                "Diagnóstico → objetivos, medidas y medios",
+                "Decisiones para cada período"
               ]
             },
             {
               "label": "Planes de gestión",
               "tone": "limit",
               "items": [
-                "Al menos dos por período; unitarios o sectoriales; publicar",
-                "Acciones, responsables, plazos y seguimiento; evaluar anterior antes de aprobar siguiente"
+                "Acciones, responsables, plazos y seguimiento",
+                "Ejecutar estrategia y evaluar anterior"
               ]
             }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D19 original",
+            "Momento / garantía",
+            "Actuación"
+          ],
+          "rows": [
+            [
+              "Criterios de uso · 7–9",
+              "Inicio período y durante",
+              "Revisar; vigencia independiente del período; aprobar y publicar en web; modelo departamento al inicio"
+            ],
+            [
+              "Comunicación criterios",
+              "1 mes desde aprobación",
+              "Departamento política lingüística; seguimiento sistemático"
+            ],
+            [
+              "Plan estratégico · 17–18",
+              "Primer año de período de 5 años",
+              "Diagnóstico cuantitativo y cualitativo, plantilla, perfiles/fechas; indicadores anexo y propios; publicar/comunicar"
+            ],
+            [
+              "Informe plan estratégico",
+              "2 meses, previo",
+              "Preceptivo no vinculante; si no remite en plazo, puede continuar; consulta representación y negociación si condiciones de trabajo"
+            ],
+            [
+              "Fin período sin nuevo plan",
+              "Prórroga",
+              "Hasta aprobación nuevo; informar departamento"
+            ],
+            [
+              "Planes gestión · 20",
+              "Al menos dos por período",
+              "Unitarios o sectoriales; publicar; evaluar anterior antes de nuevo"
+            ]
           ]
         },
         {
