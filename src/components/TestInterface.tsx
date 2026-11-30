@@ -488,7 +488,7 @@ export default function TestInterface({
       setEphemeralHighlights([]);
       setEphemeralOptionHighlights({});
       setShowExplanation(!isSimulacro);
-      setManualExplanationOpen(false);
+      setManualExplanationOpen(!isSimulacro && activityCurriculum==='gv_adm_c1_2026' && currentQuestion.correctAnswer!==null && !isCorrect);
 
       if (navigator.vibrate) {
         navigator.vibrate(isSimulacro || currentQuestion.correctAnswer == null || optionId === currentQuestion.correctAnswer ? 10 : [10, 30, 10]);

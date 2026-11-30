@@ -48,7 +48,7 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
     <div>
       <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">Modo estudio · sin puntuación</p>
       <h2 className="mt-1 text-xl font-black text-slate-900">Caso {study.case.case_number} · {study.case.title}</h2>
-      <p className="mt-2 text-sm text-slate-600">Lee el enunciado y analiza la resolución de cada cuestión. Esta lectura no registra aciertos ni fallos.</p>
+      <p className="mt-2 text-sm text-slate-600">Consulta la resolución sin registrar puntuación.</p>
     </div>
     <PracticalCaseContext questionId={study.questions[0].id} />
     <div className="space-y-4">
@@ -68,7 +68,7 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
   return <section aria-label="Selección de casos prácticos" className="rounded-3xl border border-slate-100 bg-white p-5 sm:p-8">
     <h2 className="text-xl font-black text-slate-900">Casos prácticos</h2>
     {totalQuestions > 0 && <p className="mt-1 text-sm font-bold text-indigo-700">{cases.length} casos · {totalQuestions} preguntas</p>}
-    <p className="mt-2 text-sm text-slate-600">{isGvC1 ? 'Estudia la resolución razonada de un supuesto o practica con el motor habitual de Kuantia.' : 'Elige un caso o resuélvelos todos en el orden del documento original.'}</p>
+    {!isGvC1&&<p className="mt-2 text-sm text-slate-600">Elige un caso o resuélvelos todos en el orden del documento original.</p>}
     {error && <p role="alert" className="my-4 text-rose-700">{error}</p>}
     {isGvC1 && userId && <div className="mt-4 space-y-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
       <h3 className="font-black text-slate-900">Tu progreso práctico</h3>
@@ -76,10 +76,10 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
         <p className="text-sm text-slate-700">{progress.filter(p => p.completeAttempts > 0).length} de {progress.length} casos con resolución completa · {progress.filter(p => p.latestCompleteScore !== null && p.latestCompleteScore >= 0.8).length} con al menos 80 % de aciertos en la última resolución completa.</p>
         {progress.length < cases.length && <p className="text-xs text-amber-800">Hay casos sin vínculos completos; no se incluyen en estas recomendaciones.</p>}
         {recommended && <div className="space-y-2"><p className="text-sm font-semibold text-indigo-900">Caso recomendado: {recommended.title} · {recommended.reason}</p><button type="button" disabled={busy || syncing} onClick={() => { const next = cases.find(c => c.id === recommended.id); if (next) void start([next]); }} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">Practicar caso recomendado</button></div>}
-        <p className="text-xs text-slate-500">Se cuentan respuestas de test, no lecturas del solucionario. El 80 % es una referencia de entrenamiento, no la nota oficial.</p>
+        <details className="text-xs text-slate-500"><summary className="cursor-pointer">Cómo se mide</summary>Se cuentan respuestas de test, no lecturas. El 80% es un objetivo de entrenamiento.</details>
       </>}
     </div>}
-    <button type="button" disabled={busy || syncing} onClick={() => void start(cases)} className="my-5 w-full rounded-2xl bg-indigo-600 p-4 font-bold text-white disabled:opacity-50">{busy ? 'Cargando preguntas…' : `Todos los casos · ${cases.length} casos consecutivos`}</button>
+    <button type="button" disabled={busy || syncing} onClick={() => void start(cases)} className={isGvC1?'my-4 w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-700 disabled:opacity-50':'my-5 w-full rounded-2xl bg-indigo-600 p-4 font-bold text-white disabled:opacity-50'}>{busy ? 'Cargando preguntas…' : `Todos los casos · ${cases.length} casos consecutivos`}</button>
     <div className="grid gap-3 sm:grid-cols-2">
       {cases.map(c => isGvC1 ? <article key={c.id} className="space-y-3 rounded-2xl border border-slate-200 p-4">
         <div>

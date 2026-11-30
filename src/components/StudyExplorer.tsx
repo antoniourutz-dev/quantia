@@ -37,6 +37,7 @@ export default function StudyExplorer({
 }: StudyExplorerProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
+  const simpleC1=curriculum==='gv_adm_c1_2026'&&!isBasque;
   const MAX_RANGE_QUESTIONS = 300;
   
   const [studyMode, setStudyMode] = useState<StudyModeType>('topic');
@@ -184,10 +185,10 @@ export default function StudyExplorer({
         <div className="hidden lg:block">
           <div className="flex items-center gap-3 text-slate-400">
             <BookOpen size={18} />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em]">{isBasque ? 'Ikasketa' : 'Modo Estudio Profesional'}</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">{isBasque ? 'Ikasketa' : simpleC1?'Estudio':'Modo Estudio Profesional'}</span>
           </div>
           <h2 className="mt-3 text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-            {isBasque ? 'Ikasi test baten moduan' : 'Territorios de Estudio'}
+            {isBasque ? 'Ikasi test baten moduan' : simpleC1?'Estudio':'Territorios de Estudio'}
           </h2>
           <p className="mt-2 text-slate-500 text-lg font-medium max-w-2xl">
             {isBasque
@@ -228,7 +229,7 @@ export default function StudyExplorer({
                  <History className="text-indigo-200" size={28} />
               </div>
               <div>
-                 <h4 className="font-black text-xl tracking-tight">{isBasque ? 'Ikasten jarraitu' : 'Continuar territorio de estudio'}</h4>
+                 <h4 className="font-black text-xl tracking-tight">{isBasque ? 'Ikasten jarraitu' : simpleC1?'Continuar estudio':'Continuar territorio de estudio'}</h4>
                  <p className="text-indigo-200/80 font-medium text-sm mt-1">
                     {isBasque ? 'Utzi zenuen lekutik berrekin.' : 'Retoma exactamente donde lo dejaste en tu última sesión.'}
                  </p>
@@ -425,7 +426,7 @@ export default function StudyExplorer({
           </button>
         </div>
 
-        <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8">
+        {simpleC1?<details className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600"><summary className="cursor-pointer font-bold">Cómo estudiar</summary><p className="mt-2">Consulta las respuestas y explicaciones, subraya y toma notas. Esta actividad no modifica la puntuación de tus tests.</p></details>:        <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8">
           <div className="flex items-center gap-3 text-slate-700 mb-8">
             <BookOpen size={18} className="text-indigo-600" />
             <div className="font-black text-lg tracking-tight">{isBasque ? 'Nola funtzionatzen duen' : 'Filosofía del Modo Estudio'}</div>
@@ -471,7 +472,7 @@ export default function StudyExplorer({
                </p>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
