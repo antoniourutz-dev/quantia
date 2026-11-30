@@ -530,3 +530,29 @@
 .esk-result>p{margin:0;line-height:1.6}
 .esk-choices>button{min-height:48px}
 @media print{.esk-matrix-focus{display:none}}
+
+/* ESKEMA MOTOR 2 pilot — readable with existing light/dark reader, no new dependencies. */
+.eskema-atlas .esk-normative-notice {border:1px solid #b68b49;border-inline-start:4px solid #b68b49;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.eskema-atlas .esk-normative-notice p {margin:5px 0;line-height:1.55}
+.eskema-atlas .esk-regime {border-top:1px solid #b68b4955;padding-top:8px;margin-top:8px}
+.eskema-atlas .esk-regime small {display:block;font-variant-numeric:tabular-nums}
+.eskema-atlas .esk-motor-visual {min-width:0;border:1px solid #8094aa55;border-radius:12px;padding:16px;margin:12px 0 20px;overflow-wrap:anywhere}
+.eskema-atlas .esk-motor-visual h3 {margin-top:0}
+.eskema-atlas .esk-comparison-legend {display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;margin:14px 0}
+.eskema-atlas .esk-comparison-legend span {display:flex;align-items:center;gap:6px}
+.eskema-atlas .esk-comparison-legend i {width:12px;height:12px;flex-shrink:0;border-radius:3px}
+.eskema-atlas .esk-comparison-row {margin:14px 0}
+.eskema-atlas .esk-comparison-label {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:.88rem}
+.eskema-atlas .esk-comparison-track {display:flex;min-width:0;overflow:hidden;border-radius:5px;height:32px;margin-top:6px;background:#8094aa18}
+.eskema-atlas .esk-comparison-segment {display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+.eskema-atlas .esk-comparison-values {font-size:.77rem;line-height:1.45;margin:5px 0 0}
+.eskema-atlas .esk-clock {border-top:1px solid #8094aa55;padding:14px 0}
+.eskema-atlas .esk-clock-header {display:flex;align-items:flex-start;gap:12px}
+.eskema-atlas .esk-clock-number {flex-shrink:0;background:#23466B;color:white;border-radius:8px;font-weight:700;padding:8px}
+.eskema-atlas .esk-clock-header h4 {margin:0;font-size:1rem}
+.eskema-atlas .esk-clock-header p {margin:4px 0;font-size:.85rem}
+.eskema-atlas .esk-clock-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:8px;margin:10px 0}
+.eskema-atlas .esk-clock-values div {border:1px solid #8094aa55;border-radius:8px;text-align:center;padding:8px;min-width:0}
+.eskema-atlas .esk-clock-values dt {font-size:.76rem}
+.eskema-atlas .esk-clock-values dd {font-size:1.05rem;font-weight:700;margin:4px 0 0;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.eskema-atlas .esk-motor-visual{padding:10px}.eskema-atlas .esk-clock-values{gap:4px}.eskema-atlas .esk-clock-values div{padding:6px}}
