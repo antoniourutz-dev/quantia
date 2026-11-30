@@ -326,3 +326,12 @@
     font-size: 11pt;
   }
 }
+
+/* Atlas visual: scope overrides to avoid changing Markdown materials. */
+.study-prose .eskema-table thead th { background: #23466b; color: #fff; }
+.study-prose .eskema-table th, .study-prose .eskema-table td { min-width: 4em; }
+.study-prose .eskema-table tbody th { min-width: 6em; }
+.eskema-atlas { font-family: Inter, ui-sans-serif, system-ui, sans-serif; line-height: 1.55; }
+.eskema-atlas [hidden] { display: none !important; }
+.eskema-atlas h2 { margin-top: 0; }
+.eskema-atlas button:focus-visible, .eskema-atlas [tabindex]:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 3px; }

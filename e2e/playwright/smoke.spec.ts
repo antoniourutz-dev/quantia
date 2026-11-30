@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import type { StudyAtlasData } from '../../src/features/studyTopics/atlas';
+const atlasFixture = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.2.json',import.meta.url),'utf8')) as StudyAtlasData;
 
 const MOCK_SUPABASE_ORIGIN = 'https://playwright-mock.supabase.co';
 const USER_ID = 'pw-student-1';
@@ -212,7 +215,7 @@ const MOCK_ACTIVITY_ROWS = [
   },
 ];
 
-const setupMockQuantia = async (page: Page) => {
+const setupMockQuantia = async (page: Page, atlasMode = false) => {
   const futureExp = Math.floor(Date.now() / 1000) + 3600;
   const fakeHeader = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const fakePayload = Buffer.from(
@@ -423,10 +426,21 @@ const setupMockQuantia = async (page: Page) => {
           body: '',
         });
       }
-      return json(MOCK_STUDY_TOPICS);
+      return json(atlasMode ? [{
+        ...MOCK_STUDY_TOPICS[0], id: atlasFixture.topic_id, code: atlasFixture.topic_code,
+        study_documents: [
+          {id:atlasFixture.source.document_id,kind:'manual',title:'Manual',sort_order:1,study_document_versions:[{id:atlasFixture.source.version_id,version:'1.5',status:'published',word_count:350}]},
+          {id:'atlas-pw-document',kind:'eskema',title:'Esquemas',sort_order:2,study_document_versions:[{id:'atlas-pw-version',version:'0.2',status:'draft',word_count:600}]},
+        ],
+      }] : MOCK_STUDY_TOPICS);
     }
 
     if (pathname.endsWith('/rest/v1/study_document_versions')) {
+      if (atlasMode) {
+        if (url.searchParams.get('select')==='body_json') return json({body_json:atlasFixture});
+        if (url.searchParams.get('id')==='eq.atlas-pw-version') return json({body_md:'# Atlas visual T01\n\nMapa de garantías'});
+        return json({body_md:'## <a id="T01-E01-R010"></a>Garantía general del capítulo II\n\nArt. 53.1: garantía general.'});
+      }
       return json({
         body_md: '# Tema 1 · Constitución Española\n\n## Valores superiores\n\nEl artículo 1.1 establece la libertad, la justicia, la igualdad y el pluralismo político.',
       });
@@ -574,4 +588,30 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     expect(overflowPx).toBeLessThanOrEqual(2);
     expect(pageErrors).toEqual([]);
   });
+});
+
+// Real T01 JSON, mocked transport only: no production DB writes.
+test('OPE ESKEMA renders real T01 inside the reader, recalls and navigates to manual', async ({page},testInfo)=>{
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await setupMockQuantia(page,true);
+ await page.goto('/#temario/1/eskema');
+ const atlas=page.locator('.eskema-atlas');
+ await expect(atlas.getByRole('heading',{name:'Mapa de garantías'})).toBeVisible();
+ await expect(atlas.getByRole('heading',{name:'Suspensión de derechos'})).toBeVisible();
+ await expect(atlas.getByRole('heading',{name:'Principios administrativos'})).toBeVisible();
+ await expect(atlas.getByRole('table')).toHaveCount(3);
+ const first=atlas.locator('section:has(> h2#T01-ESK-001)');
+ await first.getByRole('button',{name:'Practicar de memoria'}).click();
+ await expect(first.getByText('Localiza el derecho',{exact:true})).toBeHidden();
+ await expect(first.getByText('53.1 y 53.2.',{exact:true})).toHaveCount(0);
+ await first.getByRole('button',{name:'Mostrar respuesta'}).first().click();
+ await expect(first.getByText('53.1 y 53.2.',{exact:true})).toBeVisible();
+ await first.getByRole('button',{name:'Cerrar recuperación'}).click();
+ await expect(first.getByText('Localiza el derecho',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(2);
+ await page.screenshot({path:testInfo.outputPath('eskema-T01.png'),fullPage:false});
+ await first.getByRole('button',{name:'Art. 53.1 · Manual'}).click();
+ await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
+ expect(errors).toEqual([]);
 });
