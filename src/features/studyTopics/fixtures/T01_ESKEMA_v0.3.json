@@ -1,0 +1,492 @@
+{
+  "schema_version": "1.0.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T01",
+  "topic_id": "2c49b702-8810-48d3-9d63-44c3c09b2328",
+  "source": {
+    "document_id": "42df4d03-71bb-4882-8094-9a1f7dd6a47a",
+    "version_id": "e7cba094-938d-49ca-904d-046fcf5ecb50",
+    "version": "1.5",
+    "body_sha256": "33e7f86f18c1a80d750298a6ba16d952f79574228deb97aa542a49b8825c2cdb",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
+  },
+  "atlas_version": "0.3",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T01-ESK-001",
+      "title": "Garantías constitucionales: localiza, distingue y aplica",
+      "objective": "Identificar el régimen de protección y evitar confundir amparo, reserva de ley orgánica y reforma agravada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R010",
+          "article": "53.1"
+        },
+        {
+          "anchor": "T01-E01-R011",
+          "article": "53.2"
+        },
+        {
+          "anchor": "T01-E01-R012",
+          "article": "53.3"
+        },
+        {
+          "anchor": "T01-E01-R013",
+          "article": "54"
+        },
+        {
+          "anchor": "T01-E01-R015",
+          "article": "81.1 y 161–162"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "hierarchy",
+          "root": "Localiza el derecho",
+          "branches": [
+            {
+              "label": "Art. 14 y sección 1.ª (15–29)",
+              "items": [
+                "Art. 53.1: vinculación, ley y contenido esencial; control de constitucionalidad",
+                "Art. 53.2: tutela preferente y sumaria + eventual amparo"
+              ]
+            },
+            {
+              "label": "30–38",
+              "items": [
+                "Art. 53.1: misma garantía general",
+                "Excepción: la objeción de conciencia (30.2) añade amparo, no tutela preferente"
+              ]
+            },
+            {
+              "label": "39–52",
+              "items": [
+                "Art. 53.3: informan legislación, práctica judicial y actuación pública",
+                "Alegación ante jurisdicción ordinaria conforme a las leyes de desarrollo"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Ubicación",
+            "53.1: ley y contenido esencial",
+            "53.2: tutela preferente y sumaria",
+            "53.2: amparo",
+            "81.1: desarrollo por LO",
+            "168: reforma agravada"
+          ],
+          "rows": [
+            [
+              "Art. 14",
+              "Sí",
+              "Sí",
+              "Sí, en su caso",
+              "No, por sí solo",
+              "No, por sí solo"
+            ],
+            [
+              "Arts. 15–29",
+              "Sí",
+              "Sí",
+              "Sí, en su caso",
+              "Sí, para desarrollo directo",
+              "Sí"
+            ],
+            [
+              "Arts. 30–38",
+              "Sí",
+              "No",
+              "Solo objeción de conciencia (30.2)",
+              "No, por esta ubicación",
+              "No, por esta ubicación"
+            ],
+            [
+              "Arts. 39–52",
+              "No, por el 53.1",
+              "No",
+              "No, por esta ubicación",
+              "No, por esta ubicación",
+              "No, por esta ubicación"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "No confundir",
+            "Diferencia decisiva"
+          ],
+          "rows": [
+            [
+              "Art. 14 frente a 15–29",
+              "Comparten tutela reforzada; el 14 no está en la sección 1.ª."
+            ],
+            [
+              "Art. 30.2",
+              "Extensión expresa del amparo; no de la tutela preferente y sumaria."
+            ],
+            [
+              "Control de constitucionalidad frente a amparo",
+              "El primero controla normas con fuerza de ley; el segundo protege los derechos del 53.2 en los casos y formas legales."
+            ],
+            [
+              "Arts. 39–52",
+              "Tienen valor jurídico; su alegación ordinaria se rige por las leyes de desarrollo."
+            ]
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Garantía institucional del título I",
+          "items": [
+            "Defensor del Pueblo: alto comisionado de las Cortes Generales",
+            "Supervisión de la Administración; no dicta sentencias ni anula actos"
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué garantías se acumulan para el art. 14?",
+          "answer": "53.1 y 53.2."
+        },
+        {
+          "question": "¿La objeción de conciencia amplía la tutela preferente?",
+          "answer": "No: solo la extensión expresa del amparo."
+        },
+        {
+          "question": "¿El art. 14 tiene por sí solo reserva de ley orgánica de desarrollo y reforma agravada?",
+          "answer": "No. La tutela reforzada del 53.2 no equivale al régimen de los arts. 81.1 y 168."
+        },
+        {
+          "question": "¿Cómo se alegan ante la jurisdicción ordinaria los principios rectores?",
+          "answer": "De acuerdo con lo que dispongan las leyes que los desarrollen (53.3)."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-002",
+      "title": "Suspensión: matriz de estados y excepciones",
+      "objective": "Distinguir suspensión general e individual y sus excepciones.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R014",
+          "article": "55.1–2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "hierarchy",
+          "root": "Art. 55 — dos vías de suspensión",
+          "branches": [
+            {
+              "label": "General · 55.1",
+              "items": [
+                "Excepción o sitio; lista cerrada",
+                "Art. 17.3: exceptuado en excepción"
+              ]
+            },
+            {
+              "label": "Individual · 55.2",
+              "items": [
+                "Solo 17.2, 18.2 y 18.3",
+                "Condiciones de ley orgánica, intervención judicial y control parlamentario"
+              ]
+            },
+            {
+              "label": "Alarma",
+              "items": [
+                "No habilita suspensión por el 55.1",
+                "No confundir suspensión con limitaciones legalmente previstas"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Derecho",
+            "Alarma",
+            "Excepción",
+            "Sitio",
+            "Individual"
+          ],
+          "rows": [
+            [
+              "17.1",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "17.2",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "17.3",
+              "No",
+              "No",
+              "Sí",
+              "No"
+            ],
+            [
+              "17.4",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "18.2",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "18.3",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "19",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "20.1.a/d y 20.5",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "21",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "28.2",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "37.2",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ]
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Condiciones de la suspensión individual (no automática)",
+          "items": [
+            "Ley orgánica; personas determinadas",
+            "Investigaciones sobre bandas armadas o elementos terroristas",
+            "Necesaria intervención judicial y adecuado control parlamentario",
+            "Utilización injustificada o abusiva: responsabilidad penal"
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Lectura de la matriz",
+          "items": [
+            "Sí significa susceptible de suspensión, no suspensión automática.",
+            "Alarma no permite suspensión por art. 55.1; no confundir con limitaciones legalmente previstas."
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres apartados admite el 55.2?",
+          "answer": "17.2, 18.2 y 18.3."
+        },
+        {
+          "question": "¿Qué apartado no puede suspenderse en excepción?",
+          "answer": "17.3."
+        },
+        {
+          "question": "¿La declaración de excepción suspende automáticamente todos los derechos de la matriz?",
+          "answer": "No. La matriz identifica los derechos susceptibles de suspensión, no una suspensión automática."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-003",
+      "title": "Actuación administrativa: tres artículos, tres funciones",
+      "objective": "Memorizar y distinguir las listas de los artículos 9.3, 103.1 y 31.2.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E03-R022",
+          "article": "9.3"
+        },
+        {
+          "anchor": "T01-E03-R023",
+          "article": "103.1"
+        },
+        {
+          "anchor": "T01-E03-R027",
+          "article": "31.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "hierarchy",
+          "root": "No mezclar las enumeraciones constitucionales",
+          "branches": [
+            {
+              "label": "9.3 · Ordenamiento",
+              "items": [
+                "Siete garantías jurídicas"
+              ]
+            },
+            {
+              "label": "103.1 · Administración",
+              "items": [
+                "Finalidad + cinco principios + sometimiento pleno"
+              ]
+            },
+            {
+              "label": "31.2 · Gasto público",
+              "items": [
+                "Asignación equitativa; eficiencia y economía en programación y ejecución"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "9.3 — garantías del ordenamiento",
+          "items": [
+            "Legalidad",
+            "Jerarquía normativa",
+            "Publicidad de las normas",
+            "Irretroactividad de las disposiciones sancionadoras no favorables o restrictivas de derechos individuales",
+            "Seguridad jurídica",
+            "Responsabilidad",
+            "Interdicción de la arbitrariedad de los poderes públicos"
+          ]
+        },
+        {
+          "type": "hierarchy",
+          "root": "103.1 — Administración Pública",
+          "branches": [
+            {
+              "label": "Finalidad",
+              "items": [
+                "Servicio con objetividad a los intereses generales"
+              ]
+            },
+            {
+              "label": "Cinco principios",
+              "items": [
+                "Eficacia",
+                "Jerarquía",
+                "Descentralización",
+                "Desconcentración",
+                "Coordinación"
+              ]
+            },
+            {
+              "label": "Límite",
+              "items": [
+                "Sometimiento pleno a la ley y al Derecho"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Concepto",
+            "Distinción"
+          ],
+          "rows": [
+            [
+              "Descentralización",
+              "Competencias a otras personas jurídicas públicas"
+            ],
+            [
+              "Desconcentración",
+              "Competencias a órganos inferiores de la misma Administración"
+            ],
+            [
+              "Eficacia (103.1)",
+              "Consecución de fines"
+            ],
+            [
+              "Eficiencia y economía (31.2)",
+              "Criterios de programación y ejecución del gasto; asignación equitativa de recursos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Principio que ayuda a identificarla"
+          ],
+          "rows": [
+            [
+              "Una norma atribuye competencias a otra persona jurídica pública",
+              "Descentralización (103.1)"
+            ],
+            [
+              "Una norma atribuye competencias a un órgano inferior de la misma Administración",
+              "Desconcentración (103.1)"
+            ],
+            [
+              "Un reglamento contradice una ley",
+              "Jerarquía normativa (9.3)"
+            ],
+            [
+              "Se alcanzan los objetivos previstos",
+              "Eficacia (103.1)"
+            ],
+            [
+              "Se programa y ejecuta el gasto con adecuada relación de recursos y resultados",
+              "Eficiencia (31.2)"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Recita los cinco principios del 103.1.",
+          "answer": "Eficacia, jerarquía, descentralización, desconcentración y coordinación."
+        },
+        {
+          "question": "¿El art. 9.3 prohíbe toda retroactividad?",
+          "answer": "No: la de disposiciones sancionadoras no favorables o restrictivas de derechos individuales."
+        },
+        {
+          "question": "¿Qué artículo recoge eficiencia y economía del gasto?",
+          "answer": "Art. 31.2; no forman parte de la lista literal de cinco principios del 103.1."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre descentralización y desconcentración?",
+          "answer": "La primera atribuye competencias a otras personas jurídicas; la segunda, a órganos inferiores de la misma Administración."
+        }
+      ]
+    }
+  ]
+}
