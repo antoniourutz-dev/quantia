@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AtlasBlock, StudyAtlasData } from './atlas';
 import type { StudyStatus } from './types';
+import { ConceptMap, Timeline, CompetencyMap, MasterMap } from './AtlasAdvanced';
 
 interface Props {
   atlas: StudyAtlasData;
@@ -8,10 +9,11 @@ interface Props {
   manualCurrent: boolean;
   status: StudyStatus;
   activeSheetId?: string;
+  onSelectSheet?: (id:string)=>void;
 }
 type Mode = 'study' | 'reconstruct' | 'questions';
 type SheetData = StudyAtlasData['sheets'][number];
-const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisión', concept_flow:'Arquitectura de la norma', insight:'Claves de examen' };
+const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisión', concept_flow:'Arquitectura de la norma', insight:'Claves de examen', concept_map:'Mapa conceptual multinivel', timeline:'Cronograma jurídico', competency_map:'Diagrama de competencias' };
 const signal = (value: string) => /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : /^solo\b/i.test(value) ? 'exception' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
@@ -53,7 +55,7 @@ function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolea
   const memory=(value:string,suffix:string)=><MemoryText key={id+'-'+suffix} id={id+'-'+suffix} value={value} masked={masked}/>;
   return <section className="esk-block">
     <div className="esk-kicker"><span>{String(index+1).padStart(2,'0')}</span> {typeLabel[block.type]}</div>
-    {block.type==='decision_tree' ? <Decision block={block} masked={masked}/> : block.type==='concept_flow' ? <div className="esk-flow"><h3>{block.heading}</h3>{block.stages.map((stage,i)=><div key={i} className={'esk-stage esk-stage-'+stage.tone}><div className="esk-stage-label" {...mark('stage'+i)}>{stage.label}</div><div className="esk-stage-items">{stage.items.map((v,j)=><div key={j}>{memory(v,'stage'+i+'-'+j)}</div>)}</div></div>)}</div> : block.type==='insight' ? <div className="esk-insights"><h3>{block.heading}</h3>{block.items.map((item,i)=><div key={i} className={'esk-insight esk-insight-'+item.tone}><strong {...mark('insight'+i)}>{item.label}</strong><div>{memory(item.detail,'insight'+i+'-detail')}</div></div>)}</div> : block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
+    {block.type==='concept_map' ? <ConceptMap block={block} masked={masked} id={id}/> : block.type==='timeline' ? <Timeline block={block} masked={masked} id={id}/> : block.type==='competency_map' ? <CompetencyMap block={block} masked={masked} id={id}/> : block.type==='decision_tree' ? <Decision block={block} masked={masked}/> : block.type==='concept_flow' ? <div className="esk-flow"><h3>{block.heading}</h3>{block.stages.map((stage,i)=><div key={i} className={'esk-stage esk-stage-'+stage.tone}><div className="esk-stage-label" {...mark('stage'+i)}>{stage.label}</div><div className="esk-stage-items">{stage.items.map((v,j)=><div key={j}>{memory(v,'stage'+i+'-'+j)}</div>)}</div></div>)}</div> : block.type==='insight' ? <div className="esk-insights"><h3>{block.heading}</h3>{block.items.map((item,i)=><div key={i} className={'esk-insight esk-insight-'+item.tone}><strong {...mark('insight'+i)}>{item.label}</strong><div>{memory(item.detail,'insight'+i+'-detail')}</div></div>)}</div> : block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
       <div className="esk-root" {...mark('root')}>{block.root}</div>
       <div className="esk-branches" style={{'--esk-cols':Math.min(3,block.branches.length)} as React.CSSProperties}>
         {block.branches.map((branch,i)=><section key={i} className="esk-branch">
@@ -113,10 +115,10 @@ function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(a
   </section>;
 }
 
-export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId}:Props) {
+export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet}:Props) {
   return <div className="eskema-atlas min-w-0">
     <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
     {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
-    {atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent}/>:null)}
+    {atlas.master_map&&onSelectSheet&&!activeSheetId?<MasterMap atlas={atlas} onSelect={onSelectSheet}/>:atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent}/>:null)}
   </div>;
 }
