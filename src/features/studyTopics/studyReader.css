@@ -490,3 +490,32 @@
 .esk-pending{color:var(--sr-muted);font-size:.71rem;font-style:italic}
 @media(max-width:760px){.esk-master-grid{grid-template-columns:1fr}.study-prose .esk-time-track{grid-template-columns:1fr}.study-prose .esk-time-event{flex-direction:row;align-items:flex-start;gap:.7rem}.esk-time-pin{flex:none}.esk-time-card{margin:0}.esk-time-event:not(:last-child)::after{left:16px;top:16px;width:2px;height:calc(100% + .8rem)}.esk-relation{grid-template-columns:minmax(0,1fr) minmax(4rem,.6fr) minmax(0,1fr)}.esk-actor{padding:.5rem;font-size:.76rem}.esk-concept-children{padding-left:.75rem}.esk-concept-children>.esk-concept-node::before{left:-.75rem;width:.75rem}}
 @media print{.esk-modes,.esk-expand,.esk-actor-filter,.esk-decision-tabs{display:none}.esk-master-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.esk-advanced,.esk-master-card{break-inside:avoid}}
+
+/* GOLD candidate: consistent visual rhythm and compact plate navigation. */
+.esk-gold-nav{display:flex;align-items:end;gap:.65rem;border:1px solid var(--sr-border);border-radius:10px;padding:.8rem;margin:0 0 1rem;background:var(--sr-surface)}
+.esk-sheet-select{display:grid;gap:.3rem;flex:1;min-width:0;font-size:.75rem;color:var(--sr-muted)}
+.esk-sheet-select select{width:100%;max-width:100%;min-height:42px;background:var(--sr-bg);color:var(--sr-text);border:1px solid var(--sr-border);border-radius:7px;padding:.5rem;font-size:.87rem;font-weight:650}
+.esk-gold-nav .esk-control:disabled{opacity:.45}
+.esk-master-card{box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.esk-master-grid{gap:1rem}
+.esk-master-depth-0>.esk-master-card{background:var(--esk-blue);color:white;border-color:var(--esk-blue);min-height:9rem}
+.esk-master-depth-0>.esk-master-card p{color:#dce8f3}
+.esk-master-links button{background:var(--sr-bg);border-left:3px solid var(--esk-blue);font-size:.82rem;line-height:1.4;min-height:42px}
+.esk-sheet-header{padding:clamp(1rem,3vw,2rem);border-top-width:6px}
+.esk-sheet-header h2{max-width:34ch}
+.esk-sheet-content{padding:clamp(1rem,3vw,1.8rem)}
+.esk-block{padding-bottom:1.8rem}
+.esk-matrix-wrap{box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.study-prose .eskema-table tbody tr:nth-child(even) td{background:var(--sr-surface)}
+.esk-recall-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.82rem;color:var(--sr-muted)}
+.esk-recall-summary strong{font-size:1.25rem;color:var(--sr-text)}
+.esk-recall-progress{height:7px;background:var(--sr-border);border-radius:999px;overflow:hidden;margin:.75rem 0 1.2rem}
+.esk-recall-progress>div{height:100%;background:#28785a;transition:width .15s ease}
+.esk-recall-input{display:grid;gap:.4rem;margin:1rem 0;font-size:.78rem;font-weight:700}
+.esk-recall-input textarea{width:100%;resize:vertical;border:1px solid var(--sr-border);border-radius:8px;background:var(--sr-bg);color:var(--sr-text);padding:.8rem;font-size:.95rem;font-weight:400}
+.esk-primary{background:var(--esk-blue);color:white;border-color:var(--esk-blue)}
+.esk-recall-done{border:1px solid var(--sr-border);padding:1.2rem;border-radius:8px}
+.esk-recall-done p{margin:.8rem 0}
+.esk-questions{max-width:55rem;margin:auto;padding:clamp(1rem,3vw,2rem)}
+.esk-time-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.esk-master-depth-0>.esk-master-card{min-height:0}.esk-gold-nav{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.esk-sheet-select{grid-column:1/-1;grid-row:1}.esk-gold-nav>button{width:100%}.esk-recall-summary{flex-wrap:wrap;gap:.2rem}}
