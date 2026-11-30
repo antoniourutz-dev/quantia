@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const MOCK_SUPABASE_ORIGIN = 'https://playwright-mock.supabase.co';
@@ -212,7 +213,8 @@ const MOCK_ACTIVITY_ROWS = [
   },
 ];
 
-const setupMockQuantia = async (page: Page) => {
+const gold = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.6.json', import.meta.url), 'utf8'));
+const setupMockQuantia = async (page: Page, atlasMode = false) => {
   const futureExp = Math.floor(Date.now() / 1000) + 3600;
   const fakeHeader = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const fakePayload = Buffer.from(
@@ -423,10 +425,11 @@ const setupMockQuantia = async (page: Page) => {
           body: '',
         });
       }
-      return json(MOCK_STUDY_TOPICS);
+      return json(atlasMode ? [{...MOCK_STUDY_TOPICS[0],id:gold.topic_id,code:gold.topic_code,study_documents:[{id:gold.source.document_id,kind:'manual',title:'Manual',sort_order:1,study_document_versions:[{id:gold.source.version_id,version:gold.source.version,status:'published',word_count:340}]},{id:'atlas-pw-document',kind:'eskema',title:'Esquemas',sort_order:2,study_document_versions:[{id:'atlas-pw-version',version:gold.atlas_version,status:'published',word_count:600}]}]},MOCK_STUDY_TOPICS[1]] : MOCK_STUDY_TOPICS);
     }
 
     if (pathname.endsWith('/rest/v1/study_document_versions')) {
+      if(atlasMode){if(url.searchParams.get('select')==='body_json')return json({body_json:gold});if(url.searchParams.get('id')==='eq.atlas-pw-version')return json({body_md:gold.sheets.map((s:{id:string;title:string;objective:string})=>`## <a id="${s.id}"></a>${s.title}\n\n${s.objective}`).join('\n\n')});return json({body_md:'## <a id="T01-E01-R010"></a>Garantía general del capítulo II\n\nArt. 53.1: garantía general.'});}
       return json({
         body_md: '# Tema 1 · Constitución Española\n\n## Valores superiores\n\nEl artículo 1.1 establece la libertad, la justicia, la igualdad y el pluralismo político.',
       });
@@ -574,4 +577,27 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
     expect(overflowPx).toBeLessThanOrEqual(2);
     expect(pageErrors).toEqual([]);
   });
+});
+
+// Production-shaped UI, real GOLD fixture, simulated data transport; no writes to Supabase.
+test('Temario displays Esquemas only for available material and opens GOLD', async ({page},testInfo)=>{
+  await setupMockQuantia(page,true);
+  await page.goto('/#temario/1/manual');
+  await expect(page.getByRole('button',{name:'Volver al temario'})).toBeVisible();
+  await page.getByRole('button',{name:'Volver al temario'}).click();
+  const entry=page.getByTestId('study-topic-material-1-eskema');
+  await expect(entry).toHaveText('Esquemas');
+  await expect(page.getByTestId('study-topic-material-2-eskema')).toHaveCount(0);
+  await page.screenshot({path:testInfo.outputPath('eskema-temario.png')});
+  await entry.click();
+  await expect(page.locator('.eskema-atlas')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Constitución · estructura del Tema 01'})).toBeVisible();
+  const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T01-ESK-001')});
+  await expect(sheet.getByRole('heading',{name:/Garantías constitucionales/})).toBeVisible();
+  await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
+  await sheet.getByRole('button',{name:'Comprobar respuesta'}).click();
+  await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
+  await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
+  await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
 });
