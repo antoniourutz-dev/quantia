@@ -4,6 +4,7 @@ import type {Question} from '../types';
 import type {DailyDuration} from '../lib/dailyDuration';
 import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
 import {startCaseQuestions} from '../lib/practicalCases';
+import C1InvalidityPilot from './C1InvalidityPilot';
 export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examNear,onStart,onStudy}:{userId:string;minutes:DailyDuration;onMinutes:(n:DailyDuration)=>void;disabled:boolean;examNear:boolean;onStart:(questions:Question[],title:string)=>void;onStudy:(topic:number,anchor:string)=>void}){
  const [plan,setPlan]=useState<CoachTodayPlan|null>(null);
  const [error,setError]=useState(false);
@@ -47,5 +48,6 @@ export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examN
      <div className="min-w-0"><h3 className="text-lg font-black">{plan.title}</h3><p className="mt-1 text-sm text-slate-300">{plan.description}{plan.kind==='practice'?' · ~'+plan.estimatedMinutes+' min':''}</p>{plan.practicalUnavailable&&<p className="mt-1 text-xs text-amber-200">Práctica no disponible temporalmente.</p>}</div>
      {actionable&&<button type="button" disabled={disabled||busy} onClick={()=>void launch()} aria-busy={busy} className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 font-black text-white disabled:opacity-60">{busy?'Preparando…':plan.todayCount>0?'Continuar entrenando':'Empezar'}{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowRight size={17}/>}</button>}
    </div>}
+   {!error&&plan?.pilotFocus&&<C1InvalidityPilot key={userId+':'+plan.pilotFocus.questionId} focus={plan.pilotFocus} disabled={disabled||busy}/>}
  </section>;
 }
