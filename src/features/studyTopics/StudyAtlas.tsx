@@ -20,18 +20,32 @@ function MemoryText({value, id, masked}: {value:string; id:string; masked:boolea
   return <button type="button" className={'esk-memory '+(open?'esk-memory-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?value:'¿Recuerdas?'}</button>;
 }
 
+function DecisionMap({block}:{block:Extract<AtlasBlock,{type:'decision_tree'}>}) {
+ const map=new Map(block.nodes.map(n=>[n.id,n]));
+ const renderNode=(id:string,edge?:string):React.ReactNode=>{
+   const n=map.get(id)!;
+   return <div className="esk-tree-branch" key={id}>
+    {edge&&<div className="esk-tree-edge">{edge}</div>}
+    <div className={'esk-tree-node '+(n.choices?'esk-tree-question':'esk-tree-outcome')}><strong>{n.label}</strong>{!n.choices&&n.detail&&<p>{n.detail}</p>}</div>
+    {n.choices&&<div className="esk-tree-children" style={{'--esk-cols':Math.min(n.choices.length,3)} as React.CSSProperties}>{n.choices.map(c=>renderNode(c.to,c.label))}</div>}
+   </div>;
+ };
+ return <div className="esk-tree" aria-label={block.heading}>{renderNode(block.start)}</div>;
+}
 function Decision({block,masked}:{block:Extract<AtlasBlock,{type:'decision_tree'}>;masked:boolean}) {
  const [path,setPath]=useState([block.start]);
+ const [explore,setExplore]=useState(masked);
  const [reveal,setReveal]=useState(false);
  const current=block.nodes.find(n=>n.id===path[path.length-1])!;
  return <div className="esk-decision">
  <h3>{block.heading}</h3>
- <p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
+ <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>Explorar decisión</button></div>
+ {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
  <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
  <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{n.label}</button>
  {i<path.length-1&&<span className="esk-edge-label">{n.choices?.find(c=>c.to===path[i+1])?.label} ↓</span>}</div>})}</div>
  {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true">→</span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jurídico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<p>{current.detail}</p>}</div>}
- {path.length>1&&<button type="button" className="esk-control mt-3" onClick={()=>{setPath([block.start]);setReveal(false)}}>Reiniciar ruta</button>}
+ {path.length>1&&<button type="button" className="esk-control mt-3" onClick={()=>{setPath([block.start]);setReveal(false)}}>Reiniciar ruta</button>}</>}
  </div>;
 }
 function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolean;index:number}) {
