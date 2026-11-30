@@ -223,6 +223,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [practiceEmptyState, setPracticeEmptyState] = useState<PracticeEmptyStateModel | null>(null);
   const [syncingSession, setSyncingSession] = useState(false);
   const [dailyDuration, setDailyDuration] = useState<DailyDuration | null>(null);
+  const [manualModesOpen,setManualModesOpen]=useState(false);
   const [dailyLaunchPending, setDailyLaunchPending] = useState(false);
   const dailyLaunchLock = useRef(false);
   const [activeSession, setActiveSession] = useState<ActivePracticeSession | null>(null);
@@ -1535,7 +1536,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   />
                 );
               })()}
-              <Suspense fallback={screenLoader}>
+              {isC1TopicCurriculum(curriculum)&&locale==='es'&&<button type="button" aria-expanded={manualModesOpen} onClick={()=>setManualModesOpen(value=>!value)} className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">{manualModesOpen?'Ocultar otros modos de estudio':'Otros modos de estudio'}<span aria-hidden="true">{manualModesOpen?'−':'+'}</span></button>}
+              {(!isC1TopicCurriculum(curriculum)||locale!=='es'||manualModesOpen)&&<Suspense fallback={screenLoader}>
                 <TestSelection
                   curriculum={curriculum}
                   lawOptions={generalLawState.lawOptions}
@@ -1588,7 +1590,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
                   onStartOfficialPractice={handleStartOfficialPractice}
                 />
-              </Suspense>
+              </Suspense>}
             </div>
           ) : null}
 

@@ -23,7 +23,9 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  const pool=eligible.filter(q=>!today.has(q.id));
  const byId=new Map(pool.map(q=>[q.id,q]));
  const assessed=concepts.map(c=>{const qs=c.questions.flatMap(q=>byId.get(q.id)?[byId.get(q.id)!]:[]);return {...c,questions:qs,mastery:summarizeC1Concept(qs,activity,now)};});
- const focus=recommendC1Concept(assessed);
+ const ranked=recommendC1Concept(assessed);
+ const studyCandidate=!examNear&&theoryToday===0&&practicalToday===0&&!assessed.some(c=>c.mastery.ready>0&&(c.mastery.reinforce+c.mastery.due)>0)?assessed.find(c=>c.studyAnchor&&c.mastery.ready>0&&c.mastery.fresh===c.mastery.total):undefined;
+ const focus=studyCandidate??ranked;
  const availableCase=practicalToday===0?cases.find(c=>{
    const p=c.progress;
    const age=p.lastAnsweredAt===null?Infinity:now-p.lastAnsweredAt;
@@ -39,6 +41,6 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  const study=focus?.studyAnchor&&!availableCase&&!examNear&&focus.mastery.fresh===focus.mastery.total&&theoryToday===0&&practicalToday===0?{topicNumber:focus.topicNumber,anchor:focus.studyAnchor}:null;
  if(study&&focusBatch.length)return {...base,kind:'study',title:'Estudia y practica',description:'Tema '+focus!.topicNumber+' · '+focus!.title,study,theory:focusBatch,estimatedMinutes:focusBatch.length};
  const title=availableCase?(theory.length?'Repaso y aplicación práctica':'Resuelve un caso práctico'):focusBatch.length&&focus?'Tema '+focus.topicNumber+' · '+focus.title:'Repaso de hoy';
- const description=availableCase?(theory.length?theory.length+' preguntas + un caso completo':'Un caso completo'):'Consolidar '+theory.length+' preguntas pendientes';
+ const description=availableCase?(theory.length?theory.length+' preguntas + un caso completo':'Un caso completo'):'Consolidar '+theory.length+' preguntas pendientes'+(focusBatch.length&&fill.length?' · incluye repaso de otros apartados':'');
  return {...base,kind:'practice',title,description,theory,case:availableCase?.case??null,caseQuestionCount:availableCase?.questionIds.length??0,estimatedMinutes:theory.length+caseCost};
 }
