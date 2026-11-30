@@ -96,10 +96,11 @@ describe('practical cases UI', () => {
     api.startCaseQuestions.mockResolvedValue([question]); api.getQuestionCase.mockResolvedValue(c);
     const onStart=vi.fn();
     render(<PracticalCaseSelector cases={[c]} curriculum="gv_adm_c1_2026" onStart={onStart} />);
-    expect(screen.getByText('Material propio')).toBeInTheDocument();
+    expect(screen.queryByText('Material propio')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Estudiar caso 1 OSANEBI'}));
     expect(await screen.findByText('Modo estudio · sin puntuación')).toBeInTheDocument();
     expect(await screen.findByText(c.statement)).toBeInTheDocument();
+    expect(screen.getByText(/Fuente: Material propio/)).toBeInTheDocument();
     expect(screen.getByText(/Primera opción · Correcta/)).toBeInTheDocument();
     expect(onStart).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button',{name:'Practicar este caso'}));
@@ -114,6 +115,21 @@ describe('practical cases UI', () => {
     await act(async()=>{finish(case1);});
     expect(await screen.findByText('Enunciado original completo')).toBeInTheDocument();
     expect(screen.getByRole('button',{name:/Respuesta primera/})).toBeEnabled();
+  });
+  it('groups C1 cases by verified IDs, filters by subject and keeps source metadata off cards', async () => {
+    const c1={...case1,id:'ba9dd8b0-c665-5261-811f-60cd753d41fb',curriculum_key:'gv_adm_c1_2026',title:'Gastos'};
+    const c2={...case2,id:'56f8a424-062b-51c0-90f7-c0697c578f70',curriculum_key:'gv_adm_c1_2026',title:'Empleo'};
+    const other={...c1,id:'unknown',case_number:99,title:'Caso nuevo'};
+    render(<PracticalCaseSelector cases={[c1,c2,other]} curriculum="gv_adm_c1_2026" onStart={vi.fn()}/>);
+    expect(screen.getByRole('region',{name:'Gestión presupuestaria'})).toHaveTextContent('Gastos');
+    expect(screen.getByRole('region',{name:'Empleo público'})).toHaveTextContent('Empleo');
+    expect(screen.getByRole('region',{name:'Otros casos'})).toHaveTextContent('Caso nuevo');
+    expect(screen.queryByText(/Original.pdf/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox',{name:'Filtrar por materia'}),{target:{value:'empleo'}});
+    expect(screen.queryByRole('region',{name:'Gestión presupuestaria'})).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Practicar caso 2 Empleo'})).toBeEnabled();
+    fireEvent.change(screen.getByRole('combobox',{name:'Filtrar por materia'}),{target:{value:'all'}});
+    expect(screen.getByRole('region',{name:'Gestión presupuestaria'})).toBeInTheDocument();
   });
   it('starts one case or all cases through the supplied existing engine callback', async () => {
     const onStart=vi.fn(); api.startCaseQuestions.mockResolvedValue([{id:'5608'}]);
