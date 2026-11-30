@@ -1,0 +1,2679 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T03",
+  "topic_id": "d454dff9-9e31-4131-8731-75074c2a261b",
+  "source": {
+    "document_id": "ff6b987b-2bd5-4abc-ab83-9ae2bbaaa917",
+    "version_id": "e30f87e7-511f-4884-9419-3b5121fdcbf6",
+    "version": "1.6",
+    "body_sha256": "767970acd5d809d7f72c640e981c8368617b36ca93c2bc4da89b4e762563308c",
+    "legal_url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:12016M/TXT"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T03-ESK-001",
+      "title": "Tratados, competencias y fuentes",
+      "objective": "Distinguir la delimitación de competencias, su ejercicio y los instrumentos jurídicos.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T03-E01-R001",
+          "article": "TUE 1, 5, 6, 13.2, 51; TFUE 288, 296"
+        },
+        {
+          "anchor": "T03-E01-R002",
+          "article": "TUE 5.1–4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "De la atribución al acto",
+          "stages": [
+            {
+              "label": "Derecho originario",
+              "tone": "purpose",
+              "items": [
+                "TUE y TFUE: mismo valor jurídico",
+                "Protocolos y anexos; tratados de adhesión y revisión",
+                "Carta: mismo valor jurídico que Tratados; no amplía competencias"
+              ]
+            },
+            {
+              "label": "Instituciones",
+              "tone": "principle",
+              "items": [
+                "Actúan dentro de atribuciones, procedimientos, condiciones y fines de Tratados",
+                "Cooperación leal entre instituciones"
+              ]
+            },
+            {
+              "label": "Derecho derivado",
+              "tone": "limit",
+              "items": [
+                "Reglamentos",
+                "Directivas",
+                "Decisiones",
+                "Recomendaciones",
+                "Dictámenes"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Principio",
+            "Objeto",
+            "Prueba de aplicación"
+          ],
+          "rows": [
+            [
+              "Atribución · 5.2",
+              "Delimitación",
+              "¿Existe competencia atribuida por Tratados? Lo no atribuido, a Estados miembros."
+            ],
+            [
+              "Subsidiariedad · 5.3",
+              "Ejercicio en ámbitos no exclusivos",
+              "¿Estados no alcanzan suficientemente objetivos y UE puede alcanzarlos mejor? Parlamentos nacionales velan por respeto."
+            ],
+            [
+              "Proporcionalidad · 5.4",
+              "Ejercicio",
+              "¿Contenido y forma exceden de lo necesario para objetivos de Tratados?"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Se aplica subsidiariedad?",
+          "start": "competencia",
+          "nodes": [
+            {
+              "id": "competencia",
+              "label": "¿Hay competencia atribuida por los Tratados?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "no"
+                },
+                {
+                  "label": "Sí",
+                  "to": "exclusiva"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "Competencia de Estados miembros",
+              "detail": "TUE 5.2: no hay atribución a la Unión."
+            },
+            {
+              "id": "exclusiva",
+              "label": "¿Es competencia exclusiva de la UE?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "prop"
+                },
+                {
+                  "label": "No",
+                  "to": "subs"
+                }
+              ]
+            },
+            {
+              "id": "prop",
+              "label": "No se aplica subsidiariedad",
+              "detail": "Sí proporcionalidad y límites de la atribución."
+            },
+            {
+              "id": "subs",
+              "label": "Subsidiariedad y proporcionalidad",
+              "detail": "Comprueba insuficiencia de acción estatal y mejor consecución a escala UE."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Evita dos traslaciones",
+          "items": [
+            {
+              "label": "Reparto competencial",
+              "detail": "Lo no atribuido a UE corresponde a Estados miembros; en España, lo no asumido estatutariamente corresponde al Estado (T02).",
+              "tone": "trap"
+            },
+            {
+              "label": "Reglamento frente a directiva",
+              "detail": "No hay jerarquía general por su denominación; base jurídica, competencia y procedimiento determinan instrumento.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué principio delimita las competencias?",
+          "answer": "Atribución."
+        },
+        {
+          "question": "¿Qué dos principios rigen su ejercicio?",
+          "answer": "Subsidiariedad y proporcionalidad."
+        },
+        {
+          "question": "¿Se aplica subsidiariedad en competencia exclusiva?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué valor jurídico tiene la Carta?",
+          "answer": "El mismo que los Tratados, sin ampliar competencias de la UE."
+        },
+        {
+          "question": "¿Qué cinco actos enumera el 288 TFUE?",
+          "answer": "Reglamentos, directivas, decisiones, recomendaciones y dictámenes."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-002",
+      "title": "Mapa de las siete instituciones",
+      "objective": "Ubicar las instituciones por su función y distinguir los tres centros de representación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E02-R003",
+          "article": "TUE 13"
+        },
+        {
+          "anchor": "T03-E02-R004",
+          "article": "TUE 15"
+        },
+        {
+          "anchor": "T03-E03-R005",
+          "article": "TUE 16"
+        },
+        {
+          "anchor": "T03-E04-R007",
+          "article": "TUE 17"
+        },
+        {
+          "anchor": "T03-E05-R009",
+          "article": "TUE 14"
+        },
+        {
+          "anchor": "T03-E06-R010",
+          "article": "TUE 19"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Marco institucional · TUE 13.1",
+          "root": {
+            "id": "ue",
+            "label": "Unión Europea",
+            "article": "13.1",
+            "detail": "Valores, objetivos, intereses de Unión, ciudadanos y Estados; coherencia, eficacia y continuidad.",
+            "children": [
+              {
+                "id": "politica",
+                "label": "Orientación y legislación",
+                "children": [
+                  {
+                    "id": "ce",
+                    "label": "Consejo Europeo",
+                    "article": "15",
+                    "detail": "Impulso y prioridades; no legisla."
+                  },
+                  {
+                    "id": "consejo",
+                    "label": "Consejo",
+                    "article": "16",
+                    "detail": "Legislación y presupuesto con Parlamento; gobiernos."
+                  },
+                  {
+                    "id": "pe",
+                    "label": "Parlamento Europeo",
+                    "article": "14",
+                    "detail": "Ciudadanos; legislación, presupuesto y control."
+                  }
+                ]
+              },
+              {
+                "id": "ejecucion",
+                "label": "Iniciativa y ejecución",
+                "children": [
+                  {
+                    "id": "com",
+                    "label": "Comisión",
+                    "article": "17",
+                    "detail": "Interés general, iniciativa salvo excepciones, ejecución."
+                  }
+                ]
+              },
+              {
+                "id": "control",
+                "label": "Justicia y otras instituciones",
+                "children": [
+                  {
+                    "id": "tjue",
+                    "label": "TJUE",
+                    "article": "19",
+                    "detail": "Respeto del Derecho en interpretación y aplicación."
+                  },
+                  {
+                    "id": "bce",
+                    "label": "Banco Central Europeo",
+                    "article": "13.3",
+                    "detail": "Detalle en TFUE; panorama."
+                  },
+                  {
+                    "id": "cuentas",
+                    "label": "Tribunal de Cuentas",
+                    "article": "13.3",
+                    "detail": "Control de cuentas; no jurisdiccional."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "competency_map",
+          "heading": "Circuito institucional ordinario",
+          "note": "Relaciones funcionales, no jerarquía entre instituciones.",
+          "actors": [
+            {
+              "id": "ce",
+              "label": "Consejo Europeo",
+              "article": "15"
+            },
+            {
+              "id": "com",
+              "label": "Comisión",
+              "article": "17"
+            },
+            {
+              "id": "pe",
+              "label": "Parlamento",
+              "article": "14"
+            },
+            {
+              "id": "co",
+              "label": "Consejo",
+              "article": "16"
+            },
+            {
+              "id": "tj",
+              "label": "TJUE",
+              "article": "19"
+            },
+            {
+              "id": "acto",
+              "label": "Actos legislativos",
+              "article": "289 TFUE"
+            }
+          ],
+          "relations": [
+            {
+              "from": "ce",
+              "to": "com",
+              "label": "Orientación general",
+              "detail": "Prioridades políticas de la Unión."
+            },
+            {
+              "from": "com",
+              "to": "pe",
+              "label": "Propuesta",
+              "detail": "Regla de iniciativa legislativa, salvo excepciones."
+            },
+            {
+              "from": "com",
+              "to": "co",
+              "label": "Propuesta",
+              "detail": "En procedimiento ordinario."
+            },
+            {
+              "from": "pe",
+              "to": "acto",
+              "label": "Adopción conjunta",
+              "detail": "Con el Consejo."
+            },
+            {
+              "from": "co",
+              "to": "acto",
+              "label": "Adopción conjunta",
+              "detail": "Con el Parlamento."
+            },
+            {
+              "from": "pe",
+              "to": "com",
+              "label": "Control político",
+              "detail": "Elección del Presidente, aprobación colegiada y censura."
+            },
+            {
+              "from": "tj",
+              "to": "acto",
+              "label": "Control jurídico",
+              "detail": "Según las vías y requisitos de los Tratados."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Institución",
+            "Representación o misión",
+            "Función característica"
+          ],
+          "rows": [
+            [
+              "Parlamento",
+              "Ciudadanos",
+              "Colegisla; control político"
+            ],
+            [
+              "Consejo",
+              "Gobiernos de Estados",
+              "Colegisla y coordina"
+            ],
+            [
+              "Comisión",
+              "Interés general de UE",
+              "Iniciativa y ejecución"
+            ],
+            [
+              "Consejo Europeo",
+              "Jefes de Estado o Gobierno, su Presidente y Presidente Comisión",
+              "Orientación política; no legisla"
+            ],
+            [
+              "TJUE",
+              "Respeto del Derecho",
+              "Función jurisdiccional"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No son instituciones de la UE",
+          "items": [
+            {
+              "label": "CES y Comité de las Regiones",
+              "detail": "Asisten a Parlamento, Consejo y Comisión con funciones consultivas (13.4).",
+              "tone": "trap"
+            },
+            {
+              "label": "Consejo de Europa",
+              "detail": "Organización internacional distinta de la Unión; el TEDH no pertenece al TJUE.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántas instituciones enumera TUE 13.1?",
+          "answer": "Siete."
+        },
+        {
+          "question": "Enumera las siete instituciones.",
+          "answer": "Parlamento, Consejo Europeo, Consejo, Comisión, TJUE, BCE y Tribunal de Cuentas."
+        },
+        {
+          "question": "¿Quién representa a los ciudadanos?",
+          "answer": "Parlamento Europeo."
+        },
+        {
+          "question": "¿Quién representa a los Gobiernos?",
+          "answer": "Consejo de la UE."
+        },
+        {
+          "question": "¿Qué dos comités asisten consultivamente a las tres instituciones?",
+          "answer": "Comité Económico y Social y Comité de las Regiones."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-003",
+      "title": "Consejo Europeo frente al Consejo de la UE",
+      "objective": "Discriminar composición, presidencia, votación y funciones.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E02-R004",
+          "article": "TUE 15"
+        },
+        {
+          "anchor": "T03-E03-R005",
+          "article": "TUE 16 y 18.3; TFUE 218, 236, 240"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Consejo Europeo · 15",
+            "Consejo · 16"
+          ],
+          "rows": [
+            [
+              "Composición",
+              "Jefes de Estado o Gobierno, Presidente propio y Presidente Comisión; AR participa",
+              "Un representante de rango ministerial por Estado, capaz de comprometer Gobierno y votar"
+            ],
+            [
+              "Función",
+              "Impulso, orientación y prioridades políticas generales",
+              "Legislación y presupuesto con PE; políticas y coordinación"
+            ],
+            [
+              "Legisla",
+              "No",
+              "Sí, con Parlamento"
+            ],
+            [
+              "Regla de decisión",
+              "Consenso salvo disposición contraria",
+              "Mayoría cualificada salvo disposición contraria"
+            ],
+            [
+              "Presidencia",
+              "Elección por mayoría cualificada; 2,5 años renovable una vez",
+              "Rotación igual entre Estados; seis meses como práctica; excepción Asuntos Exteriores"
+            ],
+            [
+              "Reuniones",
+              "Dos veces por semestre; extraordinaria si necesario",
+              "Diferentes formaciones; publicidad al deliberar y votar proyecto legislativo"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Presidente del Consejo Europeo",
+          "root": {
+            "id": "pres",
+            "label": "TUE 15.5–6",
+            "detail": "No puede ejercer mandato nacional alguno. Cese por mismo procedimiento si impedimento o falta grave.",
+            "children": [
+              {
+                "id": "trab",
+                "label": "Preside e impulsa",
+                "article": "15.6.a"
+              },
+              {
+                "id": "prep",
+                "label": "Preparación y continuidad",
+                "article": "15.6.b",
+                "detail": "Cooperación con Presidente Comisión; base Consejo de Asuntos Generales."
+              },
+              {
+                "id": "cons",
+                "label": "Cohesión y consenso",
+                "article": "15.6.c"
+              },
+              {
+                "id": "inf",
+                "label": "Informe al Parlamento tras cada reunión",
+                "article": "15.6.d"
+              },
+              {
+                "id": "ext",
+                "label": "Representación exterior PESC",
+                "article": "15.6",
+                "detail": "En su rango, sin perjuicio de atribuciones AR."
+              }
+            ]
+          }
+        },
+        {
+          "type": "competency_map",
+          "heading": "Preparación, presidencia y publicidad del Consejo",
+          "note": "El COREPER prepara, no sustituye al legislador.",
+          "actors": [
+            {
+              "id": "cag",
+              "label": "Asuntos Generales",
+              "article": "16.6"
+            },
+            {
+              "id": "ce",
+              "label": "Consejo Europeo",
+              "article": "15"
+            },
+            {
+              "id": "cae",
+              "label": "Asuntos Exteriores",
+              "article": "16.6"
+            },
+            {
+              "id": "ar",
+              "label": "Alto Representante",
+              "article": "18.3"
+            },
+            {
+              "id": "cor",
+              "label": "COREPER",
+              "article": "16.7"
+            },
+            {
+              "id": "con",
+              "label": "Consejo",
+              "article": "16"
+            },
+            {
+              "id": "pe",
+              "label": "Parlamento",
+              "article": "14"
+            }
+          ],
+          "relations": [
+            {
+              "from": "cag",
+              "to": "ce",
+              "label": "Prepara reuniones",
+              "detail": "Coherencia de formaciones y seguimiento con Presidente y Comisión."
+            },
+            {
+              "from": "ce",
+              "to": "cae",
+              "label": "Líneas políticas",
+              "detail": "Asuntos Exteriores elabora acción exterior conforme a ellas."
+            },
+            {
+              "from": "ar",
+              "to": "cae",
+              "label": "Preside",
+              "detail": "Excepción a rotación."
+            },
+            {
+              "from": "cor",
+              "to": "con",
+              "label": "Prepara trabajos",
+              "detail": "Representantes permanentes."
+            },
+            {
+              "from": "con",
+              "to": "pe",
+              "label": "Colegisla",
+              "detail": "Deliberación y votación públicas sobre proyectos de actos legislativos."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Detalles de reconocimiento",
+          "items": [
+            {
+              "label": "Consejo Europeo",
+              "detail": "Si orden del día lo exige, miembros pueden contar con ministro; Presidente Comisión con miembro de esta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consejo",
+              "detail": "Diez formaciones según manual; ECOFIN: economía y finanzas. Secretaría General (240 TFUE).",
+              "tone": "rule"
+            },
+            {
+              "label": "Acuerdos internacionales",
+              "detail": "Consejo autoriza negociaciones, directrices, firma y celebración conforme a TFUE 218, con intervención del Parlamento según supuesto.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién no ejerce función legislativa alguna?",
+          "answer": "Consejo Europeo."
+        },
+        {
+          "question": "¿Cuántas reuniones ordinarias celebra por semestre?",
+          "answer": "Dos."
+        },
+        {
+          "question": "¿Quién elige al Presidente del Consejo Europeo?",
+          "answer": "El propio Consejo Europeo por mayoría cualificada."
+        },
+        {
+          "question": "¿Cuánto dura su mandato?",
+          "answer": "Dos años y medio, renovable una sola vez."
+        },
+        {
+          "question": "¿Qué formación preside el Alto Representante?",
+          "answer": "Consejo de Asuntos Exteriores."
+        },
+        {
+          "question": "¿Qué órgano prepara los trabajos del Consejo?",
+          "answer": "COREPER."
+        },
+        {
+          "question": "¿Cuándo se reúne el Consejo en público?",
+          "answer": "Cuando delibera y vota un proyecto de acto legislativo."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-004",
+      "title": "Mayorías y bloqueo en el Consejo",
+      "objective": "Calcular condiciones de votación sin confundir Estados, población y tipo de propuesta.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T03-E03-R006",
+          "article": "TUE 16.4–5; TFUE 238 y 240.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Sistema (27 participantes, según manual)",
+            "Umbral",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "Simple",
+              "14 de 27",
+              "Mayoría de miembros; p. ej., procedimiento"
+            ],
+            [
+              "Cualificada ordinaria",
+              "55 %; al menos 15 Estados; 65 % población",
+              "Minoría de bloqueo: al menos 4 miembros; sin ese mínimo se considera alcanzada"
+            ],
+            [
+              "Cualificada reforzada",
+              "72 % (20 de 27) y 65 % población",
+              "Sin propuesta Comisión ni AR"
+            ],
+            [
+              "Unanimidad",
+              "Ningún voto contrario",
+              "Abstenciones de presentes o representados no impiden decisión"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué mayoría cualificada procede?",
+          "start": "tipo",
+          "nodes": [
+            {
+              "id": "tipo",
+              "label": "¿Participan todos los miembros y corresponde mayoría cualificada?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "especial"
+                },
+                {
+                  "label": "Sí",
+                  "to": "propuesta"
+                }
+              ]
+            },
+            {
+              "id": "especial",
+              "label": "Comprueba régimen específico",
+              "detail": "TFUE 238.3 si no todos participan; no extender umbrales a unanimidad u otros órganos."
+            },
+            {
+              "id": "propuesta",
+              "label": "¿Hay propuesta de Comisión o AR?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "normal"
+                },
+                {
+                  "label": "No",
+                  "to": "reforzada"
+                }
+              ]
+            },
+            {
+              "id": "normal",
+              "label": "55 % + al menos 15 + 65 %",
+              "detail": "Aplica también regla de minoría de bloqueo de al menos cuatro."
+            },
+            {
+              "id": "reforzada",
+              "label": "72 % + 65 %",
+              "detail": "20 de 27 en la composición usada por manual."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Casos de examen",
+          "items": [
+            {
+              "label": "14 Estados y 80 % población",
+              "detail": "No se alcanza la cualificada ordinaria: falla número mínimo de Estados.",
+              "tone": "trap"
+            },
+            {
+              "label": "Bloqueo por población",
+              "detail": "Al menos cuatro Estados y más del 35 % de población en el supuesto ordinario; también cabe impedir umbral de Estados.",
+              "tone": "rule"
+            },
+            {
+              "label": "Fecha de regla ordinaria",
+              "detail": "Desde 1-11-2014; régimen transitorio en Protocolo hasta 31-3-2017.",
+              "tone": "rule"
+            },
+            {
+              "label": "Abstención",
+              "detail": "No equivale a voto afirmativo, aunque no impide unanimidad en los términos del 238.4.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres requisitos ordinarios exige TUE 16.4?",
+          "answer": "55 % de miembros, al menos 15, y 65 % población."
+        },
+        {
+          "question": "¿Cuántos miembros requiere la minoría de bloqueo?",
+          "answer": "Al menos cuatro."
+        },
+        {
+          "question": "¿Qué mayoría reforzada se aplica sin propuesta Comisión ni AR?",
+          "answer": "72 % miembros y 65 % población."
+        },
+        {
+          "question": "¿Cuántos Estados bastan para mayoría simple de 27?",
+          "answer": "14."
+        },
+        {
+          "question": "¿Bastan 14 Estados con 80 % de población para cualificada ordinaria?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Las abstenciones impiden unanimidad?",
+          "answer": "No, si son de miembros presentes o representados."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-005",
+      "title": "Comisión: iniciativa, independencia y ejecución",
+      "objective": "Distinguir atribuciones, dirección interna y representación exterior.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E04-R007",
+          "article": "TUE 17.1–3, 17.6 y 18; TFUE 225, 249–250, 289.4, 314–315, 317"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Funciones de la Comisión",
+          "root": {
+            "id": "com",
+            "label": "Interés general de la Unión",
+            "article": "17.1",
+            "children": [
+              {
+                "id": "iniciativa",
+                "label": "Iniciativas",
+                "article": "17.1–2",
+                "detail": "Regla: actos legislativos a propuesta Comisión salvo Tratados."
+              },
+              {
+                "id": "guardian",
+                "label": "Aplicación del Derecho",
+                "article": "17.1",
+                "detail": "Vela por Tratados y medidas institucionales; supervisa bajo control TJUE."
+              },
+              {
+                "id": "ejec",
+                "label": "Ejecución y gestión",
+                "article": "17.1",
+                "detail": "Presupuesto, programas, coordinación, ejecución y gestión."
+              },
+              {
+                "id": "exterior",
+                "label": "Representación exterior",
+                "article": "17.1",
+                "detail": "Salvo PESC y demás casos previstos."
+              },
+              {
+                "id": "programa",
+                "label": "Programación",
+                "article": "17.1",
+                "detail": "Iniciativas anuales y plurianuales."
+              }
+            ]
+          }
+        },
+        {
+          "type": "concept_map",
+          "heading": "Presidente e independencia",
+          "root": {
+            "id": "ind",
+            "label": "Comisión · mandato 5 años",
+            "article": "17.3",
+            "detail": "Competencia general, compromiso europeo, garantías de independencia.",
+            "children": [
+              {
+                "id": "no",
+                "label": "No solicita ni acepta instrucciones",
+                "article": "17.3",
+                "detail": "Sin perjuicio de TUE 18.2."
+              },
+              {
+                "id": "orient",
+                "label": "Presidente define orientaciones",
+                "article": "17.6"
+              },
+              {
+                "id": "org",
+                "label": "Organización interna",
+                "article": "17.6",
+                "detail": "Coherencia, eficacia, colegialidad."
+              },
+              {
+                "id": "vice",
+                "label": "Nombra vicepresidentes distintos del AR",
+                "article": "17.6"
+              },
+              {
+                "id": "dim",
+                "label": "Dimisión de miembro a petición del Presidente",
+                "article": "17.6"
+              }
+            ]
+          }
+        },
+        {
+          "type": "competency_map",
+          "heading": "Alto Representante: doble posición",
+          "note": "TUE 18; distinguir su papel en Comisión, Consejo y PESC.",
+          "actors": [
+            {
+              "id": "ce",
+              "label": "Consejo Europeo",
+              "article": "18.1"
+            },
+            {
+              "id": "pc",
+              "label": "Presidente Comisión",
+              "article": "18.1"
+            },
+            {
+              "id": "ar",
+              "label": "Alto Representante",
+              "article": "18"
+            },
+            {
+              "id": "co",
+              "label": "Consejo",
+              "article": "18.2–3"
+            },
+            {
+              "id": "cae",
+              "label": "Asuntos Exteriores",
+              "article": "18.3"
+            },
+            {
+              "id": "com",
+              "label": "Comisión",
+              "article": "18.4"
+            }
+          ],
+          "relations": [
+            {
+              "from": "ce",
+              "to": "ar",
+              "label": "Nombra y puede cesar",
+              "detail": "Mayoría cualificada con aprobación Presidente Comisión."
+            },
+            {
+              "from": "pc",
+              "to": "ce",
+              "label": "Aprobación",
+              "detail": "Para nombramiento y cese del AR."
+            },
+            {
+              "from": "ar",
+              "to": "co",
+              "label": "Ejecuta PESC",
+              "detail": "Como mandatario del Consejo; propone su elaboración."
+            },
+            {
+              "from": "ar",
+              "to": "cae",
+              "label": "Preside",
+              "detail": "Consejo de Asuntos Exteriores."
+            },
+            {
+              "from": "ar",
+              "to": "com",
+              "label": "Vicepresidente",
+              "detail": "Coherencia y coordinación de acción exterior; procedimientos compatibles con 18.2–3."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Iniciativa y presupuesto",
+          "items": [
+            {
+              "label": "Excepciones legislativas",
+              "detail": "TFUE 289.4: grupo de Estados o Parlamento; recomendación BCE; petición TJ o BEI, en casos específicos.",
+              "tone": "exception"
+            },
+            {
+              "label": "Petición del Parlamento",
+              "detail": "Por mayoría de miembros puede pedir propuesta; Comisión motiva si no presenta (225).",
+              "tone": "rule"
+            },
+            {
+              "label": "Acuerdos Comisión",
+              "detail": "Mayoría de miembros (250): 14 de 27 según manual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Presupuesto",
+              "detail": "Comisión presenta proyecto a PE y Consejo hasta 1 de septiembre previo al ejercicio; estos lo establecen; Comisión ejecuta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Doceavas provisionales",
+              "detail": "Si no se aprueba al inicio, límites del 315: por capítulo y mes, en principio no más de una doceava parte de créditos anteriores ni de proyecto.",
+              "tone": "rule"
+            },
+            {
+              "label": "Informe anual",
+              "detail": "Al menos un mes antes de abrirse período de sesiones del PE (249.2).",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué interés promueve la Comisión?",
+          "answer": "Interés general de la Unión."
+        },
+        {
+          "question": "¿Quién tiene iniciativa legislativa como regla?",
+          "answer": "Comisión, salvo excepciones de los Tratados."
+        },
+        {
+          "question": "¿Puede un Gobierno dar instrucciones a un comisario?",
+          "answer": "No; independencia, sin perjuicio del 18.2."
+        },
+        {
+          "question": "¿Quién ejecuta presupuesto UE?",
+          "answer": "Comisión."
+        },
+        {
+          "question": "¿Quién nombra al AR?",
+          "answer": "Consejo Europeo por mayoría cualificada con aprobación Presidente Comisión."
+        },
+        {
+          "question": "¿Qué doble posición institucional tiene el AR?",
+          "answer": "Preside Asuntos Exteriores y es vicepresidente de Comisión."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-006",
+      "title": "Nombramiento y censura de la Comisión",
+      "objective": "Reconstruir la secuencia de propuesta, elección, aprobación y nombramiento.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E04-R007",
+          "article": "TUE 17.7–8; TFUE 234"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Nombramiento · 17.7",
+          "note": "Secuencia jurídica; el mes es el plazo para proponer otro candidato si el primero no es elegido.",
+          "events": [
+            {
+              "label": "Consejo Europeo propone candidato",
+              "when": "Mayoría cualificada",
+              "detail": "Considera elecciones al PE y realiza consultas.",
+              "tone": "start"
+            },
+            {
+              "label": "Parlamento elige Presidente",
+              "when": "Mayoría de miembros",
+              "detail": "Si no obtiene mayoría: nuevo candidato del Consejo Europeo en un mes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consejo adopta lista",
+              "when": "Acuerdo con Presidente electo",
+              "detail": "Según propuestas de Estados miembros.",
+              "tone": "rule"
+            },
+            {
+              "label": "Parlamento aprueba colegio",
+              "when": "Voto de aprobación",
+              "detail": "Presidente, AR y demás miembros conjuntamente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consejo Europeo nombra Comisión",
+              "when": "Mayoría cualificada",
+              "detail": "Tras aprobación parlamentaria.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Moción de censura · TFUE 234",
+          "note": "Doble umbral acumulativo, no alternativo.",
+          "events": [
+            {
+              "label": "Presentación de moción",
+              "when": "Inicio",
+              "detail": "Responsabilidad colegiada ante PE.",
+              "tone": "start"
+            },
+            {
+              "label": "Votación pública",
+              "when": "≥ 3 días",
+              "detail": "Desde presentación.",
+              "tone": "limit"
+            },
+            {
+              "label": "Aprobación",
+              "when": "2/3 de votos emitidos + mayoría de diputados",
+              "detail": "Ambas condiciones simultáneas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consecuencia",
+              "when": "Dimisión colectiva",
+              "detail": "AR dimite de cargo en Comisión; asuntos ordinarios hasta sustitución; sustitutos terminan mandato original.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Acto",
+            "Órgano",
+            "Mayoría o condición"
+          ],
+          "rows": [
+            [
+              "Proponer candidato",
+              "Consejo Europeo",
+              "Cualificada"
+            ],
+            [
+              "Elegir Presidente",
+              "Parlamento",
+              "Mayoría de miembros"
+            ],
+            [
+              "Lista de comisarios",
+              "Consejo",
+              "Acuerdo con Presidente electo"
+            ],
+            [
+              "Aprobar colegio",
+              "Parlamento",
+              "Voto de aprobación"
+            ],
+            [
+              "Nombrar Comisión",
+              "Consejo Europeo",
+              "Cualificada"
+            ],
+            [
+              "Censurar colegio",
+              "Parlamento",
+              "2/3 votos emitidos y mayoría diputados"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién propone al Presidente?",
+          "answer": "Consejo Europeo por mayoría cualificada."
+        },
+        {
+          "question": "¿Quién lo elige y con qué mayoría?",
+          "answer": "Parlamento por mayoría de miembros."
+        },
+        {
+          "question": "¿Qué plazo hay si no se elige al candidato?",
+          "answer": "Un mes para otro candidato."
+        },
+        {
+          "question": "¿Quién adopta lista de los demás miembros?",
+          "answer": "Consejo, de común acuerdo con Presidente electo."
+        },
+        {
+          "question": "¿Quién nombra la Comisión?",
+          "answer": "Consejo Europeo por mayoría cualificada, tras aprobación del colegio por PE."
+        },
+        {
+          "question": "¿Qué doble mayoría exige censura?",
+          "answer": "2/3 votos emitidos que representen mayoría de diputados del PE."
+        },
+        {
+          "question": "¿Cuándo se vota y qué consecuencia tiene?",
+          "answer": "Pasados al menos tres días, públicamente; dimisión colectiva, AR de cargo en Comisión."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-007",
+      "title": "Parlamento: representación, composición y control",
+      "objective": "Separar los límites del Tratado de las cifras de una legislatura.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E04-R008",
+          "article": "TUE 14.2 y 17.5; Decisiones 2013/272, 2023/2061, 2024/2997"
+        },
+        {
+          "anchor": "T03-E05-R009",
+          "article": "TUE 14; TFUE 228, 231; Protocolo 6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Institución",
+            "Tratado",
+            "Cifra fechada del manual v1.6"
+          ],
+          "rows": [
+            [
+              "Comisión",
+              "2/3 de Estados desde 1-11-2014 salvo decisión unánime Consejo Europeo",
+              "Un miembro por Estado, incluido Presidente y AR (2013/272); nombramiento hasta 31-10-2029 según 2024/2997"
+            ],
+            [
+              "Parlamento",
+              "Máximo 750 más Presidente; 6–96 por Estado; proporcionalidad decreciente",
+              "720 escaños 2024–2029; España 61 (2023/2061)"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Parlamento · TUE 14",
+          "root": {
+            "id": "pe",
+            "label": "Representantes de ciudadanos",
+            "article": "14.2–4",
+            "detail": "Sufragio universal directo, libre y secreto; cinco años.",
+            "children": [
+              {
+                "id": "leg",
+                "label": "Legisla y aprueba presupuesto con Consejo",
+                "article": "14.1"
+              },
+              {
+                "id": "ctrl",
+                "label": "Control político y funciones consultivas",
+                "article": "14.1"
+              },
+              {
+                "id": "elec",
+                "label": "Elige Presidente Comisión",
+                "article": "14.1"
+              },
+              {
+                "id": "mesa",
+                "label": "Elige su Presidente y Mesa",
+                "article": "14.4",
+                "detail": "De entre diputados."
+              },
+              {
+                "id": "compos",
+                "label": "Composición por decisión unánime Consejo Europeo",
+                "article": "14.2",
+                "detail": "Iniciativa y aprobación del Parlamento."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Votación del Parlamento",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Ordinaria",
+              "Mayoría de votos emitidos, salvo Tratados (231)"
+            ],
+            [
+              "Elección Presidente Comisión",
+              "Mayoría de miembros (17.7)"
+            ],
+            [
+              "Censura",
+              "2/3 votos emitidos y mayoría de diputados (234)"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyos institucionales",
+          "items": [
+            {
+              "label": "Comisión: revisión del número",
+              "detail": "Decisión 2013/272, art. 2: revisión anticipada antes de la Comisión posterior a adhesión del trigésimo Estado o posterior a la que asumió funciones el 1-11-2014, si antes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Grupos políticos",
+              "detail": "Afinidad política; mínimo 23 diputados de al menos 1/4 Estados (7 de 27), según manual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Sedes",
+              "detail": "Estrasburgo: 12 períodos parciales plenarios incluido presupuesto; Bruselas: adicionales y comisiones; Luxemburgo: Secretaría General y servicios.",
+              "tone": "rule"
+            },
+            {
+              "label": "Defensor del Pueblo Europeo",
+              "detail": "Elegido por PE para legislatura, renovable; mala administración de instituciones, órganos y organismos, salvo TJUE jurisdiccional. Independiente; de oficio o reclamación, excepto hechos judicializados; informe anual, no anula actos.",
+              "tone": "rule"
+            },
+            {
+              "label": "Legitimación para reclamación",
+              "detail": "Ciudadanos UE y personas físicas o jurídicas residentes o domiciliadas en Estado miembro.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuál es máximo del Tratado para Parlamento?",
+          "answer": "750 más Presidente."
+        },
+        {
+          "question": "¿Mínimo y máximo por Estado?",
+          "answer": "6 y 96."
+        },
+        {
+          "question": "¿Cuántos escaños recoge la decisión 2023/2061 para 2024–2029?",
+          "answer": "720, España 61."
+        },
+        {
+          "question": "¿Qué regla del Tratado sobre Comisión se modificó mediante decisión unánime?",
+          "answer": "Dos tercios del número de Estados; decisión establece un miembro por Estado."
+        },
+        {
+          "question": "¿Qué tipo de sufragio y duración tiene el Parlamento?",
+          "answer": "Universal directo, libre y secreto; cinco años."
+        },
+        {
+          "question": "¿Qué órgano recibe reclamaciones por mala administración de la UE?",
+          "answer": "Defensor del Pueblo Europeo, con exclusión del TJUE en funciones jurisdiccionales."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-008",
+      "title": "TJUE: órganos, composición y vías de tutela",
+      "objective": "Distinguir institución, órganos, legitimación y efectos de los recursos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E06-R010",
+          "article": "TUE 19; TFUE 252–253, 256, 258–268, 340.2; Estatuto 48, 50 ter"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Estructura jurisdiccional",
+          "root": {
+            "id": "tjue",
+            "label": "Tribunal de Justicia de la Unión Europea",
+            "article": "19",
+            "detail": "Garantiza respeto del Derecho al interpretar y aplicar Tratados. Estados aseguran vías de tutela judicial efectiva.",
+            "children": [
+              {
+                "id": "tj",
+                "label": "Tribunal de Justicia",
+                "article": "19.2",
+                "detail": "Un juez por Estado; abogados generales. Cifras fechadas manual 28-11-2026: 27 jueces y 11 AG."
+              },
+              {
+                "id": "tg",
+                "label": "Tribunal General",
+                "article": "19.2; Estatuto 48",
+                "detail": "Tratado: mínimo uno por Estado; Estatuto: dos; 54 según manual."
+              },
+              {
+                "id": "esp",
+                "label": "Tribunales especializados",
+                "article": "19.1; 257 TFUE",
+                "detail": "Categoría prevista; ninguno activo según manual."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Vía",
+            "Objeto",
+            "Sujetos/plazo clave"
+          ],
+          "rows": [
+            [
+              "Incumplimiento · 258–260",
+              "Incumplimiento por Estado",
+              "Comisión: observaciones y dictamen motivado; otro Estado: asunto antes a Comisión; TJ. Incumplir sentencia: posible suma/multa; 260.3 falta notificación transposición."
+            ],
+            [
+              "Anulación · 263–264",
+              "Legalidad de acto impugnable",
+              "Estados, PE, Consejo, Comisión; TCuentas, BCE, CdR por prerrogativas. Particulares según legitimación. Dos meses."
+            ],
+            [
+              "Omisión · 265",
+              "Inactividad contraria a Tratados",
+              "Requerimiento previo; dos meses sin posición, otros dos para recurrir. Particulares: acto debido dirigido a ellos, no recomendación/dictamen."
+            ],
+            [
+              "Prejudicial · 267",
+              "Interpretación y validez",
+              "Juez nacional; no recurso ciudadano ni apelación."
+            ],
+            [
+              "Indemnización · 268, 340.2",
+              "Responsabilidad extracontractual UE",
+              "Infracción suficientemente caracterizada de norma que confiere derechos, daño real y nexo causal (jurisprudencia)."
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisiones de examen",
+          "items": [
+            {
+              "label": "Nombramiento",
+              "detail": "Jueces y AG independientes, común acuerdo de Gobiernos, seis años renovables.",
+              "tone": "rule"
+            },
+            {
+              "label": "Tribunal General",
+              "detail": "Primera instancia art. 256.1 salvo reservas y atribuciones; casación limitada a Derecho.",
+              "tone": "rule"
+            },
+            {
+              "label": "Anulación por particulares",
+              "detail": "Actos dirigidos a ellos; afectación directa e individual; actos reglamentarios con afectación directa sin medidas de ejecución.",
+              "tone": "rule"
+            },
+            {
+              "label": "Dos meses anulación",
+              "detail": "Publicación, notificación o, a falta de ellas, conocimiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Abogados generales",
+              "detail": "Conclusiones motivadas independientes e imparciales; no sentencias vinculantes.",
+              "tone": "trap"
+            },
+            {
+              "label": "Presidente TJ",
+              "detail": "Elegido por jueces por tres años renovables; renovación parcial jueces y AG cada tres años.",
+              "tone": "rule"
+            },
+            {
+              "label": "Tribunal de Cuentas",
+              "detail": "Institución diferente, no tribunal judicial.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué órganos comprende el TJUE según TUE 19.1?",
+          "answer": "Tribunal de Justicia, Tribunal General y tribunales especializados."
+        },
+        {
+          "question": "¿Cuál es el mínimo de jueces del TG en TUE?",
+          "answer": "Uno por Estado; Estatuto dispone dos."
+        },
+        {
+          "question": "¿Cómo y por cuánto tiempo se nombran jueces y AG?",
+          "answer": "Común acuerdo Gobiernos, seis años renovables."
+        },
+        {
+          "question": "¿Qué plazo general tiene anulación?",
+          "answer": "Dos meses."
+        },
+        {
+          "question": "¿Qué diferencia omisión y anulación?",
+          "answer": "Omisión: inactividad tras requerimiento; anulación: legalidad de actos."
+        },
+        {
+          "question": "¿Los AG dictan sentencias?",
+          "answer": "No, conclusiones motivadas."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-009",
+      "title": "Cuestión prejudicial: cuándo y ante quién",
+      "objective": "Aplicar los requisitos de remisión y distinguir la distribución jurisdiccional desde 2024.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E06-R010",
+          "article": "TFUE 267, 256.3; Estatuto 50 ter; jurisprudencia del manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Debe el juez nacional plantear cuestión?",
+          "start": "necesidad",
+          "nodes": [
+            {
+              "id": "necesidad",
+              "label": "¿Necesita resolver interpretación o validez del Derecho UE para fallar?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "irrelevante"
+                },
+                {
+                  "label": "Sí",
+                  "to": "validez"
+                }
+              ]
+            },
+            {
+              "id": "irrelevante",
+              "label": "No es pertinente",
+              "detail": "No procede por esa cuestión."
+            },
+            {
+              "id": "validez",
+              "label": "¿Considera inválido un acto de la UE?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "remitir"
+                },
+                {
+                  "label": "No",
+                  "to": "instancia"
+                }
+              ]
+            },
+            {
+              "id": "remitir",
+              "label": "Remisión obligatoria",
+              "detail": "Foto-Frost: juez nacional no puede declarar inválido acto UE."
+            },
+            {
+              "id": "instancia",
+              "label": "¿Resuelve en última instancia?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "facultad"
+                },
+                {
+                  "label": "Sí",
+                  "to": "excepcion"
+                }
+              ]
+            },
+            {
+              "id": "facultad",
+              "label": "Puede plantearla",
+              "detail": "Si considera necesaria la respuesta."
+            },
+            {
+              "id": "excepcion",
+              "label": "¿Interpretación ya resuelta o sin duda razonable?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "dispensa"
+                },
+                {
+                  "label": "No",
+                  "to": "obliga"
+                }
+              ]
+            },
+            {
+              "id": "dispensa",
+              "label": "Puede dispensarse motivadamente",
+              "detail": "Excepciones interpretativas C-561/19; también falta de pertinencia."
+            },
+            {
+              "id": "obliga",
+              "label": "Debe plantearla",
+              "detail": "Regla de última instancia del 267."
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Reparto desde 1-10-2024 según manual",
+          "root": {
+            "id": "inicio",
+            "label": "Toda petición se presenta inicialmente al Tribunal de Justicia",
+            "article": "Estatuto 50 ter",
+            "children": [
+              {
+                "id": "tg",
+                "label": "Posible transferencia al Tribunal General",
+                "article": "256.3",
+                "children": [
+                  {
+                    "id": "iva",
+                    "label": "IVA común"
+                  },
+                  {
+                    "id": "esp",
+                    "label": "Impuestos especiales"
+                  },
+                  {
+                    "id": "aduana",
+                    "label": "Código aduanero"
+                  },
+                  {
+                    "id": "arancel",
+                    "label": "Clasificación arancelaria en nomenclatura combinada"
+                  },
+                  {
+                    "id": "pasajeros",
+                    "label": "Compensación y asistencia a pasajeros por denegación, retraso o cancelación"
+                  },
+                  {
+                    "id": "emision",
+                    "label": "Comercio de derechos de emisión GEI"
+                  }
+                ]
+              },
+              {
+                "id": "tj",
+                "label": "Retención en Tribunal de Justicia",
+                "detail": "Cuestiones independientes de interpretación de Derecho primario, Derecho internacional público, principios generales o Carta."
+              },
+              {
+                "id": "unidad",
+                "label": "Remisión de TG a TJ",
+                "article": "256.3",
+                "detail": "Resolución de principio que pueda afectar unidad o coherencia."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "Quién plantea",
+              "detail": "Órgano jurisdiccional nacional, no particular directamente.",
+              "tone": "trap"
+            },
+            {
+              "label": "Privación de libertad",
+              "detail": "TJUE se pronuncia con la mayor brevedad.",
+              "tone": "rule"
+            },
+            {
+              "label": "Prejudicial no es apelación",
+              "detail": "Cooperación judicial, no recurso contra sentencia nacional.",
+              "tone": "trap"
+            },
+            {
+              "label": "Transferencia",
+              "detail": "No se presenta directamente al TG; TJ determina si transfiere.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién puede plantear cuestión prejudicial?",
+          "answer": "Órgano jurisdiccional nacional."
+        },
+        {
+          "question": "¿Qué puede preguntarse?",
+          "answer": "Interpretación de Tratados y validez o interpretación de actos UE."
+        },
+        {
+          "question": "¿Puede un juez nacional declarar inválido un acto UE?",
+          "answer": "No; debe remitir si lo considera inválido."
+        },
+        {
+          "question": "¿A qué órgano se presenta inicialmente la petición?",
+          "answer": "Tribunal de Justicia."
+        },
+        {
+          "question": "¿En qué caso puede el TG remitir al TJ?",
+          "answer": "Resolución de principio que pueda afectar unidad o coherencia del Derecho UE."
+        },
+        {
+          "question": "¿Qué seis materias permite transferir el Estatuto según el manual?",
+          "answer": "IVA, impuestos especiales, código aduanero, clasificación arancelaria, compensación/asistencia pasajeros y comercio derechos emisión."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-010",
+      "title": "Actos jurídicos: reglamento, directiva y decisión",
+      "objective": "Diferenciar destinatarios, obligatoriedad y aplicabilidad.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E07-R011",
+          "article": "TFUE 288.2 y 291.1"
+        },
+        {
+          "anchor": "T03-E07-R015",
+          "article": "TFUE 288.4–5"
+        },
+        {
+          "anchor": "T03-E08-R016",
+          "article": "TFUE 288.3 y 291.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Acto · 288",
+            "Alcance/destinatario",
+            "Obligatoriedad y aplicación"
+          ],
+          "rows": [
+            [
+              "Reglamento",
+              "General",
+              "Todos sus elementos; directamente aplicable en cada Estado"
+            ],
+            [
+              "Directiva",
+              "Estado miembro destinatario",
+              "Resultado obligatorio; autoridades nacionales eligen forma y medios"
+            ],
+            [
+              "Decisión",
+              "Con o sin destinatario designado",
+              "Todos sus elementos; si designa destinatarios, solo obliga a estos"
+            ],
+            [
+              "Recomendación",
+              "Según instrumento",
+              "No vinculante"
+            ],
+            [
+              "Dictamen",
+              "Según instrumento",
+              "No vinculante"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Reglamento: tres notas acumulativas",
+          "stages": [
+            {
+              "label": "Alcance",
+              "tone": "purpose",
+              "items": [
+                "General"
+              ]
+            },
+            {
+              "label": "Vinculación",
+              "tone": "principle",
+              "items": [
+                "Obligatorio en todos sus elementos"
+              ]
+            },
+            {
+              "label": "Aplicación",
+              "tone": "limit",
+              "items": [
+                "Directamente aplicable en cada Estado miembro; puede precisar medidas de ejecución"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Directiva: resultado y margen nacional",
+          "stages": [
+            {
+              "label": "Resultado UE",
+              "tone": "purpose",
+              "items": [
+                "Obliga al Estado destinatario"
+              ]
+            },
+            {
+              "label": "Medios nacionales",
+              "tone": "principle",
+              "items": [
+                "Autoridades nacionales eligen forma y medios"
+              ]
+            },
+            {
+              "label": "Cumplimiento",
+              "tone": "limit",
+              "items": [
+                "Garantizar resultado en plazo; no siempre nueva norma si ordenamiento ya garantiza suficientemente"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Confusiones recurrentes",
+          "items": [
+            {
+              "label": "Reglamento",
+              "detail": "Aplicabilidad directa no excluye medidas internas de ejecución (291.1).",
+              "tone": "trap"
+            },
+            {
+              "label": "Directiva",
+              "detail": "No es directamente aplicable como reglamento; efecto directo eventual bajo requisitos jurisprudenciales.",
+              "tone": "trap"
+            },
+            {
+              "label": "Decisión",
+              "detail": "No siempre tiene destinatario designado; si lo tiene, solo obliga a él.",
+              "tone": "rule"
+            },
+            {
+              "label": "Euskadi",
+              "detail": "Transposición según reparto competencial y reserva de ley; España responde ante UE.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres notas tiene reglamento?",
+          "answer": "Alcance general, obligatorio en todos sus elementos, directamente aplicable."
+        },
+        {
+          "question": "¿En qué obliga directiva?",
+          "answer": "Resultado que debe conseguir Estado destinatario."
+        },
+        {
+          "question": "¿Quién elige forma y medios?",
+          "answer": "Autoridades nacionales."
+        },
+        {
+          "question": "¿Una decisión siempre tiene destinatario?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué actos no son vinculantes?",
+          "answer": "Recomendaciones y dictámenes."
+        },
+        {
+          "question": "¿Aplicabilidad directa excluye ejecución interna?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-011",
+      "title": "Acto legislativo: procedimiento y adopción",
+      "objective": "Identificar cuándo un acto es legislativo y reconstruir las ramas del procedimiento ordinario.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E07-R012",
+          "article": "TFUE 289, 294, 296"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Procedimiento",
+            "Adopción",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "Ordinario · 289.1",
+              "Parlamento y Consejo conjuntamente",
+              "A propuesta Comisión, salvo excepciones Tratados; reglamento, directiva o decisión"
+            ],
+            [
+              "Especial · 289.2",
+              "PE con participación Consejo, o Consejo con participación PE",
+              "Casos específicos de Tratados"
+            ],
+            [
+              "Legislativo · 289.3",
+              "Por procedimiento legislativo",
+              "El nombre del acto no basta"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "Procedimiento ordinario: recorrido de lecturas",
+          "start": "propuesta",
+          "nodes": [
+            {
+              "id": "propuesta",
+              "label": "Propuesta Comisión → primera lectura PE → Consejo",
+              "choices": [
+                {
+                  "label": "Consejo aprueba posición PE",
+                  "to": "adopta1"
+                },
+                {
+                  "label": "Consejo fija otra posición",
+                  "to": "segunda"
+                }
+              ]
+            },
+            {
+              "id": "adopta1",
+              "label": "Acto adoptado",
+              "detail": "Puede terminar en primera lectura."
+            },
+            {
+              "id": "segunda",
+              "label": "Segunda lectura del Parlamento",
+              "choices": [
+                {
+                  "label": "Aprueba o no se pronuncia en plazo",
+                  "to": "adopta2"
+                },
+                {
+                  "label": "Rechaza",
+                  "to": "fin"
+                },
+                {
+                  "label": "Enmienda",
+                  "to": "enmiendas"
+                }
+              ]
+            },
+            {
+              "id": "adopta2",
+              "label": "Acto adoptado",
+              "detail": "Según posición del Consejo."
+            },
+            {
+              "id": "fin",
+              "label": "No se adopta",
+              "detail": "Rechazo del PE."
+            },
+            {
+              "id": "enmiendas",
+              "label": "¿Consejo aprueba todas las enmiendas?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "adopta3"
+                },
+                {
+                  "label": "No",
+                  "to": "conciliacion"
+                }
+              ]
+            },
+            {
+              "id": "adopta3",
+              "label": "Acto adoptado",
+              "detail": "Con enmiendas aprobadas."
+            },
+            {
+              "id": "conciliacion",
+              "label": "¿Conciliación acuerda texto conjunto?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "sintexto"
+                },
+                {
+                  "label": "Sí",
+                  "to": "tercera"
+                }
+              ]
+            },
+            {
+              "id": "sintexto",
+              "label": "No se adopta",
+              "detail": "Sin texto conjunto."
+            },
+            {
+              "id": "tercera",
+              "label": "Tercera lectura: ¿aprueban ambos?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "adopta4"
+                },
+                {
+                  "label": "No",
+                  "to": "rechazo"
+                }
+              ]
+            },
+            {
+              "id": "adopta4",
+              "label": "Acto adoptado",
+              "detail": "Parlamento y Consejo aprueban texto conjunto."
+            },
+            {
+              "id": "rechazo",
+              "label": "No se adopta",
+              "detail": "Falta aprobación de ambos."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Forma y motivación",
+          "items": [
+            {
+              "label": "Tipo de acto · 296",
+              "detail": "Si Tratados no determinan, elección caso por caso conforme a procedimiento y proporcionalidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "Motivación",
+              "detail": "Actos jurídicos deben motivarse y referir propuestas, iniciativas, recomendaciones, peticiones o dictámenes previstos; no solo vinculantes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Proyectos legislativos",
+              "detail": "Parlamento y Consejo no adoptan actos no previstos por procedimiento aplicable.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reglamento no equivale a legislativo",
+              "detail": "Puede ser delegado o de ejecución; procedimiento determina naturaleza.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién adopta un acto en procedimiento ordinario?",
+          "answer": "Parlamento y Consejo conjuntamente."
+        },
+        {
+          "question": "¿Un reglamento es siempre legislativo?",
+          "answer": "No: depende del procedimiento."
+        },
+        {
+          "question": "¿Puede concluir procedimiento en primera lectura?",
+          "answer": "Sí, si Consejo aprueba posición PE."
+        },
+        {
+          "question": "¿Qué sucede si Consejo no aprueba todas las enmiendas?",
+          "answer": "Conciliación."
+        },
+        {
+          "question": "¿Qué sucede sin texto conjunto?",
+          "answer": "No se adopta."
+        },
+        {
+          "question": "¿Debe motivarse un acto no vinculante?",
+          "answer": "La regla de motivación del 296 no se limita a vinculantes."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-012",
+      "title": "Delegación y ejecución: artículos 290–291",
+      "objective": "Discriminar finalidad, habilitación, límites y control de cada mecanismo.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T03-E07-R013",
+          "article": "TFUE 290–291"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Delegado · 290",
+            "Ejecución · 291"
+          ],
+          "rows": [
+            [
+              "Autor",
+              "Comisión por delegación de acto legislativo",
+              "Estados ejecutan; Comisión si condiciones uniformes, Consejo en casos justificados y TUE 24/26"
+            ],
+            [
+              "Función",
+              "Completar o modificar elementos no esenciales",
+              "Ejecutar actos jurídicamente vinculantes"
+            ],
+            [
+              "Naturaleza",
+              "No legislativo de alcance general",
+              "Acto de ejecución"
+            ],
+            [
+              "Límite",
+              "Elementos esenciales reservados al acto legislativo",
+              "Condiciones uniformes de ejecución cuando sean necesarias"
+            ],
+            [
+              "Garantía",
+              "Delegación delimita objetivos, contenido, alcance y duración; condiciones expresas",
+              "Reglamentos PE y Consejo por procedimiento ordinario fijan reglas generales de control por Estados"
+            ],
+            [
+              "Título",
+              "Delegado/a",
+              "De ejecución"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué mecanismo corresponde?",
+          "start": "funcion",
+          "nodes": [
+            {
+              "id": "funcion",
+              "label": "¿Completar/modificar o ejecutar?",
+              "choices": [
+                {
+                  "label": "Completar o modificar elementos",
+                  "to": "esencial"
+                },
+                {
+                  "label": "Ejecutar acto vinculante",
+                  "to": "uniforme"
+                }
+              ]
+            },
+            {
+              "id": "esencial",
+              "label": "¿Elemento esencial?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "reserva"
+                },
+                {
+                  "label": "No",
+                  "to": "delegacion"
+                }
+              ]
+            },
+            {
+              "id": "reserva",
+              "label": "Reservado al acto legislativo",
+              "detail": "No puede delegarse por 290."
+            },
+            {
+              "id": "delegacion",
+              "label": "Posible acto delegado",
+              "detail": "Comisión; habilitación expresa y límites del acto legislativo."
+            },
+            {
+              "id": "uniforme",
+              "label": "¿Requiere condiciones uniformes de ejecución?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ue"
+                },
+                {
+                  "label": "No",
+                  "to": "estados"
+                }
+              ]
+            },
+            {
+              "id": "ue",
+              "label": "Competencia de ejecución UE",
+              "detail": "Comisión o Consejo en supuestos del 291.2."
+            },
+            {
+              "id": "estados",
+              "label": "Ejecución nacional",
+              "detail": "Estados adoptan medidas internas necesarias."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Control de la delegación",
+          "items": [
+            {
+              "label": "Revocación u objeción",
+              "detail": "El acto legislativo puede permitir revocación por PE o Consejo u objeción que impida vigencia en plazo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Mayorías",
+              "detail": "PE mayoría de miembros; Consejo cualificada (290.2).",
+              "tone": "rule"
+            },
+            {
+              "label": "Elementos esenciales",
+              "detail": "No pueden completarse o modificarse por acto delegado.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién adopta actos delegados?",
+          "answer": "Comisión."
+        },
+        {
+          "question": "¿Qué elementos puede completar/modificar?",
+          "answer": "No esenciales."
+        },
+        {
+          "question": "¿Quién ejecuta normalmente los actos vinculantes?",
+          "answer": "Estados miembros."
+        },
+        {
+          "question": "¿Cuándo cabe atribuir ejecución a Comisión?",
+          "answer": "Cuando se requieran condiciones uniformes."
+        },
+        {
+          "question": "¿Qué cuatro aspectos delimita delegación?",
+          "answer": "Objetivos, contenido, alcance y duración."
+        },
+        {
+          "question": "¿Qué expresión figura en títulos?",
+          "answer": "Delegado/a o de ejecución, respectivamente."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-013",
+      "title": "Publicación, firma, notificación y entrada en vigor",
+      "objective": "Resolver el régimen de publicidad de actos legislativos y no legislativos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E07-R014",
+          "article": "TFUE 297"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Acto",
+            "Firma",
+            "Publicidad",
+            "Eficacia"
+          ],
+          "rows": [
+            [
+              "Legislativo ordinario",
+              "Presidentes PE y Consejo",
+              "DOUE",
+              "Fecha fijada o 20 días desde publicación"
+            ],
+            [
+              "Legislativo especial",
+              "Presidente institución adoptante",
+              "DOUE",
+              "Fecha fijada o 20 días"
+            ],
+            [
+              "No legislativo: reglamento, directiva todos Estados, decisión sin destinatario",
+              "Presidente institución adoptante",
+              "DOUE",
+              "Fecha fijada o 20 días"
+            ],
+            [
+              "No legislativo: restantes directivas",
+              "Presidente institución adoptante",
+              "Notificación",
+              "Surte efecto por notificación"
+            ],
+            [
+              "No legislativo: decisión con destinatario",
+              "297.2 no regula firma",
+              "Notificación",
+              "Surte efecto por notificación"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Publicar o notificar?",
+          "start": "leg",
+          "nodes": [
+            {
+              "id": "leg",
+              "label": "¿El acto es legislativo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "publica"
+                },
+                {
+                  "label": "No",
+                  "to": "tipo"
+                }
+              ]
+            },
+            {
+              "id": "publica",
+              "label": "Publicación en DOUE",
+              "detail": "Fecha fijada o, a falta, veinte días."
+            },
+            {
+              "id": "tipo",
+              "label": "¿Reglamento, directiva a todos Estados o decisión sin destinatario?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "publica2"
+                },
+                {
+                  "label": "No",
+                  "to": "notifica"
+                }
+              ]
+            },
+            {
+              "id": "publica2",
+              "label": "Publicación en DOUE",
+              "detail": "Fecha fijada o veinte días si no la fija."
+            },
+            {
+              "id": "notifica",
+              "label": "Notificación a destinatarios",
+              "detail": "Restantes directivas y decisiones con destinatario; efecto por notificación."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Acto que debe publicarse",
+          "note": "Los veinte días son supletorios, no plazo universal ni de transposición.",
+          "events": [
+            {
+              "label": "Publicación en DOUE",
+              "when": "Inicio",
+              "detail": "Actos incluidos en régimen de publicación.",
+              "tone": "start"
+            },
+            {
+              "label": "Fecha expresada en acto",
+              "when": "Si la fija",
+              "detail": "Rige la fecha que establece el propio acto.",
+              "tone": "rule"
+            },
+            {
+              "label": "A falta de fecha",
+              "when": "20 días",
+              "detail": "Entrada en vigor a los veinte días de publicación.",
+              "tone": "outcome"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién firma acto legislativo ordinario?",
+          "answer": "Presidentes de Parlamento y Consejo."
+        },
+        {
+          "question": "¿Cuándo se publican actos legislativos?",
+          "answer": "Todos se publican en DOUE."
+        },
+        {
+          "question": "¿Qué directivas no legislativas se publican?",
+          "answer": "Las dirigidas a todos los Estados miembros."
+        },
+        {
+          "question": "¿Qué eficacia tiene decisión con destinatario no legislativa?",
+          "answer": "Surte efecto por notificación."
+        },
+        {
+          "question": "¿Cuándo se aplica plazo de veinte días?",
+          "answer": "Si acto sujeto a publicación no fija fecha de entrada en vigor."
+        },
+        {
+          "question": "¿El 297.2 regula firma de decisión no legislativa con destinatario?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T03-ESK-014",
+      "title": "Directiva: transposición, efecto directo y primacía",
+      "objective": "Distinguir institutos jurídicos y resolver supuestos de falta de transposición.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T03-E08-R016",
+          "article": "TFUE 288.3, 291.1; jurisprudencia de apoyo del manual"
+        },
+        {
+          "anchor": "T03-E07-R011",
+          "article": "TFUE 288.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Concepto",
+            "Significado",
+            "Límite"
+          ],
+          "rows": [
+            [
+              "Aplicabilidad directa",
+              "No requiere incorporación nacional; reglamento",
+              "Puede exigir medidas de ejecución"
+            ],
+            [
+              "Efecto directo",
+              "Invocabilidad de disposición que cumple requisitos",
+              "No toda disposición ni toda directiva lo tiene"
+            ],
+            [
+              "Primacía",
+              "Preferencia del Derecho UE en su ámbito",
+              "No confiere por sí sola efecto directo ni deroga formalmente norma interna"
+            ],
+            [
+              "Transposición",
+              "Garantizar resultado de directiva dentro de plazo",
+              "No exige siempre una nueva norma si resultado ya garantizado"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "Directiva no transpuesta o incorrecta: ¿puede invocarse frente al Estado?",
+          "start": "plazo",
+          "nodes": [
+            {
+              "id": "plazo",
+              "label": "¿Ha vencido el plazo de transposición?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "antes"
+                },
+                {
+                  "label": "Sí",
+                  "to": "falta"
+                }
+              ]
+            },
+            {
+              "id": "antes",
+              "label": "No procede este efecto directo por falta de transposición",
+              "detail": "No se ha cumplido condición temporal."
+            },
+            {
+              "id": "falta",
+              "label": "¿Falta transposición o es incorrecta?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "interno"
+                },
+                {
+                  "label": "Sí",
+                  "to": "claridad"
+                }
+              ]
+            },
+            {
+              "id": "interno",
+              "label": "Comprueba régimen interno aplicable",
+              "detail": "No concurre el supuesto planteado."
+            },
+            {
+              "id": "claridad",
+              "label": "¿Disposición clara, precisa, incondicional y que confiere derechos?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "otras"
+                },
+                {
+                  "label": "Sí",
+                  "to": "contra"
+                }
+              ]
+            },
+            {
+              "id": "otras",
+              "label": "No reúne requisitos de efecto directo",
+              "detail": "Valorar interpretación conforme y, si procede, responsabilidad estatal."
+            },
+            {
+              "id": "contra",
+              "label": "¿Se invoca frente al Estado o sus Administraciones?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "vertical"
+                },
+                {
+                  "label": "No",
+                  "to": "horizontal"
+                }
+              ]
+            },
+            {
+              "id": "vertical",
+              "label": "Invocación vertical posible",
+              "detail": "Según requisitos jurisprudenciales del manual."
+            },
+            {
+              "id": "horizontal",
+              "label": "No impone por sí sola obligaciones a otro particular",
+              "detail": "Valorar interpretación conforme sin contra legem y, si procede, responsabilidad estatal."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación administrativa",
+          "items": [
+            {
+              "label": "Plazo de transposición",
+              "detail": "Lo fija la directiva; no confundir con los 20 días supletorios de entrada en vigor.",
+              "tone": "trap"
+            },
+            {
+              "label": "Autoridad competente",
+              "detail": "Puede ser autonómica en ámbito propio; comprobar reparto, reserva de ley e instrumento exigido; España responde ante UE.",
+              "tone": "rule"
+            },
+            {
+              "label": "Interpretación conforme",
+              "detail": "No contra legem; responsabilidad estatal cuando proceda.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuál es diferencia entre aplicabilidad directa y efecto directo?",
+          "answer": "Incorporación innecesaria frente a posibilidad de invocar disposición que cumple requisitos."
+        },
+        {
+          "question": "¿Qué requisitos permiten invocación vertical de directiva no transpuesta?",
+          "answer": "Plazo vencido, falta o incorrección, disposición clara, precisa, incondicional que confiere derechos, frente Estado."
+        },
+        {
+          "question": "¿Puede directiva imponer por sí sola obligaciones a otro particular?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Primacía significa derogación formal de la norma nacional?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién responde ante UE si transposición compete a Euskadi?",
+          "answer": "España."
+        },
+        {
+          "question": "¿Es el plazo de transposición siempre veinte días?",
+          "answer": "No, es el previsto en la directiva."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 03 · Derecho de la Unión Europea",
+    "branches": [
+      {
+        "id": "derecho",
+        "label": "01 · Derecho de la UE",
+        "summary": "Competencias, principios y fuentes.",
+        "sheet_ids": [
+          "T03-ESK-001"
+        ]
+      },
+      {
+        "id": "inst",
+        "label": "02–06 · Instituciones",
+        "summary": "Representación, funciones, decisiones y tutela.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "panorama",
+            "label": "Panorama institucional",
+            "summary": "Siete instituciones y relaciones.",
+            "sheet_ids": [
+              "T03-ESK-002"
+            ]
+          },
+          {
+            "id": "consejos",
+            "label": "Consejo Europeo y Consejo",
+            "summary": "Composición, presidencia y mayorías.",
+            "sheet_ids": [
+              "T03-ESK-003",
+              "T03-ESK-004"
+            ]
+          },
+          {
+            "id": "comision",
+            "label": "Comisión",
+            "summary": "Iniciativa, independencia, nombramiento y censura.",
+            "sheet_ids": [
+              "T03-ESK-005",
+              "T03-ESK-006"
+            ]
+          },
+          {
+            "id": "parlamento",
+            "label": "Parlamento y cifras",
+            "summary": "Representación, control y composición.",
+            "sheet_ids": [
+              "T03-ESK-007"
+            ]
+          },
+          {
+            "id": "tjue",
+            "label": "TJUE",
+            "summary": "Órganos, recursos y cuestión prejudicial.",
+            "sheet_ids": [
+              "T03-ESK-008",
+              "T03-ESK-009"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "actos",
+        "label": "07–08 · Actos jurídicos",
+        "summary": "Instrumentos, procedimiento, efectos y cumplimiento.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "tipos",
+            "label": "Reglamento y demás actos",
+            "summary": "Rasgos del 288.",
+            "sheet_ids": [
+              "T03-ESK-010"
+            ]
+          },
+          {
+            "id": "procedimiento",
+            "label": "Procedimiento y ejecución",
+            "summary": "Actos legislativos, delegados y de ejecución.",
+            "sheet_ids": [
+              "T03-ESK-011",
+              "T03-ESK-012"
+            ]
+          },
+          {
+            "id": "eficacia",
+            "label": "Publicidad y eficacia",
+            "summary": "Firma, publicación y notificación.",
+            "sheet_ids": [
+              "T03-ESK-013"
+            ]
+          },
+          {
+            "id": "directiva",
+            "label": "Directiva",
+            "summary": "Transposición, efecto directo y primacía.",
+            "sheet_ids": [
+              "T03-ESK-014"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
