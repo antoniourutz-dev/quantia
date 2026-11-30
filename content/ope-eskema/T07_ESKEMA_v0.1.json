@@ -1,0 +1,2586 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T07",
+  "topic_id": "d1452b17-07e2-4892-a476-66ad48e82cc1",
+  "source": {
+    "document_id": "8c10dc87-0c67-49cc-8e63-595b0272d4a2",
+    "version_id": "a1cb1d5b-e57a-4e1c-9da0-def4d222dabe",
+    "version": "1.5",
+    "body_sha256": "8225d05bf8a11f8b8d886c1448deea3b6dc848f70c1bc58ee173bbb03f960bc0",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T07-ESK-001",
+      "title": "Antes de resolver: qué norma y a quién",
+      "objective": "Seleccionar la capa normativa y el ámbito del D91 antes de aplicar una regla.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E01-R001",
+          "article": "LSPV 67; RE 1 y DF 1.ª.3; D91 1,3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Cuatro capas, no cuatro regímenes equivalentes",
+          "root": {
+            "id": "marco",
+            "label": "Administración electrónica",
+            "children": [
+              {
+                "id": "ley",
+                "label": "Leyes básicas",
+                "article": "LPAC y LRJSP",
+                "detail": "Derechos, identificación, firma, sede, documentos, expediente y archivo."
+              },
+              {
+                "id": "re",
+                "label": "Reglamento estatal",
+                "article": "RD 203/2021",
+                "detail": "Desarrollo; comprobar si precepto es básico o solo AGE."
+              },
+              {
+                "id": "lspv",
+                "label": "Ley vasca",
+                "article": "LSPV 67–70",
+                "detail": "Modelo, principios y derechos sector público CAE."
+              },
+              {
+                "id": "d91",
+                "label": "Decreto vasco",
+                "article": "D91 1,3",
+                "detail": "Atención multicanal y organización concreta."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Entidad o actuación",
+            "D91 aplicable"
+          ],
+          "rows": [
+            [
+              "Administración general CAE",
+              "Todo, con carácter general"
+            ],
+            [
+              "OOAA y EPDP",
+              "Todo salvo título X; posible extensión por Decreto Gobierno"
+            ],
+            [
+              "Resto sector público CAE",
+              "I y II"
+            ],
+            [
+              "Todo sector público en procedimiento de derecho público",
+              "VI, VII, VIII y XI"
+            ],
+            [
+              "Educación, justicia y Osakidetza",
+              "Normativa específica; D91 supletorio; VI,VII,VIII,XI en procedimientos derecho público"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Comprobación antes de aplicar",
+          "items": [
+            {
+              "label": "RE solo AGE",
+              "detail": "7.4, 10.3, 10.4 y 55.2 entre otros: no trasladar a CAE.",
+              "tone": "trap"
+            },
+            {
+              "label": "LSPV 67",
+              "detail": "Implantación en servicios, comunicaciones ciudadanas, internas e interadministrativas; control.",
+              "tone": "rule"
+            },
+            {
+              "label": "Informe anual",
+              "detail": "Departamento organización/calidad servicios → Gobierno Vasco → Parlamento; analiza quejas y sugerencias.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué norma concreta Nire karpeta en Euskadi?",
+          "answer": "D91."
+        },
+        {
+          "question": "¿Qué títulos se aplican al resto sector público en derecho público además de I y II?",
+          "answer": "VI, VII, VIII y XI."
+        },
+        {
+          "question": "Caso: procedimiento de derecho público de Osakidetza. ¿Se excluye todo D91?",
+          "answer": "No; normativa específica y D91 supletorio, con VI,VII,VIII,XI aplicables."
+        },
+        {
+          "question": "¿Puede usarse RE 7.4 para explicar PAGe vasco?",
+          "answer": "No, solo AGE."
+        },
+        {
+          "question": "¿Quién recibe finalmente informe anual del 67.2?",
+          "answer": "Parlamento Vasco, tras Gobierno Vasco."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-002",
+      "title": "Tres listas de principios: 13, 6 y 10",
+      "objective": "Reconstruir las listas por norma y reconocer principios compartidos sin fusionarlas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E01-R002",
+          "article": "LSPV 68; RE 2; D91 53"
+        },
+        {
+          "anchor": "T07-E01-R004",
+          "article": "LSPV 70; D91 54; LRJSP 156 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "LSPV 68 · 13",
+            "RE 2 · 6",
+            "D91 53 · 10 adicionales"
+          ],
+          "rows": [
+            [
+              "a igualdad",
+              "a neutralidad tecnológica y adaptabilidad",
+              "a solo una vez"
+            ],
+            [
+              "b accesibilidad",
+              "b accesibilidad",
+              "b inclusión"
+            ],
+            [
+              "c legalidad",
+              "c facilidad de uso",
+              "c homogeneización"
+            ],
+            [
+              "d cooperación",
+              "d interoperabilidad",
+              "d claridad"
+            ],
+            [
+              "e seguridad",
+              "e proporcionalidad",
+              "e usabilidad"
+            ],
+            [
+              "f proporcionalidad",
+              "f personalización y proactividad",
+              "f interoperabilidad"
+            ],
+            [
+              "g simplificación",
+              "—",
+              "g personalización"
+            ],
+            [
+              "h neutralidad tecnológica y adaptabilidad",
+              "—",
+              "h automatización"
+            ],
+            [
+              "i reutilización",
+              "—",
+              "i respeto (autonomía)"
+            ],
+            [
+              "j responsabilidad y calidad",
+              "—",
+              "j pago electrónico"
+            ],
+            [
+              "k transparencia y publicidad",
+              "—",
+              "—"
+            ],
+            [
+              "l protección datos",
+              "—",
+              "—"
+            ],
+            [
+              "m gratuidad",
+              "—",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Principio y norma"
+          ],
+          "rows": [
+            [
+              "Pedir solo datos necesarios",
+              "Proporcionalidad LSPV 68.f"
+            ],
+            [
+              "Sin sobrecoste por canal electrónico",
+              "Gratuidad LSPV 68.m"
+            ],
+            [
+              "Servicios precumplimentados anticipan necesidades",
+              "Personalización y proactividad RE 2.f"
+            ],
+            [
+              "No volver a pedir información disponible",
+              "Solo una vez D91 53.a, en marco normativo"
+            ],
+            [
+              "Controlar y modificar datos propios",
+              "Respeto/autonomía D91 53.i"
+            ],
+            [
+              "Estándares abiertos y complementariamente generalizados",
+              "Neutralidad tecnológica LSPV 68.h"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Desarrollo del modelo (apoyo R004)",
+          "items": [
+            {
+              "label": "LSPV 70",
+              "detail": "Estrategias, aplicaciones interoperables/reutilizables, impulso uso y redes electrónicas.",
+              "tone": "rule"
+            },
+            {
+              "label": "D91 54",
+              "detail": "Protocolo por Orden titular departamento servicios electrónicos; análisis integral previo, canal electrónico por defecto, Plataforma Común y alta previa Catálogo.",
+              "tone": "rule"
+            },
+            {
+              "label": "ENS / ENI",
+              "detail": "Seguridad RD 311/2022; interoperabilidad RD 4/2010. No aprender RD 3/2010 como vigente. DNI RD 255/2025 según manual; eIDAS se desarrolla en T22.",
+              "tone": "trap"
+            },
+            {
+              "label": "Listas independientes",
+              "detail": "Las filas de la primera matriz no establecen equivalencias; D91 añade diez a LSPV.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos principios tiene cada lista?",
+          "answer": "13 LSPV, 6 RE, 10 adicionales D91."
+        },
+        {
+          "question": "¿En qué lista figura gratuidad?",
+          "answer": "LSPV 68."
+        },
+        {
+          "question": "¿En cuál figura solo una vez?",
+          "answer": "D91 53."
+        },
+        {
+          "question": "Caso: servicio anticipa necesidades mediante formulario precumplimentado. ¿Qué principio RE?",
+          "answer": "Personalización y proactividad."
+        },
+        {
+          "question": "¿Qué principio LSPV limita datos solicitados?",
+          "answer": "Proporcionalidad."
+        },
+        {
+          "question": "¿Qué norma aprueba protocolo D91 54?",
+          "answer": "Orden del titular departamento competente en servicios electrónicos."
+        },
+        {
+          "question": "¿ENS o ENI para interoperabilidad de formatos?",
+          "answer": "ENI."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-003",
+      "title": "Derechos y elección del canal",
+      "objective": "Separar derechos generales de facultades del interesado y calcular los efectos del cambio de canal.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R005",
+          "article": "LPAC 13; LSPV 69"
+        },
+        {
+          "anchor": "T07-E02-R006",
+          "article": "LPAC 14; RE 3.2,14.1; D91 17,15.5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "LPAC 13",
+            "LSPV 69.2 · relación electrónica"
+          ],
+          "rows": [
+            [
+              "a PAGe; b asistencia",
+              "a elegir canal disponible; b igualdad y funcionamiento en euskera"
+            ],
+            [
+              "c lenguas oficiales; d información pública, archivos y registros",
+              "c medios identificación y DNI electrónico persona física para cualquier trámite; d otras firmas admitidas"
+            ],
+            [
+              "e respeto/deferencia; f exigir responsabilidades",
+              "e seguridad/confidencialidad; f estándares abiertos o generalizados"
+            ],
+            [
+              "g identificación/firma; h protección datos; i demás derechos",
+              "g no aportar datos/documentos en poder AAPP cuando puedan obtenerse legalmente; h estado de trámite cuando proceda; i copia documentos electrónicos propios"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Cambio de canal: el quinto día hábil",
+          "note": "Persona física no obligada; comunicación al órgano competente y constancia. Efecto no inmediato.",
+          "events": [
+            {
+              "label": "Comunicación",
+              "when": "Día de constancia",
+              "detail": "Opción al inicio o cambio posterior; elección en cualquier momento.",
+              "tone": "start"
+            },
+            {
+              "label": "Cómputo",
+              "when": "Días hábiles siguientes",
+              "detail": "No contar día de constancia.",
+              "tone": "rule"
+            },
+            {
+              "label": "Efectos",
+              "when": "Quinto día hábil siguiente",
+              "detail": "Ejemplo ficticio: lunes sin festivos → lunes siguiente.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No extrapolar",
+          "items": [
+            {
+              "label": "LSPV 69.2",
+              "detail": "Estado de tramitación y copias: interesado en procedimiento, no cualquiera.",
+              "tone": "trap"
+            },
+            {
+              "label": "D91 17.3",
+              "detail": "Uso electrónico con no obligados si lo solicitan o consienten expresamente.",
+              "tone": "rule"
+            },
+            {
+              "label": "RE 14.1",
+              "detail": "Obligado u optante que presenta en papel: subsanación 10 días; sin atender, desistimiento o decaimiento según trámite, previa resolución; solicitud inicial fecha de subsanación.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Puede persona física no obligada cambiar canal?",
+          "answer": "Sí, en cualquier momento, comunicándolo."
+        },
+        {
+          "question": "Caso: órgano conoce cambio miércoles sin festivos. ¿Cuándo surte efecto?",
+          "answer": "Miércoles siguiente, quinto hábil posterior."
+        },
+        {
+          "question": "¿Qué plazo de subsanación por papel usa RE 14.1?",
+          "answer": "Diez días."
+        },
+        {
+          "question": "Caso: solicitud inicial obligatoria en papel, subsanada electrónicamente. ¿Fecha de presentación?",
+          "answer": "Fecha de subsanación."
+        },
+        {
+          "question": "¿Estado de expediente es derecho de cualquiera?",
+          "answer": "No, del interesado, según normativa."
+        },
+        {
+          "question": "¿Puede usarse DNI electrónico para cualquier trámite por persona física según LSPV 69?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-004",
+      "title": "Quién está obligado: regla básica y ampliación vasca",
+      "objective": "Resolver casos por sujeto y contexto, evitando convertir obligaciones profesionales en personales.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R006",
+          "article": "LPAC 14.1–3; RE 3.3"
+        },
+        {
+          "anchor": "T07-E02-R007",
+          "article": "D91 15.1–5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "LPAC 14.2",
+            "Cuándo"
+          ],
+          "rows": [
+            [
+              "Persona jurídica",
+              "Cualquier trámite"
+            ],
+            [
+              "Entidad sin personalidad",
+              "Cualquier trámite"
+            ],
+            [
+              "Profesión de colegiación obligatoria, notarios y registradores",
+              "En actividad profesional"
+            ],
+            [
+              "Representante de obligado",
+              "En representación"
+            ],
+            [
+              "Empleado público",
+              "Por razón condición, según Administración"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "D91 15.1 · además",
+            "Ámbito de obligación"
+          ],
+          "rows": [
+            [
+              "Empresario individual/autónomo",
+              "Actividad profesional"
+            ],
+            [
+              "Estudiante universitario",
+              "Condición académica"
+            ],
+            [
+              "Investigador",
+              "Actuando como tal"
+            ],
+            [
+              "Participante proceso selectivo",
+              "Todos trámites del proceso según convocatoria; medidas de ayuda"
+            ],
+            [
+              "Integrante bolsa personal temporal",
+              "Trámites y gestiones de bolsa"
+            ],
+            [
+              "Representante",
+              "De cualquiera anterior"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede elegir canal en un trámite CAE?",
+          "start": "base",
+          "nodes": [
+            {
+              "id": "base",
+              "label": "¿Concurre obligación LPAC 14.2 en este trámite?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ob1"
+                },
+                {
+                  "label": "No",
+                  "to": "vasco"
+                }
+              ]
+            },
+            {
+              "id": "ob1",
+              "label": "Obligado",
+              "detail": "Canal electrónico."
+            },
+            {
+              "id": "vasco",
+              "label": "¿Concurre obligación D91 15.1 u otra válida para este procedimiento?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ob2"
+                },
+                {
+                  "label": "No",
+                  "to": "elige"
+                }
+              ]
+            },
+            {
+              "id": "ob2",
+              "label": "Obligado en ese ámbito",
+              "detail": "Comprobar convocatoria o norma aplicable; no extender a vida privada."
+            },
+            {
+              "id": "elige",
+              "label": "Persona física no obligada",
+              "detail": "Puede elegir y cambiar; D91 17."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Ampliación reglamentaria",
+          "items": [
+            {
+              "label": "LPAC 14.3",
+              "detail": "Colectivos físicos con acceso/disponibilidad acreditados; capacidad económica, técnica, dedicación u otros motivos.",
+              "tone": "rule"
+            },
+            {
+              "label": "D91 15.2",
+              "detail": "Bases reglamentarias becas, ayudas y subvenciones pueden imponer canal si justificado en memoria.",
+              "tone": "rule"
+            },
+            {
+              "label": "D91 15.3–4",
+              "detail": "Titular departamento en su ámbito o acuerdo Consejo Gobierno general. Remisión literal 14.2 LPAC; fundamento general de ampliación 14.3, sin corregir la literalidad ni deducir habilitación ilimitada.",
+              "tone": "trap"
+            },
+            {
+              "label": "Anteproyecto",
+              "detail": "El manual distingue propuesta de modificación del D91 de derecho vigente a su revisión. No estudiar propuesta como norma.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera cinco categorías LPAC 14.2.",
+          "answer": "Jurídicas, sin personalidad, colegiación obligatoria en actividad, representantes de obligados, empleados por su condición."
+        },
+        {
+          "question": "¿Qué seis grupos añade D91 15.1?",
+          "answer": "Autónomos, universitarios, investigadores, opositores, bolsas y representantes."
+        },
+        {
+          "question": "Caso: autónoma solicita ayuda personal ajena a actividad, sin otra obligación. ¿Obligada por 15.1.a?",
+          "answer": "No por ese título."
+        },
+        {
+          "question": "Caso: opositor aporta documentación en proceso selectivo. ¿Puede elegir papel por ser persona física?",
+          "answer": "No, D91 15.1.d según convocatoria."
+        },
+        {
+          "question": "Caso: empleado solicita trámite ajeno a su condición. ¿Obliga por 14.2.e?",
+          "answer": "No por esa sola condición."
+        },
+        {
+          "question": "¿Qué requiere imposición en bases de beca D91 15.2?",
+          "answer": "Justificación en memoria."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-005",
+      "title": "Asistencia, habilitación y firma por funcionario",
+      "objective": "Distinguir ayuda general, firma sustitutiva y excepción de asistencia a persona jurídica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R008",
+          "article": "LPAC 12; D91 58,66–67"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede firmar el funcionario por la persona interesada según LPAC 12.2?",
+          "start": "ob",
+          "nodes": [
+            {
+              "id": "ob",
+              "label": "¿Es persona no obligada que solicita asistencia?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "med"
+                },
+                {
+                  "label": "No",
+                  "to": "exc"
+                }
+              ]
+            },
+            {
+              "id": "med",
+              "label": "¿Carece de medios de identificación/firma?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "cons"
+                },
+                {
+                  "label": "No",
+                  "to": "ayuda"
+                }
+              ]
+            },
+            {
+              "id": "ayuda",
+              "label": "Asistencia, no sustitución por falta de medios",
+              "detail": "Garantizar canales y ayuda."
+            },
+            {
+              "id": "cons",
+              "label": "¿Se identifica y consiente expresamente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "firma"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "firma",
+              "label": "Funcionario habilitado puede actuar",
+              "detail": "Consentimiento expreso por actuación, constancia, formulario y copia según D91."
+            },
+            {
+              "id": "no",
+              "label": "No procede sustitución",
+              "detail": "Falta requisito."
+            },
+            {
+              "id": "exc",
+              "label": "¿Persona jurídica sin medios para certificado reconocido?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "jur"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "jur",
+              "label": "Examinar asistencia excepcional 66.6",
+              "detail": "Solicitud expresa motivada del órgano tramitador y resolución atención ciudadanía; no autorización general de firma sustitutiva."
+            },
+            {
+              "id": "no2",
+              "label": "No por LPAC 12.2",
+              "detail": "No generalizar firma sustitutiva a obligados."
+            }
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Quién habilita y quién registra",
+          "note": "Funciones diferentes del D91.",
+          "actors": [
+            {
+              "id": "rrhh",
+              "label": "Recursos humanos",
+              "article": "66.5"
+            },
+            {
+              "id": "fun",
+              "label": "Funcionario",
+              "article": "66"
+            },
+            {
+              "id": "ciu",
+              "label": "Atención ciudadanía",
+              "article": "67.2"
+            },
+            {
+              "id": "reg",
+              "label": "Registro habilitados",
+              "article": "67"
+            },
+            {
+              "id": "org",
+              "label": "Órgano tramitador",
+              "article": "66.6"
+            }
+          ],
+          "relations": [
+            {
+              "from": "rrhh",
+              "to": "fun",
+              "label": "Habilita",
+              "detail": "Cada entidad/departamento."
+            },
+            {
+              "from": "ciu",
+              "to": "reg",
+              "label": "Inscribe",
+              "detail": "Registro de personal funcionario habilitado, interoperable."
+            },
+            {
+              "from": "org",
+              "to": "ciu",
+              "label": "Solicita asistencia excepcional",
+              "detail": "Motivada y expresa para persona jurídica sin medios; responsable atención ciudadanía resuelve."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Recursos de ayuda · 58.2",
+          "items": [
+            {
+              "label": "Seis recursos",
+              "detail": "Centro atención personas usuarias, guías/modelos, funcionario habilitado, Red Servicios Electrónicos, Tutorización personal y OAMR.",
+              "tone": "rule"
+            },
+            {
+              "label": "LPAC 12.3",
+              "detail": "Registro interoperable; al menos funcionarios de oficinas de asistencia en registros.",
+              "tone": "rule"
+            },
+            {
+              "label": "Consentimiento",
+              "detail": "Expreso en cada actuación y copia a la persona, no consentimiento general indefinido.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué requisitos permiten firma por funcionario?",
+          "answer": "No obligado, solicita ayuda, carece de medios, se identifica y consiente expresamente con constancia."
+        },
+        {
+          "question": "¿Quién habilita y quién inscribe?",
+          "answer": "RRHH habilita; atención ciudadanía inscribe."
+        },
+        {
+          "question": "¿Consentimiento único para futuras actuaciones?",
+          "answer": "No; expreso en cada actuación."
+        },
+        {
+          "question": "Caso: sociedad sin certificado. ¿Puede firmar automáticamente funcionario?",
+          "answer": "No; 66.6 contempla asistencia excepcional por procedimiento y resolución, no firma general."
+        },
+        {
+          "question": "¿Qué oficinas deben figurar al menos en registro de habilitados?",
+          "answer": "Funcionarios de OAMR."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-006",
+      "title": "Portal, PAGe, sede, carpeta y registro: elegir destino",
+      "objective": "Ubicar herramientas por la necesidad de la persona, sin confundir acceso con trámite.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R009",
+          "article": "RE 7.1–3; D91 30.3–4"
+        },
+        {
+          "anchor": "T07-E02-R010",
+          "article": "D91 62"
+        },
+        {
+          "anchor": "T07-E02-R011",
+          "article": "D91 31.5.g,82; remisión T20"
+        },
+        {
+          "anchor": "T07-E02-R012",
+          "article": "D91 31.2,88–89; remisión T30"
+        },
+        {
+          "anchor": "T07-E03-R013",
+          "article": "LRJSP 39; RE 5; D91 30.1–2"
+        },
+        {
+          "anchor": "T07-E03-R014",
+          "article": "LRJSP 38; RE 9; D91 31"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Recorrido funcional",
+          "root": {
+            "id": "portal",
+            "label": "euskadi.eus · portal y PAGe",
+            "article": "D91 30",
+            "detail": "Espacio web común y canal básico Administración general e institucional.",
+            "children": [
+              {
+                "id": "info",
+                "label": "Información general",
+                "article": "LRJSP 39",
+                "detail": "Portal da acceso a información y en su caso sede."
+              },
+              {
+                "id": "sede",
+                "label": "Sede electrónica",
+                "article": "D91 31",
+                "detail": "Actuaciones que requieren identificación o firma.",
+                "children": [
+                  {
+                    "id": "carpeta",
+                    "label": "Nire karpeta",
+                    "article": "62",
+                    "detail": "Área personalizada para expedientes propios o representados."
+                  },
+                  {
+                    "id": "reg",
+                    "label": "REG",
+                    "article": "82; T20",
+                    "detail": "Presentación, régimen detallado T20."
+                  },
+                  {
+                    "id": "not",
+                    "label": "Notificaciones",
+                    "article": "31.2; T30",
+                    "detail": "Comparecencia en carpeta; aviso informativo."
+                  },
+                  {
+                    "id": "csv",
+                    "label": "Verificación CSV",
+                    "article": "31.5.o"
+                  },
+                  {
+                    "id": "archivo",
+                    "label": "Acceso Sistema Archivo",
+                    "article": "31.5.r",
+                    "detail": "Expediente no visible en carpeta, si conservado."
+                  }
+                ]
+              },
+              {
+                "id": "otros",
+                "label": "Otros accesos del PAGe",
+                "article": "30.4",
+                "detail": "Zuzenean, BOPV, Gardena, Irekia, Open Data, portales de departamentos/entes y DF/ayuntamientos, integrados y enlaces más buscados."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Necesidad",
+            "Instrumento"
+          ],
+          "rows": [
+            [
+              "Buscar información",
+              "Portal/PAGe"
+            ],
+            [
+              "Trámite con identificación o firma",
+              "Sede"
+            ],
+            [
+              "Consultar estado, documentos y notificaciones propios",
+              "Nire karpeta"
+            ],
+            [
+              "Presentar escrito",
+              "REG u otro cauce habilitado"
+            ],
+            [
+              "Comprobar integridad de documento CSV",
+              "Servicio verificación sede"
+            ],
+            [
+              "Expediente finalizado no visible en carpeta",
+              "Sistema Archivo, si conservado y con derecho de acceso"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Remisiones delimitadas",
+          "items": [
+            {
+              "label": "RE 7",
+              "detail": "Cada Administración tiene PAGe con sede que permite acceder a todas sus sedes; puede incluir área personalizada.",
+              "tone": "rule"
+            },
+            {
+              "label": "Portal",
+              "detail": "RE 5: contenidos e imagen fijables por Administración y medidas ENS.",
+              "tone": "rule"
+            },
+            {
+              "label": "No ampliar temario",
+              "detail": "Registro T20 y notificaciones T30: aquí su ubicación y función, no régimen completo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué dominio constituye PAGe vasco?",
+          "answer": "euskadi.eus."
+        },
+        {
+          "question": "¿Toda web oficial es sede?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: consultar estado expediente propio. ¿Dónde?",
+          "answer": "Nire karpeta previa identificación."
+        },
+        {
+          "question": "Caso: verificar CSV. ¿Dónde?",
+          "answer": "Servicio de sede."
+        },
+        {
+          "question": "¿Aviso de notificación equivale a notificación?",
+          "answer": "No, aviso informativo; comparecencia en carpeta."
+        },
+        {
+          "question": "¿Dónde se estudian asientos y cómputo REG?",
+          "answer": "Tema 20."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-007",
+      "title": "Sede electrónica: creación, contenido y responsabilidad",
+      "objective": "Asignar responsabilidad y reconstruir contenidos por familias, no por una lista indiferenciada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E03-R014",
+          "article": "LRJSP 38; RE 9–10; D91 31.1,3–4"
+        },
+        {
+          "anchor": "T07-E03-R015",
+          "article": "RE 11; D91 31.5–6"
+        },
+        {
+          "anchor": "T07-E03-R016",
+          "article": "RE 12; D91 32"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Aspecto",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Sede",
+              "Dirección electrónica de titularidad AAPP/OOAA/entes públicos en ejercicio competencias; identificación visible"
+            ],
+            [
+              "Garantías 38",
+              "Integridad, veracidad, actualización; transparencia, publicidad, responsabilidad, calidad, seguridad, disponibilidad, accesibilidad, neutralidad, interoperabilidad; titular y quejas"
+            ],
+            [
+              "Creación/supresión RE 10.1–2",
+              "Boletín oficial y directorio PAGe; ámbito, direcciones, titular, órganos gestión/servicios; asociadas son sedes a todos efectos"
+            ],
+            [
+              "Titularidad/gestión D91",
+              "Departamento competente Administración electrónica"
+            ],
+            [
+              "Infraestructura D91",
+              "Órgano competente TIC"
+            ],
+            [
+              "Autenticación",
+              "LRJSP 38.6: certificado reconocido o cualificado sitio web o equivalente; D91 31.4 cualificado o equivalente"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Familia · D91 31.5",
+            "Letras",
+            "Contenido mínimo"
+          ],
+          "rows": [
+            [
+              "Identidad",
+              "a–c",
+              "Sede/titular/gestores, creación, órganos/centros/unidades y códigos"
+            ],
+            [
+              "Tiempo",
+              "d–e",
+              "Fecha/hora, calendario inhábiles, incidencias técnicas y ampliación plazos no vencidos"
+            ],
+            [
+              "Ayuda",
+              "f",
+              "Guías, centro atención, navegación, propiedad intelectual, datos, accesibilidad"
+            ],
+            [
+              "Presentación",
+              "g–h",
+              "REG y normativa; directorio OAMR"
+            ],
+            [
+              "Servicios",
+              "i–k",
+              "Catálogo y plazos máximos sin ampliación/suspensión; automatizadas con diseño, funcionamiento, rendición, transparencia y datos; reclamaciones accesibilidad; formularios; presentación masiva voluntaria"
+            ],
+            [
+              "Firma",
+              "l–p",
+              "Servicios comunes, relación pública sellos/características/prestadores, verificación sede/sellos, autenticidad/integridad CSV y recuperación, política y sistemas admitidos"
+            ],
+            [
+              "Persona",
+              "q–r",
+              "Nire karpeta y acceso Sistema Archivo"
+            ],
+            [
+              "Otros",
+              "s,t,u,v,x,y,z",
+              "Tablón, buzón/quejas, perfil contratante, trámites apoderables, oficinas y ubicación, trámites asistibles, demás normativos"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Quién responde del contenido erróneo?",
+          "start": "prop",
+          "nodes": [
+            {
+              "id": "prop",
+              "label": "¿Información o servicio de competencia del titular sede?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "tit"
+                },
+                {
+                  "label": "No",
+                  "to": "enlace"
+                }
+              ]
+            },
+            {
+              "id": "tit",
+              "label": "Titular sede",
+              "detail": "Integridad, veracidad y actualización."
+            },
+            {
+              "id": "enlace",
+              "label": "¿Enlace a otra sede?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "otra"
+                },
+                {
+                  "label": "No",
+                  "to": "org"
+                }
+              ]
+            },
+            {
+              "id": "otra",
+              "label": "Titular de sede enlazada",
+              "detail": "Primera sede mantiene deber de diligencia."
+            },
+            {
+              "id": "org",
+              "label": "Titular de la competencia del servicio alojado",
+              "detail": "Titular sede debe actuar con diligencia al incorporar."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Reglas que suelen intercambiarse",
+          "items": [
+            {
+              "label": "RE 11",
+              "detail": "Contenidos y servicios mínimos, a–i cada uno; códigos órganos. D91 31.5 concreta 25 letras sin w.",
+              "tone": "rule"
+            },
+            {
+              "label": "Exclusividad D91 31.6",
+              "detail": "Salvo disposición reglamentaria contraria, en otros sitios solo enlace a información sede.",
+              "tone": "rule"
+            },
+            {
+              "label": "Responsabilidad ≠ infraestructura",
+              "detail": "Órgano TIC no se convierte por mantenimiento en responsable de todo contenido.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién tiene titularidad/gestión sede vasca?",
+          "answer": "Departamento competente Administración electrónica."
+        },
+        {
+          "question": "¿Quién mantiene infraestructura?",
+          "answer": "Órgano TIC."
+        },
+        {
+          "question": "Caso: sede enlaza otra con información errónea. ¿Quién responde?",
+          "answer": "Titular enlazada, sin perjuicio diligencia primera."
+        },
+        {
+          "question": "Caso: servicio de otro OOAA alojado en sede. ¿Quién responde?",
+          "answer": "Titular competencia del servicio; diligencia titular sede."
+        },
+        {
+          "question": "¿Dónde se publica creación/supresión?",
+          "answer": "Boletín oficial y directorio PAGe."
+        },
+        {
+          "question": "¿Cuántos contenidos mínimos D91 31.5?",
+          "answer": "25."
+        },
+        {
+          "question": "¿Puede otra web duplicar información sede?",
+          "answer": "Regla general solo enlace, salvo disposición reglamentaria contraria."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-008",
+      "title": "Nire karpeta: acceso, representación y visibilidad",
+      "objective": "Resolver quién entra, qué puede consultar y qué sucede al terminar cinco años.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R010",
+          "article": "D91 62"
+        },
+        {
+          "anchor": "T07-E06-R029",
+          "article": "D91 94.4–5,8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Quién puede acceder previa identificación",
+          "root": {
+            "id": "carp",
+            "label": "Nire karpeta",
+            "article": "62",
+            "children": [
+              {
+                "id": "int",
+                "label": "Interesado",
+                "article": "62.1–2",
+                "detail": "Procedimientos electrónicos propios."
+              },
+              {
+                "id": "cert",
+                "label": "Apoderado con certificado cualificado de representante",
+                "article": "62.3.a"
+              },
+              {
+                "id": "poder",
+                "label": "Poder LPAC 6.4 inscrito REA",
+                "article": "62.3.b"
+              },
+              {
+                "id": "exp",
+                "label": "Representante de expediente concreto",
+                "article": "62.3.c;78.3.e"
+              }
+            ]
+          }
+        },
+        {
+          "type": "timeline",
+          "heading": "Del expediente activo al archivo",
+          "note": "Cinco años de visibilidad desde fin, no plazo de destrucción.",
+          "events": [
+            {
+              "label": "Tramitación electrónica",
+              "when": "Activo",
+              "detail": "Estado, trámites/fechas, descarga, comunicaciones/notificaciones, datos de contacto/notificación y certificaciones que se determinen.",
+              "tone": "start"
+            },
+            {
+              "label": "Fin procedimiento",
+              "when": "Inicio cómputo",
+              "detail": "Expediente permanece visible.",
+              "tone": "rule"
+            },
+            {
+              "label": "Fin de visibilidad",
+              "when": "5 años desde fin",
+              "detail": "Deja de mostrarse en carpeta.",
+              "tone": "limit"
+            },
+            {
+              "label": "Consulta posterior",
+              "when": "Según conservación",
+              "detail": "Sistema Archivo si no eliminado y con derecho de acceso.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Garantías",
+          "items": [
+            {
+              "label": "62.5",
+              "detail": "Buen uso sistemas identificación; solo persona o autorizada.",
+              "tone": "rule"
+            },
+            {
+              "label": "94.5",
+              "detail": "Acceso/copia electrónica por puesta a disposición en sede y dirección/localizador al interesado o representante.",
+              "tone": "rule"
+            },
+            {
+              "label": "Archivo no borrado automático",
+              "detail": "Calendarios de conservación, protección datos, transparencia y patrimonio documental.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Desde cuándo cuentan cinco años?",
+          "answer": "Fecha de fin procedimiento."
+        },
+        {
+          "question": "Caso: expediente terminó hace seis años y sigue conservado. ¿Dónde consultar?",
+          "answer": "Sistema Archivo, con derecho de acceso."
+        },
+        {
+          "question": "¿Puede representante de expediente concreto acceder?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Qué seis funcionalidades mínimas tiene carpeta?",
+          "answer": "Estado, trámites/fechas, acceso/descarga documentos, comunicaciones/notificaciones, datos de comunicación/notificación y certificaciones determinadas."
+        },
+        {
+          "question": "¿Desaparición de carpeta implica destrucción?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-009",
+      "title": "Identificación y firma del interesado",
+      "objective": "Distinguir finalidad y sistemas, y recuperar los cinco actos que exigen firma.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E04-R017",
+          "article": "LPAC 9; RE 15.3.a; D91 71.1–3"
+        },
+        {
+          "anchor": "T07-E04-R018",
+          "article": "LPAC 10–11; D91 71.4–5"
+        },
+        {
+          "anchor": "T07-E04-R019",
+          "article": "D91 69–70,72 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Pregunta",
+            "Identificación · 9",
+            "Firma · 10–11"
+          ],
+          "rows": [
+            [
+              "Qué acredita",
+              "Identidad: nombre/apellidos o razón social, DNI/equivalente",
+              "Autenticidad voluntad/consentimiento, integridad e inalterabilidad"
+            ],
+            [
+              "a",
+              "Certificado cualificado firma",
+              "Firma cualificada o avanzada con certificado cualificado firma"
+            ],
+            [
+              "b",
+              "Certificado cualificado sello",
+              "Sello cualificado o avanzado con certificado cualificado sello"
+            ],
+            [
+              "c",
+              "Otros sistemas registro previo; comunicación SGAD + declaración responsable",
+              "Otros sistemas registro previo; comunicación SGAD + declaración responsable"
+            ],
+            [
+              "Regla",
+              "Basta en general",
+              "Solo cinco actos de 11.2 obligan; firma identifica (10.5)"
+            ],
+            [
+              "Cruce",
+              "Identificación vale como firma solo si normativa reguladora lo prevé expresamente y acredita voluntad",
+              "Firma ya identifica"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Cinco actos · LPAC 11.2",
+          "root": {
+            "id": "firma",
+            "label": "Firma obligatoria",
+            "children": [
+              {
+                "id": "a",
+                "label": "Formular solicitudes",
+                "article": "a"
+              },
+              {
+                "id": "b",
+                "label": "Declaraciones responsables o comunicaciones",
+                "article": "b"
+              },
+              {
+                "id": "c",
+                "label": "Interponer recursos",
+                "article": "c"
+              },
+              {
+                "id": "d",
+                "label": "Desistir de acciones",
+                "article": "d"
+              },
+              {
+                "id": "e",
+                "label": "Renunciar a derechos",
+                "article": "e"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Otros sistemas · LPAC 9.2.c,10.2.c",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Eficacia",
+              "Dos meses tras comunicación previa y declaración responsable; durante plazo órgano estatal competente puede acudir a jurisdicción por seguridad pública con informe vinculante SES en 10 días desde solicitud"
+            ],
+            [
+              "Ubicación recursos",
+              "UE; categorías especiales art. 9 RGPD en España"
+            ],
+            [
+              "Transferencias",
+              "No terceros países/organizaciones salvo adecuación Comisión Europea u obligación internacional España; disponibilidad autoridades competentes"
+            ],
+            [
+              "Garantía alternativas",
+              "Siempre debe poder utilizarse sistema a) o b) según precepto"
+            ],
+            [
+              "LPAC 9.4",
+              "Identificación aceptada AGE vale ante otras AAPP salvo prueba en contrario"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Norma y excepciones",
+          "items": [
+            {
+              "label": "RE 15.3.a,26.2.c,28.2",
+              "detail": "Redacción 2021 conserva autorización previa para identificación c); LPAC modificada 2022 exige comunicación y declaración. Prevalece ley; evitar test ambiguo.",
+              "tone": "trap"
+            },
+            {
+              "label": "D91 71",
+              "detail": "Físicas: certificados cualificados y otros admitidos; jurídicas/sin personalidad: representante, sello, firma avanzada determinada; admisión por Orden. Manuscrita digitalizada/biométrica en oficina ante empleado con identidad y protección datos; claves concertadas según proporcionalidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "Apoyo R019",
+              "detail": "Política firma por Orden, extracto BOPV e íntegra sede; verificación certificados libre/gratuita; identificación a distancia/videollamada prevista, no prueba de implantación.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué acredita firma que no acredita sola identificación?",
+          "answer": "Voluntad/consentimiento auténticos e integridad e inalterabilidad."
+        },
+        {
+          "question": "Reconstruye cinco actos del 11.2.",
+          "answer": "Solicitudes, declaraciones responsables/comunicaciones, recursos, desistimiento acciones y renuncia derechos."
+        },
+        {
+          "question": "Caso: consulta expediente. ¿Firma obligatoria?",
+          "answer": "No, basta identificación en general."
+        },
+        {
+          "question": "Caso: recurso electrónico. ¿Basta identificar?",
+          "answer": "No; firma obligatoria."
+        },
+        {
+          "question": "¿Cuándo identificación vale como firma?",
+          "answer": "Previsión expresa normativa reguladora y acreditación voluntad."
+        },
+        {
+          "question": "¿Autorización previa o comunicación en LPAC vigente según manual?",
+          "answer": "Comunicación previa y declaración responsable, eficacia tras dos meses."
+        },
+        {
+          "question": "¿Dónde recursos técnicos para categorías especiales en sistemas c)?",
+          "answer": "España."
+        },
+        {
+          "question": "¿Dónde se publica íntegra política firma D91?",
+          "answer": "Sede; extracto BOPV."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-010",
+      "title": "Quién firma: empleado, institución o sistema automatizado",
+      "objective": "Resolver actor y sistema antes de analizar el documento; separar firma de identificación institucional.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E01-R003",
+          "article": "LRJSP 41–42; D91 31.5.i,74"
+        },
+        {
+          "anchor": "T07-E04-R020",
+          "article": "LRJSP 40,42; D91 74–76"
+        },
+        {
+          "anchor": "T07-E04-R021",
+          "article": "LRJSP 43; D91 73"
+        },
+        {
+          "anchor": "T07-E04-R022",
+          "article": "LRJSP 44–45; D91 77 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Es actuación administrativa automatizada?",
+          "start": "proc",
+          "nodes": [
+            {
+              "id": "proc",
+              "label": "¿Acto en procedimiento íntegramente electrónico?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "hum"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No es actuación automatizada 41.1",
+              "detail": "No reúne definición."
+            },
+            {
+              "id": "hum",
+              "label": "¿Interviene directamente empleado público?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no2"
+                },
+                {
+                  "label": "No",
+                  "to": "auto"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "No automatizada",
+              "detail": "Firma titular o empleado que materializa competencia, según régimen."
+            },
+            {
+              "id": "auto",
+              "label": "Actuación automatizada",
+              "detail": "Antes: órganos de especificación, programación, mantenimiento, supervisión, calidad, eventual auditoría y responsable de impugnación. Firma sello o CSV."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Actor o finalidad",
+            "Medio",
+            "Norma"
+          ],
+          "rows": [
+            [
+              "Identificación institucional",
+              "Sello basado en certificado reconocido/cualificado; NIF y denominación; titular órgano en su caso según LRJSP; D91 exige identidad titular en sellos órgano",
+              "40; D91 75"
+            ],
+            [
+              "Información propia publicada portal",
+              "Administración se entiende identificada",
+              "40.2"
+            ],
+            [
+              "Titular/empleado público",
+              "Firma electrónica; D91 certificado cualificado puesto/cargo y Administración/órgano",
+              "43; D91 73"
+            ],
+            [
+              "Sistema automatizado",
+              "Sello o CSV verificable en sede",
+              "42; D91 74–76"
+            ],
+            [
+              "Entorno cerrado",
+              "Autenticación e identificación emisores/receptores; misma AAPP fija condiciones, distintas por convenio; ENS y datos",
+              "44; D91 77"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Instrumento D91",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "74",
+              "Resolución órgano Administración electrónica determina supuestos sello cualificado/CSV"
+            ],
+            [
+              "75",
+              "Creación sellos por resolución publicada sede: responsable, adscripción, características, validación y usos; relación pública"
+            ],
+            [
+              "76",
+              "Resolución CSV: actuaciones, norma, órganos, sede verificación, plazo al menos 5 años salvo superior especial; después política documental; recursos/órgano/plazo y salvaguardas"
+            ],
+            [
+              "73.5–7",
+              "NIP: información clasificada, seguridad pública u anonimato justificado legalmente; solicitud motivada titular órgano/ente a Administración electrónica; órgano servicio custodia identidad; uso limitado a actuaciones justificantes"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Contrastes y garantías",
+          "items": [
+            {
+              "label": "Uso de software",
+              "detail": "Redacción con programa y firma directa empleado no equivale a automatización.",
+              "tone": "trap"
+            },
+            {
+              "label": "D91 31.5.i",
+              "detail": "Sede informa diseño/funcionamiento, rendición/transparencia y datos configuración y aprendizaje de automatizadas.",
+              "tone": "rule"
+            },
+            {
+              "label": "LRJSP 45",
+              "detail": "Puede exigirse firma cualificada/avanzada ciertos trámites e informes; posible superposición sello cualificado para verificación automática de firmas sin certificado cualificado.",
+              "tone": "rule"
+            },
+            {
+              "label": "D91 73.3",
+              "detail": "Administración determina firmas de entidades privadas vinculadas/dependientes en procedimientos con potestades administrativas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: empleado revisa y firma resolución redactada con software. ¿Automatizada?",
+          "answer": "No, intervención directa."
+        },
+        {
+          "question": "Caso: acto íntegro sin empleado directo en procedimiento. ¿Qué firmas?",
+          "answer": "Sello o CSV, órganos 41.2 previamente determinados."
+        },
+        {
+          "question": "¿Qué órgano adicional debe identificarse antes de automatizar?",
+          "answer": "Responsable a efectos de impugnación."
+        },
+        {
+          "question": "¿Dónde se verifica integridad por CSV?",
+          "answer": "Sede."
+        },
+        {
+          "question": "¿Cuánto mínimo está disponible CSV según D91 76.2?",
+          "answer": "Cinco años, salvo plazo especial superior."
+        },
+        {
+          "question": "¿NIP puede usarse por comodidad?",
+          "answer": "No; supuestos legalmente previstos y solicitud motivada."
+        },
+        {
+          "question": "¿Cómo se regulan entornos cerrados entre distintas AAPP?",
+          "answer": "Convenio, seguridad y protección datos."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-011",
+      "title": "Firma, certificado, sello y tiempo: conceptos que no son equivalentes",
+      "objective": "Distinguir funciones y niveles sin desarrollar íntegramente el Tema 22.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T07-E04-R017",
+          "article": "LPAC 9"
+        },
+        {
+          "anchor": "T07-E04-R018",
+          "article": "LPAC 10; eIDAS 3,25–26,35,41 (apoyo)"
+        },
+        {
+          "anchor": "T07-E04-R020",
+          "article": "LRJSP 40,42"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Firma electrónica: requisitos acumulativos",
+          "root": {
+            "id": "firma",
+            "label": "Firma electrónica",
+            "article": "eIDAS 3",
+            "detail": "Datos electrónicos asociados a otros datos utilizados para firmar.",
+            "children": [
+              {
+                "id": "av",
+                "label": "Avanzada",
+                "article": "26",
+                "detail": "Vínculo único, identificación, control exclusivo con alto nivel confianza y detección de modificaciones.",
+                "children": [
+                  {
+                    "id": "cual",
+                    "label": "Cualificada",
+                    "article": "3,25",
+                    "detail": "Avanzada + dispositivo cualificado + certificado cualificado; efecto equivalente manuscrita."
+                  }
+                ]
+              },
+              {
+                "id": "cert",
+                "label": "Certificado firma",
+                "article": "3",
+                "detail": "Vincula datos validación a persona física y nombre/seudónimo; no es firma."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Necesidad",
+            "Instrumento"
+          ],
+          "rows": [
+            [
+              "Manifestar voluntad",
+              "Firma electrónica"
+            ],
+            [
+              "Garantizar origen e integridad por persona jurídica",
+              "Sello electrónico; cualificado presume integridad y exactitud origen"
+            ],
+            [
+              "Probar existencia de datos en instante",
+              "Sello tiempo; cualificado presume exactitud fecha/hora e integridad datos"
+            ],
+            [
+              "Vincular datos validación a persona física",
+              "Certificado firma"
+            ],
+            [
+              "Verificar integridad acto/documento CSV",
+              "Comprobación en sede según LRJSP 42"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites",
+          "items": [
+            {
+              "label": "eIDAS 25.1",
+              "detail": "No negar efecto/admisibilidad solo por ser electrónica o no cualificada; no significa admisión universal de cualquier sistema en cualquier trámite.",
+              "tone": "rule"
+            },
+            {
+              "label": "Avanzada con certificado cualificado",
+              "detail": "No basta para cualificada: falta dispositivo cualificado si no se usa.",
+              "tone": "trap"
+            },
+            {
+              "label": "Terminología",
+              "detail": "Simple es didáctica; reconocida aparece en redacción histórica de preceptos, no sustituye cualificada.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué cuatro requisitos caracterizan avanzada?",
+          "answer": "Vínculo único, identificación, control exclusivo con alto nivel confianza, detección modificación."
+        },
+        {
+          "question": "¿Qué dos requisitos adicionales para cualificada?",
+          "answer": "Dispositivo y certificado cualificados."
+        },
+        {
+          "question": "Caso: avanzada con certificado cualificado pero sin dispositivo cualificado. ¿Es cualificada?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Certificado por sí solo acredita voluntad?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué presume sello cualificado?",
+          "answer": "Integridad y exactitud de origen."
+        },
+        {
+          "question": "¿Qué presume sello cualificado de tiempo?",
+          "answer": "Exactitud fecha/hora e integridad datos vinculados."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-012",
+      "title": "Documento electrónico: validez, componentes y copias",
+      "objective": "Relacionar requisitos con garantías, conservando explícitamente la reserva interpretativa R025.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E05-R025",
+          "article": "LPAC 26–27; RE 46; D91 28.2,92–93; reserva R025"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Documento · LPAC 26.2",
+            "Garantía"
+          ],
+          "rows": [
+            [
+              "a Información electrónica en formato identificable/tratable",
+              "Contenido utilizable"
+            ],
+            [
+              "b Datos identificación",
+              "Individualización"
+            ],
+            [
+              "c Referencia temporal emisión",
+              "Momento emisión"
+            ],
+            [
+              "d Metadatos mínimos",
+              "Contexto y gestión"
+            ],
+            [
+              "e Firmas que correspondan",
+              "Autenticidad e integridad según régimen"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Precepto",
+            "Qué dice literalmente según manual"
+          ],
+          "rows": [
+            [
+              "LPAC 26.3 y D91 28.2",
+              "No firma en documentos meramente informativos ni fuera expediente; identificar origen"
+            ],
+            [
+              "D91 92.3",
+              "Contenido, firma(s) en su caso, sello tiempo en su caso, metadatos"
+            ],
+            [
+              "D91 93.2",
+              "Documento administrativo electrónico emitido por órganos: siempre firma y sello cualificado tiempo"
+            ],
+            [
+              "D91 93.5.d",
+              "Al mostrar referencia temporal: marca o sello cualificado según procedimiento; no cualificados asimilados a marcas"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Copia auténtica LPAC 27.3",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "Electrónico → electrónico",
+              "Metadatos visibles condición copia"
+            ],
+            [
+              "Papel/digitalizable → electrónico",
+              "Digitalización fiel e íntegra y metadatos visibles"
+            ],
+            [
+              "Electrónico → papel",
+              "Condición copia y código/medio de verificación en archivos emisor"
+            ],
+            [
+              "Papel → papel",
+              "Copia auténtica papel de documento electrónico en poder AAPP o puesta de manifiesto electrónica con copia auténtica original"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Reserva jurídica y aplicación",
+          "items": [
+            {
+              "label": "R025 · no resolver artificialmente",
+              "detail": "El manual mantiene reserva entre 26.2.e/26.3, D91 28.2,93.2 y 93.5.d. No derivar regla universal ni pregunta de respuesta única sobre conflicto; distinguir emisión y visualización.",
+              "tone": "exception"
+            },
+            {
+              "label": "RE 46; D91 93.1,3–5",
+              "detail": "Información en formato ENI generada/recibida/incorporada en función administrativa; entrega puede sustituirse por datos acceso; sede permite acceso/descarga y muestra contenido, firmas, metadatos y referencia temporal.",
+              "tone": "rule"
+            },
+            {
+              "label": "LPAC 27 (apoyo)",
+              "detail": "Órgano competente garantiza identidad y contenido; funcionario habilitado o actuación automatizada; validez otras AAPP; original privado solo efectos administrativos. Solicitud órgano emisor: 15 días hábiles desde registro competente salvo excepciones Ley 19/2013; copia auténtica electrónica papel aportado a expediente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Digitalización",
+              "detail": "Escaneo particular no equivale a copia auténtica; LPAC 16.5 devolución original salvo custodia legal o no digitalizable; 27.6 documentos notariales, registrales, judiciales y diarios oficiales normativa específica.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera cinco requisitos del 26.2.",
+          "answer": "Formato identificable/tratable, identificación, referencia temporal, metadatos y firmas que correspondan."
+        },
+        {
+          "question": "Según 26.3, ¿qué documentos no requieren firma?",
+          "answer": "Meramente informativos o fuera expediente; identificar origen."
+        },
+        {
+          "question": "¿Qué exige literalmente D91 93.2 al documento administrativo electrónico emitido por órganos?",
+          "answer": "Firma y sello cualificado de tiempo."
+        },
+        {
+          "question": "¿Puede formularse regla universal que resuelva la aparente tensión de R025?",
+          "answer": "No según reserva del manual; preguntas literales delimitadas sí."
+        },
+        {
+          "question": "Caso: imagen escaneada por particular. ¿Es copia auténtica por sí sola?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué plazo general de expedición copia auténtica solicitada?",
+          "answer": "15 días hábiles desde recepción en registro competente, salvo excepciones Ley 19/2013."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-013",
+      "title": "Expediente: qué entra, quién forma y cómo remitir",
+      "objective": "Reconstruir el expediente y decidir inclusión de documentos por su función jurídica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E06-R026",
+          "article": "LPAC 70.1–2; D91 94.1–2"
+        },
+        {
+          "anchor": "T07-E06-R027",
+          "article": "LPAC 70.3; RE 51; D91 94.3,6–7"
+        },
+        {
+          "anchor": "T07-E06-R028",
+          "article": "LPAC 70.4"
+        },
+        {
+          "anchor": "T07-E06-R029",
+          "article": "D91 94.4–5,8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Forma parte del expediente?",
+          "start": "aux",
+          "nodes": [
+            {
+              "id": "aux",
+              "label": "¿Documento o actuación pertinente como antecedente/fundamento o ejecución?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "aux2"
+                },
+                {
+                  "label": "No",
+                  "to": "fuera"
+                }
+              ]
+            },
+            {
+              "id": "fuera",
+              "label": "No por mero almacenamiento",
+              "detail": "Comprobar pertinencia para el expediente."
+            },
+            {
+              "id": "aux2",
+              "label": "¿Es información auxiliar/de apoyo del 70.4?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "dentro"
+                },
+                {
+                  "label": "Sí",
+                  "to": "inf"
+                }
+              ]
+            },
+            {
+              "id": "dentro",
+              "label": "Incorporar ordenadamente",
+              "detail": "Incluye copia electrónica certificada de resolución."
+            },
+            {
+              "id": "inf",
+              "label": "¿Informe preceptivo o facultativo solicitado antes de resolución final?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "dentro2"
+                },
+                {
+                  "label": "No",
+                  "to": "fuera2"
+                }
+              ]
+            },
+            {
+              "id": "dentro2",
+              "label": "Sí forma parte",
+              "detail": "Excepción expresa del 70.4."
+            },
+            {
+              "id": "fuera2",
+              "label": "Fuera del expediente",
+              "detail": "Notas, borradores, opiniones, resúmenes, comunicaciones/informes internos auxiliares, juicios valor y datos auxiliares."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Formación y remisión cuando una norma la exige",
+          "note": "No confundir firma de índice con firmas individuales.",
+          "events": [
+            {
+              "label": "Agregación ordenada",
+              "when": "Tramitación",
+              "detail": "Órgano competente; documentos, pruebas, dictámenes, informes, acuerdos, notificaciones y diligencias; copia electrónica certificada resolución.",
+              "tone": "start"
+            },
+            {
+              "label": "Foliado e índice",
+              "when": "Antes de remitir",
+              "detail": "Índice electrónico autenticado, firma titular órgano que conforma o sello si automático.",
+              "tone": "rule"
+            },
+            {
+              "label": "Comprobación",
+              "when": "Remisión",
+              "detail": "Completo, foliado y autenticado según ENI y normas técnicas; integridad e inmutabilidad desde firma índice y recuperación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Paquete remitido",
+              "when": "4 componentes",
+              "detail": "Índice, firma índice, metadatos expediente y documentos; otra estructura excepcional con acuerdo previo Administración receptora.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Distinguir unidad y conjunto",
+          "items": [
+            {
+              "label": "Documento",
+              "detail": "Unidad información; puede formar parte de distintos expedientes, sin duplicación física necesaria.",
+              "tone": "rule"
+            },
+            {
+              "label": "Expediente",
+              "detail": "Conjunto ordenado de documentos y actuaciones que fundamentan resolución y diligencias ejecución.",
+              "tone": "rule"
+            },
+            {
+              "label": "Acceso",
+              "detail": "Interesado/representante: localizador en sede si relación electrónica; tiempo según política/calendarios. Información pública general es otro derecho (T23).",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién forma expediente D91 94.2?",
+          "answer": "Órgano competente en tramitación."
+        },
+        {
+          "question": "Caso: borrador y dictamen facultativo solicitado antes de resolver. ¿Qué entra?",
+          "answer": "Dictamen sí; borrador auxiliar no."
+        },
+        {
+          "question": "¿Qué copia de resolución debe constar?",
+          "answer": "Electrónica certificada."
+        },
+        {
+          "question": "¿Quién firma índice?",
+          "answer": "Titular órgano que conforma; sello posible si automático."
+        },
+        {
+          "question": "¿Qué garantiza autenticación índice?",
+          "answer": "Integridad e inmutabilidad desde firma, y recuperación."
+        },
+        {
+          "question": "¿Cuatro componentes de remisión D91?",
+          "answer": "Índice, firma índice, metadatos y documentos."
+        },
+        {
+          "question": "¿Puede mismo documento pertenecer a varios expedientes?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Qué derecho se satisface con localizador?",
+          "answer": "Acceso y copia del interesado que se relaciona electrónicamente."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-014",
+      "title": "Archivo y conservación: preservar no es almacenar",
+      "objective": "Distinguir archivo de procedimientos finalizados, custodia, migración y eliminación autorizada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E05-R023",
+          "article": "LPAC 17; LRJSP 46; RE 54–55.1; D91 97"
+        },
+        {
+          "anchor": "T07-E05-R024",
+          "article": "D91 95–96; RE 54.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Tres niveles del ciclo documental",
+          "root": {
+            "id": "ciclo",
+            "label": "Información administrativa",
+            "children": [
+              {
+                "id": "doc",
+                "label": "Documento en actuación",
+                "article": "LRJSP 46",
+                "detail": "Almacenar electrónico salvo imposibilidad; actos afectan derechos/intereses se conservan en soporte electrónico con identidad/integridad."
+              },
+              {
+                "id": "exp",
+                "label": "Expediente en tramitación",
+                "article": "LPAC 70",
+                "detail": "Conjunto ordenado; órgano tramitador."
+              },
+              {
+                "id": "arch",
+                "label": "Archivo electrónico único",
+                "article": "LPAC 17; RE 55.1; D91 97",
+                "detail": "Gestión, custodia y recuperación tras finalización; todos documentos expediente y documentos valor probatorio, aun fuera procedimiento."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Garantía / acción",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "LPAC 17",
+              "Autenticidad, integridad, conservación y consulta; traslado formatos; eliminación autorizada; ENS, usuarios/control acceso y datos"
+            ],
+            [
+              "D91 97",
+              "Autenticidad, conservación, integridad, confidencialidad, disponibilidad y cadena custodia"
+            ],
+            [
+              "D91 95.1",
+              "Comisión Valoración, Selección y Acceso fija plazos cualquier soporte"
+            ],
+            [
+              "95.2",
+              "Identificación, contenido, metadatos, firma si existe, estructura y formato; base datos si reconstrucción formularios y comprobación firma"
+            ],
+            [
+              "95.3–4",
+              "Preservación largo plazo; migración si formato deja de admitirse ENI"
+            ],
+            [
+              "RE 54.2",
+              "Conservar documentos afectados por procedimientos judiciales hasta constancia terminación sucesivas instancias por resolución no recurrible ni procedimiento ulterior ante jurisdicción nacional/internacional"
+            ],
+            [
+              "D91 96.3–4",
+              "Otros documentos: normativa gestión/patrimonio; originales con copia auténtica conservados en expediente se restituyen a oficina/archivo origen"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué hacer con soporte no devuelto tras digitalización?",
+          "start": "tipo",
+          "nodes": [
+            {
+              "id": "tipo",
+              "label": "¿Papel digitalizado o dispositivo no devuelto al presentar?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "plazo"
+                },
+                {
+                  "label": "No",
+                  "to": "otro"
+                }
+              ]
+            },
+            {
+              "id": "otro",
+              "label": "Otro régimen de gestión documental",
+              "detail": "No aplicar automáticamente seis meses."
+            },
+            {
+              "id": "plazo",
+              "label": "¿Ha pasado plazo de seis meses o superior fijado?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "recoger"
+                },
+                {
+                  "label": "Sí",
+                  "to": "valor"
+                }
+              ]
+            },
+            {
+              "id": "recoger",
+              "label": "Disponible para recogida",
+              "detail": "D91 96.1."
+            },
+            {
+              "id": "valor",
+              "label": "¿Valor histórico, artístico u otro relevante, o valor especial manuscrito/mecánico?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "pres"
+                },
+                {
+                  "label": "No",
+                  "to": "des"
+                }
+              ]
+            },
+            {
+              "id": "pres",
+              "label": "Excepción a destrucción",
+              "detail": "Aplicar política y normativa de conservación."
+            },
+            {
+              "id": "des",
+              "label": "Destrucción según política documental",
+              "detail": "Solo soporte de este supuesto."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos confusiones críticas",
+          "items": [
+            {
+              "label": "Archivo único",
+              "detail": "Se refiere a procedimientos/actuaciones finalizados; no equivale a toda carpeta de trabajo.",
+              "tone": "trap"
+            },
+            {
+              "label": "Copia auténtica",
+              "detail": "RE 54.1: patrimonio documental; documentos de valor probatorio se conservan aunque fuera procedimiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Seis meses",
+              "detail": "Recogida de soportes no devueltos; no conservación general del expediente.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué diferencia almacenamiento y archivo único?",
+          "answer": "Almacenamiento durante actuaciones frente a gestión/custodia/recuperación una vez finalizadas."
+        },
+        {
+          "question": "¿Quién fija plazos de conservación?",
+          "answer": "Comisión de Valoración, Selección y Acceso a los Documentos de la CAPV."
+        },
+        {
+          "question": "¿Qué garantías adicionales menciona D91 97.3?",
+          "answer": "Confidencialidad, disponibilidad y cadena custodia, además de autenticidad, conservación e integridad."
+        },
+        {
+          "question": "Caso: documento de valor probatorio fuera de procedimiento. ¿Se conserva?",
+          "answer": "Sí."
+        },
+        {
+          "question": "Caso: soporte digitalizado no devuelto hace cuatro meses. ¿Se destruye ya por 96?",
+          "answer": "No; a disposición para recogida seis meses salvo plazo mayor."
+        },
+        {
+          "question": "Caso: formato deja de admitirse por ENI. ¿Qué procede?",
+          "answer": "Plan de migración."
+        },
+        {
+          "question": "¿Basta cumplir calendario si existe litigio sobre documento?",
+          "answer": "No; RE 54.2 exige conservación hasta terminación judicial en sus términos."
+        }
+      ]
+    },
+    {
+      "id": "T07-ESK-015",
+      "title": "Repaso transversal: cuatro relojes y un expediente completo",
+      "objective": "Transferir lo aprendido a supuestos nuevos, distinguiendo plazos de efectos, subsanación, visibilidad y recogida.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T07-E02-R006",
+          "article": "RE 3.2,14.1; D91 17"
+        },
+        {
+          "anchor": "T07-E02-R010",
+          "article": "D91 62"
+        },
+        {
+          "anchor": "T07-E04-R020",
+          "article": "D91 76.2"
+        },
+        {
+          "anchor": "T07-E05-R024",
+          "article": "D91 96"
+        },
+        {
+          "anchor": "T07-E05-R025",
+          "article": "LPAC 27.4"
+        },
+        {
+          "anchor": "T07-E06-R027",
+          "article": "LPAC 70.3; D91 94.6–7"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Reloj",
+            "Inicio",
+            "Efecto / límite"
+          ],
+          "rows": [
+            [
+              "5.º día hábil",
+              "Día siguiente a constancia cambio canal",
+              "Efectos del cambio no obligado"
+            ],
+            [
+              "10 días",
+              "Requerimiento por presentación papel",
+              "Subsanación obligado u optante"
+            ],
+            [
+              "5 años",
+              "Fin procedimiento electrónico",
+              "Visibilidad en Nire karpeta"
+            ],
+            [
+              "≥5 años",
+              "Disponibilidad fijada por resolución CSV",
+              "Verificación; superior si normativa especial, después política documental"
+            ],
+            [
+              "6 meses",
+              "Soporte no devuelto tras digitalización",
+              "Recogida, salvo plazo mayor; excepciones destrucción"
+            ],
+            [
+              "15 días hábiles (apoyo)",
+              "Recepción solicitud copia auténtica en registro competente",
+              "Expedición, salvo Ley 19/2013"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Caso integrador ficticio: una solicitud de participación en OPE",
+          "stages": [
+            {
+              "label": "Acceso",
+              "tone": "purpose",
+              "items": [
+                "Obligación electrónica D91 15.1.d según convocatoria",
+                "Portal → sede; solicitud requiere firma (LPAC 11.2.a)"
+              ]
+            },
+            {
+              "label": "Tramitación",
+              "tone": "principle",
+              "items": [
+                "Consultar Nire karpeta previa identificación",
+                "Documento y expediente ordenado; no incorporar borradores auxiliares; sí informes pedidos antes de resolver"
+              ]
+            },
+            {
+              "label": "Finalización y consulta",
+              "tone": "limit",
+              "items": [
+                "Copia electrónica certificada de resolución; índice autenticado si remisión",
+                "Carpeta cinco años desde fin; después archivo si conservado"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Recupera antes de releer",
+          "items": [
+            {
+              "label": "Primera pasada",
+              "detail": "Explica sujeto, canal y obligación; después instrumento y sistema de firma.",
+              "tone": "rule"
+            },
+            {
+              "label": "Segunda pasada",
+              "detail": "Reconstruye qué entra en expediente y cuatro componentes de remisión.",
+              "tone": "rule"
+            },
+            {
+              "label": "Tercera pasada",
+              "detail": "Cambia un dato del supuesto: persona no obligada, informe facultativo, expediente con seis años; justifica la nueva solución con artículo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso nuevo: particular no obligado consulta, luego interpone recurso. ¿Qué cambia?",
+          "answer": "Consulta: identificación; recurso: firma LPAC 11.2.c."
+        },
+        {
+          "question": "Caso nuevo: obligado presenta solicitud papel y corrige 8 días después. ¿Fecha?",
+          "answer": "Fecha subsanación electrónica; RE 14.1."
+        },
+        {
+          "question": "Caso nuevo: documento CSV disponible, expediente ya no visible en carpeta. ¿Es contradictorio?",
+          "answer": "No; disponibilidad CSV y visibilidad carpeta tienen objetos y reglas distintos."
+        },
+        {
+          "question": "Caso nuevo: expediente remitido con documentos e índice, sin firma índice ni metadatos. ¿Completo según D91?",
+          "answer": "No; faltan firma índice y metadatos."
+        },
+        {
+          "question": "Caso nuevo: papel no devuelto de valor histórico tras seis meses. ¿Destruir automáticamente?",
+          "answer": "No; excepción D91 96.2."
+        },
+        {
+          "question": "Caso nuevo: informe interno facultativo solicitado antes de resolución. ¿Excluir por interno?",
+          "answer": "No; excepción LPAC 70.4."
+        },
+        {
+          "question": "Sin mirar, diferencia los dos plazos de cinco años.",
+          "answer": "Carpeta desde fin; CSV disponibilidad mínima fijada en resolución, salvo superior especial y posterior política documental."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 07 · Administración electrónica",
+    "branches": [
+      {
+        "id": "marco",
+        "label": "01 · Administración electrónica",
+        "summary": "Capas, principios y actuación automatizada.",
+        "sheet_ids": [
+          "T07-ESK-001",
+          "T07-ESK-002",
+          "T07-ESK-010"
+        ]
+      },
+      {
+        "id": "acceso",
+        "label": "02 · Acceso de ciudadanía",
+        "summary": "Derechos, canal, ayuda y servicios.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "canal",
+            "label": "Derechos y canal",
+            "summary": "Obligación y elección.",
+            "sheet_ids": [
+              "T07-ESK-003",
+              "T07-ESK-004",
+              "T07-ESK-005"
+            ]
+          },
+          {
+            "id": "herr",
+            "label": "Herramientas de acceso",
+            "summary": "PAGe, sede y carpeta; remisiones T20/T30.",
+            "sheet_ids": [
+              "T07-ESK-006",
+              "T07-ESK-008"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sede",
+        "label": "03 · Sede y portal",
+        "summary": "Contenido y responsabilidad.",
+        "sheet_ids": [
+          "T07-ESK-006",
+          "T07-ESK-007"
+        ]
+      },
+      {
+        "id": "firma",
+        "label": "04 · Identificación y firma",
+        "summary": "Interesados, Administración, empleados y conceptos.",
+        "sheet_ids": [
+          "T07-ESK-009",
+          "T07-ESK-010",
+          "T07-ESK-011"
+        ]
+      },
+      {
+        "id": "archivo",
+        "label": "05 · Archivo electrónico",
+        "summary": "Documento, custodia y conservación.",
+        "sheet_ids": [
+          "T07-ESK-012",
+          "T07-ESK-014"
+        ]
+      },
+      {
+        "id": "exp",
+        "label": "06 · Expediente administrativo",
+        "summary": "Formación, exclusiones, remisión y acceso.",
+        "sheet_ids": [
+          "T07-ESK-013",
+          "T07-ESK-008",
+          "T07-ESK-015"
+        ]
+      }
+    ]
+  }
+}
