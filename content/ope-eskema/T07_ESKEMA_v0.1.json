@@ -151,79 +151,56 @@
       ],
       "blocks": [
         {
-          "type": "table",
-          "columns": [
-            "LSPV 68 · 13",
-            "RE 2 · 6",
-            "D91 53 · 10 adicionales"
-          ],
-          "rows": [
-            [
-              "a igualdad",
-              "a neutralidad tecnológica y adaptabilidad",
-              "a solo una vez"
-            ],
-            [
-              "b accesibilidad",
-              "b accesibilidad",
-              "b inclusión"
-            ],
-            [
-              "c legalidad",
-              "c facilidad de uso",
-              "c homogeneización"
-            ],
-            [
-              "d cooperación",
-              "d interoperabilidad",
-              "d claridad"
-            ],
-            [
-              "e seguridad",
-              "e proporcionalidad",
-              "e usabilidad"
-            ],
-            [
-              "f proporcionalidad",
-              "f personalización y proactividad",
-              "f interoperabilidad"
-            ],
-            [
-              "g simplificación",
-              "—",
-              "g personalización"
-            ],
-            [
-              "h neutralidad tecnológica y adaptabilidad",
-              "—",
-              "h automatización"
-            ],
-            [
-              "i reutilización",
-              "—",
-              "i respeto (autonomía)"
-            ],
-            [
-              "j responsabilidad y calidad",
-              "—",
-              "j pago electrónico"
-            ],
-            [
-              "k transparencia y publicidad",
-              "—",
-              "—"
-            ],
-            [
-              "l protección datos",
-              "—",
-              "—"
-            ],
-            [
-              "m gratuidad",
-              "—",
-              "—"
+          "type": "concept_map",
+          "heading": "Recupera cada lista en su propia norma",
+          "root": {
+            "id": "principios",
+            "label": "Principios de administración electrónica",
+            "children": [
+              {
+                "id": "lspv",
+                "label": "LSPV 68 · 13",
+                "children": [
+                  {
+                    "id": "gar",
+                    "label": "Garantías y acceso",
+                    "detail": "a igualdad; b accesibilidad; c legalidad; e seguridad; f proporcionalidad; l protección de datos"
+                  },
+                  {
+                    "id": "org",
+                    "label": "Organización y tecnología",
+                    "detail": "d cooperación; g simplificación; h neutralidad tecnológica y adaptabilidad; i reutilización"
+                  },
+                  {
+                    "id": "serv",
+                    "label": "Calidad y confianza",
+                    "detail": "j responsabilidad y calidad; k transparencia y publicidad; m gratuidad"
+                  }
+                ]
+              },
+              {
+                "id": "re",
+                "label": "RE 2 · 6",
+                "detail": "a neutralidad tecnológica y adaptabilidad; b accesibilidad; c facilidad de uso; d interoperabilidad; e proporcionalidad; f personalización y proactividad"
+              },
+              {
+                "id": "d91",
+                "label": "D91 53 · 10 adicionales",
+                "children": [
+                  {
+                    "id": "exp",
+                    "label": "Experiencia de la persona",
+                    "detail": "a solo una vez; b inclusión; d claridad; e usabilidad; g personalización; i respeto (autonomía)"
+                  },
+                  {
+                    "id": "sist",
+                    "label": "Servicios y sistemas",
+                    "detail": "c homogeneización; f interoperabilidad; h automatización; j pago electrónico"
+                  }
+                ]
+              }
             ]
-          ]
+          }
         },
         {
           "type": "table",
@@ -279,7 +256,7 @@
             },
             {
               "label": "Listas independientes",
-              "detail": "Las filas de la primera matriz no establecen equivalencias; D91 añade diez a LSPV.",
+              "detail": "Agrupación didáctica; recuperar los ordinales de cada lista por separado. D91 añade diez principios a LSPV.",
               "tone": "rule"
             }
           ]
@@ -1527,7 +1504,7 @@
           "nodes": [
             {
               "id": "proc",
-              "label": "¿Acto en procedimiento íntegramente electrónico?",
+              "label": "¿Acto o actuación íntegramente electrónica en el marco de un procedimiento?",
               "choices": [
                 {
                   "label": "Sí",
@@ -2349,7 +2326,7 @@
     },
     {
       "id": "T07-ESK-015",
-      "title": "Repaso transversal: cuatro relojes y un expediente completo",
+      "title": "Repaso transversal: seis relojes y un expediente completo",
       "objective": "Transferir lo aprendido a supuestos nuevos, distinguiendo plazos de efectos, subsanación, visibilidad y recogida.",
       "priority": "A",
       "rules": [
@@ -2389,7 +2366,7 @@
           "rows": [
             [
               "5.º día hábil",
-              "Día siguiente a constancia cambio canal",
+              "Constancia del cambio; cómputo desde día hábil siguiente",
               "Efectos del cambio no obligado"
             ],
             [
@@ -2499,6 +2476,10 @@
         {
           "question": "Sin mirar, diferencia los dos plazos de cinco años.",
           "answer": "Carpeta desde fin; CSV disponibilidad mínima fijada en resolución, salvo superior especial y posterior política documental."
+        },
+        {
+          "question": "Sin mirar: enumera los 13 principios de LSPV 68 y distingue los diez adicionales de D91 53.",
+          "answer": "LSPV: igualdad, accesibilidad, legalidad, cooperación, seguridad, proporcionalidad, simplificación, neutralidad tecnológica/adaptabilidad, reutilización, responsabilidad/calidad, transparencia/publicidad, protección datos, gratuidad. D91: solo una vez, inclusión, homogeneización, claridad, usabilidad, interoperabilidad, personalización, automatización, respeto/autonomía y pago electrónico."
         }
       ]
     }
