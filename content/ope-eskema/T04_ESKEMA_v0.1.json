@@ -1,0 +1,3193 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T04",
+  "topic_id": "19954f33-ead7-4f97-82e9-b74c8fef4fb3",
+  "source": {
+    "document_id": "43d641c0-69d5-4c19-bc08-28ac173cc270",
+    "version_id": "36009a04-f24b-4e96-8564-d5b35d09a68f",
+    "version": "1.5",
+    "body_sha256": "cf20e392db49de1d5d4f4b4fe43fc5ab9290c8b4b6eadc2289c959f0b3c3ec9d",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1979-30177"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T04-ESK-001",
+      "title": "Euskadi: identidad, territorio e instituciones",
+      "objective": "Distinguir el plano común del foral y las condiciones estatutarias de pertenencia.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E01-R001",
+          "article": "EAPV 1–8, 24; DL 6/2023"
+        },
+        {
+          "anchor": "T04-E01-R007",
+          "article": "EAPV 3 y 24.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Dos planos institucionales",
+          "root": {
+            "id": "cae",
+            "label": "Euskadi o País Vasco",
+            "article": "1",
+            "detail": "Comunidad Autónoma dentro del Estado español; Estatuto como norma institucional básica.",
+            "children": [
+              {
+                "id": "comun",
+                "label": "Poderes del País Vasco",
+                "article": "24.1",
+                "children": [
+                  {
+                    "id": "parlamento",
+                    "label": "Parlamento"
+                  },
+                  {
+                    "id": "gobierno",
+                    "label": "Gobierno"
+                  },
+                  {
+                    "id": "presidente",
+                    "label": "Presidente o Lendakari"
+                  }
+                ]
+              },
+              {
+                "id": "foral",
+                "label": "Territorios Históricos",
+                "article": "2–3, 24.2",
+                "detail": "Álava, Guipúzcoa y Vizcaya en límites actuales; Navarra tiene derecho condicionado a incorporarse por DT 4.ª CE.",
+                "children": [
+                  {
+                    "id": "autogob",
+                    "label": "Instituciones privativas de autogobierno",
+                    "detail": "Conservar, restablecer y actualizar; desarrollo en T05."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Artículo EAPV",
+            "Materia",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "4",
+              "Sede",
+              "Ley del Parlamento; DL 6/2023 fija Vitoria-Gasteiz para Parlamento y Gobierno"
+            ],
+            [
+              "5",
+              "Ikurriña y enseñas forales",
+              "Fondo rojo, aspa verde, cruz blanca superpuesta"
+            ],
+            [
+              "6",
+              "Lenguas oficiales",
+              "Euskera y castellano; derecho a conocer y usar; no discriminación; Euskaltzaindia consultiva oficial"
+            ],
+            [
+              "7",
+              "Condición política de vasco",
+              "Vecindad administrativa, no nacimiento; residentes extranjeros y descendientes en condiciones estatutarias (residencia en el extranjero y nacionalidad española)"
+            ],
+            [
+              "8",
+              "Enclaves",
+              "Solicitud municipal, audiencia de origen, referéndum autorizado por mayoría de votos válidos, Parlamento Vasco y Cortes por LO"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisión terminológica",
+          "items": [
+            {
+              "label": "Lehendakari",
+              "detail": "EAPV: Presidente o Lendakari; LG y LSPV: Lehendakari. Mismo cargo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Navarra",
+              "detail": "Derecho a incorporarse no equivale a integración actual.",
+              "tone": "trap"
+            },
+            {
+              "label": "Foral",
+              "detail": "No mezclar reparto Estado–CAE con distribución interna común–foral (T05).",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué norma es institucional básica de Euskadi?",
+          "answer": "Estatuto de Autonomía."
+        },
+        {
+          "question": "¿Qué tres instituciones ejercen los poderes comunes?",
+          "answer": "Parlamento, Gobierno y Lehendakari."
+        },
+        {
+          "question": "¿Navarra integra actualmente la CAE?",
+          "answer": "No; tiene derecho condicionado a incorporarse mediante DT 4.ª CE."
+        },
+        {
+          "question": "¿Qué determina condición política de vasco?",
+          "answer": "Vecindad administrativa según art. 7, no lugar de nacimiento."
+        },
+        {
+          "question": "¿Quién designa la sede de instituciones comunes?",
+          "answer": "Ley del Parlamento; Vitoria-Gasteiz es sede de Parlamento y Gobierno."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-002",
+      "title": "Sector público vasco y sector público de la CAE",
+      "objective": "Distinguir pertenencia al sector público y ámbito de aplicación de la Ley 3/2022.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E01-R002",
+          "article": "LSPV 3–4 y 9.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Ámbitos de pertenencia",
+          "root": {
+            "id": "spv",
+            "label": "Sector público vasco",
+            "article": "4",
+            "children": [
+              {
+                "id": "cae",
+                "label": "Sector público CAE",
+                "article": "9.1",
+                "children": [
+                  {
+                    "id": "general",
+                    "label": "Administración general CAE"
+                  },
+                  {
+                    "id": "instit",
+                    "label": "Administración institucional CAE"
+                  },
+                  {
+                    "id": "instrumental",
+                    "label": "Entes instrumentales CAE"
+                  }
+                ]
+              },
+              {
+                "id": "foral",
+                "label": "Administraciones forales",
+                "article": "4.1",
+                "detail": "Con sus entidades institucionales e instrumentales."
+              },
+              {
+                "id": "local",
+                "label": "Administraciones locales",
+                "article": "4.1",
+                "detail": "Con sus entidades institucionales e instrumentales."
+              },
+              {
+                "id": "ind",
+                "label": "Entes independientes sin adscripción",
+                "article": "4.2",
+                "detail": "Consejo Relaciones Laborales, Consejo Económico y Social Vasco, UPV."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Ámbito LSPV",
+            "Sujetos",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "3.1 · principios",
+              "Todo el sector público vasco",
+              "Capítulo II del título I"
+            ],
+            [
+              "3.2 · resto",
+              "Sector público CAE",
+              "Otros sujetos: DA 1.ª y normativa propia"
+            ],
+            [
+              "3.3 · organización",
+              "General, OOAA, EPDP, sociedades, fundaciones, consorcios; participadas mayoritarias y otras entidades previstas",
+              "Según cada previsión organizativa"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Criterios de integración",
+          "items": [
+            {
+              "label": "Posición conjunta · 4.3",
+              "detail": "Integración si la posición conjunta de sectores bastaría para integrar entidad en uno de ellos, aunque separados no cumplan.",
+              "tone": "rule"
+            },
+            {
+              "label": "4.4 · gobierno y financiación",
+              "detail": "Presidencia o máxima representación por cargo político o designación por entidades del 4; administrador único o mayoría órgano designados; mayoría capital/patrimonio aportado desde presupuestos.",
+              "tone": "rule"
+            },
+            {
+              "label": "Diputación o ayuntamiento",
+              "detail": "Pertenencia al sector público vasco no extiende automáticamente reglas organizativas de la CAE.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuál es ámbito más amplio?",
+          "answer": "Sector público vasco."
+        },
+        {
+          "question": "¿A quién se aplican los principios del capítulo II título I?",
+          "answer": "Todo el sector público vasco."
+        },
+        {
+          "question": "¿Se aplican automáticamente reglas organizativas CAE a diputación?",
+          "answer": "No; según DA 1.ª y normativa propia."
+        },
+        {
+          "question": "Cita tres entes independientes sin adscripción del 4.2.",
+          "answer": "Consejo Relaciones Laborales, CES Vasco y UPV."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-003",
+      "title": "Formas de administración y personalidad jurídica",
+      "objective": "Clasificar entidades y reconocer cuándo cabe administración independiente.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E01-R003",
+          "article": "LSPV 8–10"
+        },
+        {
+          "anchor": "T04-E01-R004",
+          "article": "LSPV 12.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Tipo",
+            "Formas",
+            "Rasgo"
+          ],
+          "rows": [
+            [
+              "General",
+              "Departamentos y órganos",
+              "Única entidad territorial; personalidad única"
+            ],
+            [
+              "Institucional",
+              "Organismos autónomos y entes públicos de derecho privado",
+              "Pueden ejercer potestades públicas"
+            ],
+            [
+              "Instrumental",
+              "Sociedades públicas, fundaciones, consorcios",
+              "Entidades con personalidad jurídica propia"
+            ],
+            [
+              "Independiente",
+              "Órganos unipersonales/colegiados, OOAA, EPDP o consorcios CAE",
+              "Funciones decisorias con independencia o especial autonomía; excepcional"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Administración independiente · art. 10",
+          "root": {
+            "id": "ind",
+            "label": "Necesidad de independencia o autonomía",
+            "article": "10.1",
+            "children": [
+              {
+                "id": "ley",
+                "label": "Creación por norma con rango de ley",
+                "article": "10.3",
+                "detail": "Justificar necesidad, independencia/autonomía y ausencia de duplicidades."
+              },
+              {
+                "id": "gar",
+                "label": "Garantías",
+                "article": "10.3",
+                "children": [
+                  {
+                    "id": "comp",
+                    "label": "Composición y designación; independencia y especialización"
+                  },
+                  {
+                    "id": "solv",
+                    "label": "Competencia profesional y solvencia técnica"
+                  },
+                  {
+                    "id": "inam",
+                    "label": "Inamovilidad mínima de dos años"
+                  },
+                  {
+                    "id": "inc",
+                    "label": "Incompatibilidades y suplencias"
+                  }
+                ]
+              },
+              {
+                "id": "dec",
+                "label": "Funciones decisorias y acuerdos",
+                "article": "10.3"
+              },
+              {
+                "id": "fin",
+                "label": "Reestructuración o extinción",
+                "article": "10.5",
+                "detail": "Norma con rango de ley."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Personalidad y forma",
+          "items": [
+            {
+              "label": "Departamento",
+              "detail": "División funcional, no persona jurídica distinta.",
+              "tone": "trap"
+            },
+            {
+              "label": "Independiente",
+              "detail": "No equivale a una única forma jurídica; puede adoptar las previstas en el 10.1.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuál es única entidad territorial?",
+          "answer": "Administración general CAE."
+        },
+        {
+          "question": "¿Qué dos formas tiene Administración institucional?",
+          "answer": "OOAA y entes públicos de derecho privado."
+        },
+        {
+          "question": "¿Qué tres formas instrumentales prevé el 9?",
+          "answer": "Sociedades públicas, fundaciones y consorcios."
+        },
+        {
+          "question": "¿Qué rango exige creación, reestructuración o extinción de administración independiente?",
+          "answer": "Ley."
+        },
+        {
+          "question": "¿Qué mínimo de inamovilidad garantiza el 10.3?",
+          "answer": "Dos años."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-004",
+      "title": "Departamentos, órganos superiores, directivos y altos cargos",
+      "objective": "Identificar categorías, nombramientos y comienzo o fin de la relación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E01-R004",
+          "article": "LSPV 12–15; LG 26"
+        },
+        {
+          "anchor": "T04-E01-R005",
+          "article": "LG 17, 23–31; LSPV 13"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Categoría",
+            "Integrantes",
+            "Precisión"
+          ],
+          "rows": [
+            [
+              "Órganos superiores · 13.1",
+              "Departamentos, viceconsejerías, secretarías generales Lehendakaritza/Vicelehendakaritza",
+              "No confundir con lista de altos cargos"
+            ],
+            [
+              "Órganos directivos · 14",
+              "Direcciones, delegaciones exterior; direcciones generales/área/división con calificación expresa; direcciones generales sociedades, presidencia y direcciones fundaciones y consorcios",
+              "Responsabilidad profesional, personal y directa; control y evaluación"
+            ],
+            [
+              "Altos cargos · 13.4",
+              "Viceconsejeros y directores; secretarios generales; delegados exterior; presidentes y DG de OOAA/EPDP; otros determinados por ley/decreto",
+              "Excepción LG 29: directores de servicios calificados directivos públicos profesionales"
+            ]
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Atribuciones de nombramiento y organización",
+          "note": "No equiparar órgano superior, órgano directivo y alto cargo.",
+          "actors": [
+            {
+              "id": "leh",
+              "label": "Lehendakari",
+              "article": "LG 8"
+            },
+            {
+              "id": "gob",
+              "label": "Gobierno",
+              "article": "LG 18.j"
+            },
+            {
+              "id": "con",
+              "label": "Consejeros",
+              "article": "LG 26"
+            },
+            {
+              "id": "dep",
+              "label": "Departamentos",
+              "article": "LSPV 15.2"
+            },
+            {
+              "id": "alt",
+              "label": "Altos cargos",
+              "article": "LSPV 13.3; LG 29"
+            },
+            {
+              "id": "vc",
+              "label": "Viceconsejeros / secretarios generales",
+              "article": "LSPV 13.3"
+            }
+          ],
+          "relations": [
+            {
+              "from": "leh",
+              "to": "dep",
+              "label": "Crea, modifica, agrupa o suprime",
+              "detail": "Decreto, según art. 8 LG; no aumento del gasto para creación/extinción."
+            },
+            {
+              "from": "leh",
+              "to": "con",
+              "label": "Designa y separa",
+              "detail": "LG 8.b."
+            },
+            {
+              "from": "con",
+              "to": "gob",
+              "label": "Propone nombramientos",
+              "detail": "Titular del departamento."
+            },
+            {
+              "from": "gob",
+              "to": "alt",
+              "label": "Nombra y cesa",
+              "detail": "A propuesta del consejero."
+            },
+            {
+              "from": "gob",
+              "to": "vc",
+              "label": "Nombra por decreto",
+              "detail": "A propuesta titular del departamento."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Cargo",
+            "Inicio",
+            "Fin"
+          ],
+          "rows": [
+            [
+              "Consejero",
+              "Toma de posesión (23.1)",
+              "Publicación decreto (24.2)"
+            ],
+            [
+              "Viceconsejero/director",
+              "Decreto nombramiento (29)",
+              "Publicación decreto cese/dimisión"
+            ],
+            [
+              "Personal de confianza",
+              "Designa consejero dentro de créditos",
+              "Cese automático con consejero"
+            ],
+            [
+              "Consejero sin cartera",
+              "Funciones fijadas por decreto Presidencia",
+              "Cese extingue cargo"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Consejeros y otros cargos",
+          "root": {
+            "id": "con",
+            "label": "LG 23–31",
+            "children": [
+              {
+                "id": "cese",
+                "label": "Cese consejero",
+                "article": "24",
+                "detail": "Cese Lehendakari, pérdida confianza, dimisión, revocación, fallecimiento."
+              },
+              {
+                "id": "vice",
+                "label": "Vicepresidentes",
+                "article": "25",
+                "detail": "Primero: delegación por decreto de d, f, h, i, j, k del 8; demás: funciones según decreto."
+              },
+              {
+                "id": "vc",
+                "label": "Viceconsejero",
+                "article": "30",
+                "detail": "Funciones de estructura y delegadas por consejero."
+              },
+              {
+                "id": "dir",
+                "label": "Director",
+                "article": "31",
+                "detail": "Dirige unidad organizativa; puede presidir o dirigir OOAA."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Funciones del consejero",
+          "items": [
+            {
+              "label": "Dirección",
+              "detail": "Representación, dirección, gestión e inspección departamental.",
+              "tone": "rule"
+            },
+            {
+              "label": "Normas",
+              "detail": "Propone estructura al Lehendakari; decretos y proyectos de ley al Gobierno; dicta disposiciones y resoluciones departamentales.",
+              "tone": "rule"
+            },
+            {
+              "label": "Conflictos y recursos",
+              "detail": "Resuelve conflictos internos y recursos contra órganos del departamento, salvo excepción legal; propone nombramientos.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera órganos superiores del 13.1.",
+          "answer": "Departamentos, viceconsejerías y secretarías generales de Lehendakaritza o Vicelehendakaritza."
+        },
+        {
+          "question": "¿Cuándo empieza relación de un consejero?",
+          "answer": "Toma de posesión."
+        },
+        {
+          "question": "¿Cuándo empieza relación de viceconsejero?",
+          "answer": "Decreto de nombramiento."
+        },
+        {
+          "question": "¿Cuándo termina en ambos casos?",
+          "answer": "Desde publicación del decreto."
+        },
+        {
+          "question": "¿Quién crea departamentos por decreto?",
+          "answer": "Lehendakari, conforme a LG 8.c."
+        },
+        {
+          "question": "¿Cuándo un director de servicios no es alto cargo?",
+          "answer": "Si decreto de estructura lo considera personal directivo público profesional."
+        },
+        {
+          "question": "¿Qué funciones se delegan al vicepresidente primero según 25.1?",
+          "answer": "LG 8.d, f, h, i, j, k."
+        },
+        {
+          "question": "¿Qué ocurre con personal de confianza al cesar el consejero?",
+          "answer": "Cesa automáticamente."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-005",
+      "title": "Principios del autogobierno y de la Administración",
+      "objective": "Diferenciar mandatos del Estatuto, principios constitucionales y LSPV.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E02-R008",
+          "article": "EAPV 9; CE 103.1"
+        },
+        {
+          "anchor": "T04-E02-R009",
+          "article": "LSPV 5 y 11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Mandatos de poderes públicos vascos",
+          "root": {
+            "id": "eapv9",
+            "label": "EAPV 9",
+            "article": "9.1–2",
+            "detail": "Derechos y deberes fundamentales: los establecidos en CE; actuación dentro de competencias.",
+            "children": [
+              {
+                "id": "a",
+                "label": "Velar y garantizar ejercicio de derechos y deberes",
+                "article": "9.2.a"
+              },
+              {
+                "id": "b",
+                "label": "Mejorar condiciones de vida y trabajo",
+                "article": "9.2.b"
+              },
+              {
+                "id": "c",
+                "label": "Empleo y estabilidad económica",
+                "article": "9.2.c"
+              },
+              {
+                "id": "d",
+                "label": "Libertad e igualdad reales y efectivas",
+                "article": "9.2.d",
+                "detail": "Promover condiciones y remover obstáculos."
+              },
+              {
+                "id": "e",
+                "label": "Participación política, económica, cultural y social",
+                "article": "9.2.e"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Norma",
+            "Ámbito",
+            "Principios"
+          ],
+          "rows": [
+            [
+              "CE 103.1",
+              "Administración pública",
+              "Servicio objetivo; eficacia, jerarquía, descentralización, desconcentración y coordinación; sometimiento pleno"
+            ],
+            [
+              "LSPV 5.1",
+              "Todo sector público vasco",
+              "Servicio, legalidad, coherencia sin duplicidades, solidaridad, eficiencia, estabilidad presupuestaria, sostenibilidad financiera, transparencia, lealtad institucional"
+            ],
+            [
+              "LSPV 11.1",
+              "Organización general e institucional CAE",
+              "Jerarquía y desconcentración funcional, economía, simplicidad y claridad, subsidiariedad y adaptabilidad, transparencia"
+            ],
+            [
+              "LSPV 11.2",
+              "Actuación general e institucional CAE",
+              "Legalidad, objetividad, transparencia, publicidad, eficacia, eficiencia; coordinación y colaboración foral/local"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LSPV 11.3",
+            "Criterio de diseño"
+          ],
+          "rows": [
+            [
+              "a–b",
+              "Visión única y coordinación; adaptación, perspectiva género y respuesta a demandas"
+            ],
+            [
+              "c–e",
+              "Aplanamiento, resultados; áreas amplias y herramientas corporativas; participación y autonomía responsable"
+            ],
+            [
+              "f–g",
+              "Evitar externalizar tareas realizables con medios propios y funciones públicas esenciales; normalización euskera y medios para trabajar en él"
+            ],
+            [
+              "h–k",
+              "Homogeneidad, apoyos comunes, atención territorial integral e interdepartamental; estructuras autónomas solo casos legales"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Crea el EAPV un catálogo propio de derechos fundamentales?",
+          "answer": "No; remite a CE (9.1)."
+        },
+        {
+          "question": "¿Qué cinco mandatos contiene EAPV 9.2?",
+          "answer": "Garantizar derechos/deberes, mejorar vida/trabajo, empleo/estabilidad, libertad/igualdad efectivas y participación."
+        },
+        {
+          "question": "¿A qué ámbito se aplica LSPV 5?",
+          "answer": "Todo sector público vasco."
+        },
+        {
+          "question": "¿A qué ámbito se aplica LSPV 11?",
+          "answer": "Administración general e institucional CAE."
+        },
+        {
+          "question": "¿Qué diferencia eficacia y eficiencia en las listas?",
+          "answer": "CE 103.1 enuncia eficacia; LSPV 11.2 incluye eficacia y eficiencia."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-006",
+      "title": "Colaboración y creación de entidades públicas",
+      "objective": "Aplicar causas tasadas de negativa y el orden de subsidiariedad de formas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E02-R009",
+          "article": "LSPV 5.2–3, 6–7"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Deberes interadministrativos",
+          "root": {
+            "id": "col",
+            "label": "Colaboración · 5.2",
+            "children": [
+              {
+                "id": "resp",
+                "label": "Respetar competencias ajenas"
+              },
+              {
+                "id": "pond",
+                "label": "Ponderar intereses públicos"
+              },
+              {
+                "id": "info",
+                "label": "Facilitar información"
+              },
+              {
+                "id": "asis",
+                "label": "Prestar asistencia"
+              },
+              {
+                "id": "ob",
+                "label": "Cumplir obligaciones concretas"
+              }
+            ]
+          }
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede negarse la asistencia?",
+          "start": "facultad",
+          "nodes": [
+            {
+              "id": "facultad",
+              "label": "¿Está facultada por su normativa?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "neg1"
+                },
+                {
+                  "label": "Sí",
+                  "to": "medios"
+                }
+              ]
+            },
+            {
+              "id": "neg1",
+              "label": "Negativa motivada",
+              "detail": "No facultada."
+            },
+            {
+              "id": "medios",
+              "label": "¿Dispone de medios suficientes?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "neg2"
+                },
+                {
+                  "label": "Sí",
+                  "to": "perjuicio"
+                }
+              ]
+            },
+            {
+              "id": "neg2",
+              "label": "Negativa motivada",
+              "detail": "Insuficiencia de medios."
+            },
+            {
+              "id": "perjuicio",
+              "label": "¿Causa perjuicio grave a intereses tutelados o funciones?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "neg3"
+                },
+                {
+                  "label": "No",
+                  "to": "reserva"
+                }
+              ]
+            },
+            {
+              "id": "neg3",
+              "label": "Negativa motivada",
+              "detail": "Perjuicio grave."
+            },
+            {
+              "id": "reserva",
+              "label": "¿Información confidencial o reservada?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "neg4"
+                },
+                {
+                  "label": "No",
+                  "to": "presta"
+                }
+              ]
+            },
+            {
+              "id": "neg4",
+              "label": "Negativa motivada",
+              "detail": "Información confidencial o reservada."
+            },
+            {
+              "id": "presta",
+              "label": "Deber de colaboración",
+              "detail": "No concurre causa del 5.3."
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Se justifica crear una entidad nueva?",
+          "start": "recursos",
+          "nodes": [
+            {
+              "id": "recursos",
+              "label": "¿Pueden órganos y servicios generales satisfacer el interés?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no"
+                },
+                {
+                  "label": "No",
+                  "to": "justifica"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No se justifica nueva personalidad",
+              "detail": "Unidad de personalidad jurídica y suficiencia de recursos existentes."
+            },
+            {
+              "id": "justifica",
+              "label": "Motivar necesidad y sostenibilidad",
+              "detail": "Justificar forma adecuada: OOAA preferente, después EPDP, finalmente forma privada; indicadores y resultados en norma."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyos de racionalización",
+          "items": [
+            {
+              "label": "Transferencia de funciones",
+              "detail": "Reordenar medios; informar Mesa Función Pública y comités de empresa; interlocución sindical.",
+              "tone": "rule"
+            },
+            {
+              "label": "Comisión Interinstitucional",
+              "detail": "Preside consejero competente en Administración pública; expertos designados por Gobierno Vasco, diputaciones y EUDEL; informes y propuestas sobre duplicidades y coordinación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Negativa",
+              "detail": "Debe comunicarse motivadamente a la administración solicitante.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuáles son las cuatro causas del 5.3?",
+          "answer": "Falta de facultad, medios insuficientes, perjuicio grave e información confidencial/reservada."
+        },
+        {
+          "question": "¿Cómo se comunica negativa?",
+          "answer": "Motivadamente a administración solicitante."
+        },
+        {
+          "question": "¿Cuál es orden de preferencia del 6?",
+          "answer": "OOAA, EPDP, entidades de forma privada, con justificación."
+        },
+        {
+          "question": "¿Basta preferir entidad nueva por comodidad?",
+          "answer": "No; justificar que recursos existentes no satisfacen eficaz y eficientemente interés general."
+        },
+        {
+          "question": "¿Quién preside Comisión Interinstitucional del 7?",
+          "answer": "Consejero competente en administración pública."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-007",
+      "title": "Reparto competencial: exclusivas, desarrollo y ejecución",
+      "objective": "Clasificar título, función y límite estatal en materias del examen.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E03-R010",
+          "article": "EAPV 10–12, 20.4"
+        },
+        {
+          "anchor": "T04-E03-R011",
+          "article": "EAPV 10.2, 10.4, 10.6, 10.20, 10.24, 11.1.b; CE 149.1.18.ª"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Tipo",
+            "EAPV",
+            "Función"
+          ],
+          "rows": [
+            [
+              "Exclusiva",
+              "10",
+              "Competencia sobre materia con límites constitucionales y estatutarios"
+            ],
+            [
+              "Desarrollo legislativo y ejecución",
+              "11",
+              "Desarrollar y ejecutar bases/legislación básica estatal"
+            ],
+            [
+              "Ejecución",
+              "12",
+              "Ejecutar legislación estatal; 20.4 potestad administración y en su caso reglamentos internos de servicios"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Materia",
+            "Título CAE",
+            "Límite o contraste"
+          ],
+          "rows": [
+            [
+              "Instituciones autogobierno",
+              "10.2",
+              "Dentro del Estatuto"
+            ],
+            [
+              "Régimen local y funcionarios",
+              "10.4",
+              "Sin perjuicio CE 149.1.18.ª"
+            ],
+            [
+              "Especialidades procesales y administrativas",
+              "10.6",
+              "Derivadas derecho sustantivo y organización propia"
+            ],
+            [
+              "Archivos, bibliotecas y museos",
+              "10.20",
+              "No estatales"
+            ],
+            [
+              "Sector público propio",
+              "10.24",
+              "Salvo otras normas estatutarias"
+            ],
+            [
+              "Expropiación, contratos, concesiones, responsabilidad",
+              "11.1.b",
+              "Desarrollo y ejecución en marco básico estatal"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "CE 149.1.18.ª · reservas estatales",
+          "root": {
+            "id": "estado",
+            "label": "Estado",
+            "article": "149.1.18.ª",
+            "children": [
+              {
+                "id": "bases",
+                "label": "Bases régimen jurídico y estatutario"
+              },
+              {
+                "id": "pac",
+                "label": "Procedimiento administrativo común",
+                "detail": "Especialidades organización propia CCAA."
+              },
+              {
+                "id": "expro",
+                "label": "Legislación expropiación"
+              },
+              {
+                "id": "cont",
+                "label": "Legislación básica contratos y concesiones"
+              },
+              {
+                "id": "resp",
+                "label": "Sistema responsabilidad AAPP"
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación",
+          "items": [
+            {
+              "label": "LPAC",
+              "detail": "Procedimiento común estatal; especialidades derivadas de organización propia no equivalen a procedimiento común autónomo.",
+              "tone": "trap"
+            },
+            {
+              "label": "Exclusiva",
+              "detail": "No significa ausencia de reservas estatales.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué artículo regula exclusivas?",
+          "answer": "EAPV 10."
+        },
+        {
+          "question": "¿Qué artículo regula desarrollo y ejecución?",
+          "answer": "11."
+        },
+        {
+          "question": "¿Qué artículo regula ejecución?",
+          "answer": "12."
+        },
+        {
+          "question": "¿Qué reserva contiene 10.4?",
+          "answer": "CE 149.1.18.ª."
+        },
+        {
+          "question": "¿Qué tipo es 11.1.b?",
+          "answer": "Desarrollo legislativo y ejecución de legislación básica."
+        },
+        {
+          "question": "¿Qué comprende ejecución no exclusiva en 20.4?",
+          "answer": "Potestad de administración y, en su caso, reglamentos internos de organización de servicios."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-008",
+      "title": "Inventario competencial vasco: arts. 10–12",
+      "objective": "Reconocer todos los ordinales del manual y sus salvedades sin confundirlos con traspasos efectivos.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T04-E03-R011",
+          "article": "EAPV 10–12"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 10",
+            "Materia exclusiva",
+            "Límite o precisión"
+          ],
+          "rows": [
+            [
+              "1",
+              "Demarcaciones municipales",
+              "Facultades forales 37"
+            ],
+            [
+              "2",
+              "Instituciones autogobierno",
+              "Estatuto"
+            ],
+            [
+              "3",
+              "Legislación electoral interior",
+              "Parlamento, Juntas y Diputaciones; reserva foral"
+            ],
+            [
+              "4",
+              "Régimen local y funcionarios",
+              "149.1.18.ª CE"
+            ],
+            [
+              "5",
+              "Derecho civil foral y especial",
+              "Conservar, modificar, desarrollar y ámbito vigencia"
+            ],
+            [
+              "6",
+              "Normas procesales, administrativas y económico-administrativas",
+              "Especialidades derecho sustantivo y organización propia"
+            ],
+            [
+              "7",
+              "Bienes públicos/patrimoniales autonómicos y servidumbres",
+              "Materias propias"
+            ],
+            [
+              "8",
+              "Montes, forestal, vías pecuarias, pastos",
+              "149.1.23.ª CE"
+            ],
+            [
+              "9",
+              "Agricultura y ganadería",
+              "Ordenación general economía"
+            ],
+            [
+              "10",
+              "Pesca interior, marisqueo, acuicultura, caza y pesca fluvial/lacustre",
+              "—"
+            ],
+            [
+              "11",
+              "Aguas, canales, regadíos e instalaciones energéticas; aguas minerales, termales y subterráneas",
+              "Condiciones territoriales; reserva 149.1.25.ª"
+            ],
+            [
+              "12",
+              "Asistencia social",
+              "—"
+            ],
+            [
+              "13",
+              "Fundaciones y asociaciones docentes, culturales, artísticas, benéficas, asistenciales y similares",
+              "Funciones principalmente en Euskadi"
+            ],
+            [
+              "14",
+              "Establecimientos menores, penitenciarios y reinserción",
+              "Legislación general civil, penal, penitenciaria"
+            ],
+            [
+              "15",
+              "Ordenación farmacéutica e higiene",
+              "149.1.16.ª y art. 18 EAPV"
+            ],
+            [
+              "16",
+              "Investigación científica y técnica",
+              "Coordinación Estado"
+            ],
+            [
+              "17",
+              "Cultura",
+              "149.2 CE"
+            ],
+            [
+              "18",
+              "Bellas artes y artesanía",
+              "Fomento y enseñanza"
+            ],
+            [
+              "19",
+              "Patrimonio histórico, artístico, monumental, arqueológico y científico",
+              "Normas estatales contra exportación y expoliación"
+            ],
+            [
+              "20",
+              "Archivos, bibliotecas y museos",
+              "No estatales"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 10",
+            "Materia exclusiva",
+            "Límite o precisión"
+          ],
+          "rows": [
+            [
+              "21",
+              "Cámaras agrarias, propiedad, cofradías y cámaras comercio/industria/navegación",
+              "Comercio exterior estatal"
+            ],
+            [
+              "22",
+              "Colegios profesionales y profesiones tituladas; notarios",
+              "CE 36, 139; nombramiento notarios según ley estatal"
+            ],
+            [
+              "23",
+              "Cooperativas, mutualidades fuera SS y pósitos",
+              "Legislación mercantil general"
+            ],
+            [
+              "24",
+              "Sector público propio",
+              "Salvedades Estatuto"
+            ],
+            [
+              "25",
+              "Promoción, desarrollo y planificación económica",
+              "Ordenación general economía"
+            ],
+            [
+              "26",
+              "Crédito corporativo, público y territorial y cajas de ahorros",
+              "Bases estatales crédito/banca y política monetaria"
+            ],
+            [
+              "27",
+              "Comercio interior, ferias y mercados interiores; denominaciones y publicidad",
+              "Precios, circulación, competencia; colaboración estatal"
+            ],
+            [
+              "28",
+              "Consumidores y usuarios",
+              "Términos 27"
+            ],
+            [
+              "29",
+              "Bolsas y centros contratación mercancías/valores",
+              "Legislación mercantil"
+            ],
+            [
+              "30",
+              "Industria",
+              "Exclusiones seguridad, interés militar/sanitario, legislación específica, tecnología extranjera; planes estatales"
+            ],
+            [
+              "31",
+              "Territorio, litoral, urbanismo y vivienda",
+              "—"
+            ],
+            [
+              "32",
+              "Ferrocarriles y transportes, puertos, helipuertos, aeropuertos, meteorología, terminales carga",
+              "Reserva 149.1.20.ª"
+            ],
+            [
+              "33",
+              "Obras públicas",
+              "Sin interés general o sin afectación otros territorios, según reparto constitucional"
+            ],
+            [
+              "34",
+              "Carreteras y caminos",
+              "148.1.5.ª y conservación régimen/competencias forales"
+            ],
+            [
+              "35",
+              "Casinos, juegos y apuestas",
+              "Excepto Apuestas Mutuas Deportivas Benéficas"
+            ],
+            [
+              "36",
+              "Turismo, deporte, ocio y esparcimiento",
+              "—"
+            ],
+            [
+              "37",
+              "Estadística",
+              "Fines propios"
+            ],
+            [
+              "38",
+              "Espectáculos",
+              "—"
+            ],
+            [
+              "39",
+              "Desarrollo comunitario, condición femenina, política infantil, juvenil y tercera edad",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 11",
+            "Desarrollo y ejecución"
+          ],
+          "rows": [
+            [
+              "1.a",
+              "Medio ambiente y ecología"
+            ],
+            [
+              "1.b",
+              "Expropiación, contratos, concesiones y responsabilidad"
+            ],
+            [
+              "1.c",
+              "Ordenación sector pesquero"
+            ],
+            [
+              "2.a",
+              "Crédito, banca y seguros"
+            ],
+            [
+              "2.b",
+              "Reserva recursos/servicios esenciales, monopolios e intervención empresas por interés general"
+            ],
+            [
+              "2.c",
+              "Régimen minero, energético y geotermia"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 12",
+            "Ejecución legislación estatal"
+          ],
+          "rows": [
+            [
+              "1",
+              "Penitenciaria"
+            ],
+            [
+              "2",
+              "Laboral; relaciones y servicios, alta inspección; condiciones, cualificación y formación"
+            ],
+            [
+              "3",
+              "Registradores y figuras históricas intermediación mercantil; demarcaciones"
+            ],
+            [
+              "4",
+              "Propiedad intelectual e industrial"
+            ],
+            [
+              "5",
+              "Pesas y medidas; contraste metales"
+            ],
+            [
+              "6",
+              "Ferias internacionales en País Vasco"
+            ],
+            [
+              "7",
+              "Sector público estatal en territorio; participación cuando proceda"
+            ],
+            [
+              "8",
+              "Puertos/aeropuertos interés general sin reserva gestión directa"
+            ],
+            [
+              "9",
+              "Transporte origen y destino en CAE incluso infraestructura estatal, salvo ejecución directa reservada"
+            ],
+            [
+              "10",
+              "Salvamento marítimo y vertidos industriales/contaminantes en aguas estatales litoral vasco"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Contraste",
+            "Título 1",
+            "Título 2"
+          ],
+          "rows": [
+            [
+              "Pesca",
+              "10.10 interior",
+              "11.1.c ordenación sector"
+            ],
+            [
+              "Penitenciaria",
+              "10.14 organización establecimientos",
+              "12.1 ejecución legislación"
+            ],
+            [
+              "Energía",
+              "10.11 instalaciones con condiciones territoriales",
+              "11.2.c régimen minero/energético"
+            ],
+            [
+              "Estadística",
+              "10.37 fines propios",
+              "CE 149.1.31.ª fines estatales"
+            ],
+            [
+              "Propiedad intelectual",
+              "12.4 ejecución",
+              "CE 149.1.9.ª legislación"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué ordinal regula régimen local y funcionarios?",
+          "answer": "10.4."
+        },
+        {
+          "question": "¿Qué distingue 10.10 y 11.1.c?",
+          "answer": "Pesca interior frente a ordenación sector pesquero."
+        },
+        {
+          "question": "¿Qué distingue 10.14 y 12.1?",
+          "answer": "Organización establecimientos frente a ejecución legislación penitenciaria."
+        },
+        {
+          "question": "¿Qué título corresponde a ferias internacionales en Euskadi?",
+          "answer": "12.6, ejecución."
+        },
+        {
+          "question": "¿Qué título corresponde a estadística propia?",
+          "answer": "10.37."
+        },
+        {
+          "question": "¿Qué título contempla espectáculos?",
+          "answer": "10.38."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-009",
+      "title": "Transferencias, territorio y controles",
+      "objective": "Relacionar títulos estatutarios, ejercicio, traspasos y controles externos.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T04-E03-R012",
+          "article": "EAPV 16–21; CE 150"
+        },
+        {
+          "anchor": "T04-E03-R013",
+          "article": "CE 153–154; EAPV 23"
+        },
+        {
+          "anchor": "T04-E01-R006",
+          "article": "LG 39.1; 7–8, 18"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 20",
+            "Regla",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "1",
+              "Competencias legislativas y ejecución transferidas/delegadas",
+              "LO estatal a petición Parlamento Vasco"
+            ],
+            [
+              "2",
+              "Legislación conforme a leyes marco",
+              "CE 150.1"
+            ],
+            [
+              "3, 5",
+              "Ejecuta tratados/convenios en materias propias; información Gobierno Vasco",
+              "No alterar competencias salvo 152.2 CE o 93 CE; interés específico también proyectos aduaneros"
+            ],
+            [
+              "4",
+              "Potestad administración y reglamentos internos servicios",
+              "Ejecución no exclusiva"
+            ],
+            [
+              "6",
+              "Ámbito territorial vasco",
+              "Salvo disposición expresa contraria"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Otros títulos",
+            "Contenido",
+            "Reserva"
+          ],
+          "rows": [
+            [
+              "16",
+              "Enseñanza niveles y grados",
+              "CE 27, LO, 149.1.30.ª y alta inspección"
+            ],
+            [
+              "17",
+              "Policía autonómica",
+              "Reparto estatutario"
+            ],
+            [
+              "18",
+              "Sanidad interior; Seguridad Social; legislación farmacéutica",
+              "Bases; reserva normas régimen económico SS y gestión de este según Estatuto; alta inspección"
+            ],
+            [
+              "19",
+              "Medios de comunicación",
+              "Bases, CE 20, coordinación estatal; medios propios"
+            ],
+            [
+              "21",
+              "Preferencia Derecho vasco en exclusivas",
+              "Supletoriedad estatal en defecto; no título autónomo"
+            ]
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Controles constitucionales",
+          "note": "No existe subordinación jerárquica general de CAE al Estado.",
+          "actors": [
+            {
+              "id": "tc",
+              "label": "Tribunal Constitucional",
+              "article": "153.a"
+            },
+            {
+              "id": "gob",
+              "label": "Gobierno estatal",
+              "article": "153.b"
+            },
+            {
+              "id": "ce",
+              "label": "Consejo de Estado",
+              "article": "153.b"
+            },
+            {
+              "id": "jca",
+              "label": "Jurisdicción contenciosa",
+              "article": "153.c"
+            },
+            {
+              "id": "cuentas",
+              "label": "Tribunal de Cuentas",
+              "article": "153.d"
+            },
+            {
+              "id": "ley",
+              "label": "Normas fuerza de ley",
+              "article": "153.a"
+            },
+            {
+              "id": "deleg",
+              "label": "Funciones delegadas 150.2",
+              "article": "153.b"
+            },
+            {
+              "id": "adm",
+              "label": "Administración y reglamentos",
+              "article": "153.c"
+            },
+            {
+              "id": "eco",
+              "label": "Actividad económica/presupuestaria",
+              "article": "153.d"
+            }
+          ],
+          "relations": [
+            {
+              "from": "tc",
+              "to": "ley",
+              "label": "Control constitucional",
+              "detail": "Leyes autonómicas."
+            },
+            {
+              "from": "ce",
+              "to": "gob",
+              "label": "Dictamen previo",
+              "detail": "Control 153.b."
+            },
+            {
+              "from": "gob",
+              "to": "deleg",
+              "label": "Control",
+              "detail": "Funciones delegadas."
+            },
+            {
+              "from": "jca",
+              "to": "adm",
+              "label": "Control jurisdiccional",
+              "detail": "Administración autónoma y reglamentos."
+            },
+            {
+              "from": "cuentas",
+              "to": "eco",
+              "label": "Control económico",
+              "detail": "Y presupuestario."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Contrastes y remisiones",
+          "items": [
+            {
+              "label": "Título ≠ traspaso",
+              "detail": "Título estatutario frente a transferencia de servicios, medios y personal mediante disposición específica.",
+              "tone": "trap"
+            },
+            {
+              "label": "Delegado Gobierno",
+              "detail": "Dirige Administración del Estado en CAE y coordina cuando proceda con administración propia; no dirige Gobierno Vasco.",
+              "tone": "trap"
+            },
+            {
+              "label": "Indelegables · T29",
+              "detail": "Disolución, promulgación, designar/separar consejeros, confianza y atribuciones del 18 salvo puramente administrativas, entre otras (LG 39.1).",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién pide transferencia o delegación del 20.1?",
+          "answer": "Parlamento Vasco."
+        },
+        {
+          "question": "¿Mediante qué norma?",
+          "answer": "Ley orgánica."
+        },
+        {
+          "question": "¿Cuál es ámbito ordinario de competencias?",
+          "answer": "Territorio País Vasco, salvo disposición expresa."
+        },
+        {
+          "question": "¿Quién controla reglamentos autonómicos?",
+          "answer": "Jurisdicción contenciosa."
+        },
+        {
+          "question": "¿Quién dirige Administración del Estado en Euskadi?",
+          "answer": "Delegado del Gobierno."
+        },
+        {
+          "question": "¿Qué diferencia título y traspaso?",
+          "answer": "Reconocimiento de competencia frente a transferencia de medios y servicios para ejercerla."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-010",
+      "title": "Parlamento Vasco: funciones, composición y garantías",
+      "objective": "Identificar las atribuciones, representación territorial y protección de parlamentarios.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E04-R014",
+          "article": "EAPV 25, 28"
+        },
+        {
+          "anchor": "T04-E04-R015",
+          "article": "EAPV 26; LEPV 9–10"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Funciones del Parlamento",
+          "root": {
+            "id": "pv",
+            "label": "Parlamento Vasco",
+            "article": "25 y 28",
+            "detail": "Inviolable; respeta competencias instituciones forales.",
+            "children": [
+              {
+                "id": "leg",
+                "label": "Potestad legislativa",
+                "article": "25.1"
+              },
+              {
+                "id": "pres",
+                "label": "Aprueba presupuestos",
+                "article": "25.1"
+              },
+              {
+                "id": "control",
+                "label": "Impulsa y controla Gobierno",
+                "article": "25.1"
+              },
+              {
+                "id": "sen",
+                "label": "Designa senadores",
+                "article": "28.a",
+                "detail": "Ley garantiza representación proporcional."
+              },
+              {
+                "id": "iniciativa",
+                "label": "Iniciativa ante Estado",
+                "article": "28.b",
+                "detail": "Solicitar proyecto al Gobierno estatal o proposición a Mesa Congreso; delega defensa."
+              },
+              {
+                "id": "rec",
+                "label": "Recurso inconstitucionalidad",
+                "article": "28.c"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Regla electoral",
+            "Fuente",
+            "Dato"
+          ],
+          "rows": [
+            [
+              "Circunscripción",
+              "EAPV 26.2; LEPV 9",
+              "Territorio Histórico"
+            ],
+            [
+              "Representación",
+              "EAPV 26.1, 3",
+              "Igual número por TH; proporcional en cada uno"
+            ],
+            [
+              "Sufragio",
+              "26.1",
+              "Universal, libre, directo y secreto"
+            ],
+            [
+              "Mandato",
+              "26.4",
+              "4 años"
+            ],
+            [
+              "Número",
+              "LEPV 10",
+              "25 por circunscripción; total 75 por tres TH"
+            ],
+            [
+              "Ley electoral",
+              "26.5",
+              "Elección, inelegibilidades e incompatibilidades"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Garantía",
+            "Alcance",
+            "Órgano"
+          ],
+          "rows": [
+            [
+              "Inviolabilidad",
+              "Votos y opiniones ejercicio cargo",
+              "26.6"
+            ],
+            [
+              "Detención/retención",
+              "Durante mandato; delitos en CAE solo flagrante delito",
+              "TSJ País Vasco para inculpación, prisión, procesamiento, juicio"
+            ],
+            [
+              "Delito fuera CAE",
+              "Aforamiento",
+              "Sala Penal Tribunal Supremo"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Cifra y norma",
+          "items": [
+            {
+              "label": "75",
+              "detail": "No cifra literal EAPV; resultado de 25 por circunscripción de LEPV y tres TH.",
+              "tone": "trap"
+            },
+            {
+              "label": "Parlamento vs parlamentarios",
+              "detail": "Inviolabilidad institucional (25.2) y de votos/opiniones de miembros (26.6) son distintas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres funciones principales atribuye EAPV 25?",
+          "answer": "Legislar, aprobar presupuestos e impulsar/controlar Gobierno."
+        },
+        {
+          "question": "¿Cuánto dura mandato?",
+          "answer": "Cuatro años."
+        },
+        {
+          "question": "¿Dónde se fija 25 por circunscripción?",
+          "answer": "LEPV 10."
+        },
+        {
+          "question": "¿Quién designa senadores vascos?",
+          "answer": "Parlamento Vasco."
+        },
+        {
+          "question": "¿Qué excepción permite detención por delito en CAE?",
+          "answer": "Flagrante delito."
+        },
+        {
+          "question": "¿Qué órgano juzga delitos fuera de CAE?",
+          "answer": "Sala de lo Penal del Tribunal Supremo."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-011",
+      "title": "Parlamento: órganos, sesiones e iniciativa legislativa",
+      "objective": "Memorizar plazos y legitimación del EAPV 27.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E04-R016",
+          "article": "EAPV 27"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Organización parlamentaria",
+          "root": {
+            "id": "pv",
+            "label": "Parlamento",
+            "article": "27",
+            "children": [
+              {
+                "id": "org",
+                "label": "Elige de entre miembros",
+                "article": "27.1",
+                "children": [
+                  {
+                    "id": "pres",
+                    "label": "Presidente"
+                  },
+                  {
+                    "id": "mesa",
+                    "label": "Mesa"
+                  },
+                  {
+                    "id": "dp",
+                    "label": "Diputación Permanente"
+                  }
+                ]
+              },
+              {
+                "id": "func",
+                "label": "Funciona en Pleno y Comisiones",
+                "article": "27.1"
+              },
+              {
+                "id": "norm",
+                "label": "Reglamento",
+                "article": "27.1",
+                "detail": "Mayoría absoluta de miembros; aprueba presupuesto y estatuto de personal."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Sesión",
+            "Requisito",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "Ordinaria",
+              "Mínimo 8 meses al año",
+              "27.2"
+            ],
+            [
+              "Extraordinaria",
+              "Gobierno, Diputación Permanente o 1/3 de miembros",
+              "Orden del día determinado; termina al agotarlo"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Iniciativa y control",
+          "root": {
+            "id": "inic",
+            "label": "EAPV 27.4",
+            "children": [
+              {
+                "id": "tit",
+                "label": "Iniciativa legislativa",
+                "children": [
+                  {
+                    "id": "miem",
+                    "label": "Miembros Parlamento"
+                  },
+                  {
+                    "id": "gob",
+                    "label": "Gobierno"
+                  },
+                  {
+                    "id": "foral",
+                    "label": "Instituciones representativas del 37"
+                  },
+                  {
+                    "id": "pop",
+                    "label": "Popular regulada por ley Parlamento"
+                  }
+                ]
+              },
+              {
+                "id": "ctrl",
+                "label": "Control",
+                "detail": "Ruegos, preguntas, interpelaciones y mociones."
+              }
+            ]
+          }
+        },
+        {
+          "type": "timeline",
+          "heading": "Promulgación y publicación",
+          "note": "EAPV 27.5 y LG 7.b; no confundir fecha de publicación de referencia con vacatio legis que pueda establecerse.",
+          "events": [
+            {
+              "label": "Aprobación de ley",
+              "when": "Inicio",
+              "detail": "Parlamento aprueba.",
+              "tone": "start"
+            },
+            {
+              "label": "Promulgación",
+              "when": "Lehendakari",
+              "detail": "Ordena publicación BOPV y BOE.",
+              "tone": "rule"
+            },
+            {
+              "label": "BOPV",
+              "when": "≤ 15 días desde aprobación",
+              "detail": "Fecha de publicación BOPV a efectos de vigencia.",
+              "tone": "limit"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué mayoría aprueba Reglamento?",
+          "answer": "Absoluta de miembros."
+        },
+        {
+          "question": "¿Cuánto duran períodos ordinarios?",
+          "answer": "Al menos ocho meses anuales."
+        },
+        {
+          "question": "¿Quién puede pedir extraordinaria?",
+          "answer": "Gobierno, Diputación Permanente o un tercio de miembros."
+        },
+        {
+          "question": "¿Quién tiene iniciativa legislativa?",
+          "answer": "Miembros Parlamento, Gobierno, instituciones representativas 37; popular según ley."
+        },
+        {
+          "question": "¿Quién promulga leyes?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿En qué plazo se publican en BOPV?",
+          "answer": "Quince días desde aprobación."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-012",
+      "title": "Gobierno Vasco: composición y atribuciones",
+      "objective": "Reconstruir funciones del órgano colegiado y distinguirlas de su Presidente y consejeros.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E05-R017",
+          "article": "EAPV 29–30; LG 16–18; EAPV 22"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Gobierno colegiado",
+          "root": {
+            "id": "gob",
+            "label": "Gobierno Vasco",
+            "article": "29–30; LG 16–17",
+            "detail": "Funciones ejecutivas y administrativas; dirigido por Lehendakari.",
+            "children": [
+              {
+                "id": "miem",
+                "label": "Composición",
+                "article": "17",
+                "detail": "Lehendakari y consejeros designados; posibles vicepresidentes."
+              },
+              {
+                "id": "igual",
+                "label": "Ambos sexos",
+                "article": "17.2",
+                "detail": "Al menos 40 % cada uno."
+              },
+              {
+                "id": "obj",
+                "label": "Objetivos políticos generales",
+                "article": "16"
+              },
+              {
+                "id": "adm",
+                "label": "Dirección Administración",
+                "article": "16"
+              },
+              {
+                "id": "func",
+                "label": "Iniciativa legislativa, ejecución y potestad reglamentaria",
+                "article": "16"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LG 18",
+            "Atribución",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "a–c",
+              "Proyectos de ley y retirada; decretos legislativos; reglamentos",
+              "Leyes vascas y estatales cuya ejecución corresponda CAE"
+            ],
+            [
+              "d–f",
+              "Referéndums; convenios servicios propios exclusivos; acuerdos cooperación",
+              "Trámites Estatuto; comunicación u oposición/ratificación Parlamento"
+            ],
+            [
+              "g–h",
+              "Deliberar disolución/confianza; elaborar presupuestos",
+              "Remitir al Parlamento"
+            ],
+            [
+              "i–j",
+              "Requerir intervención/cese fuerzas estatales; nombrar/cesar altos cargos",
+              "EAPV 17.6.a; propuesta consejero"
+            ],
+            [
+              "k–l",
+              "Resolver recursos atribuidos; conocer asuntos por importancia/naturaleza y demás normativos",
+              "Según ley"
+            ],
+            [
+              "m–n",
+              "Mando supremo Policía Autónoma; ejecución resoluciones parlamentarias",
+              "Por medio Lehendakari; cuando necesario"
+            ],
+            [
+              "ñ–p",
+              "Vigilar servicios y entes/empresas; patrimonio; recursos inconstitucionalidad/conflictos",
+              "Dentro límites legales"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Instrumento",
+            "Control Parlamento Vasco (LG 18)",
+            "Control Cortes (EAPV 22)"
+          ],
+          "rows": [
+            [
+              "Convenio con CA servicios propios exclusivos",
+              "Comunicación; oposición en 20 días",
+              "Comunicar antes vigor; 30 días sin reparos → vigor; reparos → autorización"
+            ],
+            [
+              "Convenio con TH foral servicios propios",
+              "Comunicación y oposición en 20 días cuando proceda art. 18.e",
+              "Comunicación; vigor 20 días después (22.2)"
+            ],
+            [
+              "Acuerdo cooperación CA",
+              "Ratificación Parlamento Vasco",
+              "Autorización previa Cortes"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "Policía Autónoma",
+              "detail": "Mando supremo Gobierno por medio Lehendakari.",
+              "tone": "rule"
+            },
+            {
+              "label": "Presupuesto",
+              "detail": "Gobierno elabora; Parlamento aprueba.",
+              "tone": "trap"
+            },
+            {
+              "label": "20/30 días",
+              "detail": "Diferentes controles, distintos destinatarios y efectos.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué naturaleza tiene Gobierno?",
+          "answer": "Órgano colegiado ejecutivo y administrativo."
+        },
+        {
+          "question": "¿Qué mínimo exige representación de ambos sexos?",
+          "answer": "40 % cada uno."
+        },
+        {
+          "question": "¿Quién elabora presupuestos?",
+          "answer": "Gobierno."
+        },
+        {
+          "question": "¿Quién aprueba proyectos de ley?",
+          "answer": "Gobierno."
+        },
+        {
+          "question": "¿Quién tiene mando supremo Policía Autónoma?",
+          "answer": "Gobierno por medio Lehendakari."
+        },
+        {
+          "question": "¿Cuánto plazo tiene Parlamento Vasco para oponerse a convenio del 18.e?",
+          "answer": "20 días."
+        },
+        {
+          "question": "¿Qué intervención requiere acuerdo de cooperación?",
+          "answer": "Ratificación Parlamento Vasco y autorización previa Cortes."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-013",
+      "title": "Funcionamiento, cese y responsabilidad del Gobierno",
+      "objective": "Aplicar reglas de constitución, reserva y continuidad.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E05-R018",
+          "article": "LG 19–22"
+        },
+        {
+          "anchor": "T04-E05-R019",
+          "article": "EAPV 31–32; LG 13–14, 45"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Aspecto",
+            "Regla",
+            "Artículo"
+          ],
+          "rows": [
+            [
+              "Secretario",
+              "Consejero designado por Lehendakari",
+              "19"
+            ],
+            [
+              "Convocatoria",
+              "Orden del día según instrucciones Lehendakari; firma Secretario",
+              "20.1"
+            ],
+            [
+              "Constitución válida",
+              "Lehendakari o sustituto y al menos mitad de miembros",
+              "20.2"
+            ],
+            [
+              "Reserva",
+              "Documentos y deliberaciones secretos hasta acuerdo publicación; deber subsiste tras cese",
+              "20.3"
+            ],
+            [
+              "Acta",
+              "Secretario levanta acuerdos",
+              "20.4"
+            ],
+            [
+              "Expertos",
+              "Autorización Lehendakari; solo informan y guardan secreto",
+              "21"
+            ],
+            [
+              "Comisiones delegadas",
+              "Decreto motivado; coordinación, programación, asuntos comunes y preparación; convoca Lehendakari o presidente delegado",
+              "22"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Cese y continuidad",
+          "root": {
+            "id": "cese",
+            "label": "EAPV 31; LG 13",
+            "children": [
+              {
+                "id": "causas",
+                "label": "Causas",
+                "detail": "Elecciones, pérdida confianza, dimisión o fallecimiento Presidente; LG 12: incapacidad prolongada."
+              },
+              {
+                "id": "contin",
+                "label": "Gobierno cesante en funciones",
+                "detail": "Hasta toma de posesión del nuevo; buen funcionamiento y traspaso."
+              },
+              {
+                "id": "sust",
+                "label": "Fallecimiento o incapacidad",
+                "detail": "Sustitución LG 14."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Responsabilidad",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Política",
+              "Solidaria ante Parlamento, sin perjuicio de directa de cada miembro por su gestión (32.1;45)"
+            ],
+            [
+              "Delitos CAE durante mandato",
+              "No detención/retención salvo flagrante delito; TSJ País Vasco (32.2)"
+            ],
+            [
+              "Delitos fuera CAE",
+              "Sala Penal Tribunal Supremo"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién designa Secretario del Gobierno?",
+          "answer": "Lehendakari, entre consejeros."
+        },
+        {
+          "question": "¿Qué quórum exige LG 20.2?",
+          "answer": "Lehendakari o sustituto y al menos mitad de miembros."
+        },
+        {
+          "question": "¿Acaba secreto al dejar Gobierno?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué hacen expertos autorizados?",
+          "answer": "Solo informan y guardan secreto."
+        },
+        {
+          "question": "¿Cómo se crean comisiones delegadas?",
+          "answer": "Decreto motivado."
+        },
+        {
+          "question": "¿Hasta cuándo sigue Gobierno cesante?",
+          "answer": "Toma de posesión del nuevo."
+        },
+        {
+          "question": "¿Cómo responde políticamente Gobierno?",
+          "answer": "Solidariamente ante Parlamento, sin perjuicio de responsabilidad directa individual."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-014",
+      "title": "Confianza, censura colectiva e individual",
+      "objective": "Distinguir iniciador, candidato, mayoría, plazo y consecuencias.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E05-R020",
+          "article": "LG 43–51"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Confianza · 46",
+            "Censura colectiva · 47–48",
+            "Censura individual · 49"
+          ],
+          "rows": [
+            [
+              "Iniciativa",
+              "Lehendakari previa deliberación Gobierno",
+              "Al menos 1/6 parlamentarios",
+              "Parlamento; moción"
+            ],
+            [
+              "Objeto",
+              "Programa o declaración política general",
+              "Responsabilidad Gobierno",
+              "Vicepresidente Primero por delegadas o consejero por área"
+            ],
+            [
+              "Candidato",
+              "—",
+              "Obligatorio; expone programa",
+              "No"
+            ],
+            [
+              "Mayoría",
+              "Simple de votos",
+              "Absoluta",
+              "Absoluta"
+            ],
+            [
+              "Efecto",
+              "Si denegada: dimisión Lehendakari y elección nuevo",
+              "Si aprobada: dimisión y candidato designado para nombramiento Rey",
+              "Censurado dimite ante Lehendakari; sustituido"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Censura colectiva · reloj del art. 47",
+          "note": "75 miembros según LEPV: al menos 13 firmantes y 38 votos para prosperar (cifras derivadas).",
+          "events": [
+            {
+              "label": "Presentación",
+              "when": "Día 0",
+              "detail": "Al menos 1/6 y candidato con programa.",
+              "tone": "start"
+            },
+            {
+              "label": "Alternativas",
+              "when": "Primeros 2 días",
+              "detail": "Pueden presentarse mociones alternativas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Votación",
+              "when": "Tras 5 días",
+              "detail": "Mayoría absoluta.",
+              "tone": "limit"
+            },
+            {
+              "label": "Si fracasa",
+              "when": "Dos períodos de sesiones del mismo año",
+              "detail": "Signatarios no pueden presentar otra durante ellos.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué mecanismo corresponde?",
+          "start": "objetivo",
+          "nodes": [
+            {
+              "id": "objetivo",
+              "label": "¿Quién promueve y con qué finalidad?",
+              "choices": [
+                {
+                  "label": "Lehendakari busca respaldo",
+                  "to": "conf"
+                },
+                {
+                  "label": "Exigir responsabilidad Gobierno",
+                  "to": "col"
+                },
+                {
+                  "label": "Exigir responsabilidad individual",
+                  "to": "ind"
+                }
+              ]
+            },
+            {
+              "id": "conf",
+              "label": "Cuestión de confianza",
+              "detail": "Mayoría simple; previa deliberación; denegación → dimisión."
+            },
+            {
+              "id": "col",
+              "label": "Censura colectiva",
+              "detail": "1/6, candidato, mayoría absoluta; aprobado → candidato designado."
+            },
+            {
+              "id": "ind",
+              "label": "Censura individual",
+              "detail": "Sin candidato; mayoría absoluta; dimite censurado ante Lehendakari."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Relaciones y límites",
+          "items": [
+            {
+              "label": "Declaración política general · 43",
+              "detail": "Primer Pleno del primer período ordinario anual; debate sin votación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Comparecencia · 44",
+              "detail": "Acudir si reclamado; atender ruegos, preguntas, interpelaciones y mociones; información y ayuda; pueden hacerse oír.",
+              "tone": "rule"
+            },
+            {
+              "label": "Disolución · 50–51",
+              "detail": "Responsabilidad exclusiva Lehendakari, deliberación previa; prohibida si censura del 47 en trámite; decreto fija convocatoria y celebración elecciones.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién plantea confianza?",
+          "answer": "Lehendakari previa deliberación Gobierno."
+        },
+        {
+          "question": "¿Qué mayoría otorga confianza?",
+          "answer": "Simple."
+        },
+        {
+          "question": "¿Qué fracción propone censura colectiva?",
+          "answer": "Al menos 1/6."
+        },
+        {
+          "question": "¿Cuántos firmantes y votos en Cámara de 75?",
+          "answer": "13 firmantes y 38 votos para aprobar."
+        },
+        {
+          "question": "¿Cuándo puede votarse?",
+          "answer": "Transcurridos cinco días."
+        },
+        {
+          "question": "¿Cuándo presentar alternativas?",
+          "answer": "Primeros dos días."
+        },
+        {
+          "question": "¿Qué efecto tiene aprobación de censura colectiva?",
+          "answer": "Dimisión Lehendakari y candidato designado para nombramiento regio."
+        },
+        {
+          "question": "¿Exige candidato censura individual?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Puede disolver Parlamento con censura colectiva en trámite?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-015",
+      "title": "Lehendakari: designación, representación y estatuto",
+      "objective": "Distinguir elección parlamentaria, nombramiento regio y reloj de 60 días.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E06-R021",
+          "article": "EAPV 33; LG 1–6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Representación y nombramiento",
+          "note": "No confundir designación y nombramiento.",
+          "actors": [
+            {
+              "id": "grupos",
+              "label": "Grupos políticos",
+              "article": "5"
+            },
+            {
+              "id": "pv",
+              "label": "Parlamento",
+              "article": "5"
+            },
+            {
+              "id": "pp",
+              "label": "Presidente Parlamento",
+              "article": "5"
+            },
+            {
+              "id": "rey",
+              "label": "Rey",
+              "article": "4"
+            },
+            {
+              "id": "leh",
+              "label": "Lehendakari",
+              "article": "1"
+            }
+          ],
+          "relations": [
+            {
+              "from": "grupos",
+              "to": "pv",
+              "label": "Proponen candidatos",
+              "detail": "Grupos con representación."
+            },
+            {
+              "from": "pv",
+              "to": "leh",
+              "label": "Designa",
+              "detail": "De entre sus miembros."
+            },
+            {
+              "from": "pp",
+              "to": "rey",
+              "label": "Comunica designación",
+              "detail": "Para nombramiento."
+            },
+            {
+              "from": "rey",
+              "to": "leh",
+              "label": "Nombra",
+              "detail": "Real Decreto BOE y BOPV."
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "Votación y plazo de designación",
+          "start": "primera",
+          "nodes": [
+            {
+              "id": "primera",
+              "label": "¿Algún candidato obtiene mayoría absoluta en primera votación?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "designa"
+                },
+                {
+                  "label": "No",
+                  "to": "segunda"
+                }
+              ]
+            },
+            {
+              "id": "designa",
+              "label": "Designación parlamentaria",
+              "detail": "Presidente Parlamento comunica al Rey."
+            },
+            {
+              "id": "segunda",
+              "label": "Repetición: ¿se elige por mayoría simple de votos válidos?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "designa2"
+                },
+                {
+                  "label": "No",
+                  "to": "plazo"
+                }
+              ]
+            },
+            {
+              "id": "designa2",
+              "label": "Designación parlamentaria",
+              "detail": "Mayoría simple de votos válidamente emitidos."
+            },
+            {
+              "id": "plazo",
+              "label": "¿60 días desde convocatoria sin elección?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "disuelve"
+                },
+                {
+                  "label": "No",
+                  "to": "continua"
+                }
+              ]
+            },
+            {
+              "id": "disuelve",
+              "label": "Disolución y elecciones",
+              "detail": "Lehendakari en funciones, decreto motivado."
+            },
+            {
+              "id": "continua",
+              "label": "Proceso de elección",
+              "detail": "Todavía no vence plazo del 6."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Representación y estatuto personal",
+          "items": [
+            {
+              "label": "Doble representación",
+              "detail": "Suprema del Pueblo Vasco constituido en CA y ordinaria del Estado en territorio; presidencia y dirección Gobierno.",
+              "tone": "rule"
+            },
+            {
+              "label": "Candidatos",
+              "detail": "Programas en misma sesión y debate; no trasladar investidura Congreso (99 CE).",
+              "tone": "trap"
+            },
+            {
+              "label": "LG 2",
+              "detail": "Excelencia, bandera vasca como guion, residencia oficial, retribuciones/gastos representación y honores.",
+              "tone": "rule"
+            },
+            {
+              "label": "LG 3",
+              "detail": "Incompatibilidad con otro cargo público/privado, profesión liberal o actividad mercantil/industrial, salvo mandato parlamentario vasco.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién designa Lehendakari?",
+          "answer": "Parlamento de entre sus miembros."
+        },
+        {
+          "question": "¿Quién nombra y mediante qué norma?",
+          "answer": "Rey, Real Decreto publicado BOE y BOPV."
+        },
+        {
+          "question": "¿Quién propone candidatos?",
+          "answer": "Grupos políticos con representación."
+        },
+        {
+          "question": "¿Mayoría primera y segunda votación?",
+          "answer": "Absoluta; después simple de votos válidamente emitidos."
+        },
+        {
+          "question": "¿Desde cuándo cuentan 60 días?",
+          "answer": "Desde convocatoria."
+        },
+        {
+          "question": "¿Quién disuelve si no hay elección en plazo?",
+          "answer": "Lehendakari en funciones mediante decreto motivado."
+        },
+        {
+          "question": "¿Qué mandato es compatible?",
+          "answer": "Mandato parlamentario en Parlamento Vasco."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-016",
+      "title": "Quién decide: Gobierno, Lehendakari y consejeros",
+      "objective": "Resolver supuestos de atribuciones sin trasladar funciones de un órgano a otro.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E06-R022",
+          "article": "LG 7–8, 25.1, 26; 18"
+        },
+        {
+          "anchor": "T04-E01-R006",
+          "article": "LG 39.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Actuación",
+            "Consejero",
+            "Gobierno",
+            "Lehendakari"
+          ],
+          "rows": [
+            [
+              "Proyecto de ley",
+              "Propone",
+              "Aprueba",
+              "Coordina programa legislativo"
+            ],
+            [
+              "Reglamentos",
+              "Propone decretos; dicta disposiciones departamentales",
+              "Aprueba reglamentos",
+              "Firma decretos y ordena publicación"
+            ],
+            [
+              "Disolución",
+              "—",
+              "Delibera",
+              "Disuelve"
+            ],
+            [
+              "Confianza",
+              "—",
+              "Delibera",
+              "Plantea"
+            ],
+            [
+              "Departamentos",
+              "Propone estructura propia",
+              "—",
+              "Crea/extingue sin aumentar gasto; modifica denominación/competencias"
+            ],
+            [
+              "Conflictos",
+              "Resuelve internos",
+              "—",
+              "Resuelve entre departamentos sin acuerdo"
+            ],
+            [
+              "Nombramientos",
+              "Propone altos cargos",
+              "Nombra/cesa altos cargos según ley",
+              "Designa/separa consejeros"
+            ],
+            [
+              "Recursos",
+              "Contra órganos departamento salvo ley",
+              "Si ley atribuye",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "LG 7 · suprema representación",
+          "root": {
+            "id": "r7",
+            "label": "Lehendakari",
+            "article": "7",
+            "children": [
+              {
+                "id": "a",
+                "label": "Representa País Vasco",
+                "article": "7.a",
+                "detail": "Ante Estado, demás CCAA, TH y municipios."
+              },
+              {
+                "id": "b",
+                "label": "Promulga leyes y decretos legislativos",
+                "article": "7.b",
+                "detail": "BOPV en máximo 15 días desde aprobación y BOE."
+              },
+              {
+                "id": "c",
+                "label": "Disuelve Parlamento",
+                "article": "7.c",
+                "detail": "Previa deliberación Gobierno."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LG 8",
+            "Presidencia y coordinación"
+          ],
+          "rows": [
+            [
+              "a–c",
+              "Define programa; designa/separa consejeros; departamentos por decreto"
+            ],
+            [
+              "d–f",
+              "Información/ayuda Parlamento; confianza previa deliberación; conflictos entre departamentos sin acuerdo"
+            ],
+            [
+              "g–i",
+              "Convoca Gobierno, fija orden día, preside/dirige; comisiones delegadas; coordina programa legislativo"
+            ],
+            [
+              "j–k",
+              "Normas internas de trabajos; promover/coordinar ejecución de acuerdos y publicación en su caso"
+            ],
+            [
+              "l–n",
+              "Sustituye miembros por ausencia/enfermedad; firma decretos y ordena publicación; otras legales"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Delegación limitada",
+          "items": [
+            {
+              "label": "Vicepresidente Primero",
+              "detail": "Por decreto: d, f, h, i, j, k del 8; responsabilidad política Lehendakari subsiste.",
+              "tone": "rule"
+            },
+            {
+              "label": "Indelegables (T29)",
+              "detail": "Disolver, promulgar, designar/separar consejeros, plantear confianza; atribuciones Gobierno 18 salvo puramente administrativas, entre otras.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién define programa Gobierno?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿Quién resuelve conflictos internos del departamento?",
+          "answer": "Consejero."
+        },
+        {
+          "question": "¿Quién resuelve conflictos entre departamentos sin acuerdo?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿Quién firma decretos?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿Quién promulga decretos legislativos?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿Quién nombra y cesa consejeros?",
+          "answer": "Lehendakari."
+        },
+        {
+          "question": "¿Quién propone y quién aprueba proyecto ley?",
+          "answer": "Consejero propone; Gobierno aprueba."
+        },
+        {
+          "question": "¿Qué condición exige creación/extinción departamentos?",
+          "answer": "No aumentar gasto público."
+        }
+      ]
+    },
+    {
+      "id": "T04-ESK-017",
+      "title": "Interinidad, sustitución y Gobierno en funciones",
+      "objective": "Aplicar mayorías y plazos, identificar facultades vedadas y orden de sustitución.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T04-E06-R023",
+          "article": "LG 9–15"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Imposibilidad transitoria y rehabilitación",
+          "note": "LG 9–12; distinguir apreciación inicial y confirmación de rehabilitación.",
+          "events": [
+            {
+              "label": "Apreciación Gobierno",
+              "when": "4/5 de miembros",
+              "detail": "A instancia propia o del Lehendakari; comunica acuerdo, interino y justificantes a Presidente Parlamento.",
+              "tone": "start"
+            },
+            {
+              "label": "Publicación BOPV",
+              "when": "Verificación",
+              "detail": "Presidente Parlamento verifica y ordena publicar.",
+              "tone": "rule"
+            },
+            {
+              "label": "Si desaparecen causas",
+              "when": "48 horas",
+              "detail": "Gobierno se reúne tras comunicación; confirma por mayoría de miembros; efectos publicación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Si persiste",
+              "when": "4 meses ininterrumpidos",
+              "detail": "Cese inmediato; límite de interinidad.",
+              "tone": "limit"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Interino · 9–11",
+            "En funciones · 13–14"
+          ],
+          "rows": [
+            [
+              "Situación",
+              "Imposibilidad transitoria titular",
+              "Cese hasta posesión nuevo"
+            ],
+            [
+              "Límite",
+              "4 meses",
+              "Hasta toma de posesión nuevo"
+            ],
+            [
+              "Facultades vedadas",
+              "7.c disolución; 8.a–c programa, consejeros, creación/extinción departamentos",
+              "Cuestión de confianza"
+            ],
+            [
+              "Censura",
+              "Sí; si prospera cesa interino, no restantes consejeros; nuevo según 14.1",
+              "No, salvo interino del 11.2"
+            ]
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Precedencia de sustitución · 14.1",
+          "items": [
+            "Vicepresidente Primero, en su caso.",
+            "Vicepresidentes: más tiempo ininterrumpido en Gobierno; empate, más edad.",
+            "Consejeros: misma precedencia de antigüedad ininterrumpida y edad."
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisiones que evitan errores",
+          "items": [
+            {
+              "label": "Acta · 10",
+              "detail": "Total reunidos, resultado votación y justificaciones del acuerdo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cese · 13",
+              "detail": "Elecciones, pérdida confianza, dimisión, fallecimiento y caso art. 12; abre elección nuevo. Fallecimiento/incapacidad: sustitución.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ausencia · 15",
+              "detail": "Superior a un mes: autorización previa Parlamento.",
+              "tone": "rule"
+            },
+            {
+              "label": "4/5 frente a mayoría miembros",
+              "detail": "Apreciación imposibilidad frente a rehabilitación, respectivamente.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué mayoría aprecia imposibilidad transitoria?",
+          "answer": "Cuatro quintas partes de miembros Gobierno."
+        },
+        {
+          "question": "¿Quién verifica y ordena publicar acuerdo?",
+          "answer": "Presidente Parlamento."
+        },
+        {
+          "question": "¿En qué plazo se reúne Gobierno para rehabilitación?",
+          "answer": "48 horas."
+        },
+        {
+          "question": "¿Qué mayoría confirma rehabilitación?",
+          "answer": "Mayoría de miembros Gobierno."
+        },
+        {
+          "question": "¿Cuánto puede durar interinidad?",
+          "answer": "Máximo cuatro meses."
+        },
+        {
+          "question": "¿Qué cuatro atribuciones están vedadas al interino?",
+          "answer": "Disolución, definir programa, designar/separar consejeros, crear/extinguir departamentos."
+        },
+        {
+          "question": "¿Puede censurarse al interino?",
+          "answer": "Sí; si prospera cesa él, no demás consejeros."
+        },
+        {
+          "question": "¿Cuál es orden de sustitución?",
+          "answer": "Vicepresidente Primero; vicepresidentes; consejeros, con antigüedad ininterrumpida y edad en los dos últimos grupos."
+        },
+        {
+          "question": "¿Puede Lehendakari en funciones plantear confianza?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué ausencia necesita autorización previa?",
+          "answer": "Superior a un mes."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 04 · Organización política y administrativa de Euskadi",
+    "branches": [
+      {
+        "id": "org",
+        "label": "01 · Organización política y administrativa",
+        "summary": "Identidad, sector público, formas y órganos.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "ident",
+            "label": "Identidad y territorio",
+            "summary": "Instituciones comunes y forales.",
+            "sheet_ids": [
+              "T04-ESK-001"
+            ]
+          },
+          {
+            "id": "sector",
+            "label": "Sector público y formas",
+            "summary": "Ámbito, personalidad e independencia.",
+            "sheet_ids": [
+              "T04-ESK-002",
+              "T04-ESK-003"
+            ]
+          },
+          {
+            "id": "cargos",
+            "label": "Órganos y cargos",
+            "summary": "Organización, nombramiento y cese.",
+            "sheet_ids": [
+              "T04-ESK-004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "principios",
+        "label": "02 · Principios generales",
+        "summary": "Principios y colaboración.",
+        "sheet_ids": [
+          "T04-ESK-005",
+          "T04-ESK-006"
+        ]
+      },
+      {
+        "id": "competencias",
+        "label": "03 · Distribución competencial",
+        "summary": "Tipos, inventario, transferencias y control.",
+        "sheet_ids": [
+          "T04-ESK-007",
+          "T04-ESK-008",
+          "T04-ESK-009"
+        ]
+      },
+      {
+        "id": "parlamento",
+        "label": "04 · Parlamento Vasco",
+        "summary": "Funciones, composición, órganos y sesiones.",
+        "sheet_ids": [
+          "T04-ESK-010",
+          "T04-ESK-011"
+        ]
+      },
+      {
+        "id": "gobierno",
+        "label": "05 · Gobierno Vasco",
+        "summary": "Atribuciones, funcionamiento y responsabilidad.",
+        "sheet_ids": [
+          "T04-ESK-012",
+          "T04-ESK-013",
+          "T04-ESK-014"
+        ]
+      },
+      {
+        "id": "lehendakari",
+        "label": "06 · Lehendakari",
+        "summary": "Designación, atribuciones, interinidad y sustitución.",
+        "sheet_ids": [
+          "T04-ESK-015",
+          "T04-ESK-016",
+          "T04-ESK-017"
+        ]
+      }
+    ]
+  }
+}
