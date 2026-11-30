@@ -1,3 +1,4 @@
+import { loadC1PracticalQuestionIds } from './c1QuestionKind';
 import { supabase } from './supabaseClient';
 import { mapQuestion } from './quantiaMappers';
 import { allowedQuestionOrigins, getQuestionOriginContext, type QuestionOriginPreference } from './questionOriginPreference';
@@ -23,6 +24,7 @@ export function mapApprovedTopicQuestions(rows: Record<string, unknown>[], topic
 // Shared source for both the topic chooser and reader. Private preview rows are
 // read under their existing owner-only RLS and never copied to the public bank.
 async function loadApprovedRows(preference: QuestionOriginPreference, topicId?: string) {
+  const practicalIds = await loadC1PracticalQuestionIds();
   const rows: Record<string,unknown>[] = [];
   const pageSize=500;
   for(let offset=0;;offset+=pageSize) {
@@ -34,7 +36,7 @@ async function loadApprovedRows(preference: QuestionOriginPreference, topicId?: 
     rows.push(...page);
     if(page.length<pageSize)break;
   }
-  return rows;
+  return rows.filter(row => !practicalIds.has(String(row.id)));
 }
 
 type ExternalRow = { origin_item_key: string; topic_number: number; original_number: number | null; question_text: string; option_a: string; option_b: string; option_c: string; option_d: string; answer: string; explanation: string | null; law_reference: string | null };

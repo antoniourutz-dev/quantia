@@ -830,6 +830,7 @@ export function usePracticeSessionHandlers(params: {
                 syllabus: plan.syllabus,
                 topicId: plan.topicId,
                 randomize: plan.randomize,
+                selection: config.selection,
               });
         if (launchSeq !== launchSeqRef.current) return;
 

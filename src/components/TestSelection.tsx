@@ -1310,10 +1310,10 @@ export default function TestSelection({
         <section className="space-y-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
           <div>
             <h3 className="text-xl font-black text-slate-900">Desafío C1</h3>
-            <p className="mt-2 text-sm text-slate-600">Avanza por todo el programa a tu ritmo. Entrena en sesiones manejables o refuerza tus fallos.</p>
+            <p className="mt-2 text-sm text-slate-600">Alterna preguntas nuevas con repaso inteligente de errores y conocimientos que requieren refuerzo.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {[20, 50].map(count => <button key={count} type="button" disabled={syncingChallenge} className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-left font-bold text-indigo-900 disabled:opacity-50" onClick={() => onStartCustomPractice({ curriculum, contentScope: 'all_opposition', topicMode: { type: 'all_topics' }, sessionLength: count, order: 'random', supportMode: { showMarks: customShowMarks, showNotes: customShowNotes } })}>{count} preguntas del programa</button>)}
+            {[20, 50].map(count => <button key={count} type="button" disabled={syncingChallenge} className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-left font-bold text-indigo-900 disabled:opacity-50" onClick={() => onStartCustomPractice({ curriculum, contentScope: 'all_opposition', topicMode: { type: 'all_topics' }, sessionLength: count, selection: 'challenge', order: 'random', supportMode: { showMarks: customShowMarks, showNotes: customShowNotes } })}>{count} preguntas del programa</button>)}
             {visiblePracticeModeSet.has('errors') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => { setQuestionCount(20); setSelectionMode('errors'); }}>Reforzar mis fallos</button>}
             {visiblePracticeModeSet.has('topics') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => setSelectionMode('topics')}>Elegir un tema</button>}
           </div>

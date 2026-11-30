@@ -1,3 +1,4 @@
+import { isOriginManagedCurriculum } from './questionOriginPreference';
 import { supabase } from './supabaseClient';
 import { getPracticeQuestionsByIds } from './quantiaApi';
 
@@ -33,11 +34,18 @@ export async function getCaseQuestions(caseIds: string[]): Promise<CaseQuestion[
 }
 
 export async function startCaseQuestions(curriculum: string, cases: PracticalCase[]) {
+  if (cases.some(c => c.curriculum_key !== curriculum)) throw new Error('El caso no pertenece a esta oposición.');
   const links = await getCaseQuestions(cases.map(c => c.id));
   const ids = cases.flatMap(c => links.filter(l => l.case_id === c.id)
     .sort((a,b) => a.position - b.position).map(l => String(l.question_id)));
+  if (isOriginManagedCurriculum(curriculum) && cases.some(c => !links.some(l => l.case_id === c.id) || (c.practical_case_questions?.[0] && links.filter(l => l.case_id === c.id).length !== c.practical_case_questions[0].count))) throw new Error('No se han podido cargar todas las preguntas del caso.');
   if (!ids.length) throw new Error('No hay preguntas disponibles para estos casos.');
-  const questions = await getPracticeQuestionsByIds({ curriculum, questionIds: ids, questionScope: 'specific', limit: ids.length });
+  const questions = isOriginManagedCurriculum(curriculum)
+    ? (await Promise.all(Array.from({ length: Math.ceil(ids.length / 120) }, (_, index) => {
+        const chunk = ids.slice(index * 120, (index + 1) * 120);
+        return getPracticeQuestionsByIds({ curriculum, questionIds: chunk, questionScope: 'specific', limit: chunk.length, contentKind: 'practical' });
+      }))).flat()
+    : await getPracticeQuestionsByIds({ curriculum, questionIds: ids, questionScope: 'specific', limit: ids.length });
   if (questions.length !== ids.length || questions.some((q, i) => q.id !== ids[i])) {
     throw new Error('No se han podido cargar todas las preguntas del caso. Vuelve a intentarlo.');
   }

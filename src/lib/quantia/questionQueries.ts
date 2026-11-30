@@ -1,3 +1,4 @@
+import { loadC1PracticalQuestionIds, filterC1QuestionKind } from '../c1QuestionKind';
 import { supabase } from '../supabaseClient';
 import { isOriginManagedCurriculum, getQuestionOriginContext, allowedQuestionOrigins } from '../questionOriginPreference';
 import { getQuestionIdsByGeneralLawArticles } from '../../repositories/generalLawRepository';
@@ -218,6 +219,7 @@ export const queryQuestionsFromSource = async (
 export const getQuestionSnapshotFromTables = async (params: {
   curriculum: string;
   maxQuestions?: number;
+  contentKind?: 'theory' | 'practical';
   questionScope?: PracticeQuestionScopeFilter;
   filters?: PracticeFilters | null;
 }) => {
@@ -228,6 +230,7 @@ export const getQuestionSnapshotFromTables = async (params: {
     filters = null,
   } = params;
 
+  const practicalIds = isOriginManagedCurriculum(curriculum) ? await loadC1PracticalQuestionIds() : null;
   const pageSize = Math.min(500, Math.max(100, maxQuestions));
   const targets = await resolveQuestionCurriculumTargets(curriculum, questionScope);
   let lastError: Error | null = null;
@@ -251,7 +254,8 @@ export const getQuestionSnapshotFromTables = async (params: {
             break;
           }
 
-          const filtered = filterQuestionsByScope(mapQuestionRows(rows), target.scope);
+          const scoped = filterQuestionsByScope(mapQuestionRows(rows), target.scope);
+          const filtered = practicalIds ? filterC1QuestionKind(scoped, practicalIds, params.contentKind ?? 'theory') : scoped;
           if (filtered.length > 0) {
             collected.push(...filtered);
           }
@@ -266,7 +270,7 @@ export const getQuestionSnapshotFromTables = async (params: {
       }
     }
 
-    const merged = mergeQuestionCollections(collected).slice(0, maxQuestions);
+    const merged = (params.contentKind === 'practical' && practicalIds ? collected : mergeQuestionCollections(collected)).slice(0, maxQuestions);
     if (merged.length > 0) {
       return merged;
     }
@@ -439,6 +443,7 @@ export const getQuestionsByNumberRange = async (params: {
 export const getPracticeQuestionsByIds = async (params: {
   curriculum: string;
   questionIds: string[];
+  contentKind?: 'theory' | 'practical';
   questionScope?: PracticeQuestionScopeFilter;
   limit?: number;
   filters?: PracticeFilters | null;
@@ -457,6 +462,7 @@ export const getPracticeQuestionsByIds = async (params: {
   const snapshot = await getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 5000,
+    contentKind: params.contentKind,
     questionScope,
     filters: params.filters ?? null,
   });
