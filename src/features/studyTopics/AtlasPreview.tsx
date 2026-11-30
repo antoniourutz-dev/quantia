@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import StudyAtlas from './StudyAtlas';
 import { parseStudyAtlas } from './atlas';
-import data from './fixtures/T01_ESKEMA_v0.5.json';
+import data from './fixtures/T01_ESKEMA_v0.6.json';
 import './studyReader.css';
 
 const atlas=parseStudyAtlas(data,{topicId:data.topic_id,topicCode:data.topic_code});
 const references:Record<string,{title:string;text:string}>={
+ 'T01-E01-R001':{title:'Art. 10 · Fundamento e interpretación',text:'Dignidad, derechos inviolables, libre desarrollo, respeto a ley y derechos ajenos. Interpretación conforme a DUDH y tratados ratificados.'},
+ 'T01-E01-R002':{title:'Arts. 11–13 · Titularidad',text:'Nacionalidad según ley, protección de españoles de origen, mayoría a 18 años y libertades de extranjeros conforme a tratados y ley.'},
+ 'T01-E01-R003':{title:'Art. 14 · Igualdad',text:'Igualdad ante la ley y prohibición de discriminación por las causas constitucionales. Tutela reforzada del art. 53.2.'},
+ 'T01-E01-R005':{title:'Arts. 20–22 · Libertades públicas',text:'Expresión, información veraz, reunión pacífica sin armas y asociación. Comunicación previa de manifestaciones, inscripción asociativa a efectos de publicidad y resolución judicial motivada para disolución o suspensión.'},
+ 'T01-E01-R006':{title:'Arts. 23–26 · Participación y garantías',text:'Participación y acceso en igualdad, tutela judicial sin indefensión, legalidad sancionadora y prohibición de privación de libertad por sanción de Administración civil.'},
+ 'T01-E01-R007':{title:'Arts. 27–29 · Educación, sindicación, huelga y petición',text:'Enseñanza básica obligatoria y gratuita; libertad sindical, huelga de trabajadores con garantías de servicios esenciales y petición escrita.'},
+ 'T01-E01-R008':{title:'Arts. 30–38 · Sección segunda',text:'Defensa, contribución, matrimonio, propiedad, fundación, trabajo, colegios, negociación colectiva y libertad de empresa; garantía del 53.1.'},
+ 'T01-E01-R009':{title:'Arts. 39–52 · Principios rectores',text:'Mandatos sociales y económicos sometidos al régimen del 53.3, incluido el art. 49 reformado en 2024.'},
+ 'T01-E01-R016':{title:'Arts. 116, 168–169 · Contexto constitucional',text:'Estados excepcionales: alarma 15 días iniciales, excepción 30 más 30 y sitio según Congreso. Reforma agravada: dos tercios de ambas Cámaras, disolución, nuevas Cámaras y referéndum obligatorio.'},
  'T01-E01-R004':{title:'Art. 17 · Libertad personal',text:'Detención preventiva: estrictamente necesaria para las averiguaciones, máximo ordinario de 72 horas y libertad o disposición judicial. Información inmediata, no obligación de declarar, asistencia letrada y habeas corpus.'},
  'T01-E02-R017':{title:'Arts. 3.1 y 9.1 · Lengua y ordenamiento',text:'Deber de conocer el castellano para todos los españoles; ciudadanos y poderes públicos sujetos a la Constitución y al ordenamiento.'},
  'T01-E02-R018':{title:'Arts. 27.4 y 30 · Enseñanza y defensa',text:'Enseñanza básica obligatoria y gratuita. Derecho y deber de defender a España; obligaciones militares, servicio civil y deberes en emergencias en los términos constitucionales.'},
@@ -29,7 +38,7 @@ export default function AtlasPreview(){
  const [reference,setReference]=useState<string|null>(null);
  const [theme,setTheme]=useState('light');
  const [sheetId,setSheetId]=useState(()=>data.sheets.find(s=>'#'+s.id===window.location.hash)?.id??'');
- const selectSheet=(id:string)=>{setSheetId(id);setReference(null);window.history.replaceState(null,'','#'+id);};
+ const selectSheet=(id:string)=>{setSheetId(id);setReference(null);window.history.replaceState(null,'',id?'#'+id:window.location.pathname+window.location.search);window.scrollTo({top:0,behavior:'instant'});};
  const item=reference?references[reference]:null;
  const navigate=(anchor:string)=>{setReference(anchor);window.scrollTo({top:0,behavior:'instant'});};
  return <div className="study-reader min-h-screen" data-theme={theme} data-font="sans" style={{'--sr-font-size':'16px'} as React.CSSProperties}>
@@ -41,11 +50,11 @@ export default function AtlasPreview(){
  <main className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6">
  <p className="text-sm text-[color:var(--sr-muted)]">Administrativo C1 · Gobierno Vasco</p>
  <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Tema 01 · Constitución Española</h1>
- <p className="mt-3 rounded-lg border border-[color:var(--sr-border)] p-3 text-sm">Atlas visual v0.5 · visión global y seis láminas especializadas. Piloto parcial basado en el manual v1.5; sin escritura en Supabase.</p>
+ <p className="mt-3 rounded-lg border border-[color:var(--sr-border)] p-3 text-sm">Candidato GOLD v0.6 · 11 láminas · 27 reglas referenciadas. Síntesis del manual v1.5; validación editorial pendiente.</p>
  <nav aria-label="Materiales de demostración" className="my-5 flex gap-2 border-b border-[color:var(--sr-border)] pb-3">
  <button type="button" onClick={()=>selectSheet('')} className={'rounded-lg px-4 py-2 font-bold '+(!reference&&!sheetId?'bg-indigo-700 text-white':'border border-[color:var(--sr-border)]')}>Mapa general</button>
  {reference&&<button type="button" className="rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white">Referencia del manual</button>}
  </nav>
- {reference?<section className="study-prose"><h2>{item?.title??reference}</h2><p>{item?.text??'Referencia no incluida en este piloto.'}</p><p className="text-sm">Síntesis de apoyo · manual T01 v1.5 · <a href={data.source.legal_url} target="_blank" rel="noreferrer">Constitución en BOE</a></p><button className="mt-4 rounded-lg border border-[color:var(--sr-border)] p-3" onClick={()=>setReference(null)}>Volver a esquemas</button></section>:atlas?<>{sheetId&&<nav aria-label="Índice de láminas" className="mb-5 flex flex-wrap gap-2">{atlas.sheets.map((s,i)=><button key={s.id} type="button" aria-pressed={s.id===sheetId} onClick={()=>selectSheet(s.id)} className={'rounded-lg border p-3 text-left text-sm '+(s.id===sheetId?'border-indigo-700 bg-indigo-700 text-white':'border-[color:var(--sr-border)]')}><span className="block text-xs font-bold opacity-80">Lámina {String(i+1).padStart(2,'0')}</span>{s.title}</button>)}</nav>}<article className="study-prose"><StudyAtlas atlas={atlas} activeSheetId={sheetId||undefined} onSelectSheet={selectSheet} status="draft" manualCurrent onManual={navigate}/></article></>:<p role="alert">No se ha podido validar el atlas.</p>}
+ {reference?<section className="study-prose"><h2>{item?.title??reference}</h2><p>{item?.text??'Referencia no incluida en este piloto.'}</p><p className="text-sm">Síntesis de apoyo · manual T01 v1.5 · <a href={data.source.legal_url} target="_blank" rel="noreferrer">Constitución en BOE</a></p><button className="mt-4 rounded-lg border border-[color:var(--sr-border)] p-3" onClick={()=>setReference(null)}>Volver a esquemas</button></section>:atlas?<>{sheetId&&<nav aria-label="Índice de láminas" className="esk-gold-nav"><button className="esk-control" type="button" disabled={atlas.sheets[0].id===sheetId} onClick={()=>selectSheet(atlas.sheets[atlas.sheets.findIndex(s=>s.id===sheetId)-1].id)}>← Anterior</button><label className="esk-sheet-select"><span>Seleccionar lámina</span><select value={sheetId} onChange={e=>selectSheet(e.target.value)}>{atlas.sheets.map((s,i)=><option key={s.id} value={s.id}>{String(i+1).padStart(2,'0')} · {s.title}</option>)}</select></label><button className="esk-control" type="button" disabled={atlas.sheets[atlas.sheets.length-1].id===sheetId} onClick={()=>selectSheet(atlas.sheets[atlas.sheets.findIndex(s=>s.id===sheetId)+1].id)}>Siguiente →</button></nav>}<article className="study-prose"><StudyAtlas atlas={atlas} activeSheetId={sheetId||undefined} onSelectSheet={selectSheet} status="draft" manualCurrent onManual={navigate}/></article></>:<p role="alert">No se ha podido validar el atlas.</p>}
  </main></div>;
 }
