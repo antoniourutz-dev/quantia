@@ -8,7 +8,7 @@
     "version_id": "ddc89459-4ce5-4be8-95f3-ca0db3483e69",
     "version": "1.5",
     "body_sha256": "fccd5c091c313e1ae0bcc99bfa9d0e06c8d71dc587510d60b5a18ebc13fc572d",
-    "legal_url": "https://www.legegunea.euskadi.eus/"
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-9168"
   },
   "atlas_version": "0.1",
   "status": "draft",
@@ -106,7 +106,7 @@
             },
             {
               "label": "Art. 19 frente a 20",
-              "detail": "Objetivo transversal no equivale a evaluación previa de todos los actos; ver lámina 12.",
+              "detail": "Objetivo transversal no equivale a evaluación previa de todos los actos; ver lámina 10.",
               "tone": "trap"
             }
           ]
@@ -1584,7 +1584,7 @@
           "nodes": [
             {
               "id": "obj",
-              "label": "¿Es norma o plan con naturaleza de disposición general?",
+              "label": "¿Es proyecto de norma administrativa o plan con naturaleza de disposición general?",
               "choices": [
                 {
                   "label": "Sí",
@@ -2324,7 +2324,7 @@
             ],
             [
               "Subvenciones · 23.3.b",
-              "Justificación objetiva desproporción ≥5 %",
+              "Justificación objetiva de desproporción del 5 % respecto al impacto",
               "Órgano competente subvención"
             ],
             [
