@@ -11,7 +11,7 @@ interface Props {
 }
 type Mode = 'study' | 'reconstruct' | 'questions';
 type SheetData = StudyAtlasData['sheets'][number];
-const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria' };
+const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisión', concept_flow:'Arquitectura de la norma', insight:'Claves de examen' };
 const signal = (value: string) => /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : /^solo\b/i.test(value) ? 'exception' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
@@ -20,12 +20,26 @@ function MemoryText({value, id, masked}: {value:string; id:string; masked:boolea
   return <button type="button" className={'esk-memory '+(open?'esk-memory-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?value:'¿Recuerdas?'}</button>;
 }
 
+function Decision({block,masked}:{block:Extract<AtlasBlock,{type:'decision_tree'}>;masked:boolean}) {
+ const [path,setPath]=useState([block.start]);
+ const [reveal,setReveal]=useState(false);
+ const current=block.nodes.find(n=>n.id===path[path.length-1])!;
+ return <div className="esk-decision">
+ <h3>{block.heading}</h3>
+ <p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
+ <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
+ <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{n.label}</button>
+ {i<path.length-1&&<span className="esk-edge-label">{n.choices?.find(c=>c.to===path[i+1])?.label} ↓</span>}</div>})}</div>
+ {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true">→</span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jurídico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<p>{current.detail}</p>}</div>}
+ {path.length>1&&<button type="button" className="esk-control mt-3" onClick={()=>{setPath([block.start]);setReveal(false)}}>Reiniciar ruta</button>}
+ </div>;
+}
 function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolean;index:number}) {
   const mark=(n:string)=>({'data-b':id+'-'+n});
   const memory=(value:string,suffix:string)=><MemoryText key={id+'-'+suffix} id={id+'-'+suffix} value={value} masked={masked}/>;
   return <section className="esk-block">
     <div className="esk-kicker"><span>{String(index+1).padStart(2,'0')}</span> {typeLabel[block.type]}</div>
-    {block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
+    {block.type==='decision_tree' ? <Decision block={block} masked={masked}/> : block.type==='concept_flow' ? <div className="esk-flow"><h3>{block.heading}</h3>{block.stages.map((stage,i)=><div key={i} className={'esk-stage esk-stage-'+stage.tone}><div className="esk-stage-label" {...mark('stage'+i)}>{stage.label}</div><div className="esk-stage-items">{stage.items.map((v,j)=><div key={j}>{memory(v,'stage'+i+'-'+j)}</div>)}</div></div>)}</div> : block.type==='insight' ? <div className="esk-insights"><h3>{block.heading}</h3>{block.items.map((item,i)=><div key={i} className={'esk-insight esk-insight-'+item.tone}><strong {...mark('insight'+i)}>{item.label}</strong><div>{memory(item.detail,'insight'+i+'-detail')}</div></div>)}</div> : block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
       <div className="esk-root" {...mark('root')}>{block.root}</div>
       <div className="esk-branches" style={{'--esk-cols':Math.min(3,block.branches.length)} as React.CSSProperties}>
         {block.branches.map((branch,i)=><section key={i} className="esk-branch">
