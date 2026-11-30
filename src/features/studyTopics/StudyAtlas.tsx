@@ -45,12 +45,27 @@ function Decision({block,masked}:{block:Extract<AtlasBlock,{type:'decision_tree'
  <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>Explorar decisión</button></div>
  {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
  <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
- <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{n.label}</button>
+ <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{masked&&!reveal&&!n.choices?'Resultado pendiente':n.label}</button>
  {i<path.length-1&&<span className="esk-edge-label">{n.choices?.find(c=>c.to===path[i+1])?.label} ↓</span>}</div>})}</div>
- {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true">→</span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jurídico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<p>{current.detail}</p>}</div>}
+ {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true">→</span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jurídico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<><strong>{current.label}</strong><p>{current.detail}</p></>}</div>}
  {path.length>1&&<button type="button" className="esk-control mt-3" onClick={()=>{setPath([block.start]);setReveal(false)}}>Reiniciar ruta</button>}</>}
  </div>;
 }
+function Matrix({block,id,masked}:{block:Extract<AtlasBlock,{type:'table'}>;id:string;masked:boolean}) {
+  const [selected,setSelected]=useState<number|null>(null);
+  const columns=block.columns.map((_,i)=>i).filter(i=>selected===null||i===0||i===selected);
+  const mark=(n:string)=>({'data-b':id+'-'+n});
+  return <>
+    {block.columns.length>3&&<label className="esk-matrix-focus"><span>Enfocar comparación</span><select value={selected??''} onChange={e=>setSelected(e.target.value===''?null:Number(e.target.value))}><option value="">Todas las columnas</option>{block.columns.slice(1).map((c,i)=><option key={i+1} value={i+1}>{c}</option>)}</select></label>}
+    <div className="esk-matrix-wrap" role="region" aria-label="Tabla comparativa" tabIndex={0}>
+      <table className="eskema-table"><thead><tr>{columns.map(i=><th key={i} scope="col" {...mark('head'+i)}>{block.columns[i]}</th>)}</tr></thead>
+      <tbody>{block.rows.map((row,i)=><tr key={i}>{columns.map(j=>j===0?<th key={j} scope="row" {...mark('cell'+i+'-'+j)}>{row[j]}</th>:<td key={j}>{masked?<MemoryText id={id+'-cell'+i+'-'+j} value={row[j]} masked/>:<span data-b={id+'-cell'+i+'-'+j} className={'esk-signal esk-'+signal(row[j])}>{row[j]}</span>}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    {!masked&&block.rows.some(r=>columns.some(j=>j>0&&signal(r[j])!=='neutral'))&&<div className="esk-legend"><span className="esk-yes">Sí / aplicable</span><span className="esk-no">No / no aplicable</span><span className="esk-exception">Solo en el supuesto indicado</span></div>}
+  </>;
+}
+
 function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolean;index:number}) {
   const mark=(n:string)=>({'data-b':id+'-'+n});
   const memory=(value:string,suffix:string)=><MemoryText key={id+'-'+suffix} id={id+'-'+suffix} value={value} masked={masked}/>;
@@ -64,14 +79,7 @@ function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolea
           <ul>{branch.items.map((item,j)=><li key={j}>{memory(item,'branch'+i+'-'+j)}</li>)}</ul>
         </section>)}
       </div>
-    </div> : block.type==='table' ? <>
-      <div className="esk-matrix-wrap" role="region" aria-label="Tabla comparativa" tabIndex={0}>
-        <table className="eskema-table"><thead><tr>{block.columns.map((c,i)=><th key={i} scope="col" {...mark('head'+i)}>{c}</th>)}</tr></thead>
-          <tbody>{block.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=>j===0?<th key={j} scope="row" {...mark('cell'+i+'-'+j)}>{cell}</th>:<td key={j}>{masked?memory(cell,'cell'+i+'-'+j):<span data-b={id+'-cell'+i+'-'+j} className={'esk-signal esk-'+signal(cell)}>{cell}</span>}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-      {block.rows.some(r=>r.slice(1).some(v=>signal(v)!=='neutral'))&&!masked&&<div className="esk-legend"><span className="esk-yes">Sí / aplicable</span><span className="esk-no">No / no aplicable</span><span className="esk-exception">Solo en el supuesto indicado</span></div>}
-    </> : <div className="esk-enum"><h3 {...mark('heading')}>{block.heading}</h3><ol>{block.items.map((item,i)=><li key={i}><span className="esk-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div>{memory(item,'item'+i)}</div></li>)}</ol></div>}
+    </div> : block.type==='table' ? <Matrix block={block} id={id} masked={masked}/>  : <div className="esk-enum"><h3 {...mark('heading')}>{block.heading}</h3><ol>{block.items.map((item,i)=><li key={i}><span className="esk-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div>{memory(item,'item'+i)}</div></li>)}</ol></div>}
   </section>;
 }
 
