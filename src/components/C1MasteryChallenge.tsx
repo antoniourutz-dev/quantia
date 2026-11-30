@@ -1,8 +1,9 @@
 import { useEffect,useState } from 'react';
 import type { Question } from '../types';
-import type { MasteryMission } from '../lib/c1MasteryMission';
+import type { MasteryMission, MasteryTopic } from '../lib/c1MasteryMission';
+import C1MasteryMap from './C1MasteryMap';
 export default function C1MasteryChallenge({curriculum,userId,syncing,onStart}:{curriculum:string;userId:string|null;syncing:boolean;onStart?: (questions:Question[],title:string)=>void}) {
-  const [result,setResult]=useState<MasteryMission<Question>|null>(null);
+  const [result,setResult]=useState<(MasteryMission<Question>&{map?:MasteryTopic[];recommendation?:MasteryTopic|null})|null>(null);
   const [error,setError]=useState(false);
   const [retry,setRetry]=useState(0);
   useEffect(()=>{
@@ -19,6 +20,7 @@ export default function C1MasteryChallenge({curriculum,userId,syncing,onStart}:{
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-xs font-bold text-indigo-700">Preguntas consolidadas</p><p className="mt-1 text-3xl font-black text-indigo-900">{result.mastered} <span className="text-lg text-indigo-700">/ {result.total}</span></p><div role="progressbar" aria-label="Preguntas consolidadas" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-3 overflow-hidden rounded-full bg-indigo-100"><div className="h-full rounded-full bg-indigo-600" style={{width:percent+'%'}}/></div><p className="mt-2 text-xs text-slate-600">{percent}% del banco teórico elegible actual</p></div>
       <div className="grid grid-cols-2 gap-2">{[{n:result.fresh,label:'Sin responder'},{n:result.reinforce,label:'En refuerzo'},{n:result.due,label:'Listas para confirmar'},{n:result.waiting,label:'Pendientes de consolidar'}].map(item=><div key={item.label} className="rounded-xl border border-slate-200 p-3"><p className="text-xl font-black text-slate-900">{item.n}</p><p className="text-xs text-slate-600">{item.label}</p></div>)}</div>
       {result.total===0?<p className="text-sm text-slate-600">No hay preguntas teóricas elegibles para tu selección.</p>:result.mastered===result.total?<p className="font-bold text-emerald-700">¡Objetivo alcanzado! Has consolidado todo el banco elegible actual.</p>:result.batch.length===0?<p className="text-sm text-slate-600">No hay preguntas listas para un nuevo intento. El descanso entre respuestas forma parte del desafío.</p>:<button type="button" disabled={syncing||!onStart} onClick={()=>onStart?.(result.batch,'Desafío C1 · Dominio del banco')} className="w-full rounded-2xl bg-indigo-600 p-4 font-black text-white disabled:opacity-50">Continuar desafío · {result.batch.length} preguntas</button>}
+      {result.map && <C1MasteryMap rows={result.map} recommendation={result.recommendation??null}/>}
       <p className="text-xs text-slate-500">Cuenta respuestas reales de test, incluso las de otros modos. No mide la nota oficial ni incluye casos prácticos. El banco puede variar con tu filtro de origen.</p>
       <button type="button" disabled={syncing} className="text-sm font-bold text-indigo-700 disabled:opacity-50" onClick={()=>setRetry(n=>n+1)}>Actualizar progreso</button>
     </>}

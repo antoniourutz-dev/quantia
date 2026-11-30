@@ -42,7 +42,13 @@ export async function loadC1TheoryProgress(curriculum:string,userId:string) {
 }
 
 export async function loadC1MasteryMission(curriculum:string,userId:string) {
-  const { buildC1MasteryMission } = await import('./c1MasteryMission');
-  const [questions,activity] = await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId)]);
-  return buildC1MasteryMission(questions.filter(q=>q.correctAnswer!==null),activity);
+  const { buildC1MasteryMission,buildC1MasteryMap,recommendC1MasteryTopic } = await import('./c1MasteryMission');
+  const { loadC1Topics }=await import('./c1TopicPractice');
+  const [questions,activity,topics] = await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId),loadC1Topics()]);
+  const eligible=questions.filter(q=>q.correctAnswer!==null);
+  const now=Date.now();
+  const mission=buildC1MasteryMission(eligible,activity,now);
+  const map=buildC1MasteryMap(eligible,activity,topics.map(t=>({id:t.id,topic_number:t.topic_number,title:t.title,questionIds:t.questions.map(q=>q.id)})),now);
+  const recommendation=recommendC1MasteryTopic(map);
+  return {...mission,map,recommendation};
 }
