@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { articleMatches, buildRecallTasks, missedRecall, recallQueue, type RecallFilter, type RecallRating } from './atlasRecall';
 import type { AtlasBlock, StudyAtlasData } from './atlas';
 import type { StudyStatus } from './types';
 import { ConceptMap, Timeline, CompetencyMap, MasterMap } from './AtlasAdvanced';
@@ -11,6 +12,8 @@ interface Props {
   activeSheetId?: string;
   onSelectSheet?: (id:string)=>void;
   inlineMaster?: boolean;
+  onPracticeRule?: (rule: StudyAtlasData['sheets'][number]['rules'][number]) => void;
+  practicePending?: boolean;
 }
 type Mode = 'study' | 'reconstruct' | 'questions';
 type SheetData = StudyAtlasData['sheets'][number];
@@ -18,9 +21,14 @@ const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste
 const signal = (value: string) => /^solo\b/i.test(value) ? 'exception' : /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
-  const [open,setOpen]=useState(false);
-  if (!masked) return <span data-b={id}>{value}</span>;
-  return <button type="button" className={'esk-memory '+(open?'esk-memory-open':'')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?value:'¿Recuerdas?'}</button>;
+ const [stage,setStage]=useState<'hidden'|'attempt'|'reference'>('hidden');
+ const [draft,setDraft]=useState('');
+ if(!masked)return <span data-b={id}>{value}</span>;
+ if(stage==='hidden')return <button type="button" className="esk-memory" aria-expanded={false} onClick={()=>setStage('attempt')}>Completar</button>;
+ return <span className="esk-memory-editor">
+  {stage==='attempt'?<><textarea aria-label="Reconstruye el contenido" rows={2} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria…"/><button type="button" className="esk-control" onClick={()=>setStage('reference')}>{draft.trim()?'Comparar con referencia':'Consultar referencia'}</button></>:<><span className="esk-small">Referencia</span><span className="esk-memory-reference">{value}</span>{draft.trim()&&<span className="esk-memory-draft">Tu respuesta: {draft}</span>}</>}
+  <button type="button" className="esk-control" onClick={()=>{setStage('hidden');setDraft('')}}>Volver a ocultar</button>
+ </span>;
 }
 
 function DecisionMap({block}:{block:Extract<AtlasBlock,{type:'decision_tree'}>}) {
@@ -83,37 +91,58 @@ function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolea
   </section>;
 }
 
-function Recall({sheet}:{sheet:SheetData}) {
-  const [queue,setQueue]=useState(()=>sheet.recall.map((_,i)=>i));
-  const [cursor,setCursor]=useState(0);
-  const [revealed,setRevealed]=useState(false);
-  const [draft,setDraft]=useState('');
-  const [rated,setRated]=useState<Record<number,boolean>>({});
-  const [round,setRound]=useState(1);
-  const index=queue[cursor];
-  const finished=cursor>=queue.length;
-  const correct=Object.values(rated).filter(Boolean).length;
-  const missed=Object.entries(rated).filter(([,v])=>!v).map(([k])=>Number(k));
-  function restart(onlyMissed:boolean){
-    setQueue(onlyMissed?missed:sheet.recall.map((_,i)=>i));setCursor(0);setRevealed(false);setDraft('');setRated({});setRound(r=>r+1);
-  }
-  return <section className="esk-block esk-questions">
-    <div className="esk-kicker">Recuperación activa · Ronda {round}</div>
-    <div className="esk-recall-summary"><strong>{Math.min(cursor,queue.length)} / {queue.length}</strong><span>Recordadas: {correct} · Repasar: {missed.length}</span></div>
-    <div className="esk-recall-progress" role="progressbar" aria-label="Preguntas valoradas" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={Math.min(cursor,queue.length)}><div style={{width:(Math.min(cursor,queue.length)/Math.max(1,queue.length)*100)+'%'}}/></div>
-    {finished?<div className="esk-recall-done" role="status"><h3>Ronda terminada</h3><p>Has valorado {queue.length} preguntas: {correct} recordadas y {missed.length} para repasar. Es una autoevaluación de esta ronda, no una nota oficial ni un diagnóstico de dominio.</p>
-    <div className="esk-rating">{missed.length>0&&<button type="button" onClick={()=>restart(true)}>Repetir las falladas ({missed.length})</button>}<button type="button" onClick={()=>restart(false)}>Repetir todas</button></div></div>:<div className="esk-question">
-      <div className="esk-kicker">Pregunta {cursor+1} de {queue.length}</div>
-      <h3>{sheet.recall[index].question}</h3>
-      <p className="esk-small">Recupera la respuesta sin consultar la lámina. Puedes escribirla o decirla en voz alta.</p>
-      <label className="esk-recall-input"><span>Tu respuesta (opcional)</span><textarea rows={3} value={draft} readOnly={revealed} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria…"/></label>
-      {!revealed?<button type="button" className="esk-control esk-primary" onClick={()=>setRevealed(true)}>Comprobar respuesta</button>:<><div className="esk-answer"><strong>Respuesta de referencia</strong><p>{sheet.recall[index].answer}</p></div><p className="esk-small">¿Recordaste todos los elementos esenciales sin ayuda?</p><div className="esk-rating">{[{label:'Lo recordé',ok:true},{label:'Necesito repasar',ok:false}].map(({label,ok})=><button type="button" key={label} onClick={()=>{setRated(p=>({...p,[index]:ok}));setCursor(c=>c+1);setDraft('');setRevealed(false)}}>{label}</button>)}</div></>}
-    </div>}
-    <p className="esk-small mt-3">Sin persistencia: al salir de este modo se reinicia la ronda.</p>
-  </section>;
+const recallFilters:Record<RecallFilter,string>={all:'Todo',question:'Preguntas',enumeration:'Enumeraciones',article:'Artículos',contrast:'Contrastes'};
+type PracticeRule = NonNullable<Props['onPracticeRule']>;
+function Recall({sheet,onPracticeRule,practicePending}:{sheet:SheetData;onPracticeRule?:PracticeRule;practicePending?:boolean}) {
+ const tasks=useMemo(()=>buildRecallTasks(sheet),[sheet]);
+ const [filter,setFilter]=useState<RecallFilter>('question');
+ const [queue,setQueue]=useState(()=>recallQueue(tasks,'question'));
+ const [cursor,setCursor]=useState(0);
+ const [revealed,setRevealed]=useState(false);
+ const [draft,setDraft]=useState<string[]>([]);
+ const [ratings,setRatings]=useState<Record<string,RecallRating>>({});
+ const [round,setRound]=useState(1);
+ const [attempted,setAttempted]=useState(false);
+ const task=tasks.find(t=>t.id===queue[cursor]);
+ const finished=!task;
+ const remembered=queue.filter(id=>ratings[id]==='remembered').length;
+ const review=queue.filter(id=>ratings[id]==='review').length;
+ const skipped=queue.filter(id=>ratings[id]==='revealed').length;
+ const missed=missedRecall(queue,ratings);
+ const available=Object.keys(recallFilters).filter(k=>recallQueue(tasks,k as RecallFilter).length>0) as RecallFilter[];
+ function restart(next:string[],nextFilter=filter){
+  setFilter(nextFilter);setQueue(next);setCursor(0);setRevealed(false);setDraft([]);setRatings({});setRound(r=>r+1);setAttempted(false);
+ }
+ function rate(value:RecallRating){
+  if(!task||!revealed)return;
+  setRatings(p=>({...p,[task.id]:value}));setCursor(c=>c+1);setDraft([]);setRevealed(false);setAttempted(false);
+ }
+ function setAnswer(index:number,value:string){setDraft(p=>{const next=[...p];next[index]=value;return next})}
+ const hasText=draft.some(v=>Boolean(v?.trim()));
+ const exactResult=task?.exactArticle&&hasText?articleMatches(draft[0]??'',task.exactArticle):null;
+ return <section className="esk-block esk-questions">
+  <div className="esk-kicker">Recuperación activa · Ronda {round}</div>
+  <div className="esk-recall-summary"><strong>{Math.min(cursor,queue.length)} / {queue.length}</strong><span>Recordadas: {remembered} · Repasar: {review} · Solo consultadas: {skipped}</span></div>
+  <div className="esk-recall-progress" role="progressbar" aria-label="Actividades valoradas" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={Math.min(cursor,queue.length)}><div style={{width:(Math.min(cursor,queue.length)/Math.max(1,queue.length)*100)+'%'}}/></div>
+  {available.length>2&&<div className="esk-recall-filters" aria-label="Tipo de entrenamiento">{available.map(k=><button type="button" className="esk-control" key={k} aria-pressed={filter===k} disabled={(!finished&&(cursor>0||revealed||hasText||attempted))||filter===k} onClick={()=>restart(recallQueue(tasks,k),k)}>{recallFilters[k]} ({recallQueue(tasks,k).length})</button>)}<p className="esk-small">Puedes elegir el tipo al comenzar o terminar la ronda.</p></div>}
+  {finished?<div className="esk-recall-done" role="status"><h3>Ronda terminada</h3><p>{remembered} recordadas por autoevaluación, {review} para repasar y {skipped} solo consultadas. No constituye una nota oficial ni acredita dominio.</p>
+   <div className="esk-rating">{missed.length>0&&<button type="button" onClick={()=>restart(missed)}>Repetir pendientes ({missed.length})</button>}<button type="button" onClick={()=>restart(recallQueue(tasks,filter))}>Repetir selección</button></div>
+   {missed.length>0&&onPracticeRule&&<div className="esk-recall-bridge"><h4>Consolidar con preguntas del banco</h4><p>Elige una referencia de la lámina. KUANTIA seleccionará preguntas de ese apartado listas para consolidar según su sistema habitual. No se transfieren las autoevaluaciones como fallos de test.</p><div className="esk-rating">{sheet.rules.map(rule=><button type="button" key={rule.anchor+'-'+rule.article} disabled={practicePending} onClick={()=>onPracticeRule(rule)}>Art. {rule.article}</button>)}</div></div>}
+  </div>:<div className="esk-question">
+    <div className="esk-kicker">{recallFilters[task.kind]} · {cursor+1} de {queue.length}</div><h3>{task.prompt}</h3>
+    <p className="esk-small">{task.kind==='enumeration'?'Reconstruye todos los elementos. El orden es una ayuda visual; valora el contenido y el orden solo si es jurídicamente relevante.':'Responde sin consultar la lámina antes de comprobar.'}</p>
+    {task.kind==='enumeration'?<div className="esk-recall-slots">{task.reference.map((_,i)=><label key={i}><span>{String(i+1).padStart(2,'0')}</span><textarea rows={2} aria-label={'Elemento '+(i+1)} value={draft[i]??''} readOnly={revealed} onChange={e=>setAnswer(i,e.target.value)} placeholder="Recuerda el elemento…"/></label>)}</div>:<label className="esk-recall-input"><span>{task.exactArticle?'Artículo o apartado':'Tu respuesta (opcional si respondes oralmente)'}</span><textarea rows={task.exactArticle?1:3} value={draft[0]??''} readOnly={revealed} onChange={e=>setAnswer(0,e.target.value)} placeholder="Escribe de memoria…"/></label>}
+    {!revealed?<div className="esk-rating"><button type="button" className="esk-control esk-primary" disabled={!hasText} onClick={()=>{setAttempted(true);setRevealed(true)}}>Comprobar respuesta</button><button type="button" onClick={()=>{setAttempted(true);setRevealed(true)}}>He respondido mentalmente</button><button type="button" onClick={()=>{setAttempted(false);setRevealed(true)}}>No lo recuerdo · consultar</button></div>:<>
+    <div className="esk-answer"><strong>Respuesta de referencia</strong>{task.reference.length>1?<ol>{task.reference.map((item,i)=><li key={i}>{item}</li>)}</ol>:<p>{task.reference[0]}</p>}</div>
+    {attempted&&exactResult!==null&&<p role="status">{exactResult?'Referencia coincidente.':'La referencia escrita no coincide. Comprueba el apartado exacto.'}</p>}
+    {attempted?<><p className="esk-small">¿Recordaste todos los elementos esenciales sin ayuda?</p><div className="esk-rating"><button type="button" disabled={exactResult===false} onClick={()=>rate('remembered')}>Lo recordé</button><button type="button" onClick={()=>rate('review')}>Necesito repasar</button></div></>:<button type="button" className="esk-control" onClick={()=>rate('revealed')}>Continuar · solo consultada</button>}
+    </>}
+  </div>}
+  <p className="esk-small mt-3">Autoevaluación de esta ronda, sin persistencia. Los test del banco mantienen su propio historial.</p>
+ </section>;
 }
 
-function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(anchor:string)=>void;manualCurrent:boolean;index:number}) {
+function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePending}:{sheet:SheetData;onManual:(anchor:string)=>void;manualCurrent:boolean;index:number;onPracticeRule?:PracticeRule;practicePending?:boolean}) {
   const [mode,setMode]=useState<Mode>('study');
   const [attempt,setAttempt]=useState(0);
   return <section className="esk-sheet">
@@ -128,9 +157,9 @@ function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(a
       </div>
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
-      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Pulsa cada respuesta para comprobarla.</p>}
+      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
       {sheet.blocks.map((block,i)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'}/>)}
-    </div>:<Recall sheet={sheet}/>}
+    </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
       <div className="esk-kicker">Fundamento normativo · manual</div>
       <div>{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="esk-control" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} · Manual</button>)}</div>
@@ -138,11 +167,11 @@ function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(a
   </section>;
 }
 
-export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false}:Props) {
+export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false,onPracticeRule,practicePending}:Props) {
   return <div className="eskema-atlas min-w-0">
     <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
     {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
     {atlas.master_map&&onSelectSheet&&!activeSheetId&&<MasterMap atlas={atlas} onSelect={onSelectSheet}/>}
-    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent}/>:null)}
+    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
   </div>;
 }

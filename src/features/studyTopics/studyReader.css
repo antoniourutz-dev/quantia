@@ -551,3 +551,20 @@
 .esk-bar-active{display:block;background:var(--esk-blue)}
 .esk-bar-pause{display:block;background:repeating-linear-gradient(45deg,#b27b28,#b27b28 5px,#ffe0a6 5px,#ffe0a6 10px)}
 @media print{.esk-simulation{display:none}}
+
+
+/* KU-ESQ-003 · active recall and written reconstruction */
+.esk-recall-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+.esk-recall-filters button[aria-pressed=true]{background:var(--esk-blue);color:white;opacity:1;border-color:var(--esk-blue)}
+.esk-recall-filters p{flex-basis:100%;margin:0}
+.esk-recall-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.65rem;margin:1rem 0}
+.esk-recall-slots label{display:grid;grid-template-columns:1.75rem minmax(0,1fr);align-items:start;gap:.5rem;padding:.65rem;border:1px solid var(--sr-border);border-radius:8px;background:var(--sr-surface)}
+.esk-recall-slots label>span{display:grid;place-items:center;min-height:1.75rem;font-size:.75rem;font-weight:800;border-radius:4px;background:var(--esk-blue);color:white}
+.esk-recall-slots textarea,.esk-memory-editor textarea{width:100%;min-width:0;resize:vertical;border:1px solid var(--sr-border);border-radius:6px;padding:.5rem;background:var(--sr-bg);color:var(--sr-text);font:inherit}
+.esk-memory-editor{display:grid;gap:.45rem;min-width:0;white-space:normal;text-align:left;font-size:.82rem}
+.esk-memory-editor button{white-space:normal;min-height:36px}
+.esk-memory-reference{border-left:3px solid var(--esk-blue);padding:.45rem .6rem;background:var(--sr-surface);overflow-wrap:anywhere}
+.esk-memory-draft{color:var(--sr-muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.esk-recall-bridge{border-top:1px solid var(--sr-border);margin-top:1rem;padding-top:1rem}
+.esk-recall-bridge p{font-size:.84rem;color:var(--sr-muted)}
+.esk-rating button:disabled{opacity:.5;cursor:not-allowed}
