@@ -19,11 +19,11 @@ describe('StudyAtlas',()=>{
    fireEvent.click(screen.getByRole('button',{name:'Art. 53.1 · Manual'}));
    expect(onManual).toHaveBeenCalledWith('T01-E01-R010');
    fireEvent.click(screen.getByRole('button',{name:'Practicar de memoria'}));
-   expect(screen.getByText('Localiza el derecho')).not.toBeVisible();
+   expect(screen.queryByText('Localiza el derecho')).toBeNull();
    expect(screen.queryByText('Respuesta de recuperación')).toBeNull();
-   fireEvent.click(screen.getByRole('button',{name:'Mostrar respuesta'}));
+   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
    expect(screen.getByText('Respuesta de recuperación')).toBeVisible();
-   fireEvent.click(screen.getByRole('button',{name:'Cerrar recuperación'}));
+   fireEvent.click(screen.getByRole('button',{name:'Estudiar'}));
    expect(screen.getByText('Localiza el derecho')).toBeVisible();
  });
  it('warns if the source version is not current',()=>{
