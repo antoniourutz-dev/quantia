@@ -335,3 +335,61 @@
 .eskema-atlas [hidden] { display: none !important; }
 .eskema-atlas h2 { margin-top: 0; }
 .eskema-atlas button:focus-visible, .eskema-atlas [tabindex]:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 3px; }
+
+/* OPE ESKEMA · visual review v0.2 — independent of the Markdown reader. */
+.eskema-atlas { --esk-blue:#23466b; --esk-line:#a5b7ca; --esk-yes-bg:#e5f4eb; --esk-yes-text:#14583a; --esk-no-bg:#edf0f4; --esk-no-text:#475569; --esk-ex-bg:#fff0d5; --esk-ex-text:#805218; font-size:1rem; }
+.study-reader[data-theme='dark'] .eskema-atlas { --esk-yes-bg:#173b2d;--esk-yes-text:#b1f0c9;--esk-no-bg:#293548;--esk-no-text:#d0d9e7;--esk-ex-bg:#493821;--esk-ex-text:#ffdc9c; }
+.esk-atlas-meta {font-size:.76rem;color:var(--sr-muted);margin-bottom:1rem;}
+.esk-sheet {min-width:0;border:1px solid var(--sr-border);border-radius:18px;overflow:hidden;background:var(--sr-bg);margin-bottom:1.5rem;}
+.esk-sheet-header {padding:clamp(1rem,3vw,1.8rem);background:var(--sr-surface);border-top:5px solid var(--esk-blue);border-bottom:1px solid var(--sr-border);}
+.esk-kicker {font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.075em;color:var(--sr-muted);display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem;}
+.esk-kicker > span {background:var(--esk-blue);color:#fff;min-width:1.7rem;text-align:center;border-radius:4px;padding:.15rem .35rem;letter-spacing:0;}
+.study-prose .esk-sheet h2 {font-size:clamp(1.4rem,3vw,2rem);border:0;padding:0;margin:0 0 .4rem;line-height:1.2;}
+.esk-sheet-header>p {color:var(--sr-muted);font-size:.94rem;}
+.esk-modes {display:flex;flex-wrap:wrap;gap:5px;margin-top:1.2rem;}
+.esk-modes button,.esk-control,.esk-rating button {border:1px solid var(--sr-border);border-radius:7px;padding:.55rem .8rem;font-size:.8rem;font-weight:700;min-height:40px;line-height:1.3;}
+.esk-modes button[aria-pressed=true] {background:var(--esk-blue);color:white;border-color:var(--esk-blue);}
+.esk-control:disabled {opacity:.55;cursor:not-allowed;}
+.esk-sheet-content {padding:clamp(.8rem,2vw,1.5rem);min-width:0;}
+.esk-block {padding:1rem 0 1.5rem;min-width:0;}
+.esk-block + .esk-block {border-top:1px solid var(--sr-border);padding-top:1.5rem;}
+.esk-root {background:var(--esk-blue);color:#fff;font-weight:800;text-align:center;max-width:38rem;margin:auto;padding:.85rem 1rem;border-radius:8px;position:relative;}
+.esk-branches {display:grid;grid-template-columns:repeat(var(--esk-cols), minmax(0,1fr));gap:12px;position:relative;padding-top:26px;}
+.esk-branches::before {content:'';position:absolute;top:0;left:50%;height:13px;border-left:2px solid var(--esk-line);}
+.esk-branch {position:relative;border:1px solid var(--sr-border);border-top:3px solid var(--esk-blue);border-radius:8px;padding:.85rem;min-width:0;background:var(--sr-surface);}
+.esk-branch::before {content:'';position:absolute;top:-16px;left:50%;height:13px;border-left:2px solid var(--esk-line);}
+.esk-branch::after {content:'';position:absolute;top:-16px;left:0;width:calc(100% + 12px);border-top:2px solid var(--esk-line);}
+.esk-branch:first-child::after {left:50%;width:calc(50% + 12px);}
+.esk-branch:last-child::after {width:50%;}
+.esk-branch:only-child::after {display:none;}
+.study-prose .esk-branch h3,.study-prose .esk-enum h3,.study-prose .esk-question h3 {font-size:1rem;margin:0 0 .65rem;line-height:1.4;color:var(--sr-text);}
+.study-prose .esk-branch h3 {border-bottom:1px solid var(--sr-border);padding-bottom:.6rem;color:var(--sr-accent);}
+.study-prose .esk-branch ul {list-style:none;padding:0;}
+.esk-branch li {border-left:2px solid var(--esk-line);padding-left:.65rem;font-size:.86rem;margin:.65rem 0;}
+.esk-matrix-wrap {overflow-x:auto;max-width:100%;border:1px solid var(--sr-border);border-radius:9px;}
+.study-prose .eskema-table {font-size:.85rem;min-width:100%;width:100%;line-height:1.4;}
+.study-prose .eskema-table thead th {background:var(--esk-blue);color:white;font-size:.75rem;min-width:5rem;padding:.75rem;}
+.study-prose .eskema-table tbody th {position:sticky;left:0;z-index:1;background:var(--sr-surface);min-width:6rem;max-width:14rem;font-size:.82rem;}
+.study-prose .eskema-table td {min-width:4.5rem;padding:.6rem .65rem;}
+.esk-signal {display:inline-block;border-radius:5px;padding:.3rem .48rem;font-weight:650;line-height:1.35;}
+.esk-signal.esk-neutral {padding:0;font-weight:400;}
+.esk-yes {background:var(--esk-yes-bg);color:var(--esk-yes-text);}
+.esk-no {background:var(--esk-no-bg);color:var(--esk-no-text);}
+.esk-exception {background:var(--esk-ex-bg);color:var(--esk-ex-text);}
+.esk-legend {display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem;font-size:.72rem;}
+.esk-legend span {padding:.25rem .5rem;border-radius:4px;}
+.esk-enum {border:1px solid var(--sr-border);border-radius:8px;padding:1rem;background:var(--sr-surface);}
+.study-prose .esk-enum ol {list-style:none;padding:0;display:grid;gap:0;}
+.study-prose .esk-enum li {display:flex;align-items:flex-start;gap:.7rem;border-top:1px solid var(--sr-border);padding:.65rem 0;margin:0;font-size:.9rem;}
+.esk-num {flex:none;font-size:.76rem;font-weight:800;color:var(--sr-accent);font-variant-numeric:tabular-nums;padding-top:.1rem;}
+.esk-memory {border:1px dashed var(--esk-line);border-radius:6px;min-height:36px;padding:.45rem .55rem;color:var(--sr-accent);font-size:.82rem;text-align:left;max-width:100%;}
+.esk-memory-open {border-style:solid;color:var(--sr-text);background:var(--sr-surface);}
+.esk-instruction {padding:.75rem;border-left:3px solid var(--sr-accent);background:var(--sr-surface);font-size:.85rem;}
+.esk-questions {padding:1.2rem;}
+.esk-question {border-top:1px solid var(--sr-border);margin-top:1rem;padding-top:1rem;}
+.esk-answer {margin:.8rem 0;padding:.8rem;background:var(--esk-yes-bg);color:var(--esk-yes-text);border-radius:7px;}
+.esk-rating {display:flex;gap:.5rem;flex-wrap:wrap;}
+.esk-rating button[aria-pressed=true] {background:var(--esk-blue);color:#fff;}
+.esk-sources {border-top:1px solid var(--sr-border);background:var(--sr-surface);padding:1rem;}
+.esk-sources>div:last-child {display:flex;flex-wrap:wrap;gap:.5rem;}
+@media(max-width:660px){.esk-branches{grid-template-columns:1fr;padding-top:12px;gap:12px}.esk-branches::before,.esk-branch::before,.esk-branch::after{display:none}.esk-branch{border-top:1px solid var(--sr-border);border-left:3px solid var(--esk-blue)}.esk-sheet{border-radius:12px}.esk-sheet-header{padding:1rem}.esk-modes button{flex:1 1 auto}.esk-legend{font-size:.68rem}}
