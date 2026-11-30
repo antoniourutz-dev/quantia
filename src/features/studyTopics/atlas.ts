@@ -10,7 +10,7 @@ export type AtlasBlock =
  | {type:'concept_flow';heading:string;stages:{label:string;items:string[];tone:'purpose'|'principle'|'limit'}[]}
  | {type:'insight';heading:string;items:{label:string;detail:string;tone:'rule'|'exception'|'trap'}[]}
  | {type:'concept_map';heading:string;root:ConceptNode}
- | {type:'timeline';heading:string;note:string;events:{label:string;when:string;detail:string;tone:'start'|'rule'|'limit'|'outcome'}[]}
+ | {type:'timeline';heading:string;note:string;simulation?:'deadline_calendar'|'procedure_comparison';events:{label:string;when:string;detail:string;tone:'start'|'rule'|'limit'|'outcome'}[]}
  | {type:'competency_map';heading:string;note:string;actors:{id:string;label:string;article:string}[];relations:{from:string;to:string;label:string;detail:string}[]};
 export interface AtlasSheet {
  id:string; title:string; objective:string; priority:'A'|'B'|'C';
@@ -61,7 +61,7 @@ const validBlock=(v:unknown):boolean=>{
  if(!record(v))return false;
  switch(v.type){
  case 'concept_map':return str(v.heading)&&validTree([v.root],'concept');
- case 'timeline':return str(v.heading)&&str(v.note)&&list(v.events,e=>record(e)&&str(e.label)&&str(e.when)&&str(e.detail)&&['start','rule','limit','outcome'].includes(String(e.tone)),20);
+ case 'timeline':return str(v.heading)&&str(v.note)&&(v.simulation===undefined||v.simulation==='deadline_calendar'||v.simulation==='procedure_comparison')&&list(v.events,e=>record(e)&&str(e.label)&&str(e.when)&&str(e.detail)&&['start','rule','limit','outcome'].includes(String(e.tone)),20);
  case 'competency_map':return validCompetencies(v);
  case 'decision_tree':return validDecision(v);
  case 'concept_flow':return str(v.heading)&&list(v.stages,s=>record(s)&&str(s.label)&&strings(s.items)&&['purpose','principle','limit'].includes(String(s.tone)),8);
