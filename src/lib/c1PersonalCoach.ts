@@ -5,7 +5,7 @@ import type {PracticalCase} from './practicalCases';
 const DAY=86400000;
 export type CoachConcept={id:string;topicNumber:number;title:string;questions:Question[];studyAnchor?:string};
 export type CoachCase={case:PracticalCase;progress:CaseProgress;questionIds:string[]};
-export type CoachTodayPlan={kind:'study'|'practice'|'waiting'|'empty';title:string;description:string;theory:Question[];case:PracticalCase|null;caseQuestionCount:number;study:{topicNumber:number;anchor:string}|null;todayCount:number;budget:number;estimatedMinutes:number;practicalUnavailable:boolean};
+export type CoachTodayPlan={kind:'study'|'practice'|'waiting'|'empty';title:string;description:string;theory:Question[];case:PracticalCase|null;caseQuestionCount:number;study:{topicNumber:number;anchor:string}|null;todayCount:number;budget:number;estimatedMinutes:number;practicalUnavailable:boolean;pilotFocus?:import('./c1InvalidityPilot').InvalidityFocus|null};
 export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=Date.now(),practicalUnavailable=false,examNear=false}:{questions:Question[];concepts:CoachConcept[];cases:CoachCase[];activity:ScoredActivity[];minutes:number;now?:number;practicalUnavailable?:boolean;examNear?:boolean}):CoachTodayPlan{
  const budget=Math.max(5,Math.min(60,Math.round(minutes)));
  const start=new Date(now);start.setHours(0,0,0,0);
