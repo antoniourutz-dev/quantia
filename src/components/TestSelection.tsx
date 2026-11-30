@@ -180,17 +180,25 @@ export default function TestSelection({
 }: TestSelectionProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
-  const [practicalCases, setPracticalCases] = useState<PracticalCase[]>([]);
-  const [caseLoadError, setCaseLoadError] = useState(false);
+  // The official C1 programme is a single syllabus; do not change legacy curricula.
+  const isGvC1 = curriculum === 'gv_adm_c1_2026';
+  const caseCatalogKey = JSON.stringify([curriculum, userId]);
+  const [caseCatalog, setCaseCatalog] = useState<{ key: string; cases: PracticalCase[]; error: boolean } | null>(null);
+  const [caseRetry, setCaseRetry] = useState(0);
+  const currentCaseCatalog = caseCatalog?.key === caseCatalogKey ? caseCatalog : null;
+  const practicalCases = useMemo(() => currentCaseCatalog?.cases ?? [], [currentCaseCatalog]);
+  const caseLoadError = currentCaseCatalog?.error ?? false;
+  const caseLoading = Boolean(userId && !currentCaseCatalog);
   useEffect(() => {
     let active = true;
-    setPracticalCases([]); setCaseLoadError(false);
     if (!userId) return;
     void getPracticalCases(curriculum).then(cases => {
-      if (active) setPracticalCases(cases);
-    }).catch(() => { if (active) setCaseLoadError(true); });
+      if (active) setCaseCatalog({ key: caseCatalogKey, cases, error: false });
+    }).catch(() => {
+      if (active) setCaseCatalog({ key: caseCatalogKey, cases: [], error: true });
+    });
     return () => { active = false; };
-  }, [curriculum, userId]);
+  }, [curriculum, userId, caseCatalogKey, caseRetry]);
   const [selectionMode, setSelectionMode] = useState<SelectionMode>(() => {
     if (initialState?.selectionMode === 'challenge' && initialState.challengeScope === 'topics') {
       return 'topics';
@@ -246,8 +254,14 @@ export default function TestSelection({
       Boolean(onStartChallenge) || (id !== 'challenge' && id !== 'topics');
     const normalized = normalizePracticeModeIds(visiblePracticeModeIds).filter(available);
     const modes: SelectionMode[] = normalized.length > 0 ? normalized : PRACTICE_MODE_IDS.filter(available);
-    return practicalCases.length && onStartChallenge ? [...modes, 'cases' as const] : modes;
-  }, [onStartChallenge, visiblePracticeModeIds, practicalCases]);
+    // C1's practical section is part of the preparation even before a batch is published.
+    if (!onStartChallenge) return modes;
+    if (isGvC1 && userId) {
+      const preferred: SelectionMode[] = ['topics', 'cases', 'challenge', 'custom', 'errors', 'standard', 'simulacro'];
+      return preferred.filter(mode => mode === 'cases' || modes.includes(mode));
+    }
+    return practicalCases.length ? [...modes, 'cases' as const] : modes;
+  }, [onStartChallenge, visiblePracticeModeIds, practicalCases, isGvC1, userId]);
 
   const visiblePracticeModeSet = useMemo(
     () => new Set<SelectionMode>(normalizedVisiblePracticeModeIds),
@@ -255,7 +269,7 @@ export default function TestSelection({
   );
 
   const usesLawSelection = useMemo(() => isLawSelectionCurriculum(curriculum), [curriculum]);
-  const usesSingleScope = useMemo(() => isSingleScopeCurriculum(curriculum), [curriculum]);
+  const usesSingleScope = useMemo(() => isGvC1 || isSingleScopeCurriculum(curriculum), [curriculum, isGvC1]);
 
   const practiceModes = {
     standard: {
@@ -459,7 +473,7 @@ export default function TestSelection({
     if (selectionMode !== 'custom') return;
     if (customTopicMode !== 'single') return;
     const scope =
-      customContentScope === 'common_only'
+      isGvC1 ? 'all' : customContentScope === 'common_only'
         ? 'common'
         : customContentScope === 'specific_only'
           ? 'specific'
@@ -484,7 +498,7 @@ export default function TestSelection({
         );
       })
       .finally(() => setCustomTopicsLoading(false));
-  }, [curriculum, customContentScope, customTopic, customTopicMode, isBasque, selectionMode]);
+  }, [curriculum, customContentScope, customTopic, customTopicMode, isBasque, isGvC1, selectionMode]);
 
   const handleStart = () => {
     if (selectionMode === 'standard') {
@@ -559,7 +573,7 @@ export default function TestSelection({
         return;
       }
       setCustomSessionLength(requestedLength);
-      const hasAnyRange = Boolean(customFrom.trim()) || Boolean(customTo.trim());
+      const hasAnyRange = !isGvC1 && (Boolean(customFrom.trim()) || Boolean(customTo.trim()));
       if (hasAnyRange) {
         const built = tryBuildRange({
           countFallback: requestedLength,
@@ -1108,7 +1122,7 @@ export default function TestSelection({
         <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-5 py-4 text-sm font-bold text-slate-600">
           {isBasque
             ? 'Curriculum honek ez du arrunta/espezifikoa bereizten. Test osoa erabiliko da.'
-            : 'Este currículo no separa común/específico. Se usará todo el contenido.'}
+            : isGvC1 ? 'Programa único de 34 temas. Selecciona todos los temas disponibles o uno concreto.' : 'Este currículo no separa común/específico. Se usará todo el contenido.'}
         </div>
       )}
 
@@ -1169,7 +1183,7 @@ export default function TestSelection({
         'rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2',
       )}
 
-      <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
+      {!isGvC1 && <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -1229,7 +1243,7 @@ export default function TestSelection({
             </div>
           </div>
         ) : null}
-      </div>
+      </div>}
     </div>
   );
 
@@ -1238,8 +1252,9 @@ export default function TestSelection({
       <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-8 lg:rounded-[1.75rem] lg:p-4">
         <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
           <Zap className="text-indigo-600 w-5 h-5" />
-          {isBasque ? 'Praktika modua' : 'Modo de práctica'}
+          {isGvC1 ? 'Entrenamiento · Administrativo C1' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
         </h2>
+        {isGvC1 && <p className="mb-4 text-sm text-slate-600">Prepara el programa de 34 temas y los casos prácticos. Elige cómo quieres trabajar hoy.</p>}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
           {normalizedVisiblePracticeModeIds.map((mode) => {
@@ -1277,11 +1292,34 @@ export default function TestSelection({
         </div>
       </div>
 
-      {caseLoadError && <p role="alert" className="text-sm text-amber-800">No se ha podido comprobar la disponibilidad de casos prácticos. Vuelve a entrar en Modo práctica para reintentar.</p>}
-      {selectionMode === 'cases' && practicalCases.length > 0 && onStartChallenge && (
-        <PracticalCaseSelector key={curriculum} curriculum={curriculum} cases={practicalCases} onStart={onStartChallenge} syncing={syncingChallenge} />
+      {caseLoadError && !isGvC1 && <p role="alert" className="text-sm text-amber-800">No se ha podido comprobar la disponibilidad de casos prácticos. Vuelve a entrar en Modo práctica para reintentar.</p>}
+      {selectionMode === 'cases' && onStartChallenge && (
+        practicalCases.length > 0 ? (
+          <PracticalCaseSelector key={caseCatalogKey} curriculum={curriculum} cases={practicalCases} onStart={onStartChallenge} syncing={syncingChallenge} />
+        ) : isGvC1 ? (
+          <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-label="Biblioteca de casos prácticos">
+            <h3 className="text-xl font-black text-slate-900">Casos prácticos</h3>
+            <p className="mt-2 text-sm text-slate-600">Entrena supuestos administrativos completos, con su enunciado y preguntas relacionadas.</p>
+            {caseLoading ? <p role="status" className="mt-4 text-sm text-slate-600">Comprobando casos disponibles…</p>
+              : caseLoadError ? <div className="mt-4 text-sm text-amber-800" role="alert">No se ha podido cargar la biblioteca. <button type="button" className="font-bold underline" onClick={() => { setCaseCatalog(null); setCaseRetry(n => n + 1); }}>Reintentar</button></div>
+              : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay casos publicados para tu oposición. Aparecerán aquí cuando estén disponibles.</p>}
+          </section>
+        ) : null
       )}
-      {selectionMode === 'challenge' && visiblePracticeModeSet.has('challenge') && onStartChallenge && (
+      {isGvC1 && selectionMode === 'challenge' && visiblePracticeModeSet.has('challenge') && (
+        <section className="space-y-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
+          <div>
+            <h3 className="text-xl font-black text-slate-900">Desafío C1</h3>
+            <p className="mt-2 text-sm text-slate-600">Avanza por todo el programa a tu ritmo. Entrena en sesiones manejables o refuerza tus fallos.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[20, 50].map(count => <button key={count} type="button" disabled={syncingChallenge} className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-left font-bold text-indigo-900 disabled:opacity-50" onClick={() => onStartCustomPractice({ curriculum, contentScope: 'all_opposition', topicMode: { type: 'all_topics' }, sessionLength: count, order: 'random', supportMode: { showMarks: customShowMarks, showNotes: customShowNotes } })}>{count} preguntas del programa</button>)}
+            {visiblePracticeModeSet.has('errors') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => { setQuestionCount(20); setSelectionMode('errors'); }}>Reforzar mis fallos</button>}
+            {visiblePracticeModeSet.has('topics') && <button type="button" className="rounded-2xl border border-slate-200 p-4 text-left font-bold text-slate-800" onClick={() => setSelectionMode('topics')}>Elegir un tema</button>}
+          </div>
+        </section>
+      )}
+      {!isGvC1 && selectionMode === 'challenge' && visiblePracticeModeSet.has('challenge') && onStartChallenge && (
         <ChallengePanel
           key={curriculum}
           curriculum={curriculum}
