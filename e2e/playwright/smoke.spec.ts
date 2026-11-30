@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import atlasFixture from '../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.2.json';
+import { readFileSync } from 'node:fs';
+import type { StudyAtlasData } from '../../src/features/studyTopics/atlas';
+const atlasFixture = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.2.json',import.meta.url),'utf8')) as StudyAtlasData;
 
 const MOCK_SUPABASE_ORIGIN = 'https://playwright-mock.supabase.co';
 const USER_ID = 'pw-student-1';
