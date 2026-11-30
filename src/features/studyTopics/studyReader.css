@@ -422,3 +422,22 @@
 .esk-modes{position:relative;}
 .esk-sheet-content>.esk-block:first-of-type{padding-top:0;}
 @media(max-width:660px){.esk-insight{grid-template-columns:1fr;gap:.3rem}.esk-stage-items{grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}.esk-choices>button{max-width:none}}
+
+.esk-decision-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0 1.1rem;}
+.esk-decision-tabs button[aria-pressed=true]{background:var(--esk-blue);color:#fff;border-color:var(--esk-blue);}
+.esk-tree{min-width:0;overflow-wrap:anywhere;text-align:center;}
+.esk-tree-node{padding:.65rem .7rem;border:1px solid var(--sr-border);border-radius:7px;font-size:.84rem;line-height:1.45;max-width:31rem;margin:auto;}
+.esk-tree-question{background:var(--esk-blue);color:#fff;border-color:var(--esk-blue);}
+.esk-tree-outcome{background:var(--esk-yes-bg);color:var(--esk-yes-text);border-color:transparent;}
+.esk-tree-outcome p{font-size:.77rem;margin-top:.5rem;font-weight:400;text-align:left;}
+.esk-tree-children{display:grid;grid-template-columns:repeat(var(--esk-cols),minmax(0,1fr));gap:9px;position:relative;padding-top:14px;}
+.esk-tree-children::before{content:'';position:absolute;left:50%;top:0;height:14px;border-left:1px solid var(--esk-line);}
+.esk-tree-branch{min-width:0;position:relative;}
+.esk-tree-children>.esk-tree-branch::before{content:'';position:absolute;left:0;right:-9px;top:0;border-top:1px solid var(--esk-line);}
+.esk-tree-children>.esk-tree-branch:first-child::before{left:50%;}
+.esk-tree-children>.esk-tree-branch:last-child::before{right:50%;}
+.esk-tree-edge{font-size:.72rem;font-weight:750;padding:10px 2px 7px;position:relative;color:var(--sr-muted);}
+.esk-tree-edge::before{content:'';position:absolute;height:8px;border-left:1px solid var(--esk-line);top:0;left:50%;}
+.esk-tree-children .esk-tree-children{grid-template-columns:1fr;}
+.esk-tree-children .esk-tree-children>.esk-tree-branch::before{display:none;}
+@media(max-width:660px){.esk-tree-children{grid-template-columns:1fr;gap:6px;padding-left:14px;border-left:2px solid var(--esk-line);margin-left:6px}.esk-tree-children::before,.esk-tree-children>.esk-tree-branch::before,.esk-tree-edge::before{display:none}.esk-tree-edge{text-align:left;padding:6px 2px}.esk-tree-node{max-width:none;text-align:left}}
