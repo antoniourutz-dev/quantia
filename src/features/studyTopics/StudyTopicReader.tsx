@@ -35,6 +35,8 @@ import {
 import { parseGlossary, lookupGlossary, type Glossary } from './glossary';
 import GlossaryPanel from './GlossaryPanel';
 import MarkdownBody from './MarkdownBody';
+import StudyAtlas from './StudyAtlas';
+import { parseStudyAtlas, type StudyAtlasData } from './atlas';
 import {
   applyMarks,
   BLOCK_ATTR,
@@ -56,6 +58,7 @@ import {
   createStudyAnnotation,
   deleteStudyAnnotation,
   getStudyVersionBody,
+  getStudyAtlasPayload,
   listStudyAnnotations,
   listStudyProgress,
   saveStudyProgress,
@@ -163,6 +166,7 @@ export default function StudyTopicReader({
   const [tocWidth, setTocWidth] = useColumnWidth(TOC_COLUMN);
   const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
+  const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
@@ -247,6 +251,7 @@ export default function StudyTopicReader({
   useEffect(() => {
     let cancelled = false;
     setBody(null);
+    setAtlas(null);
     setLoadError(null);
     setSelection(null);
     setOpenAnnotation(null);
@@ -260,13 +265,15 @@ export default function StudyTopicReader({
     };
     // En el cuaderno, cada ejercicio lleva su solución plegada («Ver solución»).
     const solucionesBody = document.kind === 'cuaderno' ? bodyOf('soluciones') : Promise.resolve(null);
-    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody])
-      .then(([value, manualMd, erroresMd, solucionesMd]) => {
+    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).catch(() => null) : Promise.resolve(null)])
+      .then(([value, manualMd, erroresMd, solucionesMd, atlasPayload]) => {
         if (cancelled) return;
         const context = buildStudentViewContext(topic.code, manualMd, erroresMd);
         let view = toStudentView(value, context, document.kind);
         if (solucionesMd)
           view = attachSolutions(view, splitSolutions(toStudentView(solucionesMd, context, 'soluciones')));
+        const parsed = document.kind === 'eskema' ? parseStudyAtlas(atlasPayload, { topicId: topic.id, topicCode: topic.code }) : null;
+        setAtlas(parsed && parsed.atlas_version === version.version ? parsed : null);
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
@@ -1716,7 +1723,12 @@ export default function StudyTopicReader({
               </div>
             ) : (
               <article ref={articleRef} key={version.id} className="study-prose mt-6 sm:mt-8" onClick={onArticleClick}>
-                <MarkdownBody body={body} />
+                {document.kind === 'eskema' && atlas ? (
+                  <StudyAtlas atlas={atlas} status={version.status} inlineMaster manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onSelectSheet={id => articleRef.current?.querySelector(`[id="${id}"]`)?.scrollIntoView({block:'start', behavior:'smooth'})} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
+                ) : <>
+                  {document.kind === 'eskema' && <p role="status">Vista de texto del esquema. La versión visual no está disponible.</p>}
+                  <MarkdownBody body={body} />
+                </>}
               </article>
             )}
 
