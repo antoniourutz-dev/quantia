@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookA,
@@ -1511,9 +1511,8 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
-        {onPracticeSection && document.kind==='manual' && version.status==='published' && <ManualPracticePanel topic={topic} versionId={version.id} version={version.version} toc={toc} activeHeading={activeHeading} userId={userId} pending={practicePending} manualRead={Math.max(docState(progress[document.id],version.id).read,readRatio)} onPractice={selection=>onPracticeSection(topic,selection)}/>}
         {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
-        <div className="relative">
+        <div className="relative" data-manual-practice-host>
           <div
             ref={tabsRef}
             className="flex w-full gap-1 overflow-x-auto px-2 pb-2 pt-1 [scrollbar-width:none] sm:px-5 sm:pt-1.5 [&::-webkit-scrollbar]:hidden"
@@ -1524,8 +1523,8 @@ export default function StudyTopicReader({
               const selected = doc.id === document.id;
               const done = docState(progress[doc.id], doc.current?.id).done;
               return (
+                <Fragment key={doc.id}>
                 <button
-                  key={doc.id}
                   type="button"
                   role="tab"
                   aria-selected={selected}
@@ -1547,6 +1546,8 @@ export default function StudyTopicReader({
                   <span className="hidden sm:inline">{DOCUMENT_KIND_LABEL[doc.kind]}</span>
                   {done ? <Check size={13} className="ml-1 inline" aria-label="estudiado" /> : null}
                 </button>
+                {doc.kind==='manual'&&(onPracticeSection && document.kind==='manual' && version.status==='published' && <ManualPracticePanel topic={topic} versionId={version.id} version={version.version} toc={toc} activeHeading={activeHeading} userId={userId} pending={practicePending} manualRead={Math.max(docState(progress[document.id],version.id).read,readRatio)} onPractice={selection=>onPracticeSection(topic,selection)}/>)}
+                </Fragment>
               );
             })}
             {topic.glossary?.current ? (
