@@ -1,10 +1,10 @@
 import type { AtlasMotorPresentation, NormativeContext, ComparisonVisual, ClocksVisual } from './atlasMotor';
 
 const tones={first:'#23466B',second:'#28785A',third:'#A16B19',fourth:'#758292'};
-export function NormativeNotice({context}:{context:NormativeContext}){
+export function NormativeNotice({context,showRegimes}:{context:NormativeContext;showRegimes:boolean}){
  return <aside className="esk-normative-notice" aria-label="Contexto normativo">
   <strong>Contexto normativo</strong><p>{context.notice}</p>
-  {context.regimes.map((r,i)=><div className="esk-regime" key={i}><strong>{r.label}</strong>
+  {showRegimes&&context.regimes.map((r,i)=><div className="esk-regime" key={i}><strong>{r.label}</strong>
    {(r.effective_from||r.effective_until)&&<small>{r.effective_from&&'Desde '+r.effective_from}{r.effective_from&&r.effective_until?' · ':''}{r.effective_until&&'Hasta '+r.effective_until}</small>}
    <p>{r.detail}</p></div>)}
   {context.recall_policy==='study-only'&&<p><strong>Solo lectura documental.</strong> No se ofrecen actividades de recuperación como reglas actuales.</p>}
