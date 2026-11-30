@@ -122,7 +122,7 @@ function Sheet({sheet,onManual,manualCurrent,index}:{sheet:SheetData;onManual:(a
       <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
       <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
       <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
-      {sheet.motor?.normative&&<NormativeNotice context={sheet.motor.normative}/>}
+      {sheet.motor?.normative&&<NormativeNotice context={sheet.motor.normative} showRegimes={mode==='study'}/>}
       <div className="esk-modes" aria-label="Modo de estudio">
         <button type="button" aria-pressed={mode==='study'} onClick={()=>setMode('study')}>Estudiar</button>
         <button type="button" aria-pressed={mode==='reconstruct'} disabled={sheet.motor?.normative?.recall_policy==='study-only'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
