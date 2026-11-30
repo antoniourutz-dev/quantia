@@ -269,7 +269,7 @@ export default function StudyTopicReader({
         if (solucionesMd)
           view = attachSolutions(view, splitSolutions(toStudentView(solucionesMd, context, 'soluciones')));
         const parsed = document.kind === 'eskema' ? parseStudyAtlas(atlasPayload, { topicId: topic.id, topicCode: topic.code }) : null;
-        setAtlas(parsed && parsed.atlas_version === version.version && parsed.status === version.status ? parsed : null);
+        setAtlas(parsed && parsed.atlas_version === version.version ? parsed : null);
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
@@ -1718,7 +1718,7 @@ export default function StudyTopicReader({
             ) : (
               <article ref={articleRef} key={version.id} className="study-prose mt-6 sm:mt-8" onClick={onArticleClick}>
                 {document.kind === 'eskema' && atlas ? (
-                  <StudyAtlas atlas={atlas} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
+                  <StudyAtlas atlas={atlas} status={version.status} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
                 ) : <>
                   {document.kind === 'eskema' && <p role="status">Vista de texto del esquema. La versión visual no está disponible.</p>}
                   <MarkdownBody body={body} />
