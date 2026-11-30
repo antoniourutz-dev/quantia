@@ -1,0 +1,3354 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T09",
+  "topic_id": "8f15d8eb-11a2-4a23-81b1-903cc4ca32ea",
+  "source": {
+    "document_id": "33ee1f24-16d6-42ed-9e03-837d57170f28",
+    "version_id": "31bc2086-23d9-444d-bd75-36a2d3c7ccbe",
+    "version": "1.5",
+    "body_sha256": "b54906bd905474f92cedb54cadeac3719093dbd34bcc25999908435f0285e471",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-353"
+  },
+  "atlas_version": "0.2",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T09-ESK-001",
+      "title": "Ámbito y clases: identifica el vínculo antes de aplicar la norma",
+      "objective": "Clasificar el personal y seleccionar el régimen legal, sin convertir puestos directivos en una quinta clase.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E01-R001",
+          "article": "LEPV 3–4; EBEP 2"
+        },
+        {
+          "anchor": "T09-E01-R002",
+          "article": "LEPV 26; EBEP 8"
+        },
+        {
+          "anchor": "T09-E01-R003",
+          "article": "LEPV 27; EBEP 9"
+        },
+        {
+          "anchor": "T09-E01-R006",
+          "article": "LEPV 29; EBEP 11"
+        },
+        {
+          "anchor": "T09-E01-R007",
+          "article": "LEPV 30; EBEP 12"
+        },
+        {
+          "anchor": "T09-E01-R008",
+          "article": "LEPV 31; EBEP 13 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Cuatro clases según el vínculo",
+          "root": {
+            "id": "personal",
+            "label": "Personal empleado público",
+            "article": "26; 8",
+            "detail": "Funciones retribuidas; servicio al interés general.",
+            "children": [
+              {
+                "id": "car",
+                "label": "Carrera",
+                "article": "27; 9",
+                "detail": "Nombramiento legal, relación estatutaria, permanencia."
+              },
+              {
+                "id": "int",
+                "label": "Interino",
+                "article": "28; 10",
+                "detail": "Nombramiento, necesidad y urgencia, funciones reservadas a carrera."
+              },
+              {
+                "id": "lab",
+                "label": "Laboral",
+                "article": "29; 11",
+                "detail": "Contrato escrito.",
+                "children": [
+                  {
+                    "id": "fijo",
+                    "label": "Fijo"
+                  },
+                  {
+                    "id": "ind",
+                    "label": "Indefinido",
+                    "article": "29.2",
+                    "detail": "Por sentencia según LEPV."
+                  },
+                  {
+                    "id": "temp",
+                    "label": "Temporal"
+                  }
+                ]
+              },
+              {
+                "id": "ev",
+                "label": "Eventual",
+                "article": "30; 12",
+                "detail": "No permanente, confianza o asesoramiento especial."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Ámbito",
+            "LEPV 3–4",
+            "EBEP 2"
+          ],
+          "rows": [
+            [
+              "General/institucional y entes",
+              "CAE, forales, locales y entes dependientes",
+              "AGE, CCAA, Ceuta/Melilla, locales y entidades públicas dependientes"
+            ],
+            [
+              "Universidades",
+              "UPV/EHU y entes: solo PAS",
+              "Universidades públicas"
+            ],
+            [
+              "Independientes",
+              "Órganos del 3.2.e y otros con independencia atribuida por ley",
+              "Según ámbito 2"
+            ],
+            [
+              "Docente y estatutario",
+              "LEPV con preferencia específica en carrera, promoción, selección/provisión, complementarias, movilidad y dirección",
+              "Específica + EBEP salvo cap. II título III (sí art.20), 22.3,24,84"
+            ],
+            [
+              "Otros",
+              "Supletoria si no incluidos",
+              "Supletorio"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Reglas de frontera",
+          "items": [
+            {
+              "label": "Foral/local",
+              "detail": "Normativa básica + LEPV respetando autonomía y autoorganización; policía local según ley de policía; habilitados nacionales específica y LEPV supletoria; incendios/salvamento LEPV con peculiaridades.",
+              "tone": "rule"
+            },
+            {
+              "label": "Potestades públicas",
+              "detail": "EBEP 9.2 reserva funciones de participación directa/indirecta en potestades públicas o salvaguardia interés general a funcionarios, en términos ley desarrollo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Dirección pública profesional",
+              "detail": "Puestos definidos, no clase de vínculo. EBEP 13: mérito, capacidad, idoneidad, publicidad, concurrencia, evaluación; condiciones empleo no negociación colectiva; laboral alta dirección. Local LILE y LEPV supletoria.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera las cuatro clases.",
+          "answer": "Carrera, interino, laboral (fijo, indefinido o temporal), eventual."
+        },
+        {
+          "question": "Caso: contrato indefinido por sentencia. ¿Es fijo?",
+          "answer": "No; modalidad laboral distinta según LEPV 29.2."
+        },
+        {
+          "question": "Caso: UPV/EHU docente. ¿Se incluye por LEPV 3.2.d?",
+          "answer": "No por ese título, que comprende PAS."
+        },
+        {
+          "question": "¿Qué reserva EBEP 9.2?",
+          "answer": "Funciones de participación directa/indirecta en potestades públicas o salvaguardia intereses generales a funcionarios, según ley desarrollo."
+        },
+        {
+          "question": "¿Dirección profesional es quinta clase?",
+          "answer": "No, identifica puestos."
+        },
+        {
+          "question": "¿A todo laboral se le aplica toda LEPV?",
+          "answer": "No, en lo que proceda y con legislación laboral aplicable."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-002",
+      "title": "Interinidad: cinco causas y dos leyes",
+      "objective": "Identificar causa, duración y norma; resolver casos sin cruzar los plazos EBEP y LEPV.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E01-R004",
+          "article": "LEPV 28.1; EBEP 10.1"
+        },
+        {
+          "anchor": "T09-E01-R005",
+          "article": "LEPV 28.2–4; EBEP 10.2–5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Causa",
+            "LEPV 28.1",
+            "EBEP 10.1"
+          ],
+          "rows": [
+            [
+              "Vacante",
+              "a; ver cese y EBEP básico (LEPV 28.1 no fija plazo expreso)",
+              "a; máximo 3 años, 10.4"
+            ],
+            [
+              "Sustitución",
+              "b; titular/interino mientras dure",
+              "b; tiempo estrictamente necesario"
+            ],
+            [
+              "Exceso tareas",
+              "c; 6 meses dentro de 12",
+              "d; 9 meses dentro de 18 (ordinal EBEP, no LEPV)"
+            ],
+            [
+              "Ausencia parcial, reducción o formación",
+              "d; mientras dure",
+              "No figura expresamente en 10.1"
+            ],
+            [
+              "Programa temporal",
+              "e; 3 años + hasta 1",
+              "c; 3 años + hasta 12 meses por ley función pública"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué causa justifica el nombramiento?",
+          "start": "vac",
+          "nodes": [
+            {
+              "id": "vac",
+              "label": "¿Vacante sin posibilidad de cobertura por carrera?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "v"
+                },
+                {
+                  "label": "No",
+                  "to": "sust"
+                }
+              ]
+            },
+            {
+              "id": "v",
+              "label": "Vacante",
+              "detail": "Límite EBEP 10.4; ver lámina 3."
+            },
+            {
+              "id": "sust",
+              "label": "¿Sustitución transitoria de ocupante?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "s"
+                },
+                {
+                  "label": "No",
+                  "to": "parc"
+                }
+              ]
+            },
+            {
+              "id": "s",
+              "label": "Sustitución",
+              "detail": "Mientras causa subsista."
+            },
+            {
+              "id": "parc",
+              "label": "¿Reducción, formación u otra ausencia parcial según LEPV?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "p"
+                },
+                {
+                  "label": "No",
+                  "to": "prog"
+                }
+              ]
+            },
+            {
+              "id": "p",
+              "label": "Ausencia parcial",
+              "detail": "Mientras dure, LEPV 28.1.d."
+            },
+            {
+              "id": "prog",
+              "label": "¿Programa temporal no estructural que no atiende personal existente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "pr"
+                },
+                {
+                  "label": "No",
+                  "to": "tar"
+                }
+              ]
+            },
+            {
+              "id": "pr",
+              "label": "Programa",
+              "detail": "3 años y posible prórroga justificada hasta uno más."
+            },
+            {
+              "id": "tar",
+              "label": "¿Exceso o acumulación de tareas justificado?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "t"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "t",
+              "label": "Exceso tareas",
+              "detail": "LEPV 6/12; EBEP 9/18 según norma citada."
+            },
+            {
+              "id": "no",
+              "label": "No acreditada causa de las estudiadas",
+              "detail": "No basta conveniencia organizativa; necesidad y urgencia justificadas."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Prórroga y límites",
+          "items": [
+            {
+              "label": "LEPV 28.1.e",
+              "detail": "Necesidad justificada, informe favorable previo hacienda y empleo público, audiencia representación; tras 48 meses no nuevo programa idéntico o similar.",
+              "tone": "rule"
+            },
+            {
+              "label": "6/12 frente a 9/18",
+              "detail": "Responder según norma del enunciado; manual estudia límite vasco más estricto, sin afirmar pronunciamiento judicial sobre articulación.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Recupera cinco causas LEPV.",
+          "answer": "Vacante, sustitución, exceso tareas, ausencias parciales, programa temporal."
+        },
+        {
+          "question": "Caso: acumulación expedientes según LEPV. ¿Límite?",
+          "answer": "6 meses dentro de 12."
+        },
+        {
+          "question": "Mismo caso según EBEP.",
+          "answer": "9 meses dentro de 18."
+        },
+        {
+          "question": "¿Qué informes exige prórroga de programa LEPV?",
+          "answer": "Favorables de hacienda y empleo público, previa necesidad justificada y audiencia representación."
+        },
+        {
+          "question": "Caso: programa agotó 48 meses, se propone otro idéntico. ¿Cabe?",
+          "answer": "No, LEPV 28.1.e."
+        },
+        {
+          "question": "¿Se nombra interino por mera conveniencia?",
+          "answer": "No; necesidad y urgencia expresamente justificadas y causa legal."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-003",
+      "title": "Cese del interino: vacante, excepciones y garantías",
+      "objective": "Reconstruir el límite de tres años y distinguir permanencia excepcional de nuevo nombramiento.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E01-R005",
+          "article": "LEPV 28.2–4; EBEP 10.2–5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Vacante al alcanzar tres años · EBEP 10.4",
+          "start": "pub",
+          "nodes": [
+            {
+              "id": "pub",
+              "label": "¿Convocatoria publicada dentro de tres años y resolución dentro de plazos del art. 70?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "perm"
+                },
+                {
+                  "label": "No",
+                  "to": "des"
+                }
+              ]
+            },
+            {
+              "id": "perm",
+              "label": "Permanencia excepcional",
+              "detail": "Hasta resolución; cese sin compensación en este supuesto."
+            },
+            {
+              "id": "des",
+              "label": "¿Proceso selectivo queda desierto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "nuevo"
+                },
+                {
+                  "label": "No",
+                  "to": "fin"
+                }
+              ]
+            },
+            {
+              "id": "nuevo",
+              "label": "Cabe otro nombramiento interino",
+              "detail": "No convertir en permanencia automática del anterior."
+            },
+            {
+              "id": "fin",
+              "label": "Termina interinidad",
+              "detail": "Vacante solo funcionario carrera, regla general."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LEPV 28.2–3",
+            "EBEP 10.3"
+          ],
+          "rows": [
+            [
+              "Fin programa y máximo 48 meses; fin plazos/causa",
+              "Fin plazo autorizado o causa"
+            ],
+            [
+              "Reingreso/reasignación carrera sin reserva; provisión OEP/movilidad",
+              "Cobertura reglada por carrera"
+            ],
+            [
+              "Amortización",
+              "Supresión o amortización"
+            ],
+            [
+              "Desaparición urgencia; adscripción provisional carrera; incumplimiento sobrevenido requisitos",
+              "Causas art.63 además"
+            ],
+            [
+              "Pérdida condición carrera",
+              "Fin de oficio, sin compensación en supuestos 10.3"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Seleccionar y cesar",
+          "items": [
+            {
+              "label": "Selección EBEP 10.2",
+              "detail": "Pública: igualdad, mérito, capacidad, publicidad y celeridad; nunca adquisición de carrera por nombramiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "OEP LEPV",
+              "detail": "Vacante en OEP ejercicio nombramiento o siguiente si imposible, salvo amortización; límite básico de 3 años según manual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Régimen",
+              "detail": "Adecuado a condición; no derechos inherentes a carrera (inamovilidad). No generalizar ausencia de compensación a todo incumplimiento temporal.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué límite básico rige vacantes?",
+          "answer": "Tres años EBEP 10.4."
+        },
+        {
+          "question": "Caso: convocatoria publicada a los dos años y medio, se resuelve en plazo art.70. ¿Puede permanecer?",
+          "answer": "Sí excepcionalmente hasta resolución."
+        },
+        {
+          "question": "Caso: proceso desierto. ¿Cabe otro nombramiento?",
+          "answer": "Sí, excepción 10.4."
+        },
+        {
+          "question": "¿Qué cinco principios rigen selección?",
+          "answer": "Igualdad, mérito, capacidad, publicidad, celeridad."
+        },
+        {
+          "question": "¿Cuándo incluir vacante en OEP según LEPV?",
+          "answer": "Ejercicio nombramiento o siguiente si imposible, salvo amortización."
+        },
+        {
+          "question": "¿Tiene interino inamovilidad de carrera?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-004",
+      "title": "Laboral, eventual y dirección: distinguir funciones y selección",
+      "objective": "Reconocer quién puede nombrar eventual, qué no puede hacer y cómo difiere del laboral.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E01-R006",
+          "article": "LEPV 29; EBEP 11"
+        },
+        {
+          "anchor": "T09-E01-R007",
+          "article": "LEPV 30; EBEP 12"
+        },
+        {
+          "anchor": "T09-E01-R008",
+          "article": "LEPV 31; EBEP 13 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Laboral",
+            "Eventual"
+          ],
+          "rows": [
+            [
+              "Vínculo",
+              "Contrato escrito, dotación presupuestaria",
+              "Nombramiento libre"
+            ],
+            [
+              "Funciones",
+              "Puestos legales sin reserva EBEP 9.2",
+              "Solo confianza/asesoramiento; no directivas, ejecutivas ni reservadas"
+            ],
+            [
+              "Selección",
+              "LEPV igualdad, mérito, capacidad, publicidad, libre concurrencia; EBEP temporal también celeridad y urgencia",
+              "Libre"
+            ],
+            [
+              "Cese",
+              "Temporal según legislación laboral",
+              "Libre; siempre con autoridad"
+            ],
+            [
+              "Mérito",
+              "Según régimen aplicable",
+              "No acceso ni promoción interna por condición eventual"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Autoridades que pueden designar eventual · LEPV 30.3",
+          "root": {
+            "id": "aut",
+            "label": "Lista cerrada",
+            "children": [
+              {
+                "id": "cae",
+                "label": "CAE",
+                "detail": "Lehendakari, vicelehendakari, consejero."
+              },
+              {
+                "id": "foral",
+                "label": "Foral",
+                "detail": "Diputado general, diputado foral."
+              },
+              {
+                "id": "local",
+                "label": "Local",
+                "detail": "Alcalde."
+              },
+              {
+                "id": "otros",
+                "label": "Otros",
+                "detail": "Presidente TVCP, rector UPV/EHU."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Organización y límites",
+          "items": [
+            {
+              "label": "30.3–4",
+              "detail": "Gobierno y órganos forales/municipales determinan máximo y adscripción, economía gasto; puestos/retribuciones RPT y publicación boletín.",
+              "tone": "rule"
+            },
+            {
+              "label": "29.5",
+              "detail": "Alta dirección laboral: principios designación LEPV y evaluación, retribución variable y condiciones directivas.",
+              "tone": "rule"
+            },
+            {
+              "label": "30.7",
+              "detail": "Régimen carrera en lo adecuado; no confundir confianza con interinidad.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién designa eventual en ayuntamiento?",
+          "answer": "Alcalde."
+        },
+        {
+          "question": "¿Puede eventual desempeñar funciones ejecutivas?",
+          "answer": "No, LEPV 30.2."
+        },
+        {
+          "question": "Caso: cesa autoridad y no dicta todavía nueva designación. ¿Qué ocurre con eventual?",
+          "answer": "Cesa en todo caso con autoridad."
+        },
+        {
+          "question": "¿Su condición constituye mérito para promoción?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué norma rige contratación temporal laboral y cese?",
+          "answer": "Legislación laboral aplicable, LEPV 29.4."
+        },
+        {
+          "question": "Enumera las ocho autoridades LEPV 30.3.",
+          "answer": "Lehendakari, diputado general, alcalde, vicelehendakari, consejero, diputado foral, presidente TVCP, rector UPV/EHU."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-005",
+      "title": "Derechos individuales y ejercicio colectivo",
+      "objective": "Recuperar los catálogos por familias y distinguir naturaleza del vínculo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R009",
+          "article": "LEPV 161; EBEP 14"
+        },
+        {
+          "anchor": "T09-E02-R010",
+          "article": "LEPV 162; EBEP 15"
+        },
+        {
+          "anchor": "T09-E02-R011",
+          "article": "LEPV 161.d–e; EBEP 14.c–d; remisión T17"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Familia didáctica",
+            "LEPV 161 (22 letras)"
+          ],
+          "rows": [
+            [
+              "Puesto y trayectoria",
+              "a inamovilidad carrera; b información jefes; c desempeño efectivo; d carrera/promoción; e retribuciones/indemnizaciones; f participación objetivos; g formación"
+            ],
+            [
+              "Dignidad e igualdad",
+              "h intimidad, orientación/identidad género, imagen/dignidad; i acoso; j no discriminación; k conciliación; l expresión; m datos"
+            ],
+            [
+              "Descanso y protección",
+              "n vacaciones/descansos/permisos; ñ jubilación; o Seguridad Social; p asistencia sanitaria/acción social; q asociación profesional; r defensa jurídica; s seguridad/salud; t demás; u adaptación accesible discapacidad"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EBEP 14",
+            "Localizador"
+          ],
+          "rows": [
+            [
+              "a–g",
+              "Inamovilidad carrera; desempeño; carrera/promoción; retribución; objetivos/información; defensa; formación"
+            ],
+            [
+              "h–j bis",
+              "Dignidad, identidad y acoso; no discriminación; conciliación; intimidad digital/desconexión"
+            ],
+            [
+              "k–q",
+              "Expresión; seguridad/salud; vacaciones/descansos/permisos/licencias; jubilación; SS; asociación; demás"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "LEPV 162",
+            "EBEP 15"
+          ],
+          "rows": [
+            [
+              "Libertad sindical",
+              "Libertad sindical"
+            ],
+            [
+              "Negociación colectiva + participación institucional (letras separadas)",
+              "Negociación y participación (una letra)"
+            ],
+            [
+              "Huelga con garantía servicios esenciales",
+              "Huelga con mantenimiento servicios esenciales comunidad"
+            ],
+            [
+              "Reunión",
+              "Reunión según 46"
+            ],
+            [
+              "Conflictos colectivos",
+              "Conflictos colectivos"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Derecho y titular",
+          "items": [
+            {
+              "label": "Inamovilidad",
+              "detail": "Solo funcionario carrera, no interino.",
+              "tone": "trap"
+            },
+            {
+              "label": "Carrera y retribución",
+              "detail": "Derechos individuales; detalle T17, no duplicar.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ejercicio colectivo",
+              "detail": "Derechos de cada persona que se ejercen colectivamente; huelga no equivale a mera ausencia individual.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién tiene inamovilidad en la condición?",
+          "answer": "Funcionario de carrera."
+        },
+        {
+          "question": "¿Cuáles son seis derechos LEPV 162?",
+          "answer": "Libertad sindical, negociación colectiva, participación institucional, huelga, reunión, conflictos colectivos."
+        },
+        {
+          "question": "¿Libre asociación profesional figura en individual o colectivo?",
+          "answer": "Individual."
+        },
+        {
+          "question": "¿Qué derecho digital explicita EBEP 14.j bis?",
+          "answer": "Intimidad en dispositivos, videovigilancia/geolocalización y desconexión."
+        },
+        {
+          "question": "Caso: proceso judicial por ejercicio legítimo de funciones. ¿Qué derecho?",
+          "answer": "Defensa jurídica y protección de Administración."
+        },
+        {
+          "question": "¿Qué garantía limita ejercicio huelga?",
+          "answer": "Servicios esenciales."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-006",
+      "title": "Jornada, flexibilización y teletrabajo",
+      "objective": "Identificar requisitos de teletrabajo y seleccionar norma según vínculo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R012",
+          "article": "LEPV 165; EBEP 47,47 bis"
+        },
+        {
+          "anchor": "T09-E02-R016",
+          "article": "EBEP 7,51; LEPV 163.3,165.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Jornada y organización",
+          "root": {
+            "id": "j",
+            "label": "Tiempo a disposición entidad",
+            "article": "LEPV 165",
+            "children": [
+              {
+                "id": "neg",
+                "label": "Jornada general/especial",
+                "article": "165.2",
+                "detail": "Previa negociación; garantizar vacaciones y asuntos particulares."
+              },
+              {
+                "id": "modal",
+                "label": "Completa o parcial",
+                "article": "165.3",
+                "detail": "Reglamento para parcial y desempeño parcial desde domicilio."
+              },
+              {
+                "id": "flex",
+                "label": "Flexibilización EBEP",
+                "article": "47.2",
+                "detail": "Hijos menores 12; mayores de 12, cónyuge/pareja, consanguíneos hasta 2.º u otros convivientes con necesidad de cuidado por edad, accidente/enfermedad y falta autonomía."
+              }
+            ]
+          }
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede teletrabajar según EBEP 47 bis?",
+          "start": "puesto",
+          "nodes": [
+            {
+              "id": "puesto",
+              "label": "¿Contenido del puesto realizable a distancia con TIC?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "serv"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No reúne condición del puesto",
+              "detail": "No derecho incondicionado."
+            },
+            {
+              "id": "serv",
+              "label": "¿Necesidades del servicio lo permiten?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "aut"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "No por regla ordinaria",
+              "detail": "Comprobar condiciones servicio."
+            },
+            {
+              "id": "aut",
+              "label": "¿Autorización expresa?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no3"
+                }
+              ]
+            },
+            {
+              "id": "no3",
+              "label": "Falta autorización",
+              "detail": "No basta solicitud."
+            },
+            {
+              "id": "si",
+              "label": "Teletrabajo autorizado",
+              "detail": "Compatible presencial, voluntario/reversible salvo excepción justificada; mismos derechos/deberes salvo inherentes presencia."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Organización y medios",
+          "items": [
+            {
+              "label": "EBEP 47 bis",
+              "detail": "Desarrollo negociado, criterios objetivos acceso; objetivos y evaluación; Administración proporciona y mantiene medios; PRL.",
+              "tone": "rule"
+            },
+            {
+              "label": "Laboral",
+              "detail": "Teletrabajo por EBEP y desarrollo (47 bis.5); jornada por LEPV 165 y legislación laboral, permisos/vacaciones según EBEP 51, LEPV y régimen laboral.",
+              "tone": "rule"
+            },
+            {
+              "label": "EBEP 7",
+              "detail": "Nacimiento, adopción, otro progenitor, lactancia y parental para laboral AAPP por EBEP, no suspensiones ET equivalentes; resto verificar régimen.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién fija jornada general y especiales?",
+          "answer": "Administración; LEPV previa negociación colectiva."
+        },
+        {
+          "question": "Caso: tareas realizables en casa pero servicio no lo permite. ¿Derecho automático?",
+          "answer": "No, EBEP 47 bis."
+        },
+        {
+          "question": "¿Quién mantiene medios tecnológicos?",
+          "answer": "Administración."
+        },
+        {
+          "question": "¿Teletrabajo es irreversible?",
+          "answer": "No, voluntario y reversible salvo excepciones justificadas."
+        },
+        {
+          "question": "¿Qué ley rige teletrabajo laboral AAPP?",
+          "answer": "EBEP y desarrollo."
+        },
+        {
+          "question": "¿Qué permisos laborales tienen regla específica EBEP 7?",
+          "answer": "Nacimiento, adopción, otro progenitor, lactancia y parental."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-007",
+      "title": "Permisos EBEP 48: distinguir cuidado, duelo y reducción",
+      "objective": "Aplicar cada cifra al hecho causante y redacción expresamente indicada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R013",
+          "article": "LEPV 163; EBEP 48; RDL 42/2026 según manual"
+        },
+        {
+          "anchor": "T09-E02-R016",
+          "article": "EBEP 7,51; LEPV 163.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Control de versión normativa",
+          "items": [
+            {
+              "label": "NV09-01",
+              "detail": "Manual revisado el 29-11-2026: RDL 42/2026 publicado 25-11, vigente según manual desde 26-11; convalidación y corte del examen no acreditados. No trasladar automáticamente redacción nueva a hechos anteriores ni al examen.",
+              "tone": "exception"
+            },
+            {
+              "label": "Cómo responder",
+              "detail": "Identificar redacción y fecha en la pregunta; tablas históricas y actuales del manual son referencias separadas.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Hecho",
+            "Redacción desde 26-11-2026 según manual",
+            "Anterior hasta 25-11-2026"
+          ],
+          "rows": [
+            [
+              "Enfermedad/accidente graves, hospitalización o intervención sin ingreso con reposo",
+              "5 hábiles cónyuge/pareja/1.º o conviviente con cuidado efectivo; 4 segundo grado",
+              "Igual"
+            ],
+            [
+              "Fallecimiento cónyuge/pareja/1.º consanguinidad",
+              "10 hábiles sin distinguir localidad (48.a bis)",
+              "3 misma, 5 distinta"
+            ],
+            [
+              "Fallecimiento 1.º afinidad",
+              "3 misma, 5 distinta",
+              "3 misma, 5 distinta"
+            ],
+            [
+              "Fallecimiento 2.º consanguinidad/afinidad",
+              "3 misma, 5 distinta",
+              "2 misma, 4 distinta"
+            ],
+            [
+              "Inicio duelo",
+              "Dentro de cuatro semanas; discontinuo si servicio lo permite e inicio en ellas",
+              "No trasladar régimen nuevo"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Reducción/ausencia",
+            "Duración y retribución"
+          ],
+          "rows": [
+            [
+              "48.h Guarda legal/cuidado",
+              "Reducción con disminución retribución; menor 12, mayor especial dedicación, discapacidad sin actividad; familiares en condiciones legales; texto nuevo amplía supuestos de pareja, consanguíneos pareja y cuidados paliativos"
+            ],
+            [
+              "48.i Enfermedad muy grave 1.º grado",
+              "Hasta 50 %, retribuida, máximo un mes; prorrateo entre titulares sin superar mes"
+            ],
+            [
+              "48.g Prematuro/hospitalizado tras parto",
+              "Hasta 2 h ausencia retribución íntegra y hasta 2 h reducción con disminución"
+            ],
+            [
+              "48.f Lactancia menor 12 meses",
+              "1 h divisible, reducción equivalente, acumulación jornadas; individual no transferible, incremento proporcional múltiple; desde 26-11 acumulada después de tramos 1.º y 2.º del 49.1.a–b incluidas ampliaciones"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Ámbito",
+          "items": [
+            {
+              "label": "LEPV 163.2",
+              "detail": "Carrera/interino nombrado en prácticas otra administración: permiso sin retribución durante curso/prácticas.",
+              "tone": "rule"
+            },
+            {
+              "label": "163.1,4",
+              "detail": "Permisos básica, leyes, reglamentos y negociación; garantizar servicio.",
+              "tone": "rule"
+            },
+            {
+              "label": "Duelo ≠ enfermedad",
+              "detail": "No trasladar diez días a hospitalización ni incluir conviviente no familiar por simple convivencia en duelo.",
+              "tone": "trap"
+            },
+            {
+              "label": "Laboral",
+              "detail": "No sustituir días hábiles/localidad EBEP por laborables/desplazamiento ET; verificar vínculo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Según EBEP 48.a, hospitalización de familiar segundo grado: ¿días?",
+          "answer": "4 hábiles."
+        },
+        {
+          "question": "Según redacción desde 26-11-2026 recogida en manual, fallece padre: ¿días?",
+          "answer": "10 hábiles, sin localidad."
+        },
+        {
+          "question": "Según redacción anterior hasta 25-11-2026, fallece abuela en distinta localidad: ¿días?",
+          "answer": "4 hábiles."
+        },
+        {
+          "question": "Según redacción desde 26-11-2026 del manual, fallece familiar de segundo grado en distinta localidad. ¿Cuántos días hábiles?",
+          "answer": "5 hábiles."
+        },
+        {
+          "question": "¿Qué distingue guarda legal y enfermedad muy grave 1.º grado?",
+          "answer": "Guarda: reducción retribución proporcional; muy grave: hasta 50 % retribuida, máximo un mes."
+        },
+        {
+          "question": "¿Se transfiere lactancia al otro titular?",
+          "answer": "No, individual."
+        },
+        {
+          "question": "¿Conviviente con cuidado efectivo tiene 5 días por hospitalización?",
+          "answer": "Sí, en 48.a, no extrapolar a duelo."
+        }
+      ],
+      "motor": {
+        "normative": {
+          "notice": "Redacciones según manual v1.5 de 29-11-2026. NV09-01 abierta: corte del examen y convalidación RDL 42/2026 no acreditados. No aplicar automáticamente una redacción a hechos anteriores.",
+          "recall_policy": "contextual",
+          "regimes": [
+            {
+              "label": "Duelo anterior",
+              "effective_until": "2026-11-25",
+              "detail": "Art. 48.a: 3/5 días hábiles primer grado o cónyuge/pareja; 2/4 segundo grado, según localidad."
+            },
+            {
+              "label": "Duelo según RDL 42/2026 del manual",
+              "effective_from": "2026-11-26",
+              "detail": "Art. 48.a bis: 10 hábiles cónyuge/pareja/primer grado consanguinidad; 3/5 primer grado afinidad o segundo grado; hospitalización mantiene 5/4."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "T09-ESK-008",
+      "title": "Permisos breves, vacaciones y personal laboral",
+      "objective": "Agrupar duraciones por finalidad y calcular ventanas de vacaciones sin mezclar permisos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R013",
+          "article": "EBEP 48.b–n; LEPV 163"
+        },
+        {
+          "anchor": "T09-E02-R015",
+          "article": "LEPV 164; EBEP 50"
+        },
+        {
+          "anchor": "T09-E02-R016",
+          "article": "EBEP 7,51; LEPV 163.3,165.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Reserva temporal",
+          "items": [
+            {
+              "label": "RDL 42/2026 según manual",
+              "detail": "La letra n se recoge como novedad desde 26-11-2026; convalidación y corte del examen no acreditados. No memorizar como regla exigible sin indicar redacción.",
+              "tone": "exception"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EBEP 48",
+            "Duración"
+          ],
+          "rows": [
+            [
+              "b Traslado domicilio sin cambio residencia",
+              "1 día"
+            ],
+            [
+              "c Sindical/representación",
+              "Términos establecidos"
+            ],
+            [
+              "d Exámenes finales y pruebas definitivas",
+              "Días celebración"
+            ],
+            [
+              "e Prenatal/preparación parto (incluidas personas trans gestantes); adopción/guarda/acogimiento sesiones e informes preceptivos",
+              "Tiempo indispensable dentro jornada"
+            ],
+            [
+              "j Deber inexcusable y conciliación",
+              "Tiempo indispensable"
+            ],
+            [
+              "k Asuntos particulares",
+              "6 días/año"
+            ],
+            [
+              "l Matrimonio o formalización pareja hecho",
+              "15 días"
+            ],
+            [
+              "m Actos preparatorios donación órganos/tejidos (desde 3-3-2025 según manual)",
+              "Tiempo indispensable dentro jornada"
+            ],
+            [
+              "n Desde 26-11-2026 según manual; acompañante designado ayuda para morir",
+              "Día realización o autoadministración"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Vacaciones",
+            "Regla LEPV 164 y EBEP 50"
+          ],
+          "rows": [
+            [
+              "Devengo",
+              "22 hábiles/año natural; proporcional si menor servicio; sábados no hábiles salvo horarios especiales"
+            ],
+            [
+              "Condiciones",
+              "Servicio y previa negociación LEPV"
+            ],
+            [
+              "Impedimentos",
+              "Maternidad, IT, riesgo lactancia/embarazo antes o durante: después hasta 18 meses desde fin año origen"
+            ],
+            [
+              "Dinero",
+              "No sustitución; renuncia voluntaria garantizar disfrute; fin ajeno voluntad permite solicitar compensación; en particular incapacidad permanente o fallecimiento máximo 18 meses"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Regla de contraste",
+          "items": [
+            {
+              "label": "22 vs 6",
+              "detail": "Vacaciones hábiles y asuntos particulares son derechos distintos.",
+              "tone": "trap"
+            },
+            {
+              "label": "18 meses",
+              "detail": "Desde fin año de origen para disfrute diferido; no desde inicio baja.",
+              "tone": "rule"
+            },
+            {
+              "label": "Laboral",
+              "detail": "EBEP 51 y legislación laboral; LEPV 163.3 añade convenios y básica en su caso; EBEP 7 especialidad de permisos familiares mencionados.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos días asuntos particulares?",
+          "answer": "6 al año."
+        },
+        {
+          "question": "¿Vacaciones por año completo?",
+          "answer": "22 hábiles."
+        },
+        {
+          "question": "Caso: incapacidad temporal impide vacaciones de 2025. ¿Inicio ventana 18 meses?",
+          "answer": "Final de 2025, no inicio IT."
+        },
+        {
+          "question": "¿Los sábados cuentan como hábiles a estos efectos?",
+          "answer": "No, salvo adaptación horarios especiales."
+        },
+        {
+          "question": "¿Qué regla tiene renuncia voluntaria?",
+          "answer": "Garantizar disfrute, no sustitución en dinero."
+        },
+        {
+          "question": "¿Qué duración traslado sin cambio residencia?",
+          "answer": "Un día."
+        },
+        {
+          "question": "¿Qué duración matrimonio/pareja formalizada?",
+          "answer": "15 días."
+        }
+      ],
+      "motor": {
+        "normative": {
+          "notice": "Redacciones según manual v1.5 de 29-11-2026. NV09-01 abierta: corte del examen y convalidación RDL 42/2026 no acreditados. No aplicar automáticamente una redacción a hechos anteriores.",
+          "recall_policy": "contextual",
+          "regimes": [
+            {
+              "label": "Novedad art. 48.n según manual",
+              "effective_from": "2026-11-26",
+              "detail": "Permiso por acompañamiento en prestación de ayuda para morir. No se presupone que esta redacción sea la exigible en el examen."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "T09-ESK-009",
+      "title": "Nacimiento y adopción: dos redacciones, tres tramos",
+      "objective": "Reconstruir semanas por tramo y fecha, sin confundir permiso parental no retribuido.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R014",
+          "article": "EBEP 49; RDL 9/2025 y RDL 42/2026 según manual; DT respectivas"
+        },
+        {
+          "anchor": "T09-E02-R016",
+          "article": "EBEP 7"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Control de versión normativa",
+          "items": [
+            {
+              "label": "NV09-01",
+              "detail": "Manual revisado el 29-11-2026: RDL 42/2026 publicado 25-11, vigente según manual desde 26-11; convalidación y corte del examen no acreditados. No trasladar automáticamente redacción nueva a hechos anteriores ni al examen. Las cifras de esta lámina se atribuyen al manual, no a una comprobación nueva de vigencia.",
+              "tone": "exception"
+            },
+            {
+              "label": "Cómo responder",
+              "detail": "Identificar redacción y fecha en la pregunta; tablas históricas y actuales del manual son referencias separadas.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Tramo",
+            "Desde 26-11-2026 · general / mono",
+            "Anterior RDL 9/2025 · general / mono"
+          ],
+          "rows": [
+            [
+              "Inmediato obligatorio, completo e ininterrumpido",
+              "6 / 6",
+              "6 / 6"
+            ],
+            [
+              "Hasta 12 meses",
+              "11 / 22",
+              "11 / 22"
+            ],
+            [
+              "Hasta 8 años (retribuido)",
+              "3 / 6",
+              "2 / 4"
+            ],
+            [
+              "Total semanas",
+              "20 / 34",
+              "19 / 32"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Ventanas transitorias según manual",
+          "note": "No aplicar 19 o 20 semanas a todo hecho anterior sin verificar transición; fecha del examen abierta.",
+          "events": [
+            {
+              "label": "RDL 9/2025",
+              "when": "Hechos desde 2-8-2024",
+              "detail": "Solo semanas adicionales 2/4 hasta ocho años; solicitud desde 1-1-2026.",
+              "tone": "start"
+            },
+            {
+              "label": "Nueva semana RDL 42/2026",
+              "when": "Hechos desde 26-11-2026",
+              "detail": "Una adicional o dos en monoparentalidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "Solicitud adicional",
+              "when": "Desde 1-3-2027",
+              "detail": "Sin nuevo reconocimiento, según DT única.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Reglas comunes de nacimiento/adopción",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "Hospitalización neonatal",
+              "Días hospitalización hasta 13 semanas adicionales"
+            ],
+            [
+              "Adopción/acogimiento internacional",
+              "Desplazamiento previo necesario hasta 2 meses con básicas; inicio principal hasta 4 semanas antes en términos legales"
+            ],
+            [
+              "Acogimiento temporal",
+              "Mínimo 1 año; no duplicar permiso mismo menor"
+            ],
+            [
+              "Discapacidad y múltiples",
+              "2 semanas por discapacidad y por cada hijo desde segundo: 1 por titular; monoparentalidad ampliaciones completas"
+            ],
+            [
+              "Disfrute voluntario",
+              "Completo/parcial según servicio y reglamento; interrumpido preaviso ≥15 días, semanas completas; tercer tramo aplazable con condiciones, motivación y alternativa flexible"
+            ],
+            [
+              "Garantías",
+              "Individual no transferible; fallecimiento titular restante al otro según regla; fallecimiento menor no reduce salvo retorno solicitado tras 6 semanas; formación tras tramo obligatorio; servicio efectivo y derechos económicos/reincorporación"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No mezclar letras ni derechos",
+          "items": [
+            {
+              "label": "Redacción nueva",
+              "detail": "49.1.a ambos progenitores, b adopción/guarda/acogimiento; 49.1.c parental. Histórica a madre, b adopción, c otro progenitor, g parental.",
+              "tone": "trap"
+            },
+            {
+              "label": "Parental",
+              "detail": "Hasta 8 semanas no retribuidas, hasta 8 años; distinto del tramo retribuido de nacimiento/adopción.",
+              "tone": "rule"
+            },
+            {
+              "label": "Lactancia",
+              "detail": "En nueva redacción acumulación tras ordinales 1.º y 2.º y ampliaciones; histórica referencia literal posterior al permiso, no extrapolar.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Según texto desde 26-11-2026 del manual, reconstruye 20 semanas.",
+          "answer": "6+11+3."
+        },
+        {
+          "question": "Según redacción desde 26-11-2026 recogida en el manual, ¿cómo se distribuyen las semanas en monoparentalidad?",
+          "answer": "6+22+6=34."
+        },
+        {
+          "question": "Según redacción RDL 9/2025 anterior a 26-11-2026, ¿reparto?",
+          "answer": "6+11+2=19; mono 6+22+4=32, sin olvidar DT."
+        },
+        {
+          "question": "¿A qué hechos se aplica la nueva semana y desde cuándo se solicita según manual?",
+          "answer": "Desde 26-11-2026; solicitud desde 1-3-2027."
+        },
+        {
+          "question": "¿Es retribuido el parental de hasta 8 semanas?",
+          "answer": "No; distinto de tercer tramo de nacimiento/adopción."
+        },
+        {
+          "question": "Caso: adopción internacional con viaje previo necesario. ¿Qué dos posibilidades?",
+          "answer": "Hasta 2 meses con básicas y permiso principal hasta 4 semanas antes en términos legales."
+        },
+        {
+          "question": "¿Qué plazo de preaviso para disfrute interrumpido?",
+          "answer": "Al menos 15 días y semanas completas."
+        }
+      ],
+      "motor": {
+        "normative": {
+          "notice": "Redacciones según manual v1.5 de 29-11-2026. NV09-01 abierta: corte del examen y convalidación RDL 42/2026 no acreditados. No aplicar automáticamente una redacción a hechos anteriores.",
+          "recall_policy": "contextual",
+          "regimes": [
+            {
+              "label": "Referencia anterior al RDL 42/2026",
+              "effective_until": "2026-11-25",
+              "detail": "Para el nacimiento, 19/32 semanas en redacción RDL 9/2025, con transición propia. Art. 49 anterior."
+            },
+            {
+              "label": "RDL 42/2026 según manual",
+              "effective_from": "2026-11-26",
+              "detail": "Nacimiento/adopción: 20/34 semanas; semana adicional solicitada desde 01-03-2027 para hechos desde 26-11-2026, según DT. Fecha del examen pendiente."
+            }
+          ]
+        },
+        "visuals": [
+          {
+            "type": "comparison",
+            "heading": "Semanas de nacimiento y adopción · comparación por redacción",
+            "note": "Duraciones de disfrute, no escala de edad del menor. Referencias fechadas del manual; distinguir disposiciones transitorias.",
+            "unit": "semanas",
+            "segments": [
+              {
+                "label": "Obligatorias inmediatas",
+                "tone": "first"
+              },
+              {
+                "label": "Hasta 12 meses",
+                "tone": "second"
+              },
+              {
+                "label": "Hasta 8 años",
+                "tone": "third"
+              }
+            ],
+            "rows": [
+              {
+                "label": "General · anterior",
+                "values": [
+                  6,
+                  11,
+                  2
+                ],
+                "total": 19
+              },
+              {
+                "label": "General · desde 26-11-2026",
+                "values": [
+                  6,
+                  11,
+                  3
+                ],
+                "total": 20
+              },
+              {
+                "label": "Monoparentalidad · anterior",
+                "values": [
+                  6,
+                  22,
+                  4
+                ],
+                "total": 32
+              },
+              {
+                "label": "Monoparentalidad · desde 26-11-2026",
+                "values": [
+                  6,
+                  22,
+                  6
+                ],
+                "total": 34
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T09-ESK-010",
+      "title": "Otros permisos de conciliación y protección",
+      "objective": "Discriminar parental, violencia, cuidado por cáncer y terrorismo; aplicar condiciones sin extrapolar reformas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E02-R014",
+          "article": "EBEP 49; Ley 4/2026 y RDL 42/2026 según manual"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "insight",
+          "heading": "Control de versión normativa",
+          "items": [
+            {
+              "label": "NV09-01",
+              "detail": "Manual revisado el 29-11-2026: RDL 42/2026 publicado 25-11, vigente según manual desde 26-11; convalidación y corte del examen no acreditados. No trasladar automáticamente redacción nueva a hechos anteriores ni al examen.",
+              "tone": "exception"
+            },
+            {
+              "label": "Cómo responder",
+              "detail": "Identificar redacción y fecha en la pregunta; tablas históricas y actuales del manual son referencias separadas.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Figura",
+            "Regla esencial"
+          ],
+          "rows": [
+            [
+              "Parental (49.1.c nueva; g histórica)",
+              "Hasta 8 semanas no retribuidas, continuas/discontinuas, hasta 8 años; acogido más 1 año; individual no transferible, semanas completas, preaviso 15 días, servicio; aplazamiento motivado y alternativa flexible en condiciones"
+            ],
+            [
+              "Violencia género o sexual (d)",
+              "Faltas justificadas según servicios sociales/salud; reducción proporcional o reordenación; íntegra retribución si reducción ≤1/3"
+            ],
+            [
+              "Cáncer/enfermedad grave (e)",
+              "Cuidado directo continuo permanente, hospitalización/tratamiento prolongado, informe sanitario, reducción ≥1/2; íntegra retribución según requisitos, no duplicación ordinaria mismo sujeto/hecho"
+            ],
+            [
+              "Terrorismo (f)",
+              "Daños o amenaza y familiares previstos funcionarios/víctimas, reconocimiento Interior o sentencia firme; reducción proporcional o reordenación mientras necesario, según reglamento"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Cuidado por cáncer: condiciones y edades según manual",
+          "root": {
+            "id": "cancer",
+            "label": "EBEP 49.e",
+            "children": [
+              {
+                "id": "ordin",
+                "label": "Ordinaria",
+                "detail": "Ambos titulares trabajan según régimen ordinario; si otro cobra por mismo permiso/prestación, reducción sin íntegra retribución."
+              },
+              {
+                "id": "edades",
+                "label": "Edades",
+                "detail": "Diagnóstico anterior a mayoría edad; cumplir 18 no extingue; hasta 23; hasta 26 con discapacidad ≥65 % acreditada antes de 23."
+              },
+              {
+                "id": "ex",
+                "label": "Excepción desde 23-10-2026 según manual",
+                "detail": "Gran discapacidad o gran dependencia, necesidad acreditada, convivencia; más allá edades; reparto simultáneo proporcional hasta 100 %; no duplicación ordinaria."
+              },
+              {
+                "id": "nov",
+                "label": "RDL 42/2026 desde 26-11 según manual",
+                "detail": "Monoparentalidad expresa; ambos titulares por distintas personas a cargo si individualmente requisitos; gran discapacidad o grado III dependencia; regulación de convivencia/custodia."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Condiciones adicionales",
+          "items": [
+            {
+              "label": "Pareja de persona enferma",
+              "detail": "Puede beneficiarse si cumple condiciones; acumulación jornadas según reglamento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Mismo órgano",
+              "detail": "Posible limitar simultaneidad por razones fundadas servicio; nueva redacción en ruptura/violencia: convivencia, requisitos, acuerdo y en defecto sin previsión judicial custodia; compartida por período.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reserva temporal",
+              "detail": "Ley 4/2026 posterior a convocatoria; no convertir nuevas excepciones en respuesta sin fecha.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué reducción por violencia permite retribución íntegra?",
+          "answer": "Un tercio o menos."
+        },
+        {
+          "question": "¿Qué mínimo reducción por cáncer/enfermedad grave?",
+          "answer": "Al menos mitad, con retribución íntegra si concurren requisitos."
+        },
+        {
+          "question": "¿Cumplir 18 extingue automáticamente permiso por cáncer?",
+          "answer": "No, si diagnóstico anterior mayoría y requisitos."
+        },
+        {
+          "question": "Según el régimen ordinario de 49.e recogido en el manual, ¿qué límites de edad y discapacidad se contemplan?",
+          "answer": "23; 26 si discapacidad ≥65 % acreditada antes de 23."
+        },
+        {
+          "question": "Según redacción desde 26-11-2026 del manual, ¿pueden ambos titulares obtener permiso por distintas personas a cargo?",
+          "answer": "Sí, si cada uno cumple requisitos individualmente y atiende distinta persona."
+        },
+        {
+          "question": "¿Qué distingue parental y violencia?",
+          "answer": "Parental no retribuido; violencia reducción con íntegra hasta un tercio, según condiciones."
+        }
+      ],
+      "motor": {
+        "normative": {
+          "notice": "Redacciones según manual v1.5 de 29-11-2026. NV09-01 abierta: corte del examen y convalidación RDL 42/2026 no acreditados. No aplicar automáticamente una redacción a hechos anteriores.",
+          "recall_policy": "contextual",
+          "regimes": [
+            {
+              "label": "Ley 4/2026 según manual",
+              "effective_from": "2026-10-23",
+              "effective_until": "2026-11-25",
+              "detail": "49.e: excepciones por gran discapacidad o dependencia y cuidados; revisar requisitos."
+            },
+            {
+              "label": "RDL 42/2026 según manual",
+              "effective_from": "2026-11-26",
+              "detail": "49.1.e: monoparentalidad y supuestos con personas a cargo distintas, conforme a condiciones; corte del examen abierto."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "T09-ESK-011",
+      "title": "Ética: principios generales y código de conducta",
+      "objective": "Relacionar EBEP 52, 53,54 y LEPV 166 sin confundir orientación ética con tipificación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E03-R017",
+          "article": "EBEP 52; LEPV 166"
+        },
+        {
+          "anchor": "T09-E03-R020",
+          "article": "LEPV 166.1–2; Ley 1/2014 5–8"
+        },
+        {
+          "anchor": "T09-E04-R024",
+          "article": "LEPV 180.j"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Arquitectura de la ética pública",
+          "root": {
+            "id": "etica",
+            "label": "Deberes y Código de Conducta",
+            "article": "EBEP 52",
+            "children": [
+              {
+                "id": "base",
+                "label": "Diligencia e interés general",
+                "article": "52",
+                "detail": "Sujeción CE y ordenamiento."
+              },
+              {
+                "id": "prin",
+                "label": "Principios inspiradores",
+                "article": "52",
+                "detail": "Objetividad, integridad, neutralidad, responsabilidad, imparcialidad, confidencialidad, dedicación servicio, transparencia, ejemplaridad, austeridad, accesibilidad, eficacia, honradez, entorno cultural/ambiental e igualdad mujeres/hombres."
+              },
+              {
+                "id": "et",
+                "label": "Principios éticos",
+                "article": "53"
+              },
+              {
+                "id": "con",
+                "label": "Principios conducta",
+                "article": "54"
+              },
+              {
+                "id": "vas",
+                "label": "LEPV 166",
+                "article": "Valores de institución, no colectivo; remisión principios Ley 1/2014."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Ley 1/2014",
+            "Contenido remitido"
+          ],
+          "rows": [
+            [
+              "5 Integridad/transparencia",
+              "Honestidad, imparcialidad, objetividad, respeto marco/personas; transparencia salvo excepción, gobierno abierto, datos y administración electrónica"
+            ],
+            [
+              "6 Conducta individual",
+              "Buena fe, dedicación, responsabilidad/controles, imparcialidad, ecuanimidad, abstención, reserva tras cese, regalos, prestigio"
+            ],
+            [
+              "7 Calidad institucional",
+              "Eficacia/eficiencia, visión estratégica, planificación, creatividad/innovación, alineamiento, mejora continua"
+            ],
+            [
+              "8 Ciudadanía",
+              "Dignidad, igualdad género, participación, derechos lingüísticos/normalización euskera, patrimonio/medio ambiente"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Interpretar no es sancionar",
+          "items": [
+            {
+              "label": "EBEP 52",
+              "detail": "Principios informan aplicación disciplinaria, no sustituyen tipo.",
+              "tone": "rule"
+            },
+            {
+              "label": "LEPV 180.j",
+              "detail": "Incumplimiento deberes/principios no grave o muy grave puede ser falta leve si se acreditan elementos.",
+              "tone": "rule"
+            },
+            {
+              "label": "166.3–4",
+              "detail": "Gobierno Vasco a propuesta Inspección General Personal y Servicios aprueba código sector público CAE con seguimiento/evaluación; cada AAPP vasca aprueba el suyo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión limitada",
+              "detail": "No aplicar automáticamente todo régimen conflictos de intereses de cargos públicos a empleados.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué artículos integran código EBEP?",
+          "answer": "53 éticos y 54 conducta, inspirados por 52."
+        },
+        {
+          "question": "¿A quién corresponden valores éticos según LEPV 166?",
+          "answer": "A institución, no colectivo."
+        },
+        {
+          "question": "¿Qué tres bloques remite 166.2 a Ley 1/2014?",
+          "answer": "Conducta individual 6, calidad institucional 7, relación ciudadanía 8, junto integridad/transparencia."
+        },
+        {
+          "question": "¿Quién propone código CAE?",
+          "answer": "Inspección General Personal y Servicios."
+        },
+        {
+          "question": "Caso: conducta contraria a principio pero no tipificada. ¿Sanción automática?",
+          "answer": "No; legalidad y tipicidad, comprobar 180.j u otro tipo."
+        },
+        {
+          "question": "¿Ley 1/2014 se aplica íntegra a todo empleado?",
+          "answer": "No, remisión de principios delimitada."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-012",
+      "title": "Ética frente a conducta: doce y once principios",
+      "objective": "Recuperar ambos catálogos y aplicar los límites de obediencia, regalos y abstención.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E03-R018",
+          "article": "EBEP 53"
+        },
+        {
+          "anchor": "T09-E03-R019",
+          "article": "EBEP 54"
+        },
+        {
+          "anchor": "T09-E04-R022",
+          "article": "LEPV 174.a"
+        },
+        {
+          "anchor": "T09-E04-R023",
+          "article": "LEPV 178.m,e"
+        },
+        {
+          "anchor": "T09-E04-R024",
+          "article": "LEPV 179.m,e"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "EBEP 53 · éticos",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "1–4",
+              "CE/ordenamiento; interés general objetivo e imparcial; lealtad/buena fe; derechos fundamentales y no discriminación"
+            ],
+            [
+              "5–7",
+              "Abstención interés personal/riesgo conflicto; no obligaciones económicas o negocios conflictivos; no trato favor/privilegios"
+            ],
+            [
+              "8–10",
+              "Eficacia, economía, eficiencia; no influir agilización sin justa causa o privilegio/perjuicio; diligencia y resolver en plazo"
+            ],
+            [
+              "11–12",
+              "Dedicación y neutralidad; secreto materias clasificadas y discreción, no uso información propio/terceros"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EBEP 54 · conducta",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "1–4",
+              "Atención/respeto; diligencia, jornada y horario; obedecer salvo infracción manifiesta, comunicar inmediatamente inspección; informar y facilitar derechos/deberes"
+            ],
+            [
+              "5–7",
+              "Austeridad/conservación bienes; rechazar regalo/favor/servicio ventajoso más allá usos habituales/sociales/cortesía; constancia/permanencia documentos"
+            ],
+            [
+              "8–11",
+              "Formación actualizada; seguridad y salud; propuestas mejora; atender lengua oficial solicitada"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Debe obedecer la orden profesional?",
+          "start": "ord",
+          "nodes": [
+            {
+              "id": "ord",
+              "label": "¿Constituye infracción manifiesta del ordenamiento?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no"
+                },
+                {
+                  "label": "No",
+                  "to": "si"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No obedecer; comunicar inmediatamente",
+              "detail": "Órganos de inspección, EBEP 54.3."
+            },
+            {
+              "id": "si",
+              "label": "Deber de obediencia",
+              "detail": "Mera discrepancia o inoportunidad no equivale a infracción manifiesta; otras circunstancias se valoran conforme ley."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Tres contrastes",
+          "items": [
+            {
+              "label": "Riesgo vs intervención",
+              "detail": "53.5 abstenerse por riesgo; 179.m intervención con causa abstención salvo muy grave: tipo requiere conducta acreditada.",
+              "tone": "trap"
+            },
+            {
+              "label": "Regalos",
+              "detail": "54.6 deber rechazo más allá cortesía; 178.e/179.e requieren funcionario, aceptación por condición, exceso usos y gravedad, sin perjuicio penal.",
+              "tone": "rule"
+            },
+            {
+              "label": "Información",
+              "detail": "53.12 secreto/discreción; 54.7 conservar documentos. No basta palabra información para calificar.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos principios éticos y conducta?",
+          "answer": "12 y 11."
+        },
+        {
+          "question": "Caso: orden manifiestamente ilegal. ¿Qué hace empleado?",
+          "answer": "No obedecer y comunicar inmediatamente inspección."
+        },
+        {
+          "question": "Caso: riesgo interés personal, todavía no intervino. ¿Qué deber?",
+          "answer": "Abstenerse; no implica automáticamente falta ya cometida."
+        },
+        {
+          "question": "¿Qué norma exige atención lengua oficial solicitada?",
+          "answer": "EBEP 54.11."
+        },
+        {
+          "question": "¿Qué exige constancia y permanencia documental?",
+          "answer": "EBEP 54.7."
+        },
+        {
+          "question": "¿Qué tres elementos de un regalo deben examinarse para tipo LEPV?",
+          "answer": "Condición funcionarial, aceptación por razón condición y exceso usos, además gravedad/restantes requisitos."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-013",
+      "title": "Disciplina: sujeto, principios y relación con vía penal",
+      "objective": "Aplicar garantías y distinguir inducción, encubrimiento y competencia administrativa.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R021",
+          "article": "LEPV 170,172; EBEP 93"
+        },
+        {
+          "anchor": "T09-E04-R022",
+          "article": "LEPV 173–174; EBEP 93–94"
+        },
+        {
+          "anchor": "T09-E04-R029",
+          "article": "LEPV 167–171; remisión T34"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Sujeto",
+            "Régimen"
+          ],
+          "rows": [
+            [
+              "Funcionario y directivo público profesional",
+              "LEPV título XII directo"
+            ],
+            [
+              "Laboral",
+              "Básica; en no previsto legislación laboral, convenios y título XII (172.2); EBEP 93.4 laboral supletoria"
+            ],
+            [
+              "Funcionario servicio otra AAPP vasca",
+              "Destino, salvo separación servicio: procedencia (173.6)"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Principio",
+            "LEPV 174",
+            "EBEP 94.2"
+          ],
+          "rows": [
+            [
+              "Legalidad/tipicidad",
+              "a; ley; reglamento especifica/graduación sin alterar naturaleza/límites; sin analogía",
+              "a; predeterminación; laboral convenios"
+            ],
+            [
+              "Irretroactividad desfavorable/retro favorable",
+              "b",
+              "b"
+            ],
+            [
+              "Proporcionalidad",
+              "c",
+              "c"
+            ],
+            [
+              "Culpabilidad",
+              "d",
+              "d"
+            ],
+            [
+              "Presunción inocencia",
+              "e, derecho prueba",
+              "e"
+            ],
+            [
+              "Non bis in idem",
+              "f, identidad sujeto/hecho/fundamento",
+              "No enumerado expresamente en 94.2"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Surgen indicios penales fundados durante instrucción?",
+          "start": "pen",
+          "nodes": [
+            {
+              "id": "pen",
+              "label": "¿Indicios fundados de responsabilidad penal/criminalidad?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "susp"
+                },
+                {
+                  "label": "No",
+                  "to": "cont"
+                }
+              ]
+            },
+            {
+              "id": "susp",
+              "label": "Suspender y comunicar",
+              "detail": "Ministerio Fiscal; hechos probados por resolución judicial firme vinculan Administración."
+            },
+            {
+              "id": "cont",
+              "label": "Continuar con garantías",
+              "detail": "Sin perjuicio de responsabilidad patrimonial o penal conforme régimen."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Responsabilidad por terceros",
+          "items": [
+            {
+              "label": "Inducción",
+              "detail": "Misma responsabilidad que autor, LEPV 173.4/EBEP 93.2.",
+              "tone": "rule"
+            },
+            {
+              "label": "Encubrimiento",
+              "detail": "Falta consumada grave/muy grave y daño grave Administración/ciudadanía; no leve ni daño insuficiente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión T34",
+              "detail": "LEPV 167 buena gestión/anomalías; 168 acción regreso de oficio dolo, culpa/negligencia graves; 169 penal/civil; 171 evaluación previa y autorización compatibilidad en su caso. No ampliar régimen aquí.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿A quién aplica directamente título XII?",
+          "answer": "Funcionario y directivo público profesional."
+        },
+        {
+          "question": "¿Qué triple identidad exige non bis in idem?",
+          "answer": "Sujeto, hecho, fundamento."
+        },
+        {
+          "question": "Caso: encubrir falta leve causando daño. ¿173.5?",
+          "answer": "No, exige grave/muy grave consumada y daño grave."
+        },
+        {
+          "question": "Caso: indicios fundados penales. ¿Qué pasos?",
+          "answer": "Suspender tramitación y comunicar Ministerio Fiscal."
+        },
+        {
+          "question": "¿Quién separa del servicio funcionario destinado otra AAPP vasca?",
+          "answer": "Procedencia."
+        },
+        {
+          "question": "¿Qué valor hechos probados resolución judicial firme?",
+          "answer": "Vinculan Administración."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-014",
+      "title": "Faltas muy graves: catálogo completo por familias",
+      "objective": "Localizar las 29 entradas LEPV 178 y relacionarlas con EBEP 95.2, sin sustituir sus elementos por palabras clave.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R023",
+          "article": "LEPV 177–178; EBEP 95.1–2"
+        },
+        {
+          "anchor": "T09-E04-R024",
+          "article": "LEPV 181"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "178 · letra",
+            "Tipo sintetizado según manual"
+          ],
+          "rows": [
+            [
+              "a",
+              "Incumplir respeto ordenamiento en funciones"
+            ],
+            [
+              "b–c",
+              "Discriminación (lengua/vecindad incluidas); acosos por motivos previstos, moral, sexual, sexo"
+            ],
+            [
+              "d–e",
+              "Órdenes responsable/directivo incumplidas si no grave; aceptación regalo/favor/servicio por condición funcionarial más allá cortesía si no grave, sin perjuicio penal"
+            ],
+            [
+              "f–g",
+              "Abandono/no hacerse cargo tareas con notoria gravedad; acuerdos manifiestamente ilegales con perjuicio grave"
+            ],
+            [
+              "h–j",
+              "Uso/publicación indebida información cargo; custodia negligente secretos con difusión/conocimiento indebido; secreto órgano 24 Ley 1/2014 y registro actividades/patrimonio"
+            ],
+            [
+              "k–n",
+              "Notorio incumplimiento funciones esenciales; parcialidad electoral; desobediencia abierta salvo infracción manifiesta; prevalerse condición para beneficio indebido"
+            ],
+            [
+              "ñ–p",
+              "Obstaculizar libertades/derechos sindicales; no servicios esenciales huelga o huelga prohibida; limitar expresión/pensamiento/ideas/opiniones"
+            ],
+            [
+              "q–t",
+              "Falta grave tras otras dos graves sancionadas en un año; incompatibilidad efectiva; incomparecencia injustificada investigación parlamentaria/JJGG/Cortes; falta injustificada colaboración TVCP"
+            ],
+            [
+              "u–x",
+              "Acoso laboral; coartar huelga o impedir trabajar no huelguistas; incumplir PRL con riesgos/daños; contratación pública infracción/aplicación indebida al menos negligencia grave"
+            ],
+            [
+              "y–Bb",
+              "Actividades personales/profesionales dentro jornada reiteradas o lucrativas; daños muy graves patrimonio por negligencia/mala fe; daños graves terceros por inobservancia seguridad/PRL; otras por ley"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Contraste EBEP 95.2",
+            "LEPV 178"
+          ],
+          "rows": [
+            [
+              "a Constitución/Estatuto",
+              "a ordenamiento"
+            ],
+            [
+              "b discriminación y acoso",
+              "b–c"
+            ],
+            [
+              "c abandono; d acuerdos; e información; f secretos; g funciones; h elecciones; i desobediencia; j prevalimiento",
+              "f, g, h, i, k, l, m, n respectivamente (con matices propios)"
+            ],
+            [
+              "l coartar huelga; m servicios esenciales; n incompatibilidad; ñ investigación; o acoso laboral",
+              "v, o, r, s, u respectivamente"
+            ],
+            [
+              "p",
+              "Otras por ley; EBEP convenio laboral; LEPV Bb otras por ley"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación rigurosa",
+          "items": [
+            {
+              "label": "Gravedad",
+              "detail": "178.d/179.a y 178.e/179.e cláusulas recíprocas: aplicar criterios 181; no deducir nivel por una palabra.",
+              "tone": "trap"
+            },
+            {
+              "label": "Falta muy grave",
+              "detail": "EBEP fija catálogo común y permite otras por ley o convenio laboral; no trasladar todos tipos funcionariales al laboral sin verificar vínculo.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántas letras/entradas tiene LEPV 178?",
+          "answer": "29 (a–z con ñ, Aa y Bb)."
+        },
+        {
+          "question": "Caso: desobediencia abierta a orden legítima. ¿Qué tipo?",
+          "answer": "178.m, acreditados elementos."
+        },
+        {
+          "question": "¿Qué exige 178.g además de ilegalidad manifiesta?",
+          "answer": "Perjuicio grave."
+        },
+        {
+          "question": "¿Qué exige 178.q?",
+          "answer": "Falta grave tras otras dos graves sancionadas en un año."
+        },
+        {
+          "question": "¿Qué grado negligencia contempla 178.x?",
+          "answer": "Al menos grave."
+        },
+        {
+          "question": "¿Incumplimiento de órdenes siempre muy grave?",
+          "answer": "No; 178.d/179.a y criterios de gravedad, salvo tipo de desobediencia abierta acreditado."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-015",
+      "title": "Faltas graves y leves: catálogo y escalera de ausencias",
+      "objective": "Reconocer los 35 tipos restantes y resolver fronteras de gravedad sin clasificación automática.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R024",
+          "article": "LEPV 179–181; EBEP 95.3–4"
+        },
+        {
+          "anchor": "T09-E04-R023",
+          "article": "LEPV 178.q"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "179 · graves",
+            "Índice de localización"
+          ],
+          "rows": [
+            [
+              "a–e",
+              "Órdenes si no muy grave; falta grave respeto/atención ciudadanía o no facilitar derechos/deberes; daños graves bienes/documentos; uso indebido reiterado medios; regalos por condición funcionarial si no muy grave"
+            ],
+            [
+              "f–j",
+              "Discreción/reserva con perjuicio o provecho; tolerancia responsables/directivos de faltas subordinados; informes/propuestas manifiestamente ilegales con perjuicio si no muy grave; falta grave respeto personal; incompatibilidades si no muy grave"
+            ],
+            [
+              "k–o",
+              "Diligencia/rendimiento que afecta funcionamiento si no muy grave; abuso autoridad; intervenir con causa abstención salvo muy grave; jornada injustificada ≥10 h mes natural; ñ evadir controles; o tercera ausencia injustificada en 3 meses con dos previas sancionadas leves"
+            ],
+            [
+              "p–t",
+              "PRL si no muy grave; bajas enfermedad/accidente; simular enfermedad/accidente con ausencia; ausencia injustificada jornada; medios oficiales uso particular/terceros salvo escasa entidad leve"
+            ],
+            [
+              "u–x",
+              "Inasistencia reiterada injustificada formación inscrita horario; negativa inmotivada junta electoral representantes; uso/publicación indebida información cargo si no muy grave; informes que desnaturalizan/alteran verdad con beneficio o perjuicio"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "180 · leves",
+            "Índice"
+          ],
+          "rows": [
+            [
+              "a–c",
+              "Respeto/consideración/atención si no grave; no información debida competencia unidad; daños bienes/documentos o falta diligencia conservación si no grave"
+            ],
+            [
+              "d–f",
+              "Uso indebido medios telemáticos si no grave; ausencia injustificada puesto durante jornada si no grave; no cumplimentar encuestas puestos/funciones"
+            ],
+            [
+              "g–j",
+              "Horario injustificado si no grave; asistencia injustificada 1 día; falta cuidado/negligencia si no grave; deberes/obligaciones/principios no grave/muy grave"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Escalera de ausencias: condiciones acumulativas, no ascenso automático",
+          "stages": [
+            {
+              "label": "Leve · 180.h",
+              "tone": "purpose",
+              "items": [
+                "Un día de ausencia injustificada sin otros elementos"
+              ]
+            },
+            {
+              "label": "Grave · 179.o",
+              "tone": "principle",
+              "items": [
+                "Tercera ausencia injustificada en tres meses",
+                "Dos anteriores sancionadas como leves"
+              ]
+            },
+            {
+              "label": "Muy grave · 178.q",
+              "tone": "limit",
+              "items": [
+                "Falta grave y otras dos graves sancionadas en un año",
+                "No basta tercera ausencia sin las sanciones previas requeridas"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Calificar antes de graduar",
+          "items": [
+            {
+              "label": "181",
+              "detail": "Vulneración legalidad, gravedad daños interés público/patrimonio/ciudadanía y descrédito imagen pública.",
+              "tone": "rule"
+            },
+            {
+              "label": "10 horas",
+              "detail": "179.n mínimo diez horas al mes natural injustificadas; no confundir con tercera asistencia.",
+              "tone": "rule"
+            },
+            {
+              "label": "EBEP 95.3–4",
+              "detail": "Graves ley o convenio laboral; leves leyes desarrollo función pública.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos tipos graves y leves LEPV?",
+          "answer": "25 graves, 10 leves."
+        },
+        {
+          "question": "Caso: un día de ausencia injustificada sin otros elementos. ¿Tipo?",
+          "answer": "Leve 180.h."
+        },
+        {
+          "question": "Caso: tercera ausencia en tres meses, dos anteriores sancionadas leves. ¿Tipo?",
+          "answer": "Grave 179.o."
+        },
+        {
+          "question": "Caso: tercera ausencia en tres meses, previas no sancionadas. ¿Basta para 179.o?",
+          "answer": "No; exige dos previas sancionadas como leves."
+        },
+        {
+          "question": "¿Qué umbral jornada 179.n?",
+          "answer": "Mínimo diez horas injustificadas en mes natural."
+        },
+        {
+          "question": "Caso: intervención con causa de abstención, no muy grave. ¿Tipo?",
+          "answer": "Grave 179.m."
+        },
+        {
+          "question": "¿Cuáles tres criterios 181?",
+          "answer": "Vulneración legalidad, gravedad daños, descrédito imagen."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-016",
+      "title": "Sanciones: qué corresponde a cada falta",
+      "objective": "Separar clasificación de la infracción de graduación de la sanción y reconstruir bandas sin huecos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R025",
+          "article": "LEPV 182–184; EBEP 96"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Sanción LEPV 183",
+            "Muy grave",
+            "Grave",
+            "Leve"
+          ],
+          "rows": [
+            [
+              "Separación/despido",
+              "Sí; interino revocación y en su caso baja definitiva",
+              "No",
+              "No"
+            ],
+            [
+              "Suspensión firme",
+              "2 años y 1 día–6 años",
+              "31 días–2 años",
+              "1–30 días"
+            ],
+            [
+              "Revocación interino/extinción temporal y bolsa",
+              "2 años y 1 día–6 años",
+              "31 días–2 años, suspensión derecho nombramiento",
+              "No"
+            ],
+            [
+              "Traslado forzoso",
+              "1 año y 1 día–3 años, con/sin cambio centro o localidad",
+              "Hasta 1 año, con/sin cambio centro",
+              "No"
+            ],
+            [
+              "Pérdida nivel desarrollo profesional",
+              "Sí",
+              "No",
+              "No"
+            ],
+            [
+              "Demérito",
+              "Hasta 5 años",
+              "Hasta 2 años",
+              "No"
+            ],
+            [
+              "Apercibimiento",
+              "No",
+              "No",
+              "Según afectación imagen"
+            ],
+            [
+              "Programas/cursos ética u otros ligados infracción",
+              "No",
+              "No",
+              "Sí"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Graduación de sanción",
+          "root": {
+            "id": "grad",
+            "label": "LEPV 184",
+            "children": [
+              {
+                "id": "a",
+                "label": "Intencionalidad, descuido, negligencia"
+              },
+              {
+                "id": "b",
+                "label": "Participación"
+              },
+              {
+                "id": "c",
+                "label": "Daño interés público"
+              },
+              {
+                "id": "d",
+                "label": "Reiteración o reincidencia",
+                "detail": "Reiteración cualquier gravedad; reincidencia misma naturaleza; sanción previa firme, no cancelada ni cancelable."
+              },
+              {
+                "id": "e",
+                "label": "Intensidad falta respeto",
+                "detail": "Adicional LEPV, no expresamente EBEP 96.3."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Efectos",
+          "items": [
+            {
+              "label": "Suspensión firme",
+              "detail": "Máximo 6 años; pérdida total retribuciones durante cumplimiento; laboral empleo/sueldo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Traslado con cambio centro",
+              "detail": "Funcionario no obtiene nuevo destino en ese centro 1–3 años desde traslado.",
+              "tone": "rule"
+            },
+            {
+              "label": "Despido improcedente",
+              "detail": "Readmisión laboral fijo si despido por falta muy grave declarado improcedente (183.5/96.2).",
+              "tone": "rule"
+            },
+            {
+              "label": "Demérito",
+              "detail": "Penaliza carrera/promoción/movilidad; muy grave puede suspender efectos económicos del último grado de desarrollo profesional o grado personal, según reglamento.",
+              "tone": "rule"
+            },
+            {
+              "label": "No confundir",
+              "detail": "Separación (en su caso baja definitiva del interino) frente a revocación temporal/baja por duración sanción.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Bandas suspensión firme por leve, grave y muy grave?",
+          "answer": "1–30 días; 31 días–2 años; 2 años y 1 día–6 años."
+        },
+        {
+          "question": "Caso: suspensión firme 31 días. ¿En qué banda LEPV?",
+          "answer": "Grave."
+        },
+        {
+          "question": "¿Demérito máximo muy grave y grave?",
+          "answer": "5 y 2 años."
+        },
+        {
+          "question": "Caso: laboral fijo despedido por muy grave, declarado improcedente. ¿Qué procede?",
+          "answer": "Readmisión."
+        },
+        {
+          "question": "¿Diferencia reiteración y reincidencia?",
+          "answer": "Cualquier gravedad frente a misma naturaleza; previa sanción firme, no cancelada/cancelable."
+        },
+        {
+          "question": "¿Puede separación por falta grave?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-017",
+      "title": "Tres relojes: prescripción de falta, sanción y cancelación",
+      "objective": "Reconstruir hecho inicial, plazo y consecuencia sin trasladar fechas entre relojes.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R026",
+          "article": "LEPV 175–176; EBEP 97"
+        },
+        {
+          "anchor": "T09-E04-R027",
+          "article": "LEPV 185.8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Reloj",
+            "Muy grave",
+            "Grave",
+            "Leve",
+            "Inicio"
+          ],
+          "rows": [
+            [
+              "Prescripción falta",
+              "3 años",
+              "2 años",
+              "6 meses",
+              "Comisión o cese si continuada"
+            ],
+            [
+              "Prescripción sanción",
+              "3 años",
+              "2 años",
+              "1 año",
+              "Firmeza; LEPV en vía administrativa"
+            ],
+            [
+              "Cancelación anotación funcionarial",
+              "3 años",
+              "2 años",
+              "1 año",
+              "Cumplimiento sanción"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Tres orígenes, ejemplo ficticio sin incidencias",
+          "note": "Tres hitos ilustrativos, no prescripción simultánea de falta y sanción: cada reloj presupone su hecho inicial y ausencia de incidencias.",
+          "events": [
+            {
+              "label": "Comisión de falta leve",
+              "when": "10-1-2026",
+              "detail": "Reloj falta: seis meses si no interrupción.",
+              "tone": "start"
+            },
+            {
+              "label": "Sanción firme",
+              "when": "10-4-2026",
+              "detail": "Reloj sanción: un año desde firmeza si no ejecución/interrupción.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cumplimiento",
+              "when": "10-5-2026",
+              "detail": "Reloj cancelación: un año desde cumplimiento.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Lo que no cambia",
+          "items": [
+            {
+              "label": "175.1",
+              "detail": "Responsabilidad extingue por cumplimiento, fallecimiento o prescripción.",
+              "tone": "rule"
+            },
+            {
+              "label": "176",
+              "detail": "Anotación funcionarial tras firmeza; cancelación de oficio o a instancia; no contar canceladas para reincidencia.",
+              "tone": "rule"
+            },
+            {
+              "label": "185.8",
+              "detail": "Ejecución máximo tres meses es otro plazo distinto de prescripción sanción.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Reconstruye 3×3 cifras y hechos iniciales.",
+          "answer": "Falta 3a/2a/6m comisión; sanción 3a/2a/1a firmeza; cancelación 3a/2a/1a cumplimiento."
+        },
+        {
+          "question": "Caso: falta continuada cesa en marzo. ¿Desde cuándo prescribe?",
+          "answer": "Desde cese comisión."
+        },
+        {
+          "question": "Caso: sanción leve firme enero, cumplida abril. ¿Desde cuándo cancelación?",
+          "answer": "Abril, cumplimiento."
+        },
+        {
+          "question": "¿Qué añade LEPV a firmeza de sanción?",
+          "answer": "En vía administrativa."
+        },
+        {
+          "question": "¿Se cancela solo a instancia?",
+          "answer": "No, también oficio."
+        },
+        {
+          "question": "¿Qué tres causas extinguen responsabilidad?",
+          "answer": "Cumplimiento, fallecimiento y prescripción."
+        }
+      ],
+      "motor": {
+        "visuals": [
+          {
+            "type": "clocks",
+            "heading": "Tres relojes jurídicos independientes",
+            "note": "LEPV 175–176 y EBEP 97. No calculan vencimientos ni sustituyen reglas de interrupción o cómputo.",
+            "columns": [
+              "Leve",
+              "Grave",
+              "Muy grave"
+            ],
+            "clocks": [
+              {
+                "label": "Prescripción de la falta",
+                "start": "Comisión o cese si continuada",
+                "durations": [
+                  "6 meses",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "Desde el hecho, si no concurre incidencia en el cómputo."
+              },
+              {
+                "label": "Prescripción de la sanción",
+                "start": "Firmeza de la resolución (LEPV: en vía administrativa)",
+                "durations": [
+                  "1 año",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "No confundir con ejecución máxima del art. 185.8."
+              },
+              {
+                "label": "Cancelación de anotación funcionarial",
+                "start": "Cumplimiento de la sanción",
+                "durations": [
+                  "1 año",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "De oficio o a instancia; antecedentes cancelados no cuentan para reincidencia."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T09-ESK-018",
+      "title": "Procedimiento: garantías, órganos y tres plazos",
+      "objective": "Distinguir duración del procedimiento y plazo de ejecución, sin inventar trámites reglamentarios.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R027",
+          "article": "LEPV 185; EBEP 98.1–2"
+        },
+        {
+          "anchor": "T09-E04-R022",
+          "article": "LEPV 173.2–3; EBEP 94.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Procedimiento",
+            "Leve",
+            "Grave/muy grave"
+          ],
+          "rows": [
+            [
+              "Vía",
+              "Sumario/simplificado con audiencia",
+              "Previamente establecido, garantías"
+            ],
+            [
+              "Duración LEPV",
+              "Máximo 1 mes desde inicio",
+              "Máximo 6 meses"
+            ],
+            [
+              "Separación fases",
+              "No deducir trámites no delimitados",
+              "Instrucción y sanción en órganos distintos"
+            ],
+            [
+              "Información reservada",
+              "No extender automáticamente",
+              "Antes de incoar, facultativa órgano competente"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Garantías de tramitación",
+          "stages": [
+            {
+              "label": "Inicio",
+              "tone": "purpose",
+              "items": [
+                "Competente incoación, posible información reservada en graves/muy graves",
+                "Comunicar incoación a representación personal"
+              ]
+            },
+            {
+              "label": "Instrucción",
+              "tone": "principle",
+              "items": [
+                "Pruebas adecuadas de oficio o a petición; inadmisión motivada",
+                "Indicios penales fundados: suspender y comunicar Fiscal"
+              ]
+            },
+            {
+              "label": "Resolución y ejecución",
+              "tone": "limit",
+              "items": [
+                "Comunicar resolución a representación; ejecución máximo 3 meses",
+                "Órgano sancionador puede suspender temporal ejecución con conformidad y no superar prescripción sanción"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Marco",
+          "items": [
+            {
+              "label": "185.3–4",
+              "detail": "Reglamento por decreto Gobierno Vasco; forales/locales y UPV/EHU pueden adaptarlo.",
+              "tone": "rule"
+            },
+            {
+              "label": "EBEP 98.2",
+              "detail": "Eficacia, celeridad, economía procesal, pleno derecho defensa y órganos separados.",
+              "tone": "rule"
+            },
+            {
+              "label": "1–6–3",
+              "detail": "Un mes leve, seis meses grave/muy grave, tres meses ejecución. No confundir con cautelar ni prescripción.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Duración máxima procedimiento leve?",
+          "answer": "Un mes."
+        },
+        {
+          "question": "¿Y grave/muy grave?",
+          "answer": "Seis meses."
+        },
+        {
+          "question": "¿Cuánto para ejecutar sanción?",
+          "answer": "Tres meses máximo."
+        },
+        {
+          "question": "Caso: falta leve, se impone sin audiencia. ¿Correcto?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién regula procedimiento y quién puede adaptarlo?",
+          "answer": "Gobierno por decreto; forales/locales y UPV/EHU pueden adaptar."
+        },
+        {
+          "question": "¿Cómo inadmitir prueba?",
+          "answer": "Resolución motivada."
+        },
+        {
+          "question": "¿Qué condiciones suspensión temporal ejecución?",
+          "answer": "Órgano sancionador, conformidad, no superar plazo prescripción sanción."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-019",
+      "title": "Suspensión provisional frente a firme: decisión y efectos económicos",
+      "objective": "Aplicar medida cautelar por régimen y distinguir retribuciones, devolución y restitución.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R028",
+          "article": "LEPV 186; EBEP 98.3–4"
+        },
+        {
+          "anchor": "T09-E04-R025",
+          "article": "LEPV 182–183; EBEP 96"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Dimensión",
+            "Provisional",
+            "Firme"
+          ],
+          "rows": [
+            [
+              "Naturaleza",
+              "Medida cautelar",
+              "Sanción"
+            ],
+            [
+              "Ámbito",
+              "Expediente grave/muy grave, órgano instructor resolución motivada; o procedimiento judicial",
+              "Tras procedimiento sancionador"
+            ],
+            [
+              "Límite",
+              "6 meses disciplinaria salvo paralización imputable; judicial dura prisión/medida impeditiva, >6 meses no pérdida puesto",
+              "Hasta 6 años según gravedad"
+            ],
+            [
+              "Retribución",
+              "Básicas y en su caso prestaciones familiares hijo a cargo",
+              "Pérdida total durante cumplimiento"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Se declara firme la suspensión?",
+          "start": "firme",
+          "nodes": [
+            {
+              "id": "firme",
+              "label": "¿Se confirma suspensión provisional como firme?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Devolución y abono tiempo",
+              "detail": "Devuelve percibido; tiempo provisional se abona al cumplimiento firme."
+            },
+            {
+              "id": "no",
+              "label": "Restitución y reincorporación",
+              "detail": "Diferencia retributiva, tiempo servicio activo y todos derechos procedentes desde suspensión; retorno inmediato."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisiones",
+          "items": [
+            {
+              "label": "186.1",
+              "detail": "No habilita cautelar disciplinaria por falta exclusivamente leve.",
+              "tone": "rule"
+            },
+            {
+              "label": "Judicial",
+              "detail": "No aplicar máximo disciplinario automático; dura medida impeditiva.",
+              "tone": "trap"
+            },
+            {
+              "label": "No sanción anticipada",
+              "detail": "Cautelar asegura eficacia resolución final, motivada.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién puede adoptar medidas provisionales disciplinarias?",
+          "answer": "Órgano competente instructor, motivadamente, graves/muy graves."
+        },
+        {
+          "question": "Caso: expediente exclusivamente leve. ¿186.1 permite cautelar?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Cuándo puede exceder seis meses disciplinaria?",
+          "answer": "Paralización imputable a interesado."
+        },
+        {
+          "question": "Caso: medida judicial impeditiva dura 8 meses. ¿Pierde puesto por ello?",
+          "answer": "No, LEPV 186.3/EBEP 98.3."
+        },
+        {
+          "question": "¿Qué cobra provisional?",
+          "answer": "Básicas y prestaciones familiares hijo a cargo en su caso."
+        },
+        {
+          "question": "Si no se confirma, ¿qué efectos?",
+          "answer": "Restitución diferencia, servicio activo, retorno inmediato y derechos desde suspensión."
+        },
+        {
+          "question": "¿Se abona tiempo provisional a firme?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T09-ESK-020",
+      "title": "Transferencia integrada: vínculo, fecha, conducta y garantías",
+      "objective": "Resolver casos nuevos justificando norma, hecho, condición, plazo y consecuencia, sin adivinar.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E01-R004",
+          "article": "LEPV 28; EBEP 10"
+        },
+        {
+          "anchor": "T09-E02-R013",
+          "article": "EBEP 48"
+        },
+        {
+          "anchor": "T09-E02-R014",
+          "article": "EBEP 49; redacciones fechadas"
+        },
+        {
+          "anchor": "T09-E03-R017",
+          "article": "EBEP 52"
+        },
+        {
+          "anchor": "T09-E04-R022",
+          "article": "LEPV 173–174"
+        },
+        {
+          "anchor": "T09-E04-R023",
+          "article": "LEPV 178"
+        },
+        {
+          "anchor": "T09-E04-R024",
+          "article": "LEPV 179–181"
+        },
+        {
+          "anchor": "T09-E04-R025",
+          "article": "LEPV 182–184"
+        },
+        {
+          "anchor": "T09-E04-R026",
+          "article": "LEPV 175–176"
+        },
+        {
+          "anchor": "T09-E04-R027",
+          "article": "LEPV 185"
+        },
+        {
+          "anchor": "T09-E04-R028",
+          "article": "LEPV 186"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Método para resolver cualquier supuesto disciplinario",
+          "stages": [
+            {
+              "label": "Vínculo y hechos",
+              "tone": "purpose",
+              "items": [
+                "Identificar sujeto, norma y fecha aplicable",
+                "Separar hechos acreditados de conjeturas"
+              ]
+            },
+            {
+              "label": "Tipificación y calificación",
+              "tone": "principle",
+              "items": [
+                "Comprobar todos elementos, excepciones y 181; no analogía",
+                "Distinguir ética de infracción; prescripción falta"
+              ]
+            },
+            {
+              "label": "Sanción y garantías",
+              "tone": "limit",
+              "items": [
+                "Elegir banda legal y graduar según 184; audiencia/defensa y órganos",
+                "Prescripción sanción, ejecución, cautelar y cancelación son relojes diferentes"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Cambio en el supuesto",
+            "Qué cambia"
+          ],
+          "rows": [
+            [
+              "Interino por tareas, pregunta LEPV frente a EBEP",
+              "6/12 frente a 9/18"
+            ],
+            [
+              "Duelo segundo grado distinta localidad, redacción hasta 25-11 frente a desde 26-11 según manual",
+              "4 frente a 5 hábiles; corte examen abierto"
+            ],
+            [
+              "Orden manifiestamente ilegal frente a mera discrepancia",
+              "No obedecer y comunicar inspección frente a deber ordinario"
+            ],
+            [
+              "Dos ausencias previas sancionadas frente a no sancionadas",
+              "Elemento necesario para tercera grave en tres meses"
+            ],
+            [
+              "Sanción firme frente a cumplida",
+              "Prescripción sanción frente a cancelación"
+            ],
+            [
+              "Cautelar confirmada frente a no confirmada",
+              "Devolución y abono frente a restitución/servicio activo"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Autoevaluación de dominio",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Describe sin mirar por qué no basta identificar una palabra de un tipo disciplinario.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reconstruir",
+              "detail": "Dibuja los cuatro vínculos, las bandas de suspensión y los tres relojes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Transferir",
+              "detail": "Cambia fecha, parentesco, vínculo o sanción previa; identifica la condición jurídica que altera resultado.",
+              "tone": "rule"
+            },
+            {
+              "label": "Medir",
+              "detail": "Caso nuevo sin pistas y recuperación diferida: todavía no hay evidencia de eficacia real.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: interino nombrado por acumulación según LEPV por 8 meses en 12. ¿Qué falla?",
+          "answer": "Excede 6/12 de 28.1.c; no importar 9/18 EBEP."
+        },
+        {
+          "question": "Caso: familiar segundo grado hospitalizado. ¿Cuánto permiso funcionario EBEP 48.a?",
+          "answer": "4 días hábiles; no aplicar días duelo."
+        },
+        {
+          "question": "Caso: fallecimiento padre en redacción hasta 25-11, misma localidad. ¿Y según redacción desde 26-11 del manual?",
+          "answer": "3 hábiles histórica; 10 hábiles nueva, sin localidad; precisar redacción."
+        },
+        {
+          "question": "Caso: responsable tolera faltas subordinados; ¿qué tipo localizar?",
+          "answer": "179.g grave si acreditados elementos."
+        },
+        {
+          "question": "Caso: empleado encubre falta grave sin daño grave. ¿Responsabilidad por 173.5?",
+          "answer": "No por ese tipo; falta daño grave."
+        },
+        {
+          "question": "Caso: sanción firme por otra falta diferente, no cancelada. ¿Reiteración o reincidencia?",
+          "answer": "Reiteración; no reincidencia si distinta naturaleza."
+        },
+        {
+          "question": "Caso: cautelar no confirmada y Administración no devuelve diferencia. ¿Qué derecho incumple?",
+          "answer": "Restitución y reconocimiento derechos desde suspensión, 186.5–7."
+        },
+        {
+          "question": "Explica por qué una falta leve prescribe a seis meses pero su sanción al año.",
+          "answer": "Son objetos y hechos iniciales distintos: comisión/cese frente a firmeza."
+        }
+      ],
+      "motor": {
+        "normative": {
+          "notice": "Redacciones según manual v1.5 de 29-11-2026. NV09-01 abierta: corte del examen y convalidación RDL 42/2026 no acreditados. No aplicar automáticamente una redacción a hechos anteriores.",
+          "recall_policy": "contextual",
+          "regimes": [
+            {
+              "label": "Duelo anterior",
+              "effective_until": "2026-11-25",
+              "detail": "Art. 48.a: 3/5 días hábiles primer grado o cónyuge/pareja; 2/4 segundo grado, según localidad."
+            },
+            {
+              "label": "Duelo según RDL 42/2026 del manual",
+              "effective_from": "2026-11-26",
+              "detail": "Art. 48.a bis: 10 hábiles cónyuge/pareja/primer grado consanguinidad; 3/5 primer grado afinidad o segundo grado; hospitalización mantiene 5/4."
+            },
+            {
+              "label": "Referencia anterior al RDL 42/2026",
+              "effective_until": "2026-11-25",
+              "detail": "Para el nacimiento, 19/32 semanas en redacción RDL 9/2025, con transición propia. Art. 49 anterior."
+            },
+            {
+              "label": "RDL 42/2026 según manual",
+              "effective_from": "2026-11-26",
+              "detail": "Nacimiento/adopción: 20/34 semanas; semana adicional solicitada desde 01-03-2027 para hechos desde 26-11-2026, según DT. Fecha del examen pendiente."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 09 · Empleo público: vínculo, derechos, ética y disciplina",
+    "branches": [
+      {
+        "id": "clases",
+        "label": "01 · Clases de personal",
+        "summary": "Identificar vínculo y régimen.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "ambito",
+            "label": "Ámbito y clases",
+            "summary": "Cuatro clases y puestos directivos.",
+            "sheet_ids": [
+              "T09-ESK-001",
+              "T09-ESK-004"
+            ]
+          },
+          {
+            "id": "inter",
+            "label": "Interinidad",
+            "summary": "Causas, plazos y cese.",
+            "sheet_ids": [
+              "T09-ESK-002",
+              "T09-ESK-003"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "derechos",
+        "label": "02 · Derechos",
+        "summary": "Derechos individuales/colectivos y tiempo de trabajo.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "catalogo",
+            "label": "Catálogo y jornada",
+            "summary": "Derechos, teletrabajo y vínculo laboral.",
+            "sheet_ids": [
+              "T09-ESK-005",
+              "T09-ESK-006"
+            ]
+          },
+          {
+            "id": "permisos",
+            "label": "Permisos y vacaciones",
+            "summary": "Contrastes y redacciones fechadas.",
+            "sheet_ids": [
+              "T09-ESK-007",
+              "T09-ESK-008",
+              "T09-ESK-009",
+              "T09-ESK-010"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "etica",
+        "label": "03 · Ética y conducta",
+        "summary": "Principios, deberes y límites.",
+        "sheet_ids": [
+          "T09-ESK-011",
+          "T09-ESK-012"
+        ]
+      },
+      {
+        "id": "disc",
+        "label": "04 · Disciplina",
+        "summary": "De los hechos a la calificación, sanción y garantías.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "gar",
+            "label": "Sujetos y principios",
+            "summary": "Responsabilidad y penal.",
+            "sheet_ids": [
+              "T09-ESK-013"
+            ]
+          },
+          {
+            "id": "tipos",
+            "label": "Tipificación",
+            "summary": "Catálogos y contrastes.",
+            "sheet_ids": [
+              "T09-ESK-014",
+              "T09-ESK-015"
+            ]
+          },
+          {
+            "id": "sanc",
+            "label": "Sanción y relojes",
+            "summary": "Bandas, graduación y prescripción.",
+            "sheet_ids": [
+              "T09-ESK-016",
+              "T09-ESK-017"
+            ]
+          },
+          {
+            "id": "proc",
+            "label": "Procedimiento y cautelares",
+            "summary": "Órganos y efectos.",
+            "sheet_ids": [
+              "T09-ESK-018",
+              "T09-ESK-019"
+            ]
+          },
+          {
+            "id": "transfer",
+            "label": "Transferencia",
+            "summary": "Supuestos integrados.",
+            "sheet_ids": [
+              "T09-ESK-020"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
