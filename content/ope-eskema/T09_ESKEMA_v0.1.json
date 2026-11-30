@@ -208,7 +208,7 @@
           "rows": [
             [
               "Vacante",
-              "a; ver cese y EBEP básico",
+              "a; ver cese y EBEP básico (LEPV 28.1 no fija plazo expreso)",
               "a; máximo 3 años, 10.4"
             ],
             [
@@ -219,7 +219,7 @@
             [
               "Exceso tareas",
               "c; 6 meses dentro de 12",
-              "d; 9 meses dentro de 18"
+              "d; 9 meses dentro de 18 (ordinal EBEP, no LEPV)"
             ],
             [
               "Ausencia parcial, reducción o formación",
@@ -403,7 +403,7 @@
           "nodes": [
             {
               "id": "pub",
-              "label": "¿Convocatoria publicada dentro de los tres años y resuelta en plazos 70?",
+              "label": "¿Convocatoria publicada dentro de tres años y resolución dentro de plazos del art. 70?",
               "choices": [
                 {
                   "label": "Sí",
@@ -1132,6 +1132,17 @@
       ],
       "blocks": [
         {
+          "type": "insight",
+          "heading": "Reserva temporal",
+          "items": [
+            {
+              "label": "RDL 42/2026 según manual",
+              "detail": "La letra n se recoge como novedad desde 26-11-2026; convalidación y corte del examen no acreditados. No memorizar como regla exigible sin indicar redacción.",
+              "tone": "exception"
+            }
+          ]
+        },
+        {
           "type": "table",
           "columns": [
             "EBEP 48",
@@ -1276,7 +1287,7 @@
           "items": [
             {
               "label": "NV09-01",
-              "detail": "Manual revisado el 29-11-2026: RDL 42/2026 publicado 25-11, vigente según manual desde 26-11; convalidación y corte del examen no acreditados. No trasladar automáticamente redacción nueva a hechos anteriores ni al examen.",
+              "detail": "Manual revisado el 29-11-2026: RDL 42/2026 publicado 25-11, vigente según manual desde 26-11; convalidación y corte del examen no acreditados. No trasladar automáticamente redacción nueva a hechos anteriores ni al examen. Las cifras de esta lámina se atribuyen al manual, no a una comprobación nueva de vigencia.",
               "tone": "exception"
             },
             {
@@ -1546,7 +1557,7 @@
           "answer": "No, si diagnóstico anterior mayoría y requisitos."
         },
         {
-          "question": "¿Qué edades ordinarias y discapacidad según texto del manual?",
+          "question": "Según el régimen ordinario de 49.e recogido en el manual, ¿qué límites de edad y discapacidad se contemplan?",
           "answer": "23; 26 si discapacidad ≥65 % acreditada antes de 23."
         },
         {
@@ -2092,12 +2103,12 @@
               "b–c"
             ],
             [
-              "c–j",
-              "f–i, k–n (correspondencias de manual)"
+              "c abandono; d acuerdos; e información; f secretos; g funciones; h elecciones; i desobediencia; j prevalimiento",
+              "f, g, h, i, k, l, m, n respectivamente (con matices propios)"
             ],
             [
-              "l, m, n, ñ, o",
-              "v, o, r, s, u"
+              "l coartar huelga; m servicios esenciales; n incompatibilidad; ñ investigación; o acoso laboral",
+              "v, o, r, s, u respectivamente"
             ],
             [
               "p",
@@ -2421,7 +2432,7 @@
             },
             {
               "label": "Demérito",
-              "detail": "Penaliza carrera/promoción/movilidad; muy grave suspensión efectos económicos último grado según reglamento.",
+              "detail": "Penaliza carrera/promoción/movilidad; muy grave puede suspender efectos económicos del último grado de desarrollo profesional o grado personal, según reglamento.",
               "tone": "rule"
             },
             {
@@ -2511,7 +2522,7 @@
         {
           "type": "timeline",
           "heading": "Tres orígenes, ejemplo ficticio sin incidencias",
-          "note": "No es una única cuenta atrás; cada reloj nace de un hecho distinto.",
+          "note": "Tres hitos ilustrativos, no prescripción simultánea de falta y sanción: cada reloj presupone su hecho inicial y ausencia de incidencias.",
           "events": [
             {
               "label": "Comisión de falta leve",
