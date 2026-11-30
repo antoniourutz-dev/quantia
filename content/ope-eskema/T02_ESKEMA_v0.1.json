@@ -1,0 +1,2332 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T02",
+  "topic_id": "af8b1e45-cdaf-411f-9cba-bf2d4eca68f3",
+  "source": {
+    "document_id": "8cd072ff-4be0-470e-b927-f71a1d649ef4",
+    "version_id": "d0d0f5f3-ca97-4547-911c-cb8aae609fc1",
+    "version": "1.5",
+    "body_sha256": "c0505fc645e1bbc4a3f6de1ebf760c2dc48c16fcac41f2f280160beab1b0a78d",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T02-ESK-001",
+      "title": "Unidad, autonomía y solidaridad",
+      "objective": "Distinguir los principios territoriales, sus garantías y sus límites.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E01-R001",
+          "article": "2"
+        },
+        {
+          "anchor": "T02-E01-R002",
+          "article": "137"
+        },
+        {
+          "anchor": "T02-E01-R003",
+          "article": "138–139"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Tres principios, un marco constitucional",
+          "root": {
+            "id": "ce",
+            "label": "Organización territorial",
+            "article": "2 y 137–139",
+            "children": [
+              {
+                "id": "unidad",
+                "label": "Unidad",
+                "article": "2",
+                "detail": "Indisoluble unidad de la Nación española; patria común e indivisible."
+              },
+              {
+                "id": "autonomia",
+                "label": "Autonomía",
+                "article": "2 y 137",
+                "detail": "Derecho de nacionalidades y regiones; gestión de sus respectivos intereses.",
+                "children": [
+                  {
+                    "id": "municipios",
+                    "label": "Municipios",
+                    "article": "137"
+                  },
+                  {
+                    "id": "provincias",
+                    "label": "Provincias",
+                    "article": "137"
+                  },
+                  {
+                    "id": "ccaa",
+                    "label": "Comunidades autónomas que se constituyan",
+                    "article": "137"
+                  }
+                ]
+              },
+              {
+                "id": "solidaridad",
+                "label": "Solidaridad",
+                "article": "138",
+                "children": [
+                  {
+                    "id": "equilibrio",
+                    "label": "Equilibrio económico adecuado y justo",
+                    "article": "138.1",
+                    "detail": "Atención particular al hecho insular."
+                  },
+                  {
+                    "id": "privilegios",
+                    "label": "Sin privilegios económicos o sociales",
+                    "article": "138.2"
+                  }
+                ]
+              },
+              {
+                "id": "igualdad",
+                "label": "Igualdad y circulación",
+                "article": "139",
+                "children": [
+                  {
+                    "id": "derechos",
+                    "label": "Mismos derechos y obligaciones de todos los españoles",
+                    "article": "139.1"
+                  },
+                  {
+                    "id": "circulacion",
+                    "label": "Personas: circulación y establecimiento; bienes: libre circulación",
+                    "article": "139.2",
+                    "detail": "Ninguna autoridad puede obstaculizarlos directa ni indirectamente."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Discriminaciones esenciales",
+          "items": [
+            {
+              "label": "Autonomía ≠ soberanía",
+              "detail": "El autogobierno se ejerce dentro de la Constitución.",
+              "tone": "trap"
+            },
+            {
+              "label": "Igualdad ≠ uniformidad",
+              "detail": "Diferencias estatutarias posibles, privilegios económicos o sociales prohibidos.",
+              "tone": "trap"
+            },
+            {
+              "label": "Hecho insular",
+              "detail": "Atención particular dentro de la garantía del equilibrio económico.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres principios reúne el art. 2?",
+          "answer": "Unidad, autonomía de nacionalidades y regiones y solidaridad."
+        },
+        {
+          "question": "¿Qué tres entidades reconoce el art. 137?",
+          "answer": "Municipios, provincias y CCAA que se constituyan."
+        },
+        {
+          "question": "¿Qué prohíbe el 138.2?",
+          "answer": "Privilegios económicos o sociales derivados de diferencias estatutarias."
+        },
+        {
+          "question": "¿Qué garantiza el 139?",
+          "answer": "Mismos derechos y obligaciones; circulación y establecimiento de personas y libre circulación de bienes."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-002",
+      "title": "Municipio, provincia, islas y haciendas locales",
+      "objective": "Identificar personalidad, órganos, elección y límites territoriales.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T02-E01-R004",
+          "article": "140–142"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Entidad",
+            "Personalidad o posición",
+            "Gobierno y administración"
+          ],
+          "rows": [
+            [
+              "Municipio · 140",
+              "Plena; autonomía garantizada",
+              "Ayuntamiento: alcaldes y concejales"
+            ],
+            [
+              "Provincia · 141",
+              "Propia; agrupación de municipios y división territorial estatal",
+              "Diputaciones u otras corporaciones representativas"
+            ],
+            [
+              "Islas · 141.4",
+              "Administración propia en archipiélagos",
+              "Cabildos o Consejos"
+            ],
+            [
+              "Haciendas locales · 142",
+              "Medios suficientes para funciones legales",
+              "Tributos propios y participación en tributos del Estado y CCAA, fundamentalmente"
+            ]
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Elección y alteración territorial",
+          "note": "Las flechas representan atribuciones, no subordinación general.",
+          "actors": [
+            {
+              "id": "vecinos",
+              "label": "Vecinos",
+              "article": "140"
+            },
+            {
+              "id": "concejales",
+              "label": "Concejales",
+              "article": "140"
+            },
+            {
+              "id": "alcalde",
+              "label": "Alcalde",
+              "article": "140"
+            },
+            {
+              "id": "cortes",
+              "label": "Cortes Generales",
+              "article": "141.1"
+            },
+            {
+              "id": "limites",
+              "label": "Límites provinciales",
+              "article": "141.1"
+            }
+          ],
+          "relations": [
+            {
+              "from": "vecinos",
+              "to": "concejales",
+              "label": "Eligen",
+              "detail": "Sufragio universal, igual, libre, directo y secreto."
+            },
+            {
+              "from": "concejales",
+              "to": "alcalde",
+              "label": "Pueden elegir",
+              "detail": "Alternativamente, lo eligen los vecinos."
+            },
+            {
+              "from": "vecinos",
+              "to": "alcalde",
+              "label": "Pueden elegir",
+              "detail": "Según el régimen legal aplicable."
+            },
+            {
+              "from": "cortes",
+              "to": "limites",
+              "label": "Aprueban alteración",
+              "detail": "Mediante ley orgánica."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Literalidad y excepciones",
+          "items": [
+            {
+              "label": "Plena / propia",
+              "detail": "Municipio: personalidad plena; provincia: propia.",
+              "tone": "trap"
+            },
+            {
+              "label": "Concejo abierto",
+              "detail": "La ley regula las condiciones de su funcionamiento.",
+              "tone": "rule"
+            },
+            {
+              "label": "Agrupaciones distintas de provincia",
+              "detail": "Pueden crearse agrupaciones de municipios diferentes de la provincia.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién aprueba una alteración de límites provinciales?",
+          "answer": "Cortes Generales mediante ley orgánica."
+        },
+        {
+          "question": "¿Quién elige al alcalde según la CE?",
+          "answer": "Concejales o vecinos."
+        },
+        {
+          "question": "¿Qué fuentes nutren fundamentalmente las haciendas locales?",
+          "answer": "Tributos propios y participación en tributos del Estado y de las CCAA."
+        },
+        {
+          "question": "¿Qué órganos administran las islas?",
+          "answer": "Cabildos o Consejos."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-003",
+      "title": "Acceso a la autonomía: 143, 144 y 151",
+      "objective": "Distinguir sujetos, umbrales, plazos y mecanismos excepcionales.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T02-E02-R005",
+          "article": "143–144 y DT 2.ª"
+        },
+        {
+          "anchor": "T02-E02-R006",
+          "article": "146 y 151.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Requisito",
+            "Vía ordinaria · 143",
+            "Vía reforzada · 151.1"
+          ],
+          "rows": [
+            [
+              "Iniciativa institucional",
+              "Todas las Diputaciones interesadas u órgano interinsular",
+              "Diputaciones u órganos interinsulares"
+            ],
+            [
+              "Municipios",
+              "2/3 de cada provincia o isla",
+              "3/4 de cada provincia afectada"
+            ],
+            [
+              "Censo",
+              "Al menos mayoría del censo electoral de cada provincia o isla",
+              "Al menos mayoría del censo electoral de cada provincia"
+            ],
+            [
+              "Plazo",
+              "6 meses desde primer acuerdo local",
+              "Dentro del plazo del 143.2"
+            ],
+            [
+              "Referéndum de iniciativa",
+              "No exigido",
+              "Mayoría absoluta de electores de cada provincia"
+            ],
+            [
+              "Ampliación competencial",
+              "Tras 5 años, reforma estatutaria dentro del 149",
+              "Sin esperar los 5 años"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Vía ordinaria: reloj de la iniciativa",
+          "note": "Los seis meses se cuentan desde el primer acuerdo de alguna corporación local interesada; los cinco años se refieren a reiteración si fracasa.",
+          "events": [
+            {
+              "label": "Primer acuerdo",
+              "when": "Inicio",
+              "detail": "Activa el plazo constitucional.",
+              "tone": "start"
+            },
+            {
+              "label": "Completar iniciativa",
+              "when": "6 meses",
+              "detail": "Todas las Diputaciones u órgano interinsular y requisitos municipales y censales por territorio.",
+              "tone": "limit"
+            },
+            {
+              "label": "Si no prospera",
+              "when": "5 años",
+              "detail": "Solo puede reiterarse pasado ese período.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Intervención de las Cortes por interés nacional",
+          "root": {
+            "id": "art144",
+            "label": "Art. 144 · ley orgánica",
+            "article": "144",
+            "children": [
+              {
+                "id": "a",
+                "label": "Autorizar CA uniprovincial",
+                "article": "144.a",
+                "detail": "Ámbito no superior a provincia sin reunir condiciones del 143.1."
+              },
+              {
+                "id": "b",
+                "label": "Autorizar o acordar Estatuto",
+                "article": "144.b",
+                "detail": "Territorios no integrados en organización provincial."
+              },
+              {
+                "id": "c",
+                "label": "Sustituir iniciativa local",
+                "article": "144.c",
+                "detail": "Corporaciones locales del 143.2."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Sujetos y contexto histórico",
+          "items": [
+            {
+              "label": "Quién puede acceder (143.1)",
+              "detail": "Provincias limítrofes con características históricas, culturales y económicas comunes; territorios insulares; provincias con entidad regional histórica.",
+              "tone": "rule"
+            },
+            {
+              "label": "DT 2.ª",
+              "detail": "Territorios con proyectos estatutarios plebiscitados afirmativamente y régimen provisional de autonomía: acuerdo de mayoría absoluta del órgano colegiado superior, comunicado al Gobierno; elaboración conforme al 151.2. Vía histórica vasca.",
+              "tone": "exception"
+            },
+            {
+              "label": "Ceuta y Melilla",
+              "detail": "Ciudades autónomas, no CCAA; no confundir con DT 5.ª.",
+              "tone": "trap"
+            },
+            {
+              "label": "Censo ≠ votos",
+              "detail": "Los porcentajes se aplican por provincia o isla, no sobre censos agregados.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos municipios exige el 143.2?",
+          "answer": "Dos tercios de cada provincia o isla, representando al menos la mayoría del censo de cada una."
+        },
+        {
+          "question": "¿Qué fracción exige el 151.1?",
+          "answer": "Tres cuartos de los municipios de cada provincia afectada y mayoría del censo de cada una."
+        },
+        {
+          "question": "¿Qué mayoría exige su referéndum de iniciativa?",
+          "answer": "Mayoría absoluta de electores de cada provincia."
+        },
+        {
+          "question": "¿Cuándo se puede reiterar la iniciativa ordinaria frustrada?",
+          "answer": "Pasados cinco años."
+        },
+        {
+          "question": "¿Con qué norma y motivo actúan las Cortes en el 144?",
+          "answer": "Ley orgánica y motivos de interés nacional."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-004",
+      "title": "Elaboración del Estatuto: secuencia y bifurcaciones",
+      "objective": "Reconstruir el 146 y las fases del 151.2–3.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T02-E02-R006",
+          "article": "146 y 151.2–3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Vía del 151.2 · procedimiento con acuerdo",
+          "note": "Secuencia jurídica, no escala temporal proporcional.",
+          "events": [
+            {
+              "label": "Convocatoria del Gobierno",
+              "when": "Inicio",
+              "detail": "Diputados y senadores de circunscripciones afectadas forman Asamblea; proyecto por mayoría absoluta de sus miembros.",
+              "tone": "start"
+            },
+            {
+              "label": "Comisión Constitucional del Congreso",
+              "when": "2 meses",
+              "detail": "Examen con delegación de Asamblea para acordar formulación definitiva.",
+              "tone": "limit"
+            },
+            {
+              "label": "Referéndum",
+              "when": "Mayoría de votos válidos",
+              "detail": "En cada provincia afectada.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cortes y Rey",
+              "when": "Ratificación y promulgación",
+              "detail": "Plenos de Cortes: voto de ratificación; Rey sanciona y promulga como ley.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Hay acuerdo en la Comisión Constitucional?",
+          "start": "acuerdo",
+          "nodes": [
+            {
+              "id": "acuerdo",
+              "label": "Formulación definitiva acordada",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Texto acordado",
+              "detail": "Referéndum provincial y, si obtiene mayoría de votos válidamente emitidos, ratificación de plenos y sanción y promulgación."
+            },
+            {
+              "id": "no",
+              "label": "Tramitación como proyecto de ley",
+              "detail": "Cortes tramitan el texto, que se somete a referéndum; aprobación por mayoría de votos válidos en cada provincia y promulgación según el punto 4.º."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Elemento",
+            "146",
+            "151.2"
+          ],
+          "rows": [
+            [
+              "Asamblea",
+              "Diputación u órgano interinsular y diputados y senadores elegidos en provincias afectadas",
+              "Diputados y senadores convocados por Gobierno"
+            ],
+            [
+              "Tramitación",
+              "Elevación a Cortes como ley",
+              "Comisión Constitucional con delegación; acuerdo o proyecto de ley"
+            ],
+            [
+              "Referéndum estatutario",
+              "No exigido por CE",
+              "Sí; mayoría de votos válidos por provincia"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "La provincia que no aprueba",
+          "items": [
+            {
+              "label": "151.3",
+              "detail": "En los casos 4.º y 5.º, una o varias provincias que no aprueben no impiden constituir CA con restantes, en términos de LO prevista en 151.1.",
+              "tone": "exception"
+            },
+            {
+              "label": "Dos referéndums",
+              "detail": "151.1: mayoría absoluta de electores. 151.2: mayoría de votos válidamente emitidos.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién convoca a la Asamblea del 151.2?",
+          "answer": "El Gobierno."
+        },
+        {
+          "question": "¿Qué plazo tiene la Comisión Constitucional?",
+          "answer": "Dos meses."
+        },
+        {
+          "question": "¿Qué mayoría aprueba el proyecto en Asamblea?",
+          "answer": "Mayoría absoluta de sus miembros."
+        },
+        {
+          "question": "¿Qué mayoría aprueba el Estatuto en referéndum?",
+          "answer": "Mayoría de votos válidamente emitidos en cada provincia."
+        },
+        {
+          "question": "¿Qué ocurre sin acuerdo en Comisión?",
+          "answer": "Tramitación como proyecto de ley ante Cortes y posterior referéndum."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-005",
+      "title": "Instituciones autonómicas y poder judicial",
+      "objective": "Reconstruir las funciones y relaciones del art. 152.1.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E02-R007",
+          "article": "152.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Organización institucional",
+          "note": "Modelo literal de Estatutos de la vía 151, generalizado después mediante los propios Estatutos. Las flechas no representan jerarquía judicial.",
+          "actors": [
+            {
+              "id": "electores",
+              "label": "Electores",
+              "article": "152.1"
+            },
+            {
+              "id": "asamblea",
+              "label": "Asamblea Legislativa",
+              "article": "152.1"
+            },
+            {
+              "id": "presidente",
+              "label": "Presidente",
+              "article": "152.1"
+            },
+            {
+              "id": "rey",
+              "label": "Rey",
+              "article": "152.1"
+            },
+            {
+              "id": "consejo",
+              "label": "Consejo de Gobierno",
+              "article": "152.1"
+            },
+            {
+              "id": "ca",
+              "label": "Comunidad Autónoma",
+              "article": "152.1"
+            },
+            {
+              "id": "estado",
+              "label": "Estado",
+              "article": "152.1"
+            }
+          ],
+          "relations": [
+            {
+              "from": "electores",
+              "to": "asamblea",
+              "label": "Eligen",
+              "detail": "Sufragio universal, proporcionalidad y representación de diversas zonas."
+            },
+            {
+              "from": "asamblea",
+              "to": "presidente",
+              "label": "Elige",
+              "detail": "De entre sus miembros."
+            },
+            {
+              "from": "rey",
+              "to": "presidente",
+              "label": "Nombra",
+              "detail": "No lo elige el Rey."
+            },
+            {
+              "from": "presidente",
+              "to": "consejo",
+              "label": "Dirige",
+              "detail": "Consejo con funciones ejecutivas y administrativas."
+            },
+            {
+              "from": "presidente",
+              "to": "ca",
+              "label": "Representación suprema",
+              "detail": "De la CA."
+            },
+            {
+              "from": "presidente",
+              "to": "estado",
+              "label": "Representación ordinaria",
+              "detail": "Del Estado en la CA."
+            },
+            {
+              "from": "presidente",
+              "to": "asamblea",
+              "label": "Responsabilidad política",
+              "detail": "El Presidente responde ante Asamblea."
+            },
+            {
+              "from": "consejo",
+              "to": "asamblea",
+              "label": "Responsabilidad política",
+              "detail": "Los miembros del Consejo responden ante Asamblea."
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Justicia en el territorio autonómico",
+          "root": {
+            "id": "judicial",
+            "label": "Unidad e independencia judicial",
+            "article": "152.1",
+            "children": [
+              {
+                "id": "tsj",
+                "label": "Tribunal Superior de Justicia",
+                "article": "152.1",
+                "detail": "Culmina organización judicial en la CA sin perjuicio de jurisdicción del TS."
+              },
+              {
+                "id": "demarcacion",
+                "label": "Demarcaciones judiciales",
+                "article": "152.1",
+                "detail": "Estatutos pueden prever participación de CA conforme a LOPJ."
+              },
+              {
+                "id": "instancias",
+                "label": "Instancias procesales",
+                "article": "152.1",
+                "detail": "En su caso, se agotan en órganos judiciales del territorio de la primera instancia, sin perjuicio del 123."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "TSJ",
+              "detail": "Órgano del Poder Judicial en el territorio; no órgano de gobierno autonómico.",
+              "tone": "trap"
+            },
+            {
+              "label": "Ámbito",
+              "detail": "152.1 literal: Estatutos del 151; generalización posterior por Estatutos (STC 247/2007, apoyo del manual).",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién elige y quién nombra al Presidente?",
+          "answer": "Asamblea de entre sus miembros; Rey lo nombra."
+        },
+        {
+          "question": "¿Qué dos representaciones ostenta?",
+          "answer": "Suprema de la CA y ordinaria del Estado en ella."
+        },
+        {
+          "question": "¿Ante quién responden políticamente Presidente y Consejo?",
+          "answer": "Asamblea."
+        },
+        {
+          "question": "¿Qué papel tiene el TSJ?",
+          "answer": "Culmina organización judicial territorial, sin perjuicio del Tribunal Supremo."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-006",
+      "title": "Cooperación, controles y artículo 155",
+      "objective": "Elegir trámite, órgano y medida en relaciones y controles autonómicos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E02-R008",
+          "article": "145 y EAPV 22"
+        },
+        {
+          "anchor": "T02-E02-R009",
+          "article": "153"
+        },
+        {
+          "anchor": "T02-E02-R010",
+          "article": "154–155"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Relación entre comunidades: ¿qué trámite?",
+          "start": "relacion",
+          "nodes": [
+            {
+              "id": "relacion",
+              "label": "Identifica el tipo de relación",
+              "choices": [
+                {
+                  "label": "Federación",
+                  "to": "fed"
+                },
+                {
+                  "label": "Convenio de servicios propios",
+                  "to": "conv"
+                },
+                {
+                  "label": "Otros acuerdos de cooperación",
+                  "to": "coop"
+                }
+              ]
+            },
+            {
+              "id": "fed",
+              "label": "Prohibición absoluta",
+              "detail": "Art. 145.1."
+            },
+            {
+              "id": "conv",
+              "label": "Comunicación a Cortes",
+              "detail": "Supuestos, requisitos, términos y efectos según Estatuto (145.2)."
+            },
+            {
+              "id": "coop",
+              "label": "Autorización de Cortes",
+              "detail": "Demás supuestos (145.2)."
+            }
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Cuatro controles constitucionales y un conflicto",
+          "note": "Art. 153; el conflicto competencial se recoge como apoyo del manual (161.1.c). No es jerarquía general.",
+          "actors": [
+            {
+              "id": "tc",
+              "label": "Tribunal Constitucional",
+              "article": "153.a"
+            },
+            {
+              "id": "gob",
+              "label": "Gobierno",
+              "article": "153.b"
+            },
+            {
+              "id": "ce",
+              "label": "Consejo de Estado",
+              "article": "153.b"
+            },
+            {
+              "id": "jca",
+              "label": "Jurisdicción contencioso-administrativa",
+              "article": "153.c"
+            },
+            {
+              "id": "tcue",
+              "label": "Tribunal de Cuentas",
+              "article": "153.d"
+            },
+            {
+              "id": "ley",
+              "label": "Normas con fuerza de ley",
+              "article": "153.a"
+            },
+            {
+              "id": "deleg",
+              "label": "Funciones delegadas 150.2",
+              "article": "153.b"
+            },
+            {
+              "id": "adm",
+              "label": "Administración y reglamentos autonómicos",
+              "article": "153.c"
+            },
+            {
+              "id": "presu",
+              "label": "Actividad económica y presupuestaria",
+              "article": "153.d"
+            },
+            {
+              "id": "conf",
+              "label": "Conflictos de competencia",
+              "article": "161.1.c"
+            }
+          ],
+          "relations": [
+            {
+              "from": "tc",
+              "to": "ley",
+              "label": "Control constitucional",
+              "detail": "Disposiciones con fuerza de ley."
+            },
+            {
+              "from": "ce",
+              "to": "gob",
+              "label": "Dictamen previo",
+              "detail": "Antes del control de funciones delegadas."
+            },
+            {
+              "from": "gob",
+              "to": "deleg",
+              "label": "Control",
+              "detail": "Ejercicio de funciones delegadas del 150.2."
+            },
+            {
+              "from": "jca",
+              "to": "adm",
+              "label": "Control jurisdiccional",
+              "detail": "Administración autónoma y reglamentos."
+            },
+            {
+              "from": "tcue",
+              "to": "presu",
+              "label": "Control",
+              "detail": "Económico y presupuestario."
+            },
+            {
+              "from": "tc",
+              "to": "conf",
+              "label": "Resuelve",
+              "detail": "Estado–CCAA o entre CCAA."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Art. 155 · requisitos acumulativos",
+          "note": "No hay un plazo constitucional fijo entre fases.",
+          "events": [
+            {
+              "label": "Presupuesto habilitante",
+              "when": "Inicio",
+              "detail": "Incumplimiento de obligaciones constitucionales o legales, o atentado grave al interés general de España.",
+              "tone": "start"
+            },
+            {
+              "label": "Gobierno requiere al Presidente",
+              "when": "Previo",
+              "detail": "Requerimiento no atendido.",
+              "tone": "rule"
+            },
+            {
+              "label": "Senado",
+              "when": "Mayoría absoluta",
+              "detail": "Aprueba las medidas.",
+              "tone": "limit"
+            },
+            {
+              "label": "Gobierno",
+              "when": "Medidas necesarias",
+              "detail": "Cumplimiento forzoso o protección del interés general; puede instruir a todas las autoridades autonómicas.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "EAPV 22 · supuesto",
+            "Trámite",
+            "Efecto"
+          ],
+          "rows": [
+            [
+              "Convenio con CA; servicios propios de competencia exclusiva",
+              "Comunicación a Cortes antes de vigencia",
+              "Sin reparos en 30 días desde recepción: entra en vigor; con reparos: autorización"
+            ],
+            [
+              "Convenio con otro territorio histórico foral; servicios propios",
+              "Comunicación a Cortes",
+              "Vigencia a los 20 días de comunicación"
+            ],
+            [
+              "Acuerdo de cooperación",
+              "Autorización previa de Cortes",
+              "22.3"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos confusiones frecuentes",
+          "items": [
+            {
+              "label": "Delegado del Gobierno (154)",
+              "detail": "Nombrado por Gobierno; dirige Administración del Estado en CA y coordina cuando proceda con administración propia de CA.",
+              "tone": "trap"
+            },
+            {
+              "label": "155",
+              "detail": "Gobierno adopta medidas con aprobación por mayoría absoluta del Senado, no Congreso.",
+              "tone": "trap"
+            },
+            {
+              "label": "Plazos EAPV 22",
+              "detail": "No generalizables a todos los Estatutos.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Convenio de servicios propios o acuerdo de cooperación: qué intervención?",
+          "answer": "Comunicación según Estatuto / autorización de Cortes, respectivamente."
+        },
+        {
+          "question": "¿Quién controla un reglamento autonómico?",
+          "answer": "Jurisdicción contencioso-administrativa."
+        },
+        {
+          "question": "¿Qué control exige dictamen previo del Consejo de Estado?",
+          "answer": "Gobierno sobre funciones delegadas del 150.2."
+        },
+        {
+          "question": "¿Qué dirige el Delegado del Gobierno?",
+          "answer": "Administración del Estado en la CA."
+        },
+        {
+          "question": "¿Qué tres condiciones previas exige el 155?",
+          "answer": "Presupuesto habilitante, requerimiento al Presidente no atendido y aprobación por mayoría absoluta del Senado."
+        },
+        {
+          "question": "¿Qué plazos contempla el EAPV 22 para convenios?",
+          "answer": "30 días sin reparos en convenios con CCAA; 20 días para convenios con otro territorio histórico foral."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-007",
+      "title": "Art. 148: materias asumibles y ampliación",
+      "objective": "Dominar las 22 materias por familias, sin confundir posibilidad con atribución efectiva.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E03-R011",
+          "article": "148.1–2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Familia",
+            "Ordinales",
+            "Materias asumibles"
+          ],
+          "rows": [
+            [
+              "Autogobierno y territorio",
+              "1–3",
+              "Instituciones; términos municipales y funciones transferibles sobre corporaciones locales; territorio, urbanismo y vivienda"
+            ],
+            [
+              "Infraestructura y transporte",
+              "4–6",
+              "Obras de interés autonómico en territorio; itinerario íntegro y transporte correspondiente; puertos refugio y puertos/aeropuertos deportivos o no comerciales"
+            ],
+            [
+              "Campo y naturaleza",
+              "7–11",
+              "Agricultura y ganadería según ordenación general; montes; gestión ambiental; aprovechamientos hidráulicos autonómicos y aguas minerales/termales; pesca interior, marisqueo, acuicultura, caza y pesca fluvial"
+            ],
+            [
+              "Economía",
+              "12–14",
+              "Ferias interiores; fomento del desarrollo económico dentro de objetivos nacionales; artesanía"
+            ],
+            [
+              "Cultura",
+              "15–17",
+              "Museos, bibliotecas y conservatorios de interés autonómico; patrimonio monumental; fomento cultural, investigación y enseñanza de lengua propia en su caso"
+            ],
+            [
+              "Bienestar",
+              "18–21",
+              "Turismo; deporte y ocio; asistencia social; sanidad e higiene"
+            ],
+            [
+              "Protección y policías locales",
+              "22",
+              "Vigilancia de edificios e instalaciones propios; coordinación y demás facultades sobre policías locales según LO"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Asunción y ampliación: tres pasos jurídicos",
+          "stages": [
+            {
+              "label": "Posibilidad constitucional",
+              "tone": "purpose",
+              "items": [
+                "Art. 148.1: podrán asumir"
+              ]
+            },
+            {
+              "label": "Título estatutario",
+              "tone": "principle",
+              "items": [
+                "Competencia efectivamente asumida"
+              ]
+            },
+            {
+              "label": "Ampliación ordinaria",
+              "tone": "limit",
+              "items": [
+                "5 años + reforma estatutaria + marco del art. 149"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Clave transversal",
+          "items": [
+            {
+              "label": "Gestión ambiental",
+              "detail": "148.1.9.ª: gestión; 149.1.23.ª: bases estatales y protección adicional autonómica.",
+              "tone": "trap"
+            },
+            {
+              "label": "151.1",
+              "detail": "Permite no esperar los cinco años del 148.2 en la vía reforzada.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántas materias enumera el 148.1?",
+          "answer": "22."
+        },
+        {
+          "question": "¿Qué significa podrán asumir?",
+          "answer": "No atribución automática; se comprueba la asunción estatutaria."
+        },
+        {
+          "question": "¿Qué requisitos contempla el 148.2?",
+          "answer": "Cinco años, reforma del Estatuto y marco del 149."
+        },
+        {
+          "question": "¿Qué título del 148.1 se refiere al medio ambiente?",
+          "answer": "9.ª: gestión en protección ambiental."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-008",
+      "title": "Art. 149: catálogo estatal (1–18)",
+      "objective": "Reconocer las materias y sus salvedades; memorizar especialmente el 149.1.18.ª.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E03-R012",
+          "article": "149.1.1.ª–18.ª"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "N.º",
+            "Materia estatal",
+            "Salvedad o precisión"
+          ],
+          "rows": [
+            [
+              "1",
+              "Condiciones básicas de igualdad",
+              "Derechos y deberes constitucionales"
+            ],
+            [
+              "2",
+              "Nacionalidad, inmigración, emigración, extranjería y asilo",
+              "—"
+            ],
+            [
+              "3",
+              "Relaciones internacionales",
+              "—"
+            ],
+            [
+              "4",
+              "Defensa y Fuerzas Armadas",
+              "—"
+            ],
+            [
+              "5",
+              "Administración de Justicia",
+              "—"
+            ],
+            [
+              "6",
+              "Legislación mercantil, penal, penitenciaria y procesal",
+              "Especialidades procesales derivadas de derecho sustantivo autonómico"
+            ],
+            [
+              "7",
+              "Legislación laboral",
+              "Ejecución autonómica"
+            ],
+            [
+              "8",
+              "Legislación civil",
+              "Derechos civiles forales o especiales donde existan"
+            ],
+            [
+              "9",
+              "Legislación de propiedad intelectual e industrial",
+              "—"
+            ],
+            [
+              "10",
+              "Régimen aduanero y arancelario; comercio exterior",
+              "—"
+            ],
+            [
+              "11",
+              "Sistema monetario; bases crédito, banca y seguros",
+              "—"
+            ],
+            [
+              "12",
+              "Pesas y medidas; hora oficial",
+              "Legislación y determinación, respectivamente"
+            ],
+            [
+              "13",
+              "Bases y coordinación de planificación general económica",
+              "—"
+            ],
+            [
+              "14",
+              "Hacienda general y Deuda del Estado",
+              "—"
+            ],
+            [
+              "15",
+              "Fomento y coordinación general de investigación científica y técnica",
+              "—"
+            ],
+            [
+              "16",
+              "Sanidad exterior; bases y coordinación de sanidad; legislación farmacéutica",
+              "—"
+            ],
+            [
+              "17",
+              "Legislación básica y régimen económico de Seguridad Social",
+              "Ejecución de servicios por CCAA"
+            ],
+            [
+              "18",
+              "Régimen jurídico, funcionarios, procedimiento, expropiación, contratos, responsabilidad",
+              "Véase mapa inferior"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "149.1.18.ª · núcleo para el opositor administrativo",
+          "root": {
+            "id": "n18",
+            "label": "Título estatal sobre Administración pública",
+            "article": "149.1.18.ª",
+            "children": [
+              {
+                "id": "bases",
+                "label": "Bases del régimen jurídico de AAPP y estatutario de funcionarios",
+                "detail": "Tratamiento común de administrados."
+              },
+              {
+                "id": "procedimiento",
+                "label": "Procedimiento administrativo común",
+                "detail": "Sin perjuicio de especialidades de organización propia de CCAA."
+              },
+              {
+                "id": "expropiacion",
+                "label": "Legislación de expropiación forzosa"
+              },
+              {
+                "id": "contratos",
+                "label": "Legislación básica de contratos y concesiones"
+              },
+              {
+                "id": "responsabilidad",
+                "label": "Sistema de responsabilidad de todas las AAPP"
+              }
+            ]
+          }
+        },
+        {
+          "type": "concept_map",
+          "heading": "149.1.8.ª · legislación civil",
+          "root": {
+            "id": "civil",
+            "label": "Legislación civil estatal",
+            "article": "149.1.8.ª",
+            "children": [
+              {
+                "id": "foral",
+                "label": "Salvedad foral o especial",
+                "detail": "Conservación, modificación y desarrollo donde existan."
+              },
+              {
+                "id": "reserva",
+                "label": "En todo caso, Estado",
+                "children": [
+                  {
+                    "id": "normas",
+                    "label": "Aplicación y eficacia de normas jurídicas"
+                  },
+                  {
+                    "id": "matrimonio",
+                    "label": "Formas de matrimonio"
+                  },
+                  {
+                    "id": "registros",
+                    "label": "Registros e instrumentos públicos"
+                  },
+                  {
+                    "id": "contratos",
+                    "label": "Bases de obligaciones contractuales"
+                  },
+                  {
+                    "id": "conflicto",
+                    "label": "Conflictos de leyes"
+                  },
+                  {
+                    "id": "fuentes",
+                    "label": "Fuentes del Derecho",
+                    "detail": "Respetando en esto último derecho foral o especial."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué diferencia legislación laboral y ejecución?",
+          "answer": "Legislación estatal; ejecución por CCAA."
+        },
+        {
+          "question": "¿Qué ordinal fundamenta el procedimiento administrativo común?",
+          "answer": "149.1.18.ª."
+        },
+        {
+          "question": "¿Qué reserva estatal se mantiene en Seguridad Social?",
+          "answer": "Legislación básica y régimen económico; ejecución autonómica de servicios."
+        },
+        {
+          "question": "¿Qué seis ámbitos integran el 149.1.18.ª?",
+          "answer": "Bases régimen jurídico, bases régimen estatutario, procedimiento común, expropiación, bases contratos y concesiones, sistema de responsabilidad."
+        },
+        {
+          "question": "¿Qué excepción recoge la legislación civil?",
+          "answer": "Conservación, modificación y desarrollo de derechos civiles forales o especiales donde existan, con reservas estatales expresas."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-009",
+      "title": "Art. 149: catálogo estatal (19–32) y contrastes",
+      "objective": "Distinguir materia, función y territorio en los títulos competenciales.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E03-R012",
+          "article": "149.1.19.ª–32.ª y 149.2"
+        },
+        {
+          "anchor": "T02-E03-R011",
+          "article": "148.1"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "N.º",
+            "Materia estatal",
+            "Salvedad o precisión"
+          ],
+          "rows": [
+            [
+              "19",
+              "Pesca marítima",
+              "Ordenación del sector atribuida a CCAA"
+            ],
+            [
+              "20",
+              "Marina mercante, abanderamiento, señales marítimas, puertos y aeropuertos de interés general, espacio aéreo, tránsito/transporte aéreo, meteorología, matrícula de aeronaves",
+              "—"
+            ],
+            [
+              "21",
+              "Ferrocarriles y transportes terrestres interautonómicos; comunicaciones, tráfico, correos, telecomunicaciones, cables y radiocomunicación",
+              "—"
+            ],
+            [
+              "22",
+              "Aguas interautonómicas; autorización instalaciones eléctricas",
+              "Aprovechamiento eléctrico afecta a otra CA o energía sale del territorio"
+            ],
+            [
+              "23",
+              "Bases ambientales, montes, aprovechamientos y vías pecuarias",
+              "Normas adicionales autonómicas de protección"
+            ],
+            [
+              "24",
+              "Obras de interés general o que afecten a más de una CA",
+              "—"
+            ],
+            [
+              "25",
+              "Bases régimen minero y energético",
+              "—"
+            ],
+            [
+              "26",
+              "Producción, comercio, tenencia y uso de armas y explosivos",
+              "Régimen estatal"
+            ],
+            [
+              "27",
+              "Normas básicas prensa, radio, TV y demás medios",
+              "Desarrollo y ejecución autonómicos"
+            ],
+            [
+              "28",
+              "Defensa patrimonio frente a exportación y expoliación; museos, bibliotecas, archivos estatales",
+              "Posible gestión autonómica de centros"
+            ],
+            [
+              "29",
+              "Seguridad pública",
+              "Policías autonómicas según Estatuto y LO"
+            ],
+            [
+              "30",
+              "Títulos académicos y profesionales; bases de desarrollo art. 27",
+              "Condiciones de obtención, expedición y homologación"
+            ],
+            [
+              "31",
+              "Estadística",
+              "Fines estatales"
+            ],
+            [
+              "32",
+              "Autorización convocatoria consultas populares",
+              "Por vía de referéndum"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Materia",
+            "148.1 · posibilidad autonómica",
+            "149.1 · título estatal"
+          ],
+          "rows": [
+            [
+              "Obras",
+              "4.ª interés autonómico territorial",
+              "24.ª general o interautonómico"
+            ],
+            [
+              "Transporte",
+              "5.ª itinerario íntegro",
+              "21.ª interautonómico"
+            ],
+            [
+              "Puertos/aeropuertos",
+              "6.ª refugio, deportivos y no comerciales",
+              "20.ª interés general"
+            ],
+            [
+              "Montes",
+              "8.ª montes y aprovechamientos",
+              "23.ª bases"
+            ],
+            [
+              "Medio ambiente",
+              "9.ª gestión",
+              "23.ª bases; protección adicional CA"
+            ],
+            [
+              "Aguas",
+              "10.ª interés autonómico, minerales y termales",
+              "22.ª aguas que atraviesan más de una CA"
+            ],
+            [
+              "Pesca",
+              "11.ª interior, marisqueo, acuicultura, caza, fluvial",
+              "19.ª marítima; ordenación sectorial con salvedad"
+            ],
+            [
+              "Cultura/investigación",
+              "15–17 centros y patrimonio de interés CA, fomento",
+              "15.ª coordinación general investigación; 28.ª patrimonio y centros estatales"
+            ],
+            [
+              "Sanidad",
+              "21.ª sanidad e higiene",
+              "16.ª exterior, bases, coordinación, legislación farmacéutica"
+            ],
+            [
+              "Seguridad",
+              "22.ª edificios y policías locales según LO",
+              "29.ª seguridad pública; policías CA según Estatuto y LO"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Regla de aplicación",
+          "items": [
+            {
+              "label": "149.2",
+              "detail": "Servicio de la cultura: deber y atribución esencial estatal sin perjuicio de competencias autonómicas; facilita comunicación cultural de acuerdo con CCAA.",
+              "tone": "rule"
+            },
+            {
+              "label": "Exclusiva no siempre es toda",
+              "detail": "El título puede reservar bases o legislación; comprobar desarrollo y ejecución y Estatuto.",
+              "tone": "trap"
+            },
+            {
+              "label": "Biblioteca estatal",
+              "detail": "Titularidad estatal no excluye gestión autonómica (28.ª).",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué distingue el transporte de 148.1.5.ª del 149.1.21.ª?",
+          "answer": "Itinerario íntegro en CA frente a interautonómico."
+        },
+        {
+          "question": "¿Quién tiene bases ambientales y quién puede establecer protección adicional?",
+          "answer": "Estado; CCAA pueden establecer normas adicionales."
+        },
+        {
+          "question": "¿Qué título estatal autoriza la convocatoria por referéndum?",
+          "answer": "149.1.32.ª."
+        },
+        {
+          "question": "¿Puede una CA gestionar biblioteca estatal?",
+          "answer": "Sí, cuando proceda según 149.1.28.ª."
+        },
+        {
+          "question": "¿Qué tres dimensiones se comprueban al resolver competencias?",
+          "answer": "Materia, función y territorio; además, asunción estatutaria."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-010",
+      "title": "Cláusulas del 149.3 e instrumentos del 150",
+      "objective": "Resolver supuestos de asunción, residualidad, prevalencia y modificación del ejercicio competencial.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E03-R013",
+          "article": "149.3"
+        },
+        {
+          "anchor": "T02-E03-R014",
+          "article": "150 y 153.b"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿A quién corresponde una materia no reservada expresamente al Estado?",
+          "start": "reserva",
+          "nodes": [
+            {
+              "id": "reserva",
+              "label": "¿La CE atribuye expresamente la materia al Estado?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "estado"
+                },
+                {
+                  "label": "No",
+                  "to": "estatuto"
+                }
+              ]
+            },
+            {
+              "id": "estado",
+              "label": "Comprobar el título estatal",
+              "detail": "Distingue materia y función reservada y las salvedades."
+            },
+            {
+              "id": "estatuto",
+              "label": "¿La ha asumido el Estatuto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ca"
+                },
+                {
+                  "label": "No",
+                  "to": "residual"
+                }
+              ]
+            },
+            {
+              "id": "ca",
+              "label": "Competencia autonómica",
+              "detail": "En virtud del Estatuto y dentro del marco constitucional."
+            },
+            {
+              "id": "residual",
+              "label": "Competencia estatal",
+              "detail": "Cláusula residual: materias no asumidas por Estatutos."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Regla 149.3",
+            "Cuándo",
+            "Resultado"
+          ],
+          "rows": [
+            [
+              "Asunción",
+              "No atribución expresa al Estado",
+              "Podrá corresponder a CA por Estatuto"
+            ],
+            [
+              "Residual",
+              "Materia no asumida estatutariamente",
+              "Estado"
+            ],
+            [
+              "Prevalencia",
+              "Conflicto normativo",
+              "Estado prevalece salvo exclusiva autonómica"
+            ],
+            [
+              "Supletoriedad",
+              "Laguna real; derecho estatal válidamente dictado",
+              "Derecho estatal supletorio; no título autónomo para legislar"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Aspecto",
+            "Ley marco 150.1",
+            "Transferencia/delegación 150.2",
+            "Armonización 150.3"
+          ],
+          "rows": [
+            [
+              "Quién",
+              "Cortes Generales",
+              "Estado",
+              "Estado"
+            ],
+            [
+              "Materia",
+              "Competencia estatal",
+              "Titularidad estatal susceptible de transferir/delegar",
+              "Incluso autonómica"
+            ],
+            [
+              "Función",
+              "Normas legislativas en marco de principios, bases y directrices",
+              "Facultades; mediante LO",
+              "Principios para armonizar por interés general"
+            ],
+            [
+              "Garantía",
+              "Control de Cortes fijado por ley, sin perjuicio de tribunales",
+              "Medios financieros y controles reservados",
+              "Necesidad apreciada por mayoría absoluta de cada Cámara"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación precisa",
+          "items": [
+            {
+              "label": "Supletoriedad",
+              "detail": "STC 118/1996 (apoyo): no título autónomo; comprobar verdadera laguna.",
+              "tone": "trap"
+            },
+            {
+              "label": "Prevalencia",
+              "detail": "No incondicionada: excluye lo atribuido a exclusiva competencia autonómica.",
+              "tone": "exception"
+            },
+            {
+              "label": "Funciones delegadas",
+              "detail": "Gobierno, previo dictamen Consejo de Estado, controla según 153.b.",
+              "tone": "rule"
+            },
+            {
+              "label": "150",
+              "detail": "No es reforma estatutaria: regula ejercicio de competencias mediante ley estatal.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué ocurre con materia no reservada ni asumida?",
+          "answer": "Corresponde al Estado por cláusula residual."
+        },
+        {
+          "question": "¿Cuándo no se aplica la prevalencia?",
+          "answer": "En lo atribuido a exclusiva competencia autonómica."
+        },
+        {
+          "question": "¿Qué ley exige el 150.2?",
+          "answer": "Ley orgánica."
+        },
+        {
+          "question": "¿Quién aprecia necesidad de armonización y por qué mayoría?",
+          "answer": "Cortes: mayoría absoluta de cada Cámara."
+        },
+        {
+          "question": "¿Puede usarse supletoriedad como título competencial autónomo?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué permite una ley marco?",
+          "answer": "Dictar normas legislativas autonómicas en el marco estatal de principios, bases y directrices."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-011",
+      "title": "Financiación autonómica y solidaridad",
+      "objective": "Relacionar autonomía financiera, fuentes de recursos, límites y asignaciones.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T02-E03-R015",
+          "article": "156–158"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Arquitectura financiera",
+          "root": {
+            "id": "fin",
+            "label": "Autonomía financiera",
+            "article": "156–158",
+            "children": [
+              {
+                "id": "principios",
+                "label": "Desarrollo y ejecución de competencias",
+                "article": "156.1",
+                "detail": "Coordinación con Hacienda estatal y solidaridad."
+              },
+              {
+                "id": "colaboracion",
+                "label": "Delegación o colaboración estatal",
+                "article": "156.2",
+                "detail": "Recaudación, gestión y liquidación de recursos tributarios estatales conforme a leyes y Estatutos."
+              },
+              {
+                "id": "recursos",
+                "label": "Cinco grupos de recursos",
+                "article": "157.1",
+                "children": [
+                  {
+                    "id": "a",
+                    "label": "Cedidos, recargos y participaciones en ingresos estatales",
+                    "article": "157.1.a"
+                  },
+                  {
+                    "id": "b",
+                    "label": "Impuestos, tasas y contribuciones especiales propios",
+                    "article": "157.1.b"
+                  },
+                  {
+                    "id": "c",
+                    "label": "Fondo de Compensación y otras asignaciones PGE",
+                    "article": "157.1.c"
+                  },
+                  {
+                    "id": "d",
+                    "label": "Patrimonio e ingresos privados",
+                    "article": "157.1.d"
+                  },
+                  {
+                    "id": "e",
+                    "label": "Operaciones de crédito",
+                    "article": "157.1.e"
+                  }
+                ]
+              },
+              {
+                "id": "limites",
+                "label": "Límites tributarios",
+                "article": "157.2",
+                "detail": "No bienes fuera del territorio ni obstáculos a libre circulación de mercancías o servicios."
+              },
+              {
+                "id": "lo",
+                "label": "Posible regulación por LO",
+                "article": "157.3",
+                "detail": "Competencias financieras, conflictos y colaboración financiera."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Mecanismo",
+            "Finalidad",
+            "Distribución / criterio"
+          ],
+          "rows": [
+            [
+              "158.1 · asignación PGE",
+              "Nivel mínimo de servicios públicos fundamentales",
+              "Volumen de servicios y actividades estatales asumidos y garantía de nivel mínimo"
+            ],
+            [
+              "158.2 · Fondo de Compensación",
+              "Gastos de inversión; corregir desequilibrios y solidaridad",
+              "Cortes Generales entre CCAA y, en su caso, provincias"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué principios limitan autonomía financiera?",
+          "answer": "Coordinación con Hacienda estatal y solidaridad."
+        },
+        {
+          "question": "¿Puede una CA gravar bienes fuera de su territorio?",
+          "answer": "No, art. 157.2."
+        },
+        {
+          "question": "¿A qué gasto se destina el Fondo de Compensación?",
+          "answer": "Inversión."
+        },
+        {
+          "question": "¿Quién distribuye el Fondo?",
+          "answer": "Cortes Generales entre CCAA y, en su caso, provincias."
+        },
+        {
+          "question": "¿Cuáles son los cinco grupos de recursos?",
+          "answer": "Cedidos/recargos/participaciones; tributos propios; transferencias y asignaciones; patrimonio/ingresos privados; crédito."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-012",
+      "title": "Estatutos de autonomía: naturaleza, contenido y reforma",
+      "objective": "Memorizar el contenido obligatorio y distinguir régimen general de reforma y referéndum.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T02-E04-R016",
+          "article": "147 y 81.1"
+        },
+        {
+          "anchor": "T02-E04-R017",
+          "article": "152.2–3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Art. 147 · cuatro contenidos obligatorios",
+          "root": {
+            "id": "estatuto",
+            "label": "Norma institucional básica",
+            "article": "147.1",
+            "detail": "Dentro de CE; Estado reconoce y ampara como parte de su ordenamiento.",
+            "children": [
+              {
+                "id": "denominacion",
+                "label": "Denominación",
+                "article": "147.2.a",
+                "detail": "Acorde con identidad histórica."
+              },
+              {
+                "id": "territorio",
+                "label": "Delimitación territorial",
+                "article": "147.2.b"
+              },
+              {
+                "id": "instituciones",
+                "label": "Denominación, organización y sede",
+                "article": "147.2.c",
+                "detail": "Instituciones autónomas propias."
+              },
+              {
+                "id": "competencias",
+                "label": "Competencias asumidas y bases de traspaso",
+                "article": "147.2.d",
+                "detail": "Dentro del marco CE."
+              }
+            ]
+          }
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Reforma: mínimos constitucionales",
+          "stages": [
+            {
+              "label": "Procedimiento propio",
+              "tone": "purpose",
+              "items": [
+                "Art. 147.3: según el Estatuto"
+              ]
+            },
+            {
+              "label": "Aprobación estatal",
+              "tone": "principle",
+              "items": [
+                "Cortes Generales mediante ley orgánica, siempre"
+              ]
+            },
+            {
+              "label": "Especialidad",
+              "tone": "limit",
+              "items": [
+                "Art. 152.2: referéndum para Estatutos del 151"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisiones",
+          "items": [
+            {
+              "label": "81.1",
+              "detail": "Las leyes que aprueban Estatutos son leyes orgánicas.",
+              "tone": "rule"
+            },
+            {
+              "label": "152.3",
+              "detail": "Los Estatutos pueden establecer circunscripciones propias con plena personalidad jurídica agrupando municipios limítrofes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Estatuto ≠ Constitución soberana",
+              "detail": "Norma institucional básica dentro de CE.",
+              "tone": "trap"
+            },
+            {
+              "label": "Referéndum",
+              "detail": "No universalizar el 152.2 fuera de su ámbito; comprobar procedimiento propio.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué cuatro contenidos exige el 147.2?",
+          "answer": "Denominación, territorio, instituciones (denominación, organización y sede), competencias y bases de traspaso."
+        },
+        {
+          "question": "¿Qué aprobación exige toda reforma?",
+          "answer": "Cortes Generales mediante ley orgánica."
+        },
+        {
+          "question": "¿A qué Estatutos se refiere el 152.2?",
+          "answer": "A los aprobados por procedimiento del 151, según el ámbito explicado por el manual."
+        },
+        {
+          "question": "¿Cómo se pueden constituir circunscripciones del 152.3?",
+          "answer": "Agrupando municipios limítrofes; plena personalidad jurídica."
+        }
+      ]
+    },
+    {
+      "id": "T02-ESK-013",
+      "title": "Estatuto vasco: autogobierno y vías de reforma",
+      "objective": "Distinguir art. 46, 47.1 y supuestos especiales; apoyo sin invadir el Tema 04.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T02-E04-R018",
+          "article": "EAPV 1–3, 24, 46–47; DT 4.ª CE"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Identidad e instituciones",
+          "root": {
+            "id": "eapv",
+            "label": "Euskadi o País Vasco",
+            "article": "EAPV 1–3 y 24",
+            "detail": "Comunidad Autónoma dentro del Estado; Estatuto como norma institucional básica.",
+            "children": [
+              {
+                "id": "territorio",
+                "label": "Territorios Históricos",
+                "article": "2–3",
+                "detail": "Álava, Guipúzcoa y Vizcaya; Navarra tiene derecho condicionado a incorporarse, no integrada."
+              },
+              {
+                "id": "poderes",
+                "label": "Poderes del País Vasco",
+                "article": "24.1",
+                "children": [
+                  {
+                    "id": "parlamento",
+                    "label": "Parlamento"
+                  },
+                  {
+                    "id": "gobierno",
+                    "label": "Gobierno"
+                  },
+                  {
+                    "id": "lendakari",
+                    "label": "Presidente o Lendakari"
+                  }
+                ]
+              },
+              {
+                "id": "forales",
+                "label": "Instituciones forales",
+                "article": "24.2",
+                "detail": "Territorios Históricos conservan y organizan instituciones propias."
+              }
+            ]
+          }
+        },
+        {
+          "type": "timeline",
+          "heading": "Art. 46 · reforma general",
+          "note": "Orden de fases; referéndum posterior a LO.",
+          "events": [
+            {
+              "label": "Iniciativa",
+              "when": "1/5 del Parlamento",
+              "detail": "Parlamento a propuesta de quinta parte; o Gobierno Vasco; o Cortes Generales.",
+              "tone": "start"
+            },
+            {
+              "label": "Parlamento Vasco",
+              "when": "Mayoría absoluta",
+              "detail": "Aprueba propuesta.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cortes Generales",
+              "when": "Ley orgánica",
+              "detail": "Aprobación estatal.",
+              "tone": "rule"
+            },
+            {
+              "label": "Electores",
+              "when": "Referéndum",
+              "detail": "Aprobación popular; convocatoria por Gobierno Vasco si delegación expresa estatal.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "Art. 47.1 · ¿cabe vía simplificada?",
+          "start": "objeto",
+          "nodes": [
+            {
+              "id": "objeto",
+              "label": "¿Mera alteración de poderes sin afectar relaciones con Estado ni regímenes forales?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "general"
+                },
+                {
+                  "label": "Sí",
+                  "to": "consulta"
+                }
+              ]
+            },
+            {
+              "id": "general",
+              "label": "Vía general",
+              "detail": "Art. 46."
+            },
+            {
+              "id": "consulta",
+              "label": "Proyecto Parlamento Vasco y consulta a Cortes y Juntas Generales",
+              "choices": [
+                {
+                  "label": "Algún órgano se declara afectado en 30 días",
+                  "to": "afectado"
+                },
+                {
+                  "label": "Ninguno se declara afectado en 30 días",
+                  "to": "libre"
+                }
+              ]
+            },
+            {
+              "id": "afectado",
+              "label": "Seguir art. 46",
+              "detail": "Se dan por cumplidas letras a) y b)."
+            },
+            {
+              "id": "libre",
+              "label": "Referéndum autorizado → LO",
+              "detail": "Vía facultativa del 47.1; aprobación de Cortes mediante LO después del referéndum."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Supuesto especial",
+            "Mayoría u órgano",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "DT 4.ª CE · iniciativa Navarra",
+              "Órgano foral competente: mayoría de miembros",
+              "Referéndum mayoría votos válidos; si fracasa, distinto mandato y mínimo 5 años"
+            ],
+            [
+              "EAPV 47.2 · incorporación Navarra",
+              "Congreso y Senado sesión conjunta, mayoría absoluta",
+              "Fijan requisitos 46; en todo caso órgano foral competente, LO y referéndum conjunto territorios afectados"
+            ],
+            [
+              "EAPV 47.3 · segundo inciso 17.6.b",
+              "3/5 del Congreso y Senado y aprobación Parlamento Vasco",
+              "Posterior referéndum autorizado"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Orden de los actos",
+          "items": [
+            {
+              "label": "46 · general",
+              "detail": "LO antes del referéndum.",
+              "tone": "rule"
+            },
+            {
+              "label": "47.1 · simplificada sin afectación",
+              "detail": "Referéndum antes de LO.",
+              "tone": "exception"
+            },
+            {
+              "label": "47.1 · afectación",
+              "detail": "Retorno al 46 con a) y b) cumplidas.",
+              "tone": "trap"
+            },
+            {
+              "label": "DA 1.ª CE",
+              "detail": "Amparo de derechos históricos forales y actualización en marco CE y Estatutos; detalle en Tema 05.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién puede iniciar reforma general vasca?",
+          "answer": "Parlamento a propuesta de 1/5, Gobierno Vasco o Cortes Generales."
+        },
+        {
+          "question": "¿Qué mayoría exige el Parlamento Vasco en art. 46?",
+          "answer": "Absoluta."
+        },
+        {
+          "question": "¿Cuándo cabe vía simplificada?",
+          "answer": "Mera alteración de organización de poderes sin afectar relaciones con Estado ni regímenes forales; facultativa."
+        },
+        {
+          "question": "¿Qué plazo de consulta contempla 47.1?",
+          "answer": "Treinta días desde recepción."
+        },
+        {
+          "question": "¿En qué orden van LO y referéndum?",
+          "answer": "46: LO y referéndum; 47.1 sin afectación: referéndum y LO."
+        },
+        {
+          "question": "¿Qué sucede si un órgano consultado se declara afectado?",
+          "answer": "Art. 46, dando por cumplidas a) y b)."
+        },
+        {
+          "question": "¿Qué mayoría fija requisitos en 47.2?",
+          "answer": "Mayoría absoluta de Congreso y Senado en sesión conjunta."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 02 · Organización territorial del Estado",
+    "branches": [
+      {
+        "id": "e01",
+        "label": "01 · Aspectos generales",
+        "summary": "Unidad, autonomía, solidaridad y entidades territoriales.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "principios",
+            "label": "Principios territoriales",
+            "summary": "Arts. 2, 137–139.",
+            "sheet_ids": [
+              "T02-ESK-001"
+            ]
+          },
+          {
+            "id": "local",
+            "label": "Entidades locales",
+            "summary": "Arts. 140–142.",
+            "sheet_ids": [
+              "T02-ESK-002"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e02",
+        "label": "02 · Organización autonómica",
+        "summary": "Acceso, instituciones, cooperación y controles.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "acceso",
+            "label": "Acceso y elaboración",
+            "summary": "Arts. 143, 144, 146 y 151.",
+            "sheet_ids": [
+              "T02-ESK-003",
+              "T02-ESK-004"
+            ]
+          },
+          {
+            "id": "instituciones",
+            "label": "Instituciones",
+            "summary": "Art. 152.1.",
+            "sheet_ids": [
+              "T02-ESK-005"
+            ]
+          },
+          {
+            "id": "control",
+            "label": "Relaciones y control",
+            "summary": "Arts. 145, 153–155.",
+            "sheet_ids": [
+              "T02-ESK-006"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e03",
+        "label": "03 · Competencias",
+        "summary": "Asunción, reparto, instrumentos y financiación.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "catalogos",
+            "label": "Catálogos y contrastes",
+            "summary": "Arts. 148–149.2.",
+            "sheet_ids": [
+              "T02-ESK-007",
+              "T02-ESK-008",
+              "T02-ESK-009"
+            ]
+          },
+          {
+            "id": "clausulas",
+            "label": "Cláusulas e instrumentos",
+            "summary": "Arts. 149.3 y 150.",
+            "sheet_ids": [
+              "T02-ESK-010"
+            ]
+          },
+          {
+            "id": "financiacion",
+            "label": "Financiación",
+            "summary": "Arts. 156–158.",
+            "sheet_ids": [
+              "T02-ESK-011"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e04",
+        "label": "04 · Estatutos de autonomía",
+        "summary": "Naturaleza, contenido y reforma; apoyo vasco.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "regimen",
+            "label": "Régimen general",
+            "summary": "Arts. 147, 81.1 y 152.2–3.",
+            "sheet_ids": [
+              "T02-ESK-012"
+            ]
+          },
+          {
+            "id": "vasco",
+            "label": "Estatuto vasco",
+            "summary": "EAPV 1–3, 24 y 46–47.",
+            "sheet_ids": [
+              "T02-ESK-013"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
