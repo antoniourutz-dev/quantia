@@ -1,0 +1,2570 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T06",
+  "topic_id": "6f77725f-2dc7-4146-b36f-444424688f6e",
+  "source": {
+    "document_id": "847f2d69-2f21-4fa5-94ec-90ce0a89096a",
+    "version_id": "ddc89459-4ce5-4be8-95f3-ca0db3483e69",
+    "version": "1.5",
+    "body_sha256": "fccd5c091c313e1ae0bcc99bfa9d0e06c8d71dc587510d60b5a18ebc13fc572d",
+    "legal_url": "https://www.legegunea.euskadi.eus/"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T06-ESK-001",
+      "title": "Objeto y círculos de aplicación",
+      "objective": "Identificar finalidad y destinatario de cada obligación sin extender automáticamente la ley a todos los sujetos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E01-R001",
+          "article": "LI 1"
+        },
+        {
+          "anchor": "T06-E01-R002",
+          "article": "LI 2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Una finalidad y tres círculos",
+          "root": {
+            "id": "ley",
+            "label": "Igualdad y vida libre de violencia machista",
+            "article": "LI 1–2",
+            "children": [
+              {
+                "id": "fin",
+                "label": "Fin y medidas",
+                "article": "1",
+                "detail": "Igualdad de oportunidades y trato; empoderamiento, autonomía y posición social, económica y política de las mujeres; eliminar desigualdad estructural y discriminación por sexo, incluida violencia machista."
+              },
+              {
+                "id": "aapp",
+                "label": "Administraciones públicas vascas",
+                "article": "2.1–2",
+                "detail": "CAE, forales y locales, con OOAA y entes públicos dependientes o vinculados; ley íntegra con salvedades."
+              },
+              {
+                "id": "pp",
+                "label": "Poderes públicos vascos",
+                "article": "2.3",
+                "detail": "Incluyen AAPP y entes instrumentales, independientes sin adscripción y otros expresamente calificados; Parlamento, JJGG, Ararteko, TVCP y UPV/EHU."
+              },
+              {
+                "id": "priv",
+                "label": "Entidades privadas vinculadas",
+                "article": "2.4–5",
+                "detail": "Contrato, convenio, participación pública o ayudas/subvenciones; durante relación y en su materia."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Sujeto",
+            "Preceptos de aplicación general según LI 2",
+            "Límite"
+          ],
+          "rows": [
+            [
+              "AAPP vascas",
+              "Toda la ley",
+              "Salvedades específicas"
+            ],
+            [
+              "Poderes públicos vascos",
+              "3; 17; 18.1,2,3,5; 19.1,4; 22–25; 47.5; 52.3; 53.1",
+              "No generalizar artículos no incluidos; reglas específicas cuando existan"
+            ],
+            [
+              "Privadas del 2.4",
+              "3; 17; 19.4",
+              "Tiempo y materia de la relación"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Efectos y alcance",
+          "items": [
+            {
+              "label": "2.5",
+              "detail": "Cláusulas de igualdad en contratos, convenios, subvenciones y otros documentos de transferencia; incumplimiento: penalidades, resolución, minoración o devolución.",
+              "tone": "rule"
+            },
+            {
+              "label": "2.6",
+              "detail": "Sistema Universitario Vasco y sector privado: términos de la ley.",
+              "tone": "rule"
+            },
+            {
+              "label": "Art. 19 frente a 20",
+              "detail": "Objetivo transversal no equivale a evaluación previa de todos los actos; ver lámina 12.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuál es finalidad última de LI 1?",
+          "answer": "Sociedad igualitaria y libre de violencia machista, sin limitaciones de roles tradicionales de género."
+        },
+        {
+          "question": "¿Qué tres niveles integran las AAPP vascas?",
+          "answer": "Autonómico, foral y local con sus OOAA y entes dependientes/vinculados."
+        },
+        {
+          "question": "¿Qué preceptos exige 2.4 a privadas vinculadas?",
+          "answer": "3, 17 y 19.4, durante el tiempo y en la materia de la relación."
+        },
+        {
+          "question": "¿Son las JJGG poderes públicos vascos a efectos del 2.3?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Qué consecuencias prevé 2.5?",
+          "answer": "Penalidades, resolución contractual/convenio o minoración/devolución de fondos."
+        },
+        {
+          "question": "¿Obliga 22 solo a la Administración general?",
+          "answer": "No; todos los poderes públicos vascos."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-002",
+      "title": "Los 16 principios y las formas de discriminación",
+      "objective": "Reconstruir el artículo 3 y distinguir definiciones, prohibiciones y medidas correctoras.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E02-R003",
+          "article": "LI 3.1–2"
+        },
+        {
+          "anchor": "T06-E02-R004",
+          "article": "LI 3.5–9"
+        },
+        {
+          "anchor": "T06-E02-R005",
+          "article": "LI 3.3–4, 3.11–16"
+        },
+        {
+          "anchor": "T06-E02-R006",
+          "article": "LI 3.10"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Grupo didáctico",
+            "Ordinales y principios"
+          ],
+          "rows": [
+            [
+              "Derechos y garantías",
+              "1 igualdad de trato; 2 igualdad de oportunidades; 3 prevención y erradicación violencia machista; 4 diversidad y diferencia"
+            ],
+            [
+              "Transformación transversal",
+              "5 perspectiva género; 6 acción positiva; 7 eliminar roles/estereotipos; 8 perspectiva interseccional; 9 identidad, orientación, autonomía corporal y autodeterminación"
+            ],
+            [
+              "Representación y cambio",
+              "10 representación equilibrada; 11 colaboración, coordinación e internacionalización; 12 empoderamiento; 13 implicación hombres"
+            ],
+            [
+              "Participación y calidad",
+              "14 participación; 15 innovación, transparencia y rendición cuentas; 16 derechos lingüísticos y euskera"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Concepto",
+            "Requisito característico",
+            "Ejemplo didáctico"
+          ],
+          "rows": [
+            [
+              "Directa",
+              "Trato menos favorable en situación análoga por sexo o circunstancia directamente relacionada",
+              "Rechazar por embarazo"
+            ],
+            [
+              "Acoso sexual o por sexo",
+              "Consideración de discriminación directa; posible delito",
+              "Acoso por razón de sexo"
+            ],
+            [
+              "Indirecta",
+              "Criterio aparentemente neutro perjudica a proporción sustancialmente mayor de un sexo; salvo adecuación, necesidad y justificación objetiva ajena al sexo",
+              "Requisito neutro con impacto desigual: comprobar justificación"
+            ],
+            [
+              "No discriminación · 3.1.c",
+              "Justificación objetiva y razonable",
+              "Acción positiva; protección biológica; incorporación hombres al cuidado e igualdad"
+            ],
+            [
+              "Múltiple",
+              "Sexo junto a otros factores; garantizar ejercicio efectivo de derechos",
+              "Sexo, discapacidad y barreras de acceso"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Igualdad de oportunidades · 3.2",
+          "root": {
+            "id": "oport",
+            "label": "Ejercicio efectivo de derechos",
+            "article": "3.2",
+            "children": [
+              {
+                "id": "partida",
+                "label": "Condiciones de partida"
+              },
+              {
+                "id": "ejercicio",
+                "label": "Ejercicio y control efectivo"
+              },
+              {
+                "id": "poder",
+                "label": "Acceso y control del poder, recursos y beneficios"
+              },
+              {
+                "id": "acces",
+                "label": "Accesibilidad universal y ajustes razonables",
+                "article": "3.2",
+                "detail": "Recursos, servicios y procedimientos."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Calificación jurídica",
+          "items": [
+            {
+              "label": "Factores múltiples",
+              "detail": "Incluyen raza, color, origen étnico/social, lengua, religión, cultura, opiniones, minoría nacional, patrimonio, nacimiento, configuración familiar, discapacidad, edad, orientación, identidad/expresión de género, ruralidad, migración/refugio, seropositividad, monoparentalidad y otras circunstancias personales/sociales/administrativas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Diagnóstico ≠ discriminación probada",
+              "detail": "Concurrencia de factores no demuestra por sí sola acto discriminatorio.",
+              "tone": "trap"
+            },
+            {
+              "label": "Indirecta",
+              "detail": "La salvedad requiere adecuación y necesidad y criterios objetivos ajenos al sexo.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuántos principios enumera LI 3?",
+          "answer": "Dieciséis."
+        },
+        {
+          "question": "¿Qué tipo de discriminación son acoso sexual y acoso por sexo?",
+          "answer": "Directa."
+        },
+        {
+          "question": "¿Qué caracteriza discriminación indirecta?",
+          "answer": "Criterio aparentemente neutro perjudica sustancialmente más a un sexo, sin justificación adecuada, necesaria y objetiva ajena al sexo."
+        },
+        {
+          "question": "¿Es toda acción positiva discriminatoria?",
+          "answer": "No, si objetiva y razonablemente justificada y conforme al 3.6."
+        },
+        {
+          "question": "¿Igualdad oportunidades se limita a punto de partida?",
+          "answer": "No; también ejercicio y control efectivo de derechos, poder y recursos."
+        },
+        {
+          "question": "¿Qué garantías incluye 3.2 respecto de acceso?",
+          "answer": "Accesibilidad universal y ajustes razonables."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-003",
+      "title": "Perspectiva de género, acción positiva y transformación social",
+      "objective": "Distinguir principios que se confunden por su finalidad y mecanismo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E02-R004",
+          "article": "LI 3.5–9"
+        },
+        {
+          "anchor": "T06-E02-R005",
+          "article": "LI 3.3–4, 3.11–16"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Principio",
+            "Mecanismo",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "3.5 Perspectiva género",
+              "Consideración sistemática situaciones, condiciones, aspiraciones y necesidades de mujeres y hombres; objetivos/actuaciones específicas",
+              "Todas políticas, niveles y fases"
+            ],
+            [
+              "3.6 Acción positiva",
+              "Medidas específicas y temporales",
+              "Eliminar/reducir desigualdades de hecho por sexo"
+            ],
+            [
+              "3.7 Roles y estereotipos",
+              "Eliminar asignación doméstico/mujeres, público/hombres; centralidad cuidados y valorar trabajos",
+              "Segregación horizontal"
+            ],
+            [
+              "3.8 Interseccionalidad",
+              "Interacción sexo/género con demás factores del 3.1",
+              "Múltiple y simultánea"
+            ],
+            [
+              "3.9 Identidad y autonomía",
+              "Erradicar discriminación por identidad y orientación; autonomía corporal y autodeterminación",
+              "Derechos sexuales y reproductivos, especialmente mujeres"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Principio",
+            "Contenido esencial"
+          ],
+          "rows": [
+            [
+              "3.3 Violencia machista",
+              "Transversal; manifestación más extrema desigualdad; atención integral, recuperación y reparación víctimas"
+            ],
+            [
+              "3.4 Diversidad",
+              "Entre grupos y dentro de cada grupo"
+            ],
+            [
+              "3.11 Coordinación",
+              "Colaboración y coordinación; género en cooperación al desarrollo; internacionalización"
+            ],
+            [
+              "3.12 Empoderamiento",
+              "Conciencia individual/colectiva; competencia, poder y control para decidir y transformar estructuras"
+            ],
+            [
+              "3.13 Hombres",
+              "Responsabilidad, participación y cuestionar masculinidades no igualitarias; refuerzo/complemento empoderamiento"
+            ],
+            [
+              "3.14 Participación",
+              "Grupos feministas y de mujeres, agentes sociales y ciudadanía; espacios accesibles"
+            ],
+            [
+              "3.15 Innovación/transparencia",
+              "Mejora continua y rendición sobre contribución recursos públicos a igualdad"
+            ],
+            [
+              "3.16 Lenguas",
+              "Servicios en cooficial elegida; derechos lingüísticos en formación, participación y sensibilización ciudadana; euskera en actividades para profesionales y trabajadores"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Transversalidad: todas las fases (3.5)",
+          "stages": [
+            {
+              "label": "Planificación",
+              "tone": "purpose",
+              "items": [
+                "Diagnóstico de situaciones diferenciadas",
+                "Objetivos y actuaciones específicas"
+              ]
+            },
+            {
+              "label": "Ejecución",
+              "tone": "principle",
+              "items": [
+                "Integración en todas las políticas y niveles"
+              ]
+            },
+            {
+              "label": "Evaluación",
+              "tone": "limit",
+              "items": [
+                "Comprobar resultados y desigualdades persistentes"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Diferencias decisivas",
+          "items": [
+            {
+              "label": "Acción positiva",
+              "detail": "Específica y temporal; no equivale a perspectiva transversal permanente.",
+              "tone": "trap"
+            },
+            {
+              "label": "Interseccionalidad",
+              "detail": "Método para analizar interacción; discriminación múltiple se aborda en 3.1.",
+              "tone": "rule"
+            },
+            {
+              "label": "Empoderamiento",
+              "detail": "Implicación de hombres refuerza y complementa, no sustituye.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿En qué fases se integra perspectiva de género?",
+          "answer": "Planificación, ejecución y evaluación, a todos los niveles."
+        },
+        {
+          "question": "¿Qué dos notas tiene acción positiva?",
+          "answer": "Específica y temporal."
+        },
+        {
+          "question": "¿Qué analiza interseccionalidad?",
+          "answer": "Interacción del sexo/género con otros factores del 3.1 en niveles múltiples y simultáneos."
+        },
+        {
+          "question": "¿Qué tres prioridades tiene atención a víctimas?",
+          "answer": "Atención integral, recuperación y reparación."
+        },
+        {
+          "question": "¿Qué distingue empoderamiento e implicación de hombres?",
+          "answer": "Adquisición de poder/control por mujeres; implicación de hombres como refuerzo y complemento."
+        },
+        {
+          "question": "¿Qué lengua se usa en prestación de servicios?",
+          "answer": "La cooficial elegida por la persona interesada."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-004",
+      "title": "Representación equilibrada: cálculo y excepciones",
+      "objective": "Aplicar los umbrales de 3.10 y 21.3 con precisión aritmética y jurídica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E02-R006",
+          "article": "LI 3.10"
+        },
+        {
+          "anchor": "T06-E06-R021",
+          "article": "LI 21.1.b, 21.2–3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Cumple representación equilibrada sin excepción?",
+          "start": "tam",
+          "nodes": [
+            {
+              "id": "tam",
+              "label": "¿Tiene más de cuatro integrantes?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "pct"
+                },
+                {
+                  "label": "No",
+                  "to": "ambos"
+                }
+              ]
+            },
+            {
+              "id": "pct",
+              "label": "¿Cada sexo representa al menos 40 %?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "cumple"
+                },
+                {
+                  "label": "No",
+                  "to": "excepcion"
+                }
+              ]
+            },
+            {
+              "id": "ambos",
+              "label": "¿Ambos sexos están representados?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "cumple2"
+                },
+                {
+                  "label": "No",
+                  "to": "excepcion2"
+                }
+              ]
+            },
+            {
+              "id": "cumple",
+              "label": "Cumple regla ordinaria",
+              "detail": "No se exige paridad exacta."
+            },
+            {
+              "id": "cumple2",
+              "label": "Cumple regla ordinaria",
+              "detail": "No se exige 40 %."
+            },
+            {
+              "id": "excepcion",
+              "label": "Comprobar excepción del 3.10",
+              "detail": "Solo con supuesto legal e informe favorable competente."
+            },
+            {
+              "id": "excepcion2",
+              "label": "Comprobar excepción del 3.10",
+              "detail": "No presumir habilitación por conveniencia."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Integrantes",
+            "Mínimo por sexo",
+            "Cumple",
+            "No cumple"
+          ],
+          "rows": [
+            [
+              "3",
+              "1",
+              "2 + 1",
+              "3 + 0"
+            ],
+            [
+              "4",
+              "1",
+              "3 + 1",
+              "4 + 0"
+            ],
+            [
+              "5",
+              "2",
+              "3 + 2",
+              "4 + 1"
+            ],
+            [
+              "6",
+              "3",
+              "3 + 3",
+              "4 + 2"
+            ],
+            [
+              "7",
+              "3",
+              "4 + 3",
+              "5 + 2"
+            ],
+            [
+              "8",
+              "4",
+              "4 + 4",
+              "5 + 3"
+            ],
+            [
+              "9",
+              "4",
+              "5 + 4",
+              "6 + 3"
+            ],
+            [
+              "10",
+              "4",
+              "6 + 4",
+              "7 + 3"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Excepción · 3.10",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "a",
+              "Presencia sectorial <40 % objetivamente acreditada; al menos proporcional salvo b–d"
+            ],
+            [
+              "b",
+              "Mujeres >60 % para corregir desigualdad histórica"
+            ],
+            [
+              "c",
+              "Falta de personas adecuadamente capacitadas de un sexo o imposibilidad justificada de participar, acreditada objetivamente"
+            ],
+            [
+              "d",
+              "Designación por cargo o varias instituciones/organizaciones; equilibrio en grupo designado por misma institución salvo a–c"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Ámbito y cálculo",
+          "items": [
+            {
+              "label": "Ámbito",
+              "detail": "Jurados, tribunales selección, órganos administrativos pluripersonales, cargos públicos, consejos administración sociedades públicas y órganos gobierno sector público vasco.",
+              "tone": "rule"
+            },
+            {
+              "label": "Fórmula didáctica",
+              "detail": "Si n>4, redondear 0,40 × n al entero superior por sexo; para los demás, ambos sexos.",
+              "tone": "rule"
+            },
+            {
+              "label": "Excepciones",
+              "detail": "Informe favorable del órgano u organismo competente de la institución; no basta informe genérico.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Desde qué tamaño se exige 40 % por sexo?",
+          "answer": "Más de cuatro integrantes."
+        },
+        {
+          "question": "¿Qué mínimo por sexo en tribunal de siete?",
+          "answer": "Tres."
+        },
+        {
+          "question": "¿Cumple órgano de cuatro con 3+1?",
+          "answer": "Sí, sin excepción."
+        },
+        {
+          "question": "¿Cumple tribunal de seis con 4+2?",
+          "answer": "No por regla ordinaria."
+        },
+        {
+          "question": "¿Qué informe exige excepción 3.10?",
+          "answer": "Favorable del órgano u organismo competente."
+        },
+        {
+          "question": "¿Puede haber más de 60 % mujeres?",
+          "answer": "Excepcionalmente, para corregir desigualdad histórica, con informe favorable."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-005",
+      "title": "Competencias y funciones: común, foral y local",
+      "objective": "Aplicar el reparto específico de igualdad, la acción directa y la homologación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E03-R007",
+          "article": "LI 4–5, 8"
+        },
+        {
+          "anchor": "T06-E03-R008",
+          "article": "LI 6–7"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "Distribución por funciones y escala",
+          "note": "Acción directa se define por prestación unitaria; no todas las funciones del art. 5 exigen ese carácter.",
+          "actors": [
+            {
+              "id": "com",
+              "label": "Instituciones comunes",
+              "article": "4.1"
+            },
+            {
+              "id": "ca",
+              "label": "Administración CAE",
+              "article": "5"
+            },
+            {
+              "id": "for",
+              "label": "Órganos forales",
+              "article": "4.3;6"
+            },
+            {
+              "id": "loc",
+              "label": "Administración local",
+              "article": "4.3;7"
+            },
+            {
+              "id": "serv",
+              "label": "Programas/servicios",
+              "article": "4.2;5–7"
+            }
+          ],
+          "relations": [
+            {
+              "from": "com",
+              "to": "serv",
+              "label": "Legislación y desarrollo",
+              "detail": "Acción directa de ejecución unitaria por interés general o condiciones técnicas, económicas o sociales."
+            },
+            {
+              "from": "ca",
+              "to": "serv",
+              "label": "Planifica y coordina",
+              "detail": "Funciones del 5, incluidas evaluación, asistencia técnica, homologación mínima y sanción."
+            },
+            {
+              "from": "for",
+              "to": "serv",
+              "label": "Ejecuta",
+              "detail": "Sin perjuicio acción directa; recursos supramunicipales en 6.i–j."
+            },
+            {
+              "from": "loc",
+              "to": "serv",
+              "label": "Ejecuta",
+              "detail": "Sin perjuicio acción directa; recursos municipales en 7.1.i–j."
+            },
+            {
+              "from": "ca",
+              "to": "loc",
+              "label": "Asistencia",
+              "detail": "Especialmente entidades de menor capacidad; facilitar agrupación."
+            },
+            {
+              "from": "for",
+              "to": "loc",
+              "label": "Asistencia",
+              "detail": "Apoyo técnico y de gestión."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Funciones CAE · 5",
+            "Contenido"
+          ],
+          "rows": [
+            [
+              "a–f",
+              "Estructuras/procedimientos; planificación/coord. normas; acción positiva y servicios unitarios; evaluación; colaboración; condiciones mínimas de órganos y capacitación"
+            ],
+            [
+              "g–j",
+              "Metodología/estadísticas; estudios y sensibilización unitarios CAE y Euskal Herria; seguimiento normativa autonómica"
+            ],
+            [
+              "k–m",
+              "Asistencia técnica; requisitos homologación; fomento recursos empresas/organizaciones"
+            ],
+            [
+              "n–ñ",
+              "Empoderamiento y acceso derechos ante discriminación múltiple; conciliación corresponsable de carácter unitario"
+            ],
+            [
+              "o–r",
+              "Cauces participación y colaboración; investigación/detección y erradicación discriminación; potestad sancionadora; otras en competencia"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Función",
+            "CAE",
+            "Foral",
+            "Local"
+          ],
+          "rows": [
+            [
+              "Planificación",
+              "General",
+              "Territorial en marco general",
+              "Municipal en marco general y territorial"
+            ],
+            [
+              "Conciliación y empoderamiento",
+              "Unitarios",
+              "Supramunicipales",
+              "Municipales"
+            ],
+            [
+              "Asistencia",
+              "A otros poderes/privados/locales",
+              "Municipios",
+              "Información y orientación ciudadanía, especialmente mujeres"
+            ],
+            [
+              "Discriminación",
+              "Investigación/detección y medidas",
+              "Detección y erradicación en ámbito",
+              "Detección y erradicación en ámbito"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Homologación · 8",
+          "items": [
+            {
+              "label": "Reglamento",
+              "detail": "Gobierno fija condiciones mínimas básicas/comunes.",
+              "tone": "rule"
+            },
+            {
+              "label": "Homologación individual",
+              "detail": "Administración correspondiente, antes de concertar servicios privados.",
+              "tone": "rule"
+            },
+            {
+              "label": "No Emakunde automáticamente",
+              "detail": "No confundir fijación de requisitos, homologación y asesoramiento.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres competencias corresponden a instituciones comunes?",
+          "answer": "Legislación, desarrollo normativo y acción directa."
+        },
+        {
+          "question": "¿Qué define acción directa?",
+          "answer": "Ejecución de servicios/funciones/programas que deban prestarse unitariamente en CAE por interés general o condiciones técnicas/económicas/sociales."
+        },
+        {
+          "question": "¿Quién ejecuta sin perjuicio de acción directa?",
+          "answer": "Órganos forales y Administración local."
+        },
+        {
+          "question": "¿Todas funciones del 5 exigen carácter unitario?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién fija requisitos comunes de homologación?",
+          "answer": "Gobierno Vasco por reglamento."
+        },
+        {
+          "question": "¿Quién homologa empresa consultora antes de concertar?",
+          "answer": "Administración pública correspondiente."
+        },
+        {
+          "question": "¿Qué nivel atiende recursos de conciliación supramunicipales?",
+          "answer": "Foral."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-006",
+      "title": "Emakunde, unidades y estructuras especializadas",
+      "objective": "Relacionar cada sujeto con la obligación organizativa y sus umbrales.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E04-R009",
+          "article": "LI 9"
+        },
+        {
+          "anchor": "T06-E04-R010",
+          "article": "LI 11"
+        },
+        {
+          "anchor": "T06-E04-R011",
+          "article": "LI 10"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Sujeto",
+            "Exigencia",
+            "Umbral"
+          ],
+          "rows": [
+            [
+              "Cada departamento CAE",
+              "Al menos una dirección/unidad; personal, posición y relación funcional adecuados y presupuesto suficiente",
+              "Siempre"
+            ],
+            [
+              "OOAA/entes públicos del 11.3",
+              "Unidad administrativa propia de impulso y coordinación",
+              "Más de 50 personas empleadas"
+            ],
+            [
+              "OOAA/entes públicos del 11.3",
+              "Asesoramiento unidad departamento correspondiente",
+              "Menos de 50"
+            ],
+            [
+              "Forales/locales · 10.1–4",
+              "Al menos entidad, órgano o unidad; recursos suficientes; propias reglas",
+              "Sin umbral en esa obligación"
+            ],
+            [
+              "Consorcios, fundaciones, empresas participadas mayoritariamente capital público vasco · 10.5",
+              "Estructura con personal especializado",
+              "Más de 50"
+            ],
+            [
+              "Parlamento, JJGG, Ararteko, TVCP, UPV/EHU · 10.6",
+              "Estructura especializada, recursos y posición adecuados",
+              "Sin umbral en esa obligación"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Emakunde · núcleo de impulso",
+          "root": {
+            "id": "ema",
+            "label": "Emakunde-Instituto Vasco de la Mujer",
+            "article": "9",
+            "detail": "Régimen según ley de creación; incluye violencia machista.",
+            "children": [
+              {
+                "id": "imp",
+                "label": "Impulso"
+              },
+              {
+                "id": "ase",
+                "label": "Asesoramiento"
+              },
+              {
+                "id": "pla",
+                "label": "Planificación"
+              },
+              {
+                "id": "eva",
+                "label": "Evaluación"
+              },
+              {
+                "id": "ads",
+                "label": "Adscripción de comisiones",
+                "article": "12–13"
+              },
+              {
+                "id": "obs",
+                "label": "Observatorio en su seno",
+                "article": "17.2"
+              },
+              {
+                "id": "inf",
+                "label": "Informes",
+                "article": "16.6;20.6",
+                "detail": "Planes y proyectos normativos según ámbito."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Umbral y recursos",
+          "items": [
+            {
+              "label": "Exactamente 50",
+              "detail": "11.3 no resuelve expresamente este supuesto; no inventar una tercera regla.",
+              "tone": "trap"
+            },
+            {
+              "label": "11.2",
+              "detail": "Funciones mínimas de unidades departamentales se determinan reglamentariamente.",
+              "tone": "rule"
+            },
+            {
+              "label": "10.5 ≠ 11.3",
+              "detail": "Estructura especializada frente a unidad administrativa propia.",
+              "tone": "trap"
+            },
+            {
+              "label": "10.1–4",
+              "detail": "Planificación/evaluación, acción positiva, transversalidad, asesoramiento, sensibilización, programas, conciliación, detección, colaboración, diagnóstico formativo e interlocución.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuáles son cuatro funciones de Emakunde del art. 9?",
+          "answer": "Impulso, asesoramiento, planificación y evaluación."
+        },
+        {
+          "question": "¿Cada departamento necesita unidad?",
+          "answer": "Sí, al menos dirección o unidad."
+        },
+        {
+          "question": "¿Qué umbral exige unidad propia del 11.3?",
+          "answer": "Más de 50 personas empleadas."
+        },
+        {
+          "question": "¿Qué dice literalmente para exactamente 50?",
+          "answer": "No lo resuelve expresamente en esa dicotomía."
+        },
+        {
+          "question": "¿Qué exige 10.5 a consorcios/fundaciones/empresas mayoritariamente públicas >50?",
+          "answer": "Estructura con personal especializado."
+        },
+        {
+          "question": "¿Quién fija funciones mínimas de unidades del 11.2?",
+          "answer": "Reglamentariamente."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-007",
+      "title": "Comisiones, coordinación y participación",
+      "objective": "Identificar órgano responsable según nivel, informe o evaluación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E04-R009",
+          "article": "LI 9"
+        },
+        {
+          "anchor": "T06-E04-R012",
+          "article": "LI 12; DA 1.ª"
+        },
+        {
+          "anchor": "T06-E04-R013",
+          "article": "LI 13"
+        },
+        {
+          "anchor": "T06-E04-R014",
+          "article": "LI 14"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Rasgo",
+            "Interinstitucional · 12",
+            "Interdepartamental · 13"
+          ],
+          "rows": [
+            [
+              "Coordina",
+              "Autonómica, foral y local",
+              "Actuaciones Gobierno Vasco"
+            ],
+            [
+              "Adscripción",
+              "Emakunde",
+              "Emakunde"
+            ],
+            [
+              "Representación",
+              "Partes iguales Gobierno, DF y ayuntamientos",
+              "Reglamentaria"
+            ],
+            [
+              "Presidencia",
+              "Directora Emakunde",
+              "Según regulación"
+            ],
+            [
+              "Evaluación ley",
+              "Cada 5 años, informe Parlamento (DA 1.ª)",
+              "No atribuir por analogía"
+            ]
+          ]
+        },
+        {
+          "type": "competency_map",
+          "heading": "Red funcional de igualdad",
+          "note": "Adscripción no equivale a aprobación de planes o normas.",
+          "actors": [
+            {
+              "id": "ema",
+              "label": "Emakunde",
+              "article": "9"
+            },
+            {
+              "id": "inter",
+              "label": "Interinstitucional",
+              "article": "12"
+            },
+            {
+              "id": "dep",
+              "label": "Interdepartamental",
+              "article": "13"
+            },
+            {
+              "id": "uni",
+              "label": "Unidades departamento",
+              "article": "11"
+            },
+            {
+              "id": "pv",
+              "label": "Parlamento",
+              "article": "DA 1.ª"
+            },
+            {
+              "id": "planes",
+              "label": "Planes 16.2–3",
+              "article": "16.6"
+            },
+            {
+              "id": "norm",
+              "label": "Normas CAE",
+              "article": "20.6"
+            },
+            {
+              "id": "obs",
+              "label": "Observatorio",
+              "article": "17.2"
+            }
+          ],
+          "relations": [
+            {
+              "from": "inter",
+              "to": "ema",
+              "label": "Adscripción",
+              "detail": "Coordina tres niveles administrativos."
+            },
+            {
+              "from": "dep",
+              "to": "ema",
+              "label": "Adscripción",
+              "detail": "Coordina Gobierno Vasco."
+            },
+            {
+              "from": "dep",
+              "to": "uni",
+              "label": "Marco coordinación",
+              "detail": "Unidades ejecutan ley y plan en departamento."
+            },
+            {
+              "from": "inter",
+              "to": "pv",
+              "label": "Remite evaluación",
+              "detail": "Quinquenal de cumplimiento, desarrollo, aplicación y posible revisión."
+            },
+            {
+              "from": "ema",
+              "to": "planes",
+              "label": "Informa",
+              "detail": "Antes aprobación."
+            },
+            {
+              "from": "ema",
+              "to": "norm",
+              "label": "Informa",
+              "detail": "Verifica art. 20 y propone mejoras."
+            },
+            {
+              "from": "obs",
+              "to": "ema",
+              "label": "En su seno",
+              "detail": "Visión permanente y evaluación impacto."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Participación y autonomía",
+          "items": [
+            {
+              "label": "14",
+              "detail": "Órganos o cauces de participación y colaboración, conforme 5.o, 6.k, 7.1.k y 27.5.",
+              "tone": "rule"
+            },
+            {
+              "label": "13.3",
+              "detail": "Forales y locales regulan propias estructuras interdepartamentales.",
+              "tone": "rule"
+            },
+            {
+              "label": "Evaluación quinquenal",
+              "detail": "Comisión Interinstitucional, no Emakunde ni Interdepartamental como órgano autor del informe DA 1.ª.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién preside Interinstitucional?",
+          "answer": "Directora de Emakunde."
+        },
+        {
+          "question": "¿Cómo se representa a los tres niveles?",
+          "answer": "A partes iguales."
+        },
+        {
+          "question": "¿Qué coordina Interdepartamental?",
+          "answer": "Actuaciones del Gobierno Vasco."
+        },
+        {
+          "question": "¿Dónde se adscriben ambas?",
+          "answer": "Emakunde."
+        },
+        {
+          "question": "¿Cada cuánto y a quién se remite evaluación de la ley?",
+          "answer": "Cada cinco años, al Parlamento Vasco."
+        },
+        {
+          "question": "¿Quién regula estructuras interdepartamentales forales/locales?",
+          "answer": "Sus propias administraciones."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-008",
+      "title": "Presupuestos y planes de igualdad",
+      "objective": "Separar objetivos presupuestarios, responsables, periodicidad y contenido de planes.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E05-R015",
+          "article": "LI 15; DA 6.ª"
+        },
+        {
+          "anchor": "T06-E05-R016",
+          "article": "LI 16"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Objetivos presupuestarios",
+          "note": "Metas de los presupuestos generales CAE, no porcentajes ya exigibles a cada departamento ni de gasto ejecutado.",
+          "events": [
+            {
+              "label": "Integración presupuestaria",
+              "when": "Cada diseño",
+              "detail": "Directrices, seguimiento, evaluación y capacitación; recursos anuales especificados en tres niveles.",
+              "tone": "start"
+            },
+            {
+              "label": "Promoción activa y progresiva",
+              "when": "Al menos 1 %",
+              "detail": "Presupuestos generales CAE dedicados a igualdad (15.3).",
+              "tone": "rule"
+            },
+            {
+              "label": "Incremento progresivo",
+              "when": "2030 · al menos 1,5 %",
+              "detail": "Gasto total consignado en presupuestos generales para 2030, alcanzable antes (DA 6.ª).",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Instrumento",
+            "Responsable",
+            "Informe/alcance"
+          ],
+          "rows": [
+            [
+              "Plan general · 16.1",
+              "Gobierno Vasco aprueba",
+              "Líneas/directrices para todos poderes públicos; participación amplia, colectivos 3.1"
+            ],
+            [
+              "Departamental · 16.2",
+              "Cada departamento, cada legislatura",
+              "Recursos y coordinación OOAA/entes; Emakunde antes aprobación"
+            ],
+            [
+              "Foral y municipal · 16.3",
+              "DF y ayuntamientos",
+              "Marco plan general; recursos, asistencia a municipios, fórmulas agrupadas; Emakunde antes aprobación"
+            ],
+            [
+              "Otras instituciones · 16.7",
+              "Parlamento, JJGG, Ararteko, TVCP, UPV/EHU",
+              "Planes propios con recursos según especificidades"
+            ],
+            [
+              "Empleo público · 16.8",
+              "Según EBEP",
+              "Obligación distinta; no sustituida por LI 16"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Contenido mínimo 16.4 · planes departamentales, forales y municipales",
+          "root": {
+            "id": "plan",
+            "label": "Plan de actuación",
+            "article": "16.4–5",
+            "children": [
+              {
+                "id": "diag",
+                "label": "Diagnóstico"
+              },
+              {
+                "id": "pc",
+                "label": "Participación ciudadana",
+                "article": "b",
+                "detail": "Agentes sociales, asociaciones, colectivos y personas expertas feminismo/igualdad."
+              },
+              {
+                "id": "pd",
+                "label": "Participación interna",
+                "article": "c",
+                "detail": "Áreas y departamentos, técnica y política."
+              },
+              {
+                "id": "pres",
+                "label": "Presupuesto"
+              },
+              {
+                "id": "cal",
+                "label": "Calendario"
+              },
+              {
+                "id": "obj",
+                "label": "Objetivos y acciones",
+                "article": "f",
+                "detail": "Implantación, seguimiento, evaluación y rendición de cuentas con indicadores; principales a planes estratégicos."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Trampas",
+          "items": [
+            {
+              "label": "Informe ≠ aprobación",
+              "detail": "Emakunde informa planes 16.2 y 16.3 antes de aprobarse, no los aprueba.",
+              "tone": "trap"
+            },
+            {
+              "label": "1 % / 1,5 %",
+              "detail": "Objetivos progresivos de CAE; no aplicar como cuota departamental.",
+              "tone": "trap"
+            },
+            {
+              "label": "Plan sectorial",
+              "detail": "Art. 25 integra perspectiva en políticas específicas; no es plan LI 16 ni EBEP.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué objetivo presupuestario establece 15.3?",
+          "answer": "Promover activa y progresivamente al menos 1 % de presupuestos generales CAE."
+        },
+        {
+          "question": "¿Cuál es objetivo 2030?",
+          "answer": "Al menos 1,5 % del gasto total consignado en presupuestos generales de ese año."
+        },
+        {
+          "question": "¿Quién aprueba plan general?",
+          "answer": "Gobierno Vasco."
+        },
+        {
+          "question": "¿Cada cuánto elaboran departamentos sus planes?",
+          "answer": "Cada legislatura."
+        },
+        {
+          "question": "¿Qué planes informa Emakunde antes aprobación?",
+          "answer": "Departamentales, forales y municipales (16.2–3)."
+        },
+        {
+          "question": "¿Qué seis componentes mínimos tiene 16.4?",
+          "answer": "Diagnóstico; participación ciudadana e interna; presupuesto; calendario; objetivos/acciones y sistemas con indicadores."
+        },
+        {
+          "question": "¿Sustituye plan LI 16 a plan EBEP?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-009",
+      "title": "Estadísticas, Observatorio y capacitación",
+      "objective": "Distinguir obligaciones generales, excepción estadística y especialización profesional.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E05-R017",
+          "article": "LI 17"
+        },
+        {
+          "anchor": "T06-E05-R018",
+          "article": "LI 18"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Seis obligaciones estadísticas",
+          "root": {
+            "id": "stat",
+            "label": "Estudios, investigaciones y datos",
+            "article": "17.1",
+            "children": [
+              {
+                "id": "a",
+                "label": "Variable sexo sistemática",
+                "article": "a"
+              },
+              {
+                "id": "b",
+                "label": "Indicadores diferencias",
+                "article": "b"
+              },
+              {
+                "id": "c",
+                "label": "Indicadores discriminación múltiple",
+                "article": "c"
+              },
+              {
+                "id": "d",
+                "label": "Muestras suficientes",
+                "article": "d",
+                "detail": "Explotación por sexo."
+              },
+              {
+                "id": "e",
+                "label": "Explotar y difundir datos",
+                "article": "e"
+              },
+              {
+                "id": "f",
+                "label": "Revisar definiciones",
+                "article": "f",
+                "detail": "Reconocer trabajo mujeres, evitar estereotipos."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Instrumento",
+            "Destinatario",
+            "Exigencia"
+          ],
+          "rows": [
+            [
+              "18.1–2",
+              "Todo personal y cargos públicos según apartado",
+              "Formación básica, progresiva, permanente, obligatoria; planes por tipología puestos y sensibilización cargos"
+            ],
+            [
+              "18.3",
+              "Oferta no específica",
+              "Analizar y adaptar perspectiva género"
+            ],
+            [
+              "18.4",
+              "Personal técnico igualdad",
+              "Experiencia y/o capacitación específica; requisitos específicos de conocimientos para acceso"
+            ],
+            [
+              "18.5",
+              "Acceso, promoción y en su caso provisión",
+              "Contenidos igualdad y aplicación ámbito"
+            ],
+            [
+              "18.6",
+              "AAPP",
+              "Promover acuerdos Interinstitucional sobre RPT, grupo, dedicación, jornada, formación de plazas técnicas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Seguimiento y excepción",
+          "items": [
+            {
+              "label": "Observatorio · 17.2–4",
+              "detail": "En Emakunde; visión global permanente incluida violencia machista y evaluación impacto; colabora Eustat y otros órganos; régimen reglamentario.",
+              "tone": "rule"
+            },
+            {
+              "label": "Excepción 17.1",
+              "detail": "Excepcional, informe motivado y aprobado por órgano competente.",
+              "tone": "exception"
+            },
+            {
+              "label": "Ámbito",
+              "detail": "18.1,2,3,5 aplicables a todos poderes públicos conforme 2.3; no extender automáticamente 18.4 y 18.6.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué variable debe incluirse sistemáticamente?",
+          "answer": "Sexo."
+        },
+        {
+          "question": "¿Qué exige excepción estadística?",
+          "answer": "Informe motivado y aprobado por órgano competente, excepcionalmente."
+        },
+        {
+          "question": "¿Dónde se crea Observatorio?",
+          "answer": "En seno de Emakunde."
+        },
+        {
+          "question": "¿Qué cuatro notas tiene formación de todo personal?",
+          "answer": "Básica, progresiva, permanente y obligatoria."
+        },
+        {
+          "question": "¿A qué plazas se exigen conocimientos específicos de 18.4?",
+          "answer": "Técnicas de igualdad."
+        },
+        {
+          "question": "¿Qué procesos incluyen contenidos igualdad?",
+          "answer": "Acceso, promoción y en su caso provisión."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-010",
+      "title": "Normativa y evaluación previa del impacto de género",
+      "objective": "Resolver si procede evaluación y reconstruir los trámites del art. 20.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E06-R019",
+          "article": "LI 19"
+        },
+        {
+          "anchor": "T06-E06-R020",
+          "article": "LI 20"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Exige evaluación previa del art. 20?",
+          "start": "obj",
+          "nodes": [
+            {
+              "id": "obj",
+              "label": "¿Es norma o plan con naturaleza de disposición general?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "excl"
+                },
+                {
+                  "label": "No",
+                  "to": "prop"
+                }
+              ]
+            },
+            {
+              "id": "excl",
+              "label": "¿Está excluida conforme directrices aplicables?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ex"
+                },
+                {
+                  "label": "No",
+                  "to": "eval"
+                }
+              ]
+            },
+            {
+              "id": "ex",
+              "label": "Exclusión conforme 20.3",
+              "detail": "Mantener objetivo general del 19."
+            },
+            {
+              "id": "eval",
+              "label": "Evaluación y medidas",
+              "detail": "Órgano promotor; planes generales en forma reglamentaria."
+            },
+            {
+              "id": "prop",
+              "label": "¿Proposición de ley o norma foral?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "cam"
+                },
+                {
+                  "label": "No",
+                  "to": "ope"
+                }
+              ]
+            },
+            {
+              "id": "cam",
+              "label": "Regla propia 20.9",
+              "detail": "Parlamento o JJGG adoptan medidas."
+            },
+            {
+              "id": "ope",
+              "label": "¿Convocatoria de OPE o concurso de traslados?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Sujeto a trámites",
+              "detail": "Excepción a exclusión de actos (20.8)."
+            },
+            {
+              "id": "no",
+              "label": "Acto ordinario: no trámites del 20",
+              "detail": "Sin perjuicio de objetivo transversal 19.1."
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Tramitación didáctica de un proyecto normativo CAE",
+          "note": "Secuencia funcional; no sustituye procedimiento normativo ni convierte informe en autorización.",
+          "events": [
+            {
+              "label": "Comprobar exclusiones",
+              "when": "Inicio",
+              "detail": "Directrices de Administración a propuesta órgano igualdad.",
+              "tone": "start"
+            },
+            {
+              "label": "Evaluación previa",
+              "when": "Al acometer elaboración",
+              "detail": "Órgano promotor estima impacto potencial.",
+              "tone": "rule"
+            },
+            {
+              "label": "Medidas y memoria",
+              "when": "Proyecto",
+              "detail": "Neutralizar impacto negativo, reducir/eliminar desigualdades, promover igualdad; documentar trámites/resultados.",
+              "tone": "rule"
+            },
+            {
+              "label": "Informe Emakunde",
+              "when": "Proyecto normativo CAE",
+              "detail": "Verifica art. 20 y propone mejoras; otras AAPP determinan mecanismo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Seguimiento",
+              "when": "Aplicación",
+              "detail": "Promotor sigue efectividad y da cuenta órgano igualdad.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Art. 19",
+            "Obligación"
+          ],
+          "rows": [
+            [
+              "19.1",
+              "Objetivo activo en normas, planes/programas, contratos, subvenciones y actos"
+            ],
+            [
+              "19.2",
+              "Forales/locales concretan y adaptan ley en competencias propias, sin perjuicio legislación común"
+            ],
+            [
+              "19.3",
+              "Considerar discriminación múltiple"
+            ],
+            [
+              "19.4",
+              "Lenguaje e imágenes inclusivos y no sexistas; producción directa o por terceras entidades/personas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No generalizar",
+          "items": [
+            {
+              "label": "20.8",
+              "detail": "Actos administrativos excluidos salvo convocatorias OPE y concursos traslados.",
+              "tone": "exception"
+            },
+            {
+              "label": "20.7",
+              "detail": "Planes territoriales/urbanísticos con naturaleza disposición general, evaluación y medidas en forma reglamentaria.",
+              "tone": "rule"
+            },
+            {
+              "label": "19 ≠ 20",
+              "detail": "Deber transversal más amplio que trámite específico.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién evalúa impacto potencial al elaborar norma?",
+          "answer": "Órgano administrativo promotor."
+        },
+        {
+          "question": "¿Qué dos actos son excepción a exclusión de trámites?",
+          "answer": "Convocatorias OPE y concursos de traslados."
+        },
+        {
+          "question": "¿Quién informa proyectos normativos de Administración CAE?",
+          "answer": "Emakunde."
+        },
+        {
+          "question": "¿Quién propone directrices y exclusiones?",
+          "answer": "Órgano de igualdad de cada administración."
+        },
+        {
+          "question": "¿Qué debe detallar memoria?",
+          "answer": "Trámites y resultados."
+        },
+        {
+          "question": "¿Quién hace seguimiento y a quién da cuenta?",
+          "answer": "Órgano promotor; al órgano de igualdad."
+        },
+        {
+          "question": "¿Qué tratamiento tienen proposiciones de ley/norma foral?",
+          "answer": "Medidas por Parlamento/JJGG respectivamente, 20.9."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-011",
+      "title": "Procesos selectivos: prioridad, tribunales, baremos y maternidad",
+      "objective": "Aplicar condiciones acumulativas de prioridad y demás medidas del art. 21.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E06-R021",
+          "article": "LI 21.1–3"
+        },
+        {
+          "anchor": "T06-E02-R006",
+          "article": "LI 3.10"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Procede prioridad de una mujer candidata?",
+          "start": "cap",
+          "nodes": [
+            {
+              "id": "cap",
+              "label": "¿Existe igualdad de capacitación?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "no1"
+                },
+                {
+                  "label": "Sí",
+                  "to": "rep"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No procede por 21.1.a",
+              "detail": "No se prescinde de capacitación."
+            },
+            {
+              "id": "rep",
+              "label": "¿Mujeres <40 % en cuerpo, escala, nivel o categoría de referencia?",
+              "choices": [
+                {
+                  "label": "No",
+                  "to": "no2"
+                },
+                {
+                  "label": "Sí",
+                  "to": "mot"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "No se activa prioridad",
+              "detail": "Exactamente 40 % no es inferior."
+            },
+            {
+              "id": "mot",
+              "label": "¿Concurren en otro candidato motivos no discriminatorios justificados?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no3"
+                },
+                {
+                  "label": "No",
+                  "to": "si"
+                }
+              ]
+            },
+            {
+              "id": "no3",
+              "label": "Excepción justificada",
+              "detail": "Ejemplo: colectivos con especiales dificultades de acceso/promoción."
+            },
+            {
+              "id": "si",
+              "label": "Procede prioridad",
+              "detail": "Con estadísticas y ámbito fijados por función pública."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Medida · 21.1",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "a Prioridad",
+              "Igualdad capacitación, mujeres <40 %, sin motivo no discriminatorio justificado contrario, estadísticas y referencia función pública"
+            ],
+            [
+              "b Tribunales",
+              "Equilibrio y capacitación adecuada"
+            ],
+            [
+              "c Experiencia",
+              "Excedencia cuidado familiares o violencia género; reducciones jornada/permisos maternidad, paternidad y conciliación; permisos violencia género"
+            ],
+            [
+              "d Protección maternidad",
+              "Prenatal/posnatal y monoparentalidad; embarazo, parto o lactancia acreditados pueden justificar cambio de tiempo/lugar en llamamiento único u otras comparecencias, garantizando igualdad"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Ámbito y diferencia de 40 %",
+          "items": [
+            {
+              "label": "21.1",
+              "detail": "Acceso, provisión y promoción, incluidos períodos prácticas.",
+              "tone": "rule"
+            },
+            {
+              "label": "21.2–3",
+              "detail": "Jurados premios promovidos/subvencionados y órganos adquisición fondos culturales/artísticos: cláusula equilibrio con competencia y preparación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Dos porcentajes",
+              "detail": "Prioridad: mujeres <40 % en ámbito de referencia. Equilibrio: ≥40 % cada sexo en órganos >4; reglas distintas.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuáles son condiciones de prioridad?",
+          "answer": "Igual capacitación, mujeres <40 %, ausencia motivo no discriminatorio justificado contrario y referencia/estadística función pública."
+        },
+        {
+          "question": "¿Se activa con exactamente 40 % mujeres?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué tiempos se valoran como experiencia?",
+          "answer": "Excedencias cuidado/violencia género, reducciones/permisos maternidad, paternidad, conciliación y permisos violencia género."
+        },
+        {
+          "question": "¿Qué circunstancias pueden justificar cambio de prueba?",
+          "answer": "Embarazo, parto o lactancia acreditados, garantizando igualdad."
+        },
+        {
+          "question": "¿Incluye 21.1 períodos de prácticas?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Se exige equilibrio en jurados de premios subvencionados?",
+          "answer": "Sí, mediante cláusula en normas reguladoras."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-012",
+      "title": "Contratación pública: del objeto a la comprobación",
+      "objective": "Identificar qué es obligatorio, qué es condicional y cómo verificar cumplimiento.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E06-R022",
+          "article": "LI 22"
+        },
+        {
+          "anchor": "T06-E06-R024",
+          "article": "LI 24"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Se incorporan cláusulas de igualdad al contrato?",
+          "start": "rel",
+          "nodes": [
+            {
+              "id": "rel",
+              "label": "¿Se justifica objetivamente falta de relación en términos 22.1?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "exc"
+                },
+                {
+                  "label": "No",
+                  "to": "pliegos"
+                }
+              ]
+            },
+            {
+              "id": "exc",
+              "label": "Excepción a regla general",
+              "detail": "Prestación sin impacto y no posible incorporar cláusulas según normativa básica."
+            },
+            {
+              "id": "pliegos",
+              "label": "Pliegos con dos exigencias acumuladas",
+              "detail": "Adjudicación ≥5 % baremo y al menos una condición especial ejecución más allá de lenguaje/imágenes no sexistas."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Fase · 22",
+            "Medida"
+          ],
+          "rows": [
+            [
+              "Objeto · 2",
+              "Puede mencionar perspectiva género si característica técnica"
+            ],
+            [
+              "Exclusión · 3",
+              "Prohibiciones de contratar según legislación básica, entre otras sin plan obligatorio o delitos/sanciones firmes infracción muy grave igualdad"
+            ],
+            [
+              "Solvencia · 4",
+              "Si objeto exige aptitudes específicas, exigir experiencia/conocimiento/formación concretos"
+            ],
+            [
+              "Adjudicación · 5.a",
+              "Al menos 5 % total baremo, salvo 22.1"
+            ],
+            [
+              "Ejecución · 5.b",
+              "Al menos una condición especial adicional a lenguaje/imágenes, salvo 22.1"
+            ],
+            [
+              "Registro · 6",
+              "Opción datos por sexo titulares, órganos administración/dirección, plantilla y retribución media por grupos/categorías/puestos iguales o igual valor"
+            ],
+            [
+              "Seguimiento · 7",
+              "Contratista acredita sin requerimiento; pliegos consecuencias; unidad seguimiento verifica con posible asesoramiento igualdad"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Ciclo de cumplimiento",
+          "note": "Aplicación didáctica del art. 22 y 24.",
+          "events": [
+            {
+              "label": "Preparación",
+              "when": "Antes licitación",
+              "detail": "Analizar objeto y cláusulas; fijar indicadores de cumplimiento y efectividad.",
+              "tone": "start"
+            },
+            {
+              "label": "Adjudicación",
+              "when": "Baremo",
+              "detail": "≥5 % criterios igualdad cuando procede.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ejecución",
+              "when": "Condición especial",
+              "detail": "Contratista acredita sin requerimiento previo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Verificación",
+              "when": "Seguimiento",
+              "detail": "Unidad comprueba documentación; consecuencias previstas en pliegos.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Puntos de examen",
+          "items": [
+            {
+              "label": "100 puntos",
+              "detail": "Al menos 5 puntos de igualdad cuando procede; no 5 % del precio.",
+              "tone": "trap"
+            },
+            {
+              "label": "Solvencia ≠ adjudicación",
+              "detail": "Solvencia específica solo si aptitudes necesarias para objeto.",
+              "tone": "rule"
+            },
+            {
+              "label": "Instrucción 1/2024",
+              "detail": "Apoyo del manual para contratación sector público CAE; no extender automáticamente a otras AAPP.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué porcentaje mínimo se pondera?",
+          "answer": "5 % del total del baremo."
+        },
+        {
+          "question": "¿Qué condición adicional se exige?",
+          "answer": "Al menos una condición especial ejecución de igualdad más allá de lenguaje e imágenes."
+        },
+        {
+          "question": "¿Cuándo se puede mencionar género en definición del objeto?",
+          "answer": "Si característica técnica del objeto."
+        },
+        {
+          "question": "¿Cuándo se exige solvencia específica?",
+          "answer": "Si aptitudes específicas son necesarias para el objeto."
+        },
+        {
+          "question": "¿Debe requerirse previamente acreditación al contratista?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién verifica documentación?",
+          "answer": "Unidad seguimiento del contrato, con posible asesoramiento órgano igualdad."
+        },
+        {
+          "question": "¿Quién establece indicadores?",
+          "answer": "Órgano promotor."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-013",
+      "title": "Subvenciones: bases, prohibiciones y excepciones",
+      "objective": "Distinguir pertinencia, ponderación, obligaciones y prohibiciones del art. 23.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E06-R023",
+          "article": "LI 23"
+        },
+        {
+          "anchor": "T06-E06-R024",
+          "article": "LI 24"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Se incorpora perspectiva de género a subvención?",
+          "start": "imp",
+          "nodes": [
+            {
+              "id": "imp",
+              "label": "¿Informe motivado acredita inexistencia de desigualdades o falta de impacto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ex"
+                },
+                {
+                  "label": "No",
+                  "to": "reg"
+                }
+              ]
+            },
+            {
+              "id": "ex",
+              "label": "Excepción 23.1",
+              "detail": "Trasladar informe a órgano igualdad para recabar parecer."
+            },
+            {
+              "id": "reg",
+              "label": "Criterios y obligaciones de igualdad",
+              "detail": "Aplicar bases 23.3 y prohibiciones 23.2; comprobar pertinencia del objeto."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Prohibición · 23.2",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "Actividad",
+              "Discriminatoria por sexo o factores múltiples 3.1"
+            ],
+            [
+              "Persona sancionada",
+              "Administrativa/penalmente por discriminación sexo o incumplimiento normativa igualdad, durante período impuesto"
+            ],
+            [
+              "Empresa sin plan",
+              "Plan igualdad vigente obligatorio según normativa estatal"
+            ],
+            [
+              "Empresa >50 trabajadoras/es",
+              "No acredita medidas contra acoso sexual, por sexo y violencias sexuales"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Bases · 23.3",
+            "Exigencia"
+          ],
+          "rows": [
+            [
+              "a",
+              "Si igualdad relevante para objeto: alternativamente trayectoria en igualdad, finalidad estatutaria/social/fundacional o formación específica de quienes ejecutan"
+            ],
+            [
+              "b",
+              "≥5 % del baremo acciones/políticas igualdad y/o perspectiva de género, salvo desproporción objetiva respecto al impacto"
+            ],
+            [
+              "c",
+              "Obligaciones más allá de lenguaje e imágenes y consecuencias incumplimiento"
+            ],
+            [
+              "d",
+              "Datos sexo en memorias: beneficiarias/usuarias finales, titulares y plantilla entidad, y plantilla contratada si procede"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Seguimiento",
+          "items": [
+            {
+              "label": "23.4",
+              "detail": "Personas jurídicas beneficiarias acreditan cumplimiento y se someten comprobación.",
+              "tone": "rule"
+            },
+            {
+              "label": "23.5",
+              "detail": "Planes estratégicos subvenciones: AAPP analizan y justifican objetiva/motivadamente desigualdades; pueden recabar opinión órgano igualdad.",
+              "tone": "rule"
+            },
+            {
+              "label": ">50",
+              "detail": "No es ≥50 en esta prohibición; no confundir con obligación estatal de plan de igualdad.",
+              "tone": "trap"
+            },
+            {
+              "label": "Excepción del 5 %",
+              "detail": "Desproporción objetiva no equivale a excepción general por falta de desigualdades/impacto.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué dos motivos admiten informe de excepción general?",
+          "answer": "No hay desigualdades o subvención no tiene impacto en ellas."
+        },
+        {
+          "question": "¿A quién se traslada?",
+          "answer": "Órgano de igualdad para recabar parecer."
+        },
+        {
+          "question": "¿Qué tres alternativas de 23.3.a?",
+          "answer": "Trayectoria, fines/objetivo estatutario-social-fundacional, o formación específica de ejecutores."
+        },
+        {
+          "question": "¿Cuándo puede reducirse ponderación mínima?",
+          "answer": "Justificación objetiva de desproporción respecto impacto."
+        },
+        {
+          "question": "¿Qué umbral contempla prohibición por falta de medidas antiacoso/violencias sexuales?",
+          "answer": "Más de 50 personas trabajadoras."
+        },
+        {
+          "question": "¿Qué datos exige memoria?",
+          "answer": "Por sexo de beneficiarias/usuarias finales, titulares y plantilla entidad y plantilla contratada si procede."
+        },
+        {
+          "question": "¿Quién acredita y se somete comprobación según 23.4?",
+          "answer": "Personas jurídicas beneficiarias."
+        }
+      ]
+    },
+    {
+      "id": "T06-ESK-014",
+      "title": "Matriz de excepciones, indicadores y planes sectoriales",
+      "objective": "Comparar justificaciones y responsables sin transferir excepciones entre artículos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T06-E05-R017",
+          "article": "LI 17.1"
+        },
+        {
+          "anchor": "T06-E06-R020",
+          "article": "LI 20.3,8–9"
+        },
+        {
+          "anchor": "T06-E06-R022",
+          "article": "LI 22.1,5"
+        },
+        {
+          "anchor": "T06-E06-R023",
+          "article": "LI 23.1,3.b"
+        },
+        {
+          "anchor": "T06-E06-R024",
+          "article": "LI 24"
+        },
+        {
+          "anchor": "T06-E06-R025",
+          "article": "LI 25"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Actuación",
+            "Regla o excepción",
+            "Responsable/efecto"
+          ],
+          "rows": [
+            [
+              "Estadística · 17",
+              "Excepcional: informe motivado y aprobado",
+              "Órgano competente"
+            ],
+            [
+              "Normas · 20",
+              "Exclusiones conforme directrices",
+              "Administración a propuesta órgano igualdad"
+            ],
+            [
+              "Contratos · 22",
+              "Justificación objetiva falta relación según 22.1",
+              "Órgano contratación; ≥5 % y ≥1 condición cuando procede"
+            ],
+            [
+              "Subvenciones · 23.1",
+              "Informe motivado ausencia desigualdad/impacto",
+              "Traslado a órgano igualdad para parecer"
+            ],
+            [
+              "Subvenciones · 23.3.b",
+              "Justificación objetiva desproporción ≥5 %",
+              "Órgano competente subvención"
+            ],
+            [
+              "Planes sectoriales/estratégicos · 25.1",
+              "Informe motivado no pertinencia género",
+              "Envío a órgano igualdad para parecer"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Contratos vs subvenciones",
+            "Contratos · 22",
+            "Subvenciones · 23"
+          ],
+          "rows": [
+            [
+              "Baremo",
+              "≥5 % adjudicación",
+              "≥5 % valoración salvo desproporción objetiva"
+            ],
+            [
+              "Además",
+              "≥1 condición especial ejecución",
+              "Obligaciones y consecuencias"
+            ],
+            [
+              "Acreditación",
+              "Contratista sin requerimiento",
+              "Beneficiaria persona jurídica acredita y se somete comprobación"
+            ],
+            [
+              "Control",
+              "Unidad seguimiento",
+              "Comprobación de cumplimiento"
+            ],
+            [
+              "Indicadores 24",
+              "Promotor: cumplimiento y efectividad",
+              "Promotor: cumplimiento y efectividad"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Planes sectoriales y estratégicos",
+          "root": {
+            "id": "planes",
+            "label": "Art. 25",
+            "children": [
+              {
+                "id": "int",
+                "label": "Perspectiva género y medidas igualdad",
+                "article": "25.1",
+                "detail": "Considerar discriminación múltiple."
+              },
+              {
+                "id": "exc",
+                "label": "No pertinencia",
+                "article": "25.1",
+                "detail": "Informe motivado al órgano igualdad para parecer."
+              },
+              {
+                "id": "mem",
+                "label": "Memorias/evaluaciones",
+                "article": "25.2",
+                "detail": "Información desglosada por sexo de indicadores y personas beneficiarias."
+              },
+              {
+                "id": "dir",
+                "label": "Directrices facultativas",
+                "article": "25.3",
+                "detail": "AAPP pueden aprobar a propuesta órgano igualdad."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Cumplimiento y efectividad",
+          "items": [
+            {
+              "label": "24.1",
+              "detail": "Promotor establece indicadores de ambas dimensiones; acreditar cláusula no demuestra por sí solo resultado.",
+              "tone": "rule"
+            },
+            {
+              "label": "24.2",
+              "detail": "Poderes públicos pueden aprobar normas/instrucciones.",
+              "tone": "rule"
+            },
+            {
+              "label": "DF primera",
+              "detail": "Un año desde entrada vigor Ley 1/2022 para desarrollo 22–24: plazo histórico, no por expediente.",
+              "tone": "trap"
+            },
+            {
+              "label": "Planes LI 16 vs 25",
+              "detail": "Planes igualdad requieren informe previo 16.6 en los supuestos previstos; sectorial admite no pertinencia motivada, no equivale al mismo informe.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué excepción exige aprobación de informe?",
+          "answer": "Estadísticas/estudios, 17.1."
+        },
+        {
+          "question": "¿Qué excepciones exigen traslado para parecer?",
+          "answer": "Subvenciones 23.1 y planes sectoriales 25.1."
+        },
+        {
+          "question": "¿Qué excepción contractual se exige?",
+          "answer": "Justificación objetiva de falta de relación en términos 22.1."
+        },
+        {
+          "question": "¿Qué dos dimensiones miden indicadores 24.1?",
+          "answer": "Cumplimiento y efectividad."
+        },
+        {
+          "question": "¿Son obligatorias normas/instrucciones de 24.2?",
+          "answer": "El precepto dice pueden aprobar."
+        },
+        {
+          "question": "¿Qué datos desglosa memoria/evaluación sectorial?",
+          "answer": "Indicadores y personas beneficiarias, por sexo."
+        },
+        {
+          "question": "¿Quién puede proponer directrices del 25.3?",
+          "answer": "Órgano de igualdad; AAPP pueden aprobarlas."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 06 · Igualdad de mujeres y hombres",
+    "branches": [
+      {
+        "id": "obj",
+        "label": "01 · Objeto y ámbito",
+        "summary": "Finalidad y tres círculos de aplicación.",
+        "sheet_ids": [
+          "T06-ESK-001"
+        ]
+      },
+      {
+        "id": "prin",
+        "label": "02 · Principios generales",
+        "summary": "Dieciséis principios, discriminación y equilibrio.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "trato",
+            "label": "Trato y oportunidades",
+            "summary": "Definiciones y garantías.",
+            "sheet_ids": [
+              "T06-ESK-002"
+            ]
+          },
+          {
+            "id": "pers",
+            "label": "Perspectiva y acción positiva",
+            "summary": "Principios y mecanismos.",
+            "sheet_ids": [
+              "T06-ESK-003"
+            ]
+          },
+          {
+            "id": "equ",
+            "label": "Representación equilibrada",
+            "summary": "Umbrales y excepciones.",
+            "sheet_ids": [
+              "T06-ESK-004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "comp",
+        "label": "03 · Competencias y funciones",
+        "summary": "Reparto, acción directa y homologación.",
+        "sheet_ids": [
+          "T06-ESK-005"
+        ]
+      },
+      {
+        "id": "org",
+        "label": "04 · Organismos y unidades",
+        "summary": "Emakunde, umbrales, comisiones y participación.",
+        "sheet_ids": [
+          "T06-ESK-006",
+          "T06-ESK-007"
+        ]
+      },
+      {
+        "id": "trans",
+        "label": "05 · Integración transversal",
+        "summary": "Presupuestos, planes, datos y capacitación.",
+        "sheet_ids": [
+          "T06-ESK-008",
+          "T06-ESK-009"
+        ]
+      },
+      {
+        "id": "act",
+        "label": "06 · Normativa y actividad administrativa",
+        "summary": "Evaluación, selección, contratos, subvenciones y planes sectoriales.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "norm",
+            "label": "Normas y selección",
+            "summary": "Evaluación previa y empleo público.",
+            "sheet_ids": [
+              "T06-ESK-010",
+              "T06-ESK-011"
+            ]
+          },
+          {
+            "id": "fin",
+            "label": "Contratos y subvenciones",
+            "summary": "Cláusulas y bases.",
+            "sheet_ids": [
+              "T06-ESK-012",
+              "T06-ESK-013"
+            ]
+          },
+          {
+            "id": "control",
+            "label": "Excepciones e indicadores",
+            "summary": "Planes sectoriales y seguimiento.",
+            "sheet_ids": [
+              "T06-ESK-014"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
