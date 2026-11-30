@@ -188,7 +188,7 @@ export function usePracticeSessionHandlers(params: {
   );
 
   const handleStartChallenge = useCallback(
-    (questions: Question[], title: string, topicPractice?: TopicPracticeContext) => {
+    (questions: Question[], title: string, topicPractice?: TopicPracticeContext, source:'manual'|'coach'='manual') => {
       if (!questions.length) return;
       if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
       if (currentView === 'study-topics') {
@@ -210,7 +210,7 @@ export function usePracticeSessionHandlers(params: {
         totalBatches: 1,
         batchStartIndex: null,
         nextStandardBatchStartIndex: null,
-        source: 'manual',
+        source,
       });
       setCurrentView('test-active');
     },

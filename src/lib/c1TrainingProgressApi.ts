@@ -63,3 +63,41 @@ export async function loadC1MasteryMission(curriculum:string,userId:string) {
   } catch {practical={total:0,completed:0,strong:0,recommended:null,reason:null,unavailable:true};}
   return {...mission,map,recommendation,practical};
 }
+
+export async function loadC1PersonalCoach(userId:string,minutes:number,examNear=false) {
+  const curriculum='gv_adm_c1_2026';
+  const [{buildC1TodayPlan},{loadC1Topics},{groupC1TopicQuestions},{constitutionManualLinks},{listStudyTopics,listStudyProgress}]=await Promise.all([
+    import('./c1PersonalCoach'),import('./c1TopicPractice'),import('./c1TopicSections'),import('../features/studyTopics/manualPracticeBridge'),import('../features/studyTopics/studyTopicsApi')
+  ]);
+  const [questions,activity,topics]=await Promise.all([getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all'}),loadScoredActivity(curriculum,userId),loadC1Topics()]);
+  let unreadConstitution=false;
+  try{
+    const catalog=await listStudyTopics(curriculum);
+    const manual=catalog.find(t=>t.topicNumber===1)?.documents.find(d=>d.kind==='manual');
+    if(manual?.current?.version==='1.5'&&manual.current.status==='published'){
+      const progress=await listStudyProgress([manual.id]);
+      unreadConstitution=!progress.some(p=>p.documentId===manual.id&&p.versionId===manual.current?.id&&(p.progress>0||p.completedAt));
+    }
+  }catch{ /* reading not verified: do not infer it */ }
+  const concepts=topics.flatMap(t=>groupC1TopicQuestions(t.topic_number,t.questions).filter(g=>g.id!=='unclassified'&&!g.id.startsWith('editorial:')).map(g=>({
+    id:t.id+':'+g.id,topicNumber:t.topic_number,title:g.title,questions:g.questions,studyAnchor:t.topic_number===1&&unreadConstitution?constitutionManualLinks[g.id]:undefined
+  })));
+  let cases:import('./c1PersonalCoach').CoachCase[]=[];
+  let practicalUnavailable=false;
+  try{
+    const catalog=await getPracticalCases(curriculum);
+    if(catalog.length){
+      const [links,available]=await Promise.all([getCaseQuestions(catalog.map(c=>c.id)),getQuestionSnapshotFromTables({curriculum,maxQuestions:5000,questionScope:'all',contentKind:'practical'})]);
+      const ids=new Set(available.filter(q=>q.correctAnswer!==null).map(q=>q.id));
+      const complete=catalog.flatMap(c=>{
+        const questionIds=links.filter(l=>l.case_id===c.id).sort((a,b)=>a.position-b.position).map(l=>String(l.question_id));
+        return questionIds.length&&questionIds.every(id=>ids.has(id))&&(!c.practical_case_questions?.[0]||c.practical_case_questions[0].count===questionIds.length)?[{id:c.id,title:c.title,caseNumber:c.case_number,questionIds}]:[];
+      });
+      const progress=summarizeC1Cases(complete,activity);
+      cases=progress.flatMap(p=>{const c=catalog.find(x=>x.id===p.id);const input=complete.find(x=>x.id===p.id);return c&&input?[{case:c,progress:p,questionIds:input.questionIds}]:[];});
+      practicalUnavailable=complete.length!==catalog.length;
+    }
+  }catch{practicalUnavailable=true;}
+  if((await getSafeSupabaseSession())?.user.id!==userId)throw Error('El usuario activo ha cambiado.');
+  return buildC1TodayPlan({questions,concepts,cases,activity,minutes,examNear,practicalUnavailable});
+}

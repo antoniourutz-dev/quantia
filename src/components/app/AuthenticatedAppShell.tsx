@@ -49,6 +49,7 @@ import MobileTabBar from '../MobileTabBar';
 import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
 import TodayPlanStrip from '../TodayPlanStrip';
+import C1PersonalCoach from '../C1PersonalCoach';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -1433,6 +1434,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
                   (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
 
+                if(isC1TopicCurriculum(curriculum)&&locale==='es')return <C1PersonalCoach key={session.user.id+':'+curriculum+':'+questionOriginPreference} userId={session.user.id} minutes={dailyDuration??20} onMinutes={setDailyDuration} disabled={syncingSession} examNear={examStrategy.daysRemaining!==null&&examStrategy.daysRemaining>=0&&examStrategy.daysRemaining<=7} onStart={(questions,title)=>handleStartChallenge(questions,title,undefined,'coach')} onStudy={(topicNumber,anchor)=>{openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');}}/>;
                 return (
                   <TodayPlanStrip
                     streakDays={gamification.streak}
