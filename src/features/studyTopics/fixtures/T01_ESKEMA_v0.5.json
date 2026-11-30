@@ -1,0 +1,1181 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T01",
+  "topic_id": "2c49b702-8810-48d3-9d63-44c3c09b2328",
+  "source": {
+    "document_id": "42df4d03-71bb-4882-8094-9a1f7dd6a47a",
+    "version_id": "e7cba094-938d-49ca-904d-046fcf5ecb50",
+    "version": "1.5",
+    "body_sha256": "33e7f86f18c1a80d750298a6ba16d952f79574228deb97aa542a49b8825c2cdb",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229"
+  },
+  "atlas_version": "0.5",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T01-ESK-001",
+      "title": "Garantías constitucionales: localiza, distingue y aplica",
+      "objective": "Identificar el régimen de protección y evitar confundir amparo, reserva de ley orgánica y reforma agravada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R010",
+          "article": "53.1"
+        },
+        {
+          "anchor": "T01-E01-R011",
+          "article": "53.2"
+        },
+        {
+          "anchor": "T01-E01-R012",
+          "article": "53.3"
+        },
+        {
+          "anchor": "T01-E01-R013",
+          "article": "54"
+        },
+        {
+          "anchor": "T01-E01-R015",
+          "article": "81.1 y 161–162"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué vía de protección corresponde al derecho?",
+          "start": "location",
+          "nodes": [
+            {
+              "id": "location",
+              "label": "Localiza el derecho en el Título I",
+              "choices": [
+                {
+                  "label": "Art. 14 o arts. 15–29",
+                  "to": "reinforced"
+                },
+                {
+                  "label": "Arts. 30–38",
+                  "to": "section2"
+                },
+                {
+                  "label": "Arts. 39–52",
+                  "to": "principles"
+                }
+              ]
+            },
+            {
+              "id": "reinforced",
+              "label": "Garantía general + tutela reforzada",
+              "detail": "Art. 53.1: garantía general. Art. 53.2: tutela judicial preferente y sumaria y eventual amparo."
+            },
+            {
+              "id": "section2",
+              "label": "¿Es la objeción de conciencia del art. 30.2?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "conscience"
+                },
+                {
+                  "label": "No",
+                  "to": "general"
+                }
+              ]
+            },
+            {
+              "id": "conscience",
+              "label": "Garantía general + amparo",
+              "detail": "Art. 53.1 y extensión expresa del amparo en el 53.2, sin extensión de la tutela preferente y sumaria."
+            },
+            {
+              "id": "general",
+              "label": "Garantía general",
+              "detail": "Art. 53.1: vinculación de los poderes públicos, regulación por ley respetando el contenido esencial y control de constitucionalidad."
+            },
+            {
+              "id": "principles",
+              "label": "Régimen de los principios rectores",
+              "detail": "Art. 53.3: informan la legislación, práctica judicial y actuación pública. Alegación ordinaria según las leyes de desarrollo."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Ubicación",
+            "53.1: ley y contenido esencial",
+            "53.2: tutela preferente y sumaria",
+            "53.2: amparo",
+            "81.1: desarrollo por LO",
+            "168: reforma agravada"
+          ],
+          "rows": [
+            [
+              "Art. 14",
+              "Sí",
+              "Sí",
+              "Sí, en su caso",
+              "No, por sí solo",
+              "No, por sí solo"
+            ],
+            [
+              "Arts. 15–29",
+              "Sí",
+              "Sí",
+              "Sí, en su caso",
+              "Sí, para desarrollo directo",
+              "Sí"
+            ],
+            [
+              "Arts. 30–38",
+              "Sí",
+              "No",
+              "Solo objeción de conciencia (30.2)",
+              "No, por esta ubicación",
+              "No, por esta ubicación"
+            ],
+            [
+              "Arts. 39–52",
+              "No, por el 53.1",
+              "No",
+              "No, por esta ubicación",
+              "No, por esta ubicación",
+              "No, por esta ubicación"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Tres confusiones que debes evitar",
+          "items": [
+            {
+              "label": "Art. 14 ≠ sección primera",
+              "detail": "Comparte la tutela reforzada, no por ello la reserva de LO de desarrollo ni la reforma agravada.",
+              "tone": "trap"
+            },
+            {
+              "label": "Art. 30.2 · excepción",
+              "detail": "Amparo sí; extensión de la tutela preferente y sumaria no.",
+              "tone": "exception"
+            },
+            {
+              "label": "Art. 53.3",
+              "detail": "Los principios rectores tienen eficacia jurídica; su alegación judicial se rige por las leyes de desarrollo.",
+              "tone": "rule"
+            }
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Garantía institucional del título I",
+          "items": [
+            "Defensor del Pueblo: alto comisionado de las Cortes Generales",
+            "Supervisión de la Administración; no dicta sentencias ni anula actos"
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué garantías se acumulan para el art. 14?",
+          "answer": "53.1 y 53.2."
+        },
+        {
+          "question": "¿La objeción de conciencia amplía la tutela preferente?",
+          "answer": "No: solo la extensión expresa del amparo."
+        },
+        {
+          "question": "¿El art. 14 tiene por sí solo reserva de ley orgánica de desarrollo y reforma agravada?",
+          "answer": "No. La tutela reforzada del 53.2 no equivale al régimen de los arts. 81.1 y 168."
+        },
+        {
+          "question": "¿Cómo se alegan ante la jurisdicción ordinaria los principios rectores?",
+          "answer": "De acuerdo con lo que dispongan las leyes que los desarrollen (53.3)."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-002",
+      "title": "Suspensión: matriz de estados y excepciones",
+      "objective": "Distinguir suspensión general e individual y sus excepciones.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R014",
+          "article": "55.1–2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Identifica la vía de suspensión",
+          "start": "type",
+          "nodes": [
+            {
+              "id": "type",
+              "label": "¿Suspensión general o individual?",
+              "choices": [
+                {
+                  "label": "General",
+                  "to": "state"
+                },
+                {
+                  "label": "Individual",
+                  "to": "individual"
+                }
+              ]
+            },
+            {
+              "id": "state",
+              "label": "¿Qué estado se ha declarado?",
+              "choices": [
+                {
+                  "label": "Alarma",
+                  "to": "alarm"
+                },
+                {
+                  "label": "Excepción",
+                  "to": "exception"
+                },
+                {
+                  "label": "Sitio",
+                  "to": "siege"
+                }
+              ]
+            },
+            {
+              "id": "alarm",
+              "label": "No procede por el art. 55.1",
+              "detail": "La alarma no habilita la suspensión de derechos conforme al art. 55.1. No equivale a prohibir toda limitación legal."
+            },
+            {
+              "id": "exception",
+              "label": "Excepción · art. 55.1",
+              "detail": "Solo los derechos de la lista constitucional, con exclusión del art. 17.3. No hay suspensión automática."
+            },
+            {
+              "id": "siege",
+              "label": "Sitio · art. 55.1",
+              "detail": "Pueden suspenderse los derechos de la lista del art. 55.1, incluido el 17.3, en los términos constitucionales."
+            },
+            {
+              "id": "individual",
+              "label": "¿Se trata del 17.2, 18.2 o 18.3?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "requirements"
+                },
+                {
+                  "label": "No",
+                  "to": "excluded"
+                }
+              ]
+            },
+            {
+              "id": "requirements",
+              "label": "Posibilidad condicionada · art. 55.2",
+              "detail": "Ley orgánica, personas determinadas, investigaciones sobre bandas armadas o elementos terroristas, intervención judicial y control parlamentario."
+            },
+            {
+              "id": "excluded",
+              "label": "Fuera de la lista del art. 55.2",
+              "detail": "No procede esta vía de suspensión individual."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Derecho",
+            "Alarma",
+            "Excepción",
+            "Sitio",
+            "Individual"
+          ],
+          "rows": [
+            [
+              "17.1",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "17.2",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "17.3",
+              "No",
+              "No",
+              "Sí",
+              "No"
+            ],
+            [
+              "17.4",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "18.2",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "18.3",
+              "No",
+              "Sí",
+              "Sí",
+              "Sí"
+            ],
+            [
+              "19",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "20.1.a/d y 20.5",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "21",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "28.2",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ],
+            [
+              "37.2",
+              "No",
+              "Sí",
+              "Sí",
+              "No"
+            ]
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "Condiciones de la suspensión individual (no automática)",
+          "items": [
+            "Ley orgánica; personas determinadas",
+            "Investigaciones sobre bandas armadas o elementos terroristas",
+            "Necesaria intervención judicial y adecuado control parlamentario",
+            "Utilización injustificada o abusiva: responsabilidad penal"
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites decisivos",
+          "items": [
+            {
+              "label": "17.3 · excepción",
+              "detail": "No puede suspenderse durante el estado de excepción; sí está incluido para el estado de sitio.",
+              "tone": "exception"
+            },
+            {
+              "label": "Alarma",
+              "detail": "No confundir suspensión constitucional con limitación legalmente prevista.",
+              "tone": "trap"
+            },
+            {
+              "label": "Suspensión individual",
+              "detail": "Uso injustificado o abusivo de las facultades: responsabilidad penal.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué tres apartados admite el 55.2?",
+          "answer": "17.2, 18.2 y 18.3."
+        },
+        {
+          "question": "¿Qué apartado no puede suspenderse en excepción?",
+          "answer": "17.3."
+        },
+        {
+          "question": "¿La declaración de excepción suspende automáticamente todos los derechos de la matriz?",
+          "answer": "No. La matriz identifica los derechos susceptibles de suspensión, no una suspensión automática."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-003",
+      "title": "Actuación administrativa: tres artículos, tres funciones",
+      "objective": "Memorizar y distinguir las listas de los artículos 9.3, 103.1 y 31.2.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E03-R022",
+          "article": "9.3"
+        },
+        {
+          "anchor": "T01-E03-R023",
+          "article": "103.1"
+        },
+        {
+          "anchor": "T01-E03-R027",
+          "article": "31.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "hierarchy",
+          "root": "No mezclar las enumeraciones constitucionales",
+          "branches": [
+            {
+              "label": "9.3 · Ordenamiento",
+              "items": [
+                "Siete garantías jurídicas"
+              ]
+            },
+            {
+              "label": "103.1 · Administración",
+              "items": [
+                "Finalidad + cinco principios + sometimiento pleno"
+              ]
+            },
+            {
+              "label": "31.2 · Gasto público",
+              "items": [
+                "Asignación equitativa; eficiencia y economía en programación y ejecución"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Art. 103.1 · finalidad, principios y límite",
+          "stages": [
+            {
+              "label": "Finalidad",
+              "tone": "purpose",
+              "items": [
+                "Servicio con objetividad a los intereses generales"
+              ]
+            },
+            {
+              "label": "Cinco principios de actuación",
+              "tone": "principle",
+              "items": [
+                "Eficacia",
+                "Jerarquía",
+                "Descentralización",
+                "Desconcentración",
+                "Coordinación"
+              ]
+            },
+            {
+              "label": "Límite jurídico",
+              "tone": "limit",
+              "items": [
+                "Sometimiento pleno a la ley y al Derecho"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ordered_list",
+          "heading": "9.3 — garantías del ordenamiento",
+          "items": [
+            "Legalidad",
+            "Jerarquía normativa",
+            "Publicidad de las normas",
+            "Irretroactividad de las disposiciones sancionadoras no favorables o restrictivas de derechos individuales",
+            "Seguridad jurídica",
+            "Responsabilidad",
+            "Interdicción de la arbitrariedad de los poderes públicos"
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Concepto",
+            "Distinción"
+          ],
+          "rows": [
+            [
+              "Descentralización",
+              "Competencias a otras personas jurídicas públicas"
+            ],
+            [
+              "Desconcentración",
+              "Competencias a órganos inferiores de la misma Administración"
+            ],
+            [
+              "Eficacia (103.1)",
+              "Consecución de fines"
+            ],
+            [
+              "Eficiencia y economía (31.2)",
+              "Criterios de programación y ejecución del gasto; asignación equitativa de recursos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Principio que ayuda a identificarla"
+          ],
+          "rows": [
+            [
+              "Una norma atribuye competencias a otra persona jurídica pública",
+              "Descentralización (103.1)"
+            ],
+            [
+              "Una norma atribuye competencias a un órgano inferior de la misma Administración",
+              "Desconcentración (103.1)"
+            ],
+            [
+              "Un reglamento contradice una ley",
+              "Jerarquía normativa (9.3)"
+            ],
+            [
+              "Se alcanzan los objetivos previstos",
+              "Eficacia (103.1)"
+            ],
+            [
+              "Se programa y ejecuta el gasto con adecuada relación de recursos y resultados",
+              "Eficiencia (31.2)"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Recita los cinco principios del 103.1.",
+          "answer": "Eficacia, jerarquía, descentralización, desconcentración y coordinación."
+        },
+        {
+          "question": "¿El art. 9.3 prohíbe toda retroactividad?",
+          "answer": "No: la de disposiciones sancionadoras no favorables o restrictivas de derechos individuales."
+        },
+        {
+          "question": "¿Qué artículo recoge eficiencia y economía del gasto?",
+          "answer": "Art. 31.2; no forman parte de la lista literal de cinco principios del 103.1."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre descentralización y desconcentración?",
+          "answer": "La primera atribuye competencias a otras personas jurídicas; la segunda, a órganos inferiores de la misma Administración."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-004",
+      "title": "Libertad personal: tiempo y garantías",
+      "objective": "Distinguir el tiempo estrictamente necesario, el máximo de 72 horas y las garantías de la persona detenida.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R004",
+          "article": "17.1–4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "heading": "Detención preventiva ordinaria · artículo 17.2",
+          "note": "Esquema temporal no proporcional. El máximo de 72 horas no autoriza agotar el plazo; la detención debe terminar tan pronto como deje de ser estrictamente necesaria. No representa regímenes excepcionales.",
+          "events": [
+            {
+              "label": "Inicio de la detención",
+              "when": "T = 0",
+              "detail": "Privación de libertad en los casos y forma previstos por la ley. Información inmediata y comprensible de derechos y razones (17.3).",
+              "tone": "start"
+            },
+            {
+              "label": "Averiguaciones",
+              "when": "Solo tiempo necesario",
+              "detail": "La duración queda limitada a lo estrictamente necesario para realizar las averiguaciones.",
+              "tone": "rule"
+            },
+            {
+              "label": "Tope constitucional ordinario",
+              "when": "≤ 72 horas",
+              "detail": "En todo caso, antes de superar el máximo, la persona debe ser puesta en libertad o a disposición judicial.",
+              "tone": "limit"
+            },
+            {
+              "label": "Fin de la detención preventiva",
+              "when": "En cuanto proceda",
+              "detail": "Libertad o puesta a disposición judicial. No confundir con el plazo máximo legal de prisión provisional.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Garantías de la libertad personal",
+          "root": {
+            "id": "libertad",
+            "label": "Libertad y seguridad",
+            "article": "17",
+            "children": [
+              {
+                "id": "reserva",
+                "label": "Casos y forma legal",
+                "article": "17.1",
+                "detail": "La privación de libertad debe ajustarse a este artículo y a la ley."
+              },
+              {
+                "id": "detencion",
+                "label": "Detención preventiva",
+                "article": "17.2",
+                "children": [
+                  {
+                    "id": "necesidad",
+                    "label": "Tiempo estrictamente necesario",
+                    "detail": "Para las averiguaciones."
+                  },
+                  {
+                    "id": "maximo",
+                    "label": "Máximo ordinario de 72 horas",
+                    "detail": "Libertad o disposición judicial."
+                  }
+                ]
+              },
+              {
+                "id": "garantias",
+                "label": "Derechos del detenido",
+                "article": "17.3",
+                "children": [
+                  {
+                    "id": "info",
+                    "label": "Información inmediata y comprensible",
+                    "detail": "Derechos y razones de la detención."
+                  },
+                  {
+                    "id": "declarar",
+                    "label": "No obligación de declarar"
+                  },
+                  {
+                    "id": "letrado",
+                    "label": "Asistencia de abogado",
+                    "detail": "Diligencias policiales y judiciales en los términos de la ley."
+                  }
+                ]
+              },
+              {
+                "id": "habeas",
+                "label": "Habeas corpus y prisión provisional",
+                "article": "17.4",
+                "children": [
+                  {
+                    "id": "judicial",
+                    "label": "Puesta inmediata a disposición judicial",
+                    "detail": "Ante detención ilegal, mediante procedimiento legal."
+                  },
+                  {
+                    "id": "prision",
+                    "label": "Prisión provisional",
+                    "detail": "Su máximo lo determina la ley."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Las 72 horas son la duración ordinaria que puede agotarse siempre?",
+          "answer": "No. Solo cabe el tiempo estrictamente necesario, con máximo constitucional ordinario de 72 horas."
+        },
+        {
+          "question": "¿Qué dos salidas establece el art. 17.2?",
+          "answer": "Libertad o puesta a disposición judicial."
+        },
+        {
+          "question": "¿Cuándo debe informarse al detenido de sus derechos y razones?",
+          "answer": "De forma inmediata y comprensible (17.3)."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-005",
+      "title": "Deberes constitucionales de la ciudadanía",
+      "objective": "Relacionar cada deber con su titular, alcance y artículo.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T01-E02-R017",
+          "article": "3.1 y 9.1"
+        },
+        {
+          "anchor": "T01-E02-R018",
+          "article": "27.4 y 30"
+        },
+        {
+          "anchor": "T01-E02-R019",
+          "article": "31.1 y 31.3"
+        },
+        {
+          "anchor": "T01-E02-R020",
+          "article": "35.1, 39.3 y 45"
+        },
+        {
+          "anchor": "T01-E02-R021",
+          "article": "118"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Deberes: mapa por titulares y materia",
+          "root": {
+            "id": "deberes",
+            "label": "Deberes constitucionales",
+            "children": [
+              {
+                "id": "espanoles",
+                "label": "Españoles",
+                "children": [
+                  {
+                    "id": "lengua",
+                    "label": "Conocer el castellano",
+                    "article": "3.1"
+                  },
+                  {
+                    "id": "defensa",
+                    "label": "Defender a España",
+                    "article": "30.1"
+                  },
+                  {
+                    "id": "trabajo",
+                    "label": "Deber de trabajar",
+                    "article": "35.1"
+                  }
+                ]
+              },
+              {
+                "id": "todos",
+                "label": "Todos",
+                "children": [
+                  {
+                    "id": "tributos",
+                    "label": "Contribuir a los gastos públicos",
+                    "article": "31.1",
+                    "detail": "Según capacidad económica; igualdad, progresividad y no confiscatoriedad."
+                  },
+                  {
+                    "id": "medio",
+                    "label": "Conservar el medio ambiente",
+                    "article": "45.1"
+                  }
+                ]
+              },
+              {
+                "id": "especificos",
+                "label": "Otros deberes y obligaciones",
+                "children": [
+                  {
+                    "id": "ordenamiento",
+                    "label": "Sujeción de ciudadanos y poderes públicos",
+                    "article": "9.1"
+                  },
+                  {
+                    "id": "basica",
+                    "label": "Enseñanza básica obligatoria y gratuita",
+                    "article": "27.4"
+                  },
+                  {
+                    "id": "padres",
+                    "label": "Asistencia de los padres a los hijos",
+                    "article": "39.3"
+                  },
+                  {
+                    "id": "sentencias",
+                    "label": "Cumplimiento de resoluciones firmes y colaboración judicial",
+                    "article": "118"
+                  }
+                ]
+              },
+              {
+                "id": "legal",
+                "label": "Obligaciones reguladas por ley",
+                "article": "30.2–4 y 31.3",
+                "children": [
+                  {
+                    "id": "militares",
+                    "label": "Obligaciones militares y exenciones",
+                    "article": "30.2"
+                  },
+                  {
+                    "id": "civil",
+                    "label": "Posible servicio civil",
+                    "article": "30.3"
+                  },
+                  {
+                    "id": "riesgo",
+                    "label": "Grave riesgo, catástrofe o calamidad",
+                    "article": "30.4"
+                  },
+                  {
+                    "id": "prestaciones",
+                    "label": "Prestaciones públicas personales o patrimoniales",
+                    "article": "31.3",
+                    "detail": "Con arreglo a la ley."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Artículo",
+            "Objeto",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "31.1",
+              "Ingresos",
+              "Capacidad económica, justicia, igualdad, progresividad y no confiscatoriedad"
+            ],
+            [
+              "31.2",
+              "Gasto",
+              "Equidad; eficiencia y economía"
+            ],
+            [
+              "31.3",
+              "Prestaciones públicas",
+              "Reserva de ley"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿El deber de contribuir del art. 31.1 se limita a españoles?",
+          "answer": "No: todos contribuyen según su capacidad económica."
+        },
+        {
+          "question": "¿Qué lengua deben conocer todos los españoles según el art. 3.1?",
+          "answer": "El castellano."
+        },
+        {
+          "question": "¿Qué diferencia existe entre el 31.1 y el 31.2?",
+          "answer": "El 31.1 regula la contribución a los gastos públicos; el 31.2, la asignación, programación y ejecución del gasto."
+        }
+      ]
+    },
+    {
+      "id": "T01-ESK-006",
+      "title": "Control, garantías y atribuciones",
+      "objective": "Identificar sujetos, funciones y límites; distinguir supervisión institucional y control jurisdiccional.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T01-E01-R013",
+          "article": "54"
+        },
+        {
+          "anchor": "T01-E01-R015",
+          "article": "161–162"
+        },
+        {
+          "anchor": "T01-E03-R024",
+          "article": "103.2–3"
+        },
+        {
+          "anchor": "T01-E03-R025",
+          "article": "105"
+        },
+        {
+          "anchor": "T01-E03-R026",
+          "article": "106–107"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "competency_map",
+          "heading": "¿Quién ejerce cada función constitucional?",
+          "note": "Las flechas expresan funciones o relaciones jurídicas, no subordinación orgánica. Filtra por sujeto para aislar sus relaciones.",
+          "actors": [
+            {
+              "id": "cortes",
+              "label": "Cortes Generales",
+              "article": "54"
+            },
+            {
+              "id": "defensor",
+              "label": "Defensor del Pueblo",
+              "article": "54"
+            },
+            {
+              "id": "admin",
+              "label": "Administración",
+              "article": "103–106"
+            },
+            {
+              "id": "tribunales",
+              "label": "Tribunales",
+              "article": "106.1"
+            },
+            {
+              "id": "tc",
+              "label": "Tribunal Constitucional",
+              "article": "161"
+            },
+            {
+              "id": "ley",
+              "label": "Normas con fuerza de ley",
+              "article": "161.1.a"
+            },
+            {
+              "id": "gobierno",
+              "label": "Gobierno",
+              "article": "107"
+            },
+            {
+              "id": "consejo",
+              "label": "Consejo de Estado",
+              "article": "107"
+            },
+            {
+              "id": "derechos",
+              "label": "Derechos susceptibles de amparo",
+              "article": "53.2"
+            }
+          ],
+          "relations": [
+            {
+              "from": "cortes",
+              "to": "defensor",
+              "label": "Alto comisionado",
+              "detail": "El Defensor del Pueblo es el alto comisionado de las Cortes Generales."
+            },
+            {
+              "from": "defensor",
+              "to": "admin",
+              "label": "Supervisa",
+              "detail": "Defensa de los derechos del título I y supervisión de la actividad administrativa; da cuenta a las Cortes."
+            },
+            {
+              "from": "tribunales",
+              "to": "admin",
+              "label": "Control jurisdiccional",
+              "detail": "Potestad reglamentaria, legalidad de la actuación y sometimiento a sus fines."
+            },
+            {
+              "from": "tc",
+              "to": "ley",
+              "label": "Control constitucional",
+              "detail": "Recurso de inconstitucionalidad conforme a su ámbito y legitimación."
+            },
+            {
+              "from": "tc",
+              "to": "derechos",
+              "label": "Amparo",
+              "detail": "En los casos y formas establecidos por la ley."
+            },
+            {
+              "from": "consejo",
+              "to": "gobierno",
+              "label": "Consulta",
+              "detail": "Supremo órgano consultivo del Gobierno; no confundir con control judicial."
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Garantías administrativas de los artículos 105 y 106",
+          "root": {
+            "id": "garantias-admin",
+            "label": "Garantías de la actuación administrativa",
+            "children": [
+              {
+                "id": "ley105",
+                "label": "La ley regulará",
+                "article": "105",
+                "children": [
+                  {
+                    "id": "audiencia-norma",
+                    "label": "Audiencia de ciudadanos",
+                    "article": "105.a",
+                    "detail": "En elaboración de disposiciones administrativas que les afecten."
+                  },
+                  {
+                    "id": "acceso",
+                    "label": "Archivos y registros",
+                    "article": "105.b",
+                    "children": [
+                      {
+                        "id": "seguridad",
+                        "label": "Seguridad y defensa del Estado"
+                      },
+                      {
+                        "id": "delitos",
+                        "label": "Averiguación de delitos"
+                      },
+                      {
+                        "id": "intimidad",
+                        "label": "Intimidad de las personas"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "acto",
+                    "label": "Procedimiento de actos administrativos",
+                    "article": "105.c",
+                    "detail": "Audiencia del interesado cuando proceda."
+                  }
+                ]
+              },
+              {
+                "id": "control106",
+                "label": "Control y responsabilidad",
+                "article": "106",
+                "children": [
+                  {
+                    "id": "control",
+                    "label": "Tribunales",
+                    "article": "106.1",
+                    "detail": "Control de potestad reglamentaria, legalidad y fines."
+                  },
+                  {
+                    "id": "responsabilidad",
+                    "label": "Indemnización",
+                    "article": "106.2",
+                    "detail": "En términos de la ley; lesión consecuencia del funcionamiento de servicios públicos, salvo fuerza mayor."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién controla la potestad reglamentaria y la legalidad administrativa?",
+          "answer": "Los tribunales (106.1)."
+        },
+        {
+          "question": "¿Qué órgano supervisa la Administración como alto comisionado de las Cortes?",
+          "answer": "El Defensor del Pueblo (54)."
+        },
+        {
+          "question": "¿Cuáles son las tres excepciones expresas del art. 105.b?",
+          "answer": "Seguridad y defensa del Estado, averiguación de delitos e intimidad de las personas."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Constitución · estructura del Tema 01",
+    "branches": [
+      {
+        "id": "derechos",
+        "label": "01 · Derechos y libertades y sus garantías",
+        "summary": "Localizar derechos, distinguir protección y límites.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "derechos-catalogo",
+            "label": "Derechos y libertades",
+            "summary": "Catálogo y límites de los derechos del título I.",
+            "sheet_ids": [],
+            "children": [
+              {
+                "id": "libertad",
+                "label": "Libertad personal",
+                "summary": "Art. 17: garantías y plazo máximo ordinario.",
+                "sheet_ids": [
+                  "T01-ESK-004"
+                ]
+              },
+              {
+                "id": "resto",
+                "label": "Resto del catálogo",
+                "summary": "Igualdad y restantes derechos, límites y titularidad.",
+                "sheet_ids": []
+              }
+            ]
+          },
+          {
+            "id": "garantias",
+            "label": "Garantías",
+            "summary": "Art. 53, amparo y garantías institucionales.",
+            "sheet_ids": [
+              "T01-ESK-001"
+            ]
+          },
+          {
+            "id": "suspension",
+            "label": "Suspensión de derechos",
+            "summary": "Art. 55: general e individual.",
+            "sheet_ids": [
+              "T01-ESK-002"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "deberes",
+        "label": "02 · Deberes de la ciudadanía",
+        "summary": "Titulares, obligaciones y reserva de ley.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "deberes-catalogo",
+            "label": "Catálogo de deberes",
+            "summary": "Conocimiento de lengua, defensa, contribución, trabajo y demás deberes.",
+            "sheet_ids": [
+              "T01-ESK-005"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "actuacion",
+        "label": "03 · Principios de actuación administrativa",
+        "summary": "Principios, garantías y control.",
+        "sheet_ids": [],
+        "children": [
+          {
+            "id": "principios",
+            "label": "Principios y gasto",
+            "summary": "Arts. 9.3, 103.1 y 31.2.",
+            "sheet_ids": [
+              "T01-ESK-003"
+            ]
+          },
+          {
+            "id": "garantias-control",
+            "label": "Garantías y control",
+            "summary": "Arts. 103.2–3, 105 y 106; relaciones institucionales.",
+            "sheet_ids": [
+              "T01-ESK-006"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
