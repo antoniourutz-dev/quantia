@@ -84,6 +84,7 @@ export const DOCUMENT_KIND_LABEL: Record<StudyDocumentKind, string> = {
 /** Etiquetas cortas para pantallas estrechas. */
 export const DOCUMENT_KIND_SHORT: Record<StudyDocumentKind, string> = {
   manual: 'Manual',
+  eskema: 'Esquemas',
   repaso: 'Repaso',
   cuaderno: 'Ejercicios',
   soluciones: 'Soluciones',
