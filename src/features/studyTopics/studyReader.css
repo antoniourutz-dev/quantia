@@ -530,3 +530,24 @@
 .esk-result>p{margin:0;line-height:1.6}
 .esk-choices>button{min-height:48px}
 @media print{.esk-matrix-focus{display:none}}
+
+/* KU-ESQ-002: adjustable examples within the existing timeline renderer. */
+.esk-simulation{border-top:1px solid var(--sr-border);margin-top:1.2rem;padding-top:1rem}
+.study-prose .esk-simulation h4{font-size:1.1rem;margin:0 0 .5rem}
+.esk-simulation-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.8rem;margin:1rem 0}
+.esk-simulation-controls label,.esk-simulation-guess{display:grid;gap:.3rem;font-size:.8rem;font-weight:650;min-width:0}
+.esk-simulation input,.esk-simulation select,.esk-simulation textarea{background:var(--sr-bg);color:var(--sr-text);border:1px solid var(--sr-border);border-radius:7px;min-width:0;max-width:100%;padding:.55rem;min-height:44px;font:inherit;width:100%}
+.esk-simulation-guess{margin:.8rem 0;max-width:16rem}
+.esk-sim-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:.6rem;margin:1rem 0}
+.esk-sim-summary>div{background:var(--sr-surface);border:1px solid var(--sr-border);border-radius:8px;padding:.7rem;display:grid;gap:.3rem}
+.esk-sim-summary strong{font-variant-numeric:tabular-nums;font-size:1.05rem}
+.esk-sim-summary small{color:var(--sr-muted)}
+.study-prose .esk-calendar-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(7.5rem,100%),1fr));gap:.5rem;list-style:none;padding:0}
+.study-prose .esk-calendar-steps li{border:1px solid var(--sr-border);border-left:3px solid var(--esk-blue);background:var(--sr-surface);border-radius:6px;padding:.5rem;display:grid;gap:.3rem;margin:0;font-size:.78rem}
+.study-prose .esk-calendar-steps li.esk-cal-excluded{border-left-color:var(--sr-muted);color:var(--sr-muted)}
+.study-prose .esk-calendar-steps li.esk-cal-rolled{border-left-color:#b27b28}
+.esk-procedure-bars{display:grid;gap:1rem;margin:1rem 0}
+.esk-bar-track{display:flex;height:1.4rem;background:var(--sr-surface);border:1px solid var(--sr-border);border-radius:5px;overflow:hidden;margin:.35rem 0}
+.esk-bar-active{display:block;background:var(--esk-blue)}
+.esk-bar-pause{display:block;background:repeating-linear-gradient(45deg,#b27b28,#b27b28 5px,#ffe0a6 5px,#ffe0a6 10px)}
+@media print{.esk-simulation{display:none}}
