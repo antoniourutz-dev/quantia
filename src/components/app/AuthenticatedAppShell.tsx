@@ -41,9 +41,10 @@ import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import StudySubNav from '../StudySubNav';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
-import { isStudyHash, openStudyRoute } from '../../features/studyTopics/route';
+import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
 import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
 import type { StudyTopicSummary } from '../../features/studyTopics/types';
+import { questionsForManualSection,type ManualPracticeSelection } from '../../features/studyTopics/manualPracticeBridge';
 import MobileTabBar from '../MobileTabBar';
 import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
@@ -963,12 +964,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   studyLaunchContext.current = {curriculum, currentView};
 
   const handlePracticeStudyTopic = useCallback(
-    async (studyTopic: StudyTopicSummary) => {
+    async (studyTopic: StudyTopicSummary, section?:ManualPracticeSelection) => {
       const topic = {id:studyTopic.id,topic_number:studyTopic.topicNumber,title:studyTopic.title};
       let label = c1TopicLabel(topic);
       let questions;
       if (isC1TopicCurriculum(curriculum)) {
         questions = await loadC1TopicQuestions(topic);
+        if(section){
+          const version=studyTopic.documents.find(d=>d.kind==='manual')?.current;
+          if(!version||version.status!=='published'||version.id!==section.versionId||version.version!==section.version)throw Error('La versión del manual ha cambiado.');
+          questions=questionsForManualSection(topic.topic_number,section.version,section.anchor,questions);
+          label += ' · '+section.title;
+        }
       } else {
         const options = await getCurriculumTopicOptionsWithCounts({curriculum,questionScope:'all'});
         const matchedLabel = resolveQuestionTopicLabelForStudyTopic(studyTopic, options.map(option=>option.label));
@@ -978,8 +985,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       }
       if(studyLaunchContext.current.curriculum!==curriculum || studyLaunchContext.current.currentView!=='study-topics')return;
       if(!questions.length)throw new Error(t('Todavía no hay preguntas validadas de este tema.','Gai honetako galdera balioztaturik ez dago oraindik.'));
-      const selected = orderTopicQuestions(questions,true).slice(0,15);
-      handleStartChallenge(selected,t('Test del tema','Gaiaren testa')+' · '+label,{label,questions,randomize:true});
+      const limit=section?section.limit:15;
+      const ordered=orderTopicQuestions(questions,true);
+      const selected=limit?ordered.slice(0,limit):ordered;
+      if(section){const hash=formatStudyHash({topicNumber:studyTopic.topicNumber,kind:'manual',anchor:section.anchor,annotationId:null});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+hash);}
+      handleStartChallenge(selected,(section?t('Test del apartado','Atalaren testa'):t('Test del tema','Gaiaren testa'))+' · '+label,{label,questions,randomize:true});
     },
     [curriculum,handleStartChallenge,t],
   );

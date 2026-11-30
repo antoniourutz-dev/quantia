@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createPortal } from 'react-dom';
 import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'lucide-react';
 import type { ReaderLocation } from './StudyTopicReader';
+import type { ManualPracticeSelection } from './manualPracticeBridge';
+import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
 
 const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
@@ -19,7 +21,7 @@ import {
 interface Props {
   curriculum: string;
   userId: string;
-  onPracticeTopic?: (topic: StudyTopicSummary) => void | Promise<void>;
+  onPracticeTopic?: (topic: StudyTopicSummary, section?:ManualPracticeSelection) => void | Promise<void>;
 }
 
 const LAST_KEY = 'quantia.studyReader.last.v1';
@@ -69,10 +71,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const practiceLock = useRef(false);
   const [practicePending, setPracticePending] = useState(false);
   const [practiceError, setPracticeError] = useState<string | null>(null);
-  const practice = async (topic: StudyTopicSummary) => {
+  const practice = async (topic: StudyTopicSummary, section?:ManualPracticeSelection) => {
     if (!onPracticeTopic || practiceLock.current) return;
     practiceLock.current = true; setPracticePending(true); setPracticeError(null);
-    try { await onPracticeTopic(topic); }
+    try { await onPracticeTopic(topic,section); }
     catch (error) { setPracticeError(error instanceof Error ? error.message : 'No se ha podido preparar el test del tema.'); }
     finally { practiceLock.current = false; setPracticePending(false); }
   };
@@ -461,6 +463,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 onNavigate={open}
                 onClose={close}
                 onPracticeTopic={onPracticeTopic ? (targetTopic) => void practice(targetTopic) : undefined}
+                onPracticeSection={onPracticeTopic && isC1TopicCurriculum(curriculum) ? (targetTopic,section)=>void practice(targetTopic,section):undefined}
                 practicePending={practicePending}
                 practiceError={practiceError}
               />

@@ -46,6 +46,8 @@ import {
   spansText,
 } from './annotationDom';
 import { readToc, resolveStudyLink, type TocEntry } from './markdown';
+import ManualPracticePanel from './ManualPracticePanel';
+import type { ManualPracticeSelection } from './manualPracticeBridge';
 import { attachSolutions, buildStudentViewContext, splitSolutions, toStudentView } from './studentView';
 import { docState } from './progress';
 import { findInText, markdownToPlainText, snippetAround } from './search';
@@ -96,6 +98,7 @@ interface Props {
   onNavigate: (location: ReaderLocation) => void;
   onClose: () => void;
   onPracticeTopic?: (topic: StudyTopicSummary) => void;
+  onPracticeSection?: (topic: StudyTopicSummary, selection:ManualPracticeSelection) => void;
   practicePending?: boolean;
   practiceError?: string | null;
 }
@@ -146,6 +149,7 @@ export default function StudyTopicReader({
   onNavigate,
   onClose,
   onPracticeTopic,
+  onPracticeSection,
   practicePending = false,
   practiceError = null,
 }: Props) {
@@ -1507,6 +1511,7 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
+        {onPracticeSection && document.kind==='manual' && version.status==='published' && <ManualPracticePanel topic={topic} versionId={version.id} version={version.version} toc={toc} activeHeading={activeHeading} userId={userId} pending={practicePending} onPractice={selection=>onPracticeSection(topic,selection)}/>}
         {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
         <div className="relative">
           <div
