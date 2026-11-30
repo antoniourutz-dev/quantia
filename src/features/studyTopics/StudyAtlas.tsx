@@ -14,7 +14,7 @@ interface Props {
 type Mode = 'study' | 'reconstruct' | 'questions';
 type SheetData = StudyAtlasData['sheets'][number];
 const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisión', concept_flow:'Arquitectura de la norma', insight:'Claves de examen', concept_map:'Mapa conceptual multinivel', timeline:'Cronograma jurídico', competency_map:'Diagrama de competencias' };
-const signal = (value: string) => /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : /^solo\b/i.test(value) ? 'exception' : 'neutral';
+const signal = (value: string) => /^solo\b/i.test(value) ? 'exception' : /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
   const [open,setOpen]=useState(false);
@@ -75,18 +75,32 @@ function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolea
 }
 
 function Recall({sheet}:{sheet:SheetData}) {
-  const [revealed,setRevealed]=useState<number[]>([]);
+  const [queue,setQueue]=useState(()=>sheet.recall.map((_,i)=>i));
+  const [cursor,setCursor]=useState(0);
+  const [revealed,setRevealed]=useState(false);
+  const [draft,setDraft]=useState('');
   const [rated,setRated]=useState<Record<number,boolean>>({});
+  const [round,setRound]=useState(1);
+  const index=queue[cursor];
+  const finished=cursor>=queue.length;
+  const correct=Object.values(rated).filter(Boolean).length;
+  const missed=Object.entries(rated).filter(([,v])=>!v).map(([k])=>Number(k));
+  function restart(onlyMissed:boolean){
+    setQueue(onlyMissed?missed:sheet.recall.map((_,i)=>i));setCursor(0);setRevealed(false);setDraft('');setRated({});setRound(r=>r+1);
+  }
   return <section className="esk-block esk-questions">
-    <div className="esk-kicker">Recuperación activa · {Object.keys(rated).length}/{sheet.recall.length}</div>
-    <p>Intenta responder antes de revelar la solución. Tu autoevaluación solo dura esta sesión.</p>
-    {sheet.recall.map((r,i)=><div key={i} className="esk-question">
-      <h3>{i+1}. {r.question}</h3>
-      <button type="button" className="esk-control" aria-expanded={revealed.includes(i)} aria-controls={sheet.id+'-answer-'+i} onClick={()=>setRevealed(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i])}>{revealed.includes(i)?'Ocultar respuesta':'Mostrar respuesta'}</button>
-      <div id={sheet.id+'-answer-'+i} hidden={!revealed.includes(i)}>
-        {revealed.includes(i)&&<><p className="esk-answer">{r.answer}</p><div className="esk-rating"><button type="button" aria-pressed={rated[i]===true} onClick={()=>setRated(p=>({...p,[i]:true}))}>Lo sabía</button><button type="button" aria-pressed={rated[i]===false} onClick={()=>setRated(p=>({...p,[i]:false}))}>Necesito repasar</button></div></>}
-      </div>
-    </div>)}
+    <div className="esk-kicker">Recuperación activa · Ronda {round}</div>
+    <div className="esk-recall-summary"><strong>{Math.min(cursor,queue.length)} / {queue.length}</strong><span>Recordadas: {correct} · Repasar: {missed.length}</span></div>
+    <div className="esk-recall-progress" role="progressbar" aria-label="Preguntas valoradas" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={Math.min(cursor,queue.length)}><div style={{width:(Math.min(cursor,queue.length)/Math.max(1,queue.length)*100)+'%'}}/></div>
+    {finished?<div className="esk-recall-done" role="status"><h3>Ronda terminada</h3><p>Has valorado {queue.length} preguntas: {correct} recordadas y {missed.length} para repasar. Es una autoevaluación de esta ronda, no una nota oficial ni un diagnóstico de dominio.</p>
+    <div className="esk-rating">{missed.length>0&&<button type="button" onClick={()=>restart(true)}>Repetir las falladas ({missed.length})</button>}<button type="button" onClick={()=>restart(false)}>Repetir todas</button></div></div>:<div className="esk-question">
+      <div className="esk-kicker">Pregunta {cursor+1} de {queue.length}</div>
+      <h3>{sheet.recall[index].question}</h3>
+      <p className="esk-small">Recupera la respuesta sin consultar la lámina. Puedes escribirla o decirla en voz alta.</p>
+      <label className="esk-recall-input"><span>Tu respuesta (opcional)</span><textarea rows={3} value={draft} readOnly={revealed} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria…"/></label>
+      {!revealed?<button type="button" className="esk-control esk-primary" onClick={()=>setRevealed(true)}>Comprobar respuesta</button>:<><div className="esk-answer"><strong>Respuesta de referencia</strong><p>{sheet.recall[index].answer}</p></div><p className="esk-small">¿Recordaste todos los elementos esenciales sin ayuda?</p><div className="esk-rating">{[{label:'Lo recordé',ok:true},{label:'Necesito repasar',ok:false}].map(({label,ok})=><button type="button" key={label} onClick={()=>{setRated(p=>({...p,[index]:ok}));setCursor(c=>c+1);setDraft('');setRevealed(false)}}>{label}</button>)}</div></>}
+    </div>}
+    <p className="esk-small mt-3">Sin persistencia: al salir de este modo se reinicia la ronda.</p>
   </section>;
 }
 
