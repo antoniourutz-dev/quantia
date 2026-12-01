@@ -446,7 +446,7 @@ export default function StudyTopicReader({
         let spans = a.spans;
         if (a.versionId !== version.id) spans = a.quote ? findQuote(root, a.quote, a.anchorBlock) : [];
         if (a.kind === 'highlight' && spans.length === 0) orphans.add(a.id);
-        if (!a.sectionAnchor && a.kind === 'highlight' && spans.length > 0 && !backfilledRef.current.has(a.id)) {
+        if (!isAtlasReview && !a.sectionAnchor && a.kind === 'highlight' && spans.length > 0 && !backfilledRef.current.has(a.id)) {
           const section = sectionOfBlock(root, spans[0].b);
           if (section) missingSection.push({ id: a.id, ...section });
         }
@@ -469,7 +469,7 @@ export default function StudyTopicReader({
         .then((updated) => setAnnotations((current) => current.map((a) => (a.id === updated.id ? updated : a))))
         .catch(() => undefined);
     }
-  }, [documentAnnotations, body, version.id, markFilter]);
+  }, [documentAnnotations, body, version.id, markFilter, isAtlasReview]);
 
   // Abrir en un subrayado (desde «Mis notas y subrayados») o en un resultado de búsqueda.
   const jumpedRef = useRef(false);
