@@ -8,6 +8,11 @@ function answer(ledger:ReturnType<typeof emptyLedger>,id:string,attempt:string,n
  return submitItem(expose(ledger,key,attempt,at),{id:attempt,activityKey:key,at,assisted:false,answerId:pass?item.correctId:item.options.find(o=>o.id!==item.correctId)!.id}).ledger;
 }
 describe('LE-02 cross-topic learning session',()=>{
+ it('records realistic browser UUID attempt IDs without exceeding the kernel limit',()=>{
+  const l=answer(emptyLedger(),'c-r','pilot-00000000-0000-4000-8000-000000000001',1,false);
+  expect(l.events[0].id.length).toBeLessThanOrEqual(200);
+  expect(pilotPlan(l,day(1)).plan[0].reason).toBe('recent-error');
+ });
  it('starts a single plan across three real source topics and five concepts',()=>{
   const {states,plan}=pilotPlan(emptyLedger(),day(1));
   expect(states).toHaveLength(5);expect(new Set(states.map(s=>s.concept.topic)).size).toBe(3);
