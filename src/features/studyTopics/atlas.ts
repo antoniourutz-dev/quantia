@@ -1,3 +1,5 @@
+import { validMotorPresentation } from './atlasMotor';
+import type { AtlasMotorPresentation } from './atlasMotor';
 /** OPE ESKEMA v1 — data contract. No HTML or executable diagram syntax. */
 export interface DecisionNode { id:string; label:string; detail?:string; choices?:{label:string;to:string}[] }
 export interface ConceptNode {id:string;label:string;article?:string;detail?:string;children?:ConceptNode[]}
@@ -16,6 +18,7 @@ export interface AtlasSheet {
  id:string; title:string; objective:string; priority:'A'|'B'|'C';
  rules:{anchor:string;article:string}[];
  blocks:AtlasBlock[]; recall:{question:string;answer:string}[];
+ motor?:AtlasMotorPresentation;
 }
 export interface StudyAtlasData {
  schema_version:'1.0.0'|'1.1.0'|'1.2.0'; curriculum_key:string; topic_code:string; topic_id:string;
@@ -83,7 +86,8 @@ export function parseStudyAtlas(value:unknown,expected:{topicId:string;topicCode
  if(!record(s)||!str(s.id)||!new RegExp('^'+suffix+'-ESK-\\d{3}$').test(s.id)||ids.has(s.id)||!str(s.title)||!str(s.objective)||!['A','B','C'].includes(String(s.priority)))return false;
  ids.add(s.id);
  return list(s.rules,r=>record(r)&&str(r.article)&&str(r.anchor)&&new RegExp('^'+suffix+'-E\\d{2}-R\\d{3}$').test(r.anchor))
- &&list(s.blocks,b=>validBlock(b)&&(value.schema_version==='1.2.0'||(record(b)&&(value.schema_version==='1.1.0'?['hierarchy','table','ordered_list','decision_tree','concept_flow','insight']:['hierarchy','table','ordered_list']).includes(String(b.type)))))&&list(s.recall,r=>record(r)&&str(r.question)&&str(r.answer));
+ &&list(s.blocks,b=>validBlock(b)&&(value.schema_version==='1.2.0'||(record(b)&&(value.schema_version==='1.1.0'?['hierarchy','table','ordered_list','decision_tree','concept_flow','insight']:['hierarchy','table','ordered_list']).includes(String(b.type)))))&&list(s.recall,r=>record(r)&&str(r.question)&&str(r.answer))
+ &&(s.motor===undefined||(value.schema_version==='1.2.0'&&validMotorPresentation(s.motor)));
  }))return null;
  if(value.master_map!==undefined&&(value.schema_version!=='1.2.0'||!record(value.master_map)||!str(value.master_map.heading)||!validTree(value.master_map.branches,'master',ids)))return null;
  return value as unknown as StudyAtlasData;
