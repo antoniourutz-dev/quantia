@@ -3,6 +3,7 @@ import { describe,it,expect,vi,afterEach } from 'vitest';
 import StudyAtlas from './StudyAtlas';
 import { parseStudyAtlas } from './atlas';
 import { validMotorPresentation } from './atlasMotor';
+import { buildRecallTasks } from './atlasRecall';
 import fixture from './fixtures/T09_ESKEMA_MOTOR_v0.2.json';
 import legacy from './fixtures/T01_ESKEMA_v0.6.json';
 const expected={topicId:fixture.topic_id,topicCode:fixture.topic_code};
@@ -45,6 +46,13 @@ describe('ESKEMA Motor 2 T09 pilot',()=>{
   expect(screen.getByRole('button',{name:'Reconstruir'})).toBeDisabled();
   expect(screen.getByRole('button',{name:'Practicar de memoria'})).toBeDisabled();
   expect(screen.getByText('Solo lectura documental.')).toBeVisible();
+ });
+ it('does not derive decontextualized recall items from dated or documentary material',()=>{
+  const dated=atlas.sheets[8];
+  expect(buildRecallTasks(dated)).toHaveLength(dated.recall.length);
+  expect(buildRecallTasks(dated).every(t=>t.kind==='question')).toBe(true);
+  const documentary=structuredClone(dated);documentary.motor!.normative!.recall_policy='study-only';
+  expect(buildRecallTasks(documentary)).toEqual([]);
  });
  it('displays independent starting events rather than a single sequential clock',()=>{
   render(<StudyAtlas atlas={atlas} status="draft" manualCurrent onManual={vi.fn()} activeSheetId="T09-ESK-017"/>);
