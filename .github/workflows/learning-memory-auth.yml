@@ -1,0 +1,67 @@
+name: LE03.2 authenticated Supabase staging
+on:
+  pull_request:
+    paths:
+      - 'e2e/pedagogy/**'
+      - 'docs/pedagogy/sql/**'
+      - 'src/features/pedagogy/**'
+      - '.github/workflows/learning-memory-auth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auth-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.98.2
+      - name: Start fresh local Supabase with real Auth and REST API
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kuantia-le03"
+          cd "$RUNNER_TEMP/kuantia-le03"
+          supabase --version
+          supabase init --help >/dev/null
+          supabase start --help >/dev/null
+          supabase status --help >/dev/null
+          supabase init
+          supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor
+          supabase status -o env > "$RUNNER_TEMP/le03-local.env"
+      - name: Activate candidate only on disposable local database
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/le03-local.env"
+          case "$DB_URL" in
+            postgresql://postgres:postgres@127.0.0.1:54322/postgres|postgresql://postgres:postgres@localhost:54322/postgres) ;;
+            *) echo "Refusing non-local database"; exit 1 ;;
+          esac
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/pedagogy/sql/auth_staging_fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/pedagogy/sql/learning_memory_candidate.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/pedagogy/sql/auth_staging_api.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f docs/pedagogy/sql/auth_staging_catalog.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "notify pgrst, 'reload schema';"
+      - name: Verify genuine Auth sessions, REST isolation and cross-session memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/le03-local.env"
+          export LE03_API_URL="$API_URL" LE03_ANON_KEY="$ANON_KEY" LE03_SERVICE_KEY="$SERVICE_ROLE_KEY"
+          npx vitest run --config e2e/pedagogy/vitest.auth.config.ts
+      - name: Destroy only the temporary local environment
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$RUNNER_TEMP/kuantia-le03/supabase" ]; then
+            cd "$RUNNER_TEMP/kuantia-le03"
+            supabase stop --no-backup
+          fi
