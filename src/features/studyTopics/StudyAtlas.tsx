@@ -169,12 +169,10 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
 }
 
 export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false,onPracticeRule,practicePending}:Props) {
-  const [launch,setLaunch]=useState<{id:string;count:number}|null>(null);
   return <div className="eskema-atlas min-w-0">
     <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
-    {onSelectSheet&&atlas.sheets.some(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation))&&<section className="esk-lab-launch" aria-label="Simuladores jurídicos"><div className="esk-kicker">Laboratorio jurídico</div><h2>Prueba la ley, no solo la leas</h2><p>Elige una actividad y modifica el supuesto para descubrir la consecuencia jurídica.</p><div className="esk-lab-links">{atlas.sheets.filter(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation)).map(s=><button type="button" key={s.id} onClick={()=>{setLaunch(prev=>({id:s.id,count:(prev?.count??0)+1}));onSelectSheet(s.id)}}><strong>{s.id==='T30-ESK-001'?'Simular el silencio':s.blocks.some(b=>b.type==='timeline'&&b.simulation==='deadline_calendar')?'Abrir calendario de plazos':'Comparar duración y urgencia'}</strong><span>Entrar en la actividad →</span></button>)}</div></section>}
     {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
     {atlas.master_map&&onSelectSheet&&!activeSheetId&&<MasterMap atlas={atlas} onSelect={onSelectSheet}/>}
-    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id+(launch?.id===sheet.id?'-'+launch.count:'')} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
+    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
   </div>;
 }

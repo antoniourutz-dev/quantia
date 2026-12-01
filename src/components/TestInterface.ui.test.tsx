@@ -83,6 +83,8 @@ describe('TestInterface', () => {
     // Answer Q2 correctly (Option B)
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Opción B2/i }));
+    expect(screen.queryByRole('button', { name: /Añadir nota|Editar nota|Reportar errata/i })).toBeNull();
+    expect(screen.getByText('Selecciona texto para subrayar')).toBeInTheDocument();
     expect(progress).toHaveAttribute('aria-valuenow', '1');
     const nextButtons = screen.getAllByRole('button', { name: /Siguiente/i });
     await user.click(nextButtons[0]);

@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Flag,
   Highlighter,
   LayoutGrid,
@@ -20,13 +19,7 @@ import { useAppLocale } from '../lib/locale';
 import type { StudyQuestionData } from '../lib/quantiaApi';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
-import QuestionNoteDrawer from './QuestionNoteDrawer';
-import QuestionErrataPanel from './QuestionErrataPanel';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
-import {
-  getUserErrataReportsForQuestions,
-  type QuestionErrataReport,
-} from '../lib/questionErrataApi';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
 import PracticalCaseContext from './PracticalCaseContext';
@@ -174,7 +167,6 @@ export default function TestInterface({
     notesMap,
     addHighlight,
     removeHighlight,
-    saveNote,
   } = useStudyAnnotations({
     questionIds: allQuestionIds,
     initialData: studyData,
@@ -182,35 +174,16 @@ export default function TestInterface({
     localOnly,
   });
 
-  const [noteDrawerOpen, setNoteDrawerOpen] = useState(false);
   const [ephemeralHighlights, setEphemeralHighlights] = useState<TextHighlight[]>([]);
   const [ephemeralOptionHighlights, setEphemeralOptionHighlights] = useState<
     Record<number, TextHighlight[]>
   >({});
-  const [errataReportsMap, setErrataReportsMap] = useState<
-    Record<string, QuestionErrataReport[]>
-  >({});
 
   useEffect(() => {
-    setNoteDrawerOpen(false);
     setEphemeralHighlights([]);
     setEphemeralOptionHighlights({});
   }, [currentIndex, currentQuestion?.id, isMistakeReview]);
 
-  useEffect(() => {
-    if (localOnly || allQuestionIds.length === 0) return;
-    let cancelled = false;
-    getUserErrataReportsForQuestions(allQuestionIds, activityUserId)
-      .then((reports) => {
-        if (!cancelled) setErrataReportsMap(reports);
-      })
-      .catch(() => {
-        // Ignore
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activityUserId, allQuestionIds, localOnly]);
   const questionTextSizeClass = isFocusMode
     ? focusTextSize === 'large'
       ? 'text-lg sm:text-xl'
@@ -1453,48 +1426,13 @@ export default function TestInterface({
 
             {canActiveStudyCurrent ? (
               <div className="px-4 sm:px-0 pt-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setNoteDrawerOpen((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-black transition ${
-                        (notesMap[currentQuestion.id] ?? '').trim()
-                          ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <FileText size={14} />
-                      {(notesMap[currentQuestion.id] ?? '').trim()
-                        ? isBasque
-                          ? 'Oharra editatu'
-                          : 'Editar nota'
-                        : isBasque
-                          ? 'Oharra gehitu'
-                          : 'Añadir nota'}
-                    </button>
-                    {!localOnly && <QuestionErrataPanel
-                      key={currentQuestion.id}
-                      questionId={currentQuestion.id}
-                      curriculum={activityCurriculum ?? 'osakidetza_admin'}
-                      userId={activityUserId}
-                      existingReports={errataReportsMap[currentQuestion.id] ?? []}
-                      onSubmitted={(report) =>
-                        setErrataReportsMap((prev) => ({
-                          ...prev,
-                          [currentQuestion.id]: [report, ...(prev[currentQuestion.id] ?? [])],
-                        }))
-                      }
-                    />}
-                  </div>
-                  <span className="text-[11px] font-bold text-slate-400">
+                  <p className="text-xs font-medium text-slate-500">
                     {isBasque
                       ? 'Hautatu testua azpimarratzeko'
                       : 'Selecciona texto para subrayar'}
-                  </span>
-                </div>
+                  </p>
 
-                {(notesMap[currentQuestion.id] ?? '').trim() && !noteDrawerOpen ? (
+                {(notesMap[currentQuestion.id] ?? '').trim() ? (
                   <div className="mt-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 text-xs font-medium text-amber-950">
                     <span className="font-black text-amber-800">
                       {isBasque ? 'Zure oharra: ' : 'Tu nota: '}
@@ -1503,14 +1441,6 @@ export default function TestInterface({
                   </div>
                 ) : null}
 
-                <QuestionNoteDrawer
-                  open={noteDrawerOpen}
-                  questionId={currentQuestion.id}
-                  questionNumber={currentQuestion.number}
-                  note={notesMap[currentQuestion.id] ?? ''}
-                  onClose={() => setNoteDrawerOpen(false)}
-                  onSave={(note) => saveNote(currentQuestion.id, note)}
-                />
               </div>
             ) : null}
 

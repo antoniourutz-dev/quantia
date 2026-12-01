@@ -177,10 +177,8 @@ export default function StudyTopicReader({
   const completionLock = useRef(false);
   const [toc, setToc] = useState<TocEntry[]>([]);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
-  // En pantallas muy anchas el panel de notas queda abierto al lado del texto.
-  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | 'glossary' | null>(() =>
-    isWide() ? 'notes' : null,
-  );
+  // Reading starts without a secondary panel at every screen size.
+  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | 'glossary' | null>(null);
   // El índice lateral del escritorio se puede ocultar; la elección se recuerda en este navegador.
   const [tocHidden, setTocHidden] = useState(() => {
     try {
@@ -266,13 +264,22 @@ export default function StudyTopicReader({
     lastBlockRef.current = null;
     dirtyRef.current = false;
     // Los códigos internos (R001, E01, PLAZO) se traducen para el alumno con el manual y los errores del tema.
+    const bodyRequests = new Map<string, ReturnType<typeof getStudyVersionBody>>();
+    const loadBody = (id: string) => {
+      let request = bodyRequests.get(id);
+      if (!request) {
+        request = getStudyVersionBody(id);
+        bodyRequests.set(id, request);
+      }
+      return request;
+    };
     const bodyOf = (k: StudyDocumentKind) => {
       const v = topic.documents.find((d) => d.kind === k)?.current;
-      return v ? getStudyVersionBody(v.id).catch(() => null) : Promise.resolve(null);
+      return v ? loadBody(v.id).catch(() => null) : Promise.resolve(null);
     };
     // En el cuaderno, cada ejercicio lleva su solución plegada («Ver solución»).
     const solucionesBody = document.kind === 'cuaderno' ? bodyOf('soluciones') : Promise.resolve(null);
-    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).then(payload=>({payload,failed:false})).catch(()=>({payload:null,failed:true})) : Promise.resolve({payload:null,failed:false})])
+    Promise.all([loadBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).then(payload=>({payload,failed:false})).catch(()=>({payload:null,failed:true})) : Promise.resolve({payload:null,failed:false})])
       .then(([value, manualMd, erroresMd, solucionesMd, atlasPayload]) => {
         if (cancelled) return;
         const context = buildStudentViewContext(topic.code, manualMd, erroresMd);
@@ -531,7 +538,7 @@ export default function StudyTopicReader({
         else if (selection) {
           window.getSelection()?.removeAllRanges();
           setSelection(null);
-        } else if (panel && !(panel === 'notes' && isWide())) setPanel(null);
+        } else if (panel) setPanel(null);
         else if (!typing) onClose();
         return;
       }
@@ -650,7 +657,7 @@ export default function StudyTopicReader({
   }, [searchQuery, topic]);
 
   const openHit = (hit: SearchHit) => {
-    if (!isWide() || panel !== 'notes') setPanel(isWide() ? 'notes' : null);
+    setPanel(null);
     if (hit.kind === document.kind) revealMatch(searchQuery.trim(), hit.n);
     else
       onNavigate({
@@ -1528,7 +1535,7 @@ export default function StudyTopicReader({
               }`}
             >
               <Icon size={17} aria-hidden="true" />
-              <span className="text-[9.5px] font-bold leading-none sm:hidden">{label}</span>
+              <span className="text-[11px] font-bold leading-none sm:hidden">{label}</span>
               {id === 'notes' ? <span className="hidden text-sm font-bold sm:inline">Mis marcas</span> : null}
               {id === 'notes' && notesCount > 0 ? (
                 <span className="absolute right-0.5 top-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-black text-white sm:static">

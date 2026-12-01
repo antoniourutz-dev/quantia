@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { computeDeadline, parseDate, parseHolidays, procedureExample, type DeadlineUnit, type ProcedureMode } from './atlasSimulations';
+import { computeDeadline, parseDate, parseHolidays, procedureExample, type DeadlineUnit, type ProcedureMode } from './atlasSimulationModel';
 
 const format=(date:string)=>date.split('-').reverse().join('/');
 const unitNames:Record<DeadlineUnit,string>={business:'Días hábiles',calendar:'Días naturales',months:'Meses',years:'Años'};

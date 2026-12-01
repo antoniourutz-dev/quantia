@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { computeDeadline, parseHolidays, procedureExample } from './atlasSimulations';
+import { computeDeadline, parseHolidays, procedureExample } from './atlasSimulationModel';
 import { parseStudyAtlas } from './atlas';
 import t30 from '../../../content/ope-eskema/T30_ESKEMA_v0.1.json';
 import t32 from '../../../content/ope-eskema/T32_ESKEMA_v0.1.json';

@@ -32,11 +32,10 @@ describe('KU-ESQ-004 simulator visibility',()=>{
   fireEvent.click(within(calendar).getByRole('button',{name:'Mes siguiente'}));
   expect(within(calendar).getByText('marzo de 2027')).toBeTruthy();
  });
- it('offers direct entry points without modifying the legal payload',()=>{
+ it('opens the selected sheet without showing a separate legal laboratory',()=>{
   const navigate=vi.fn();
-  render(<StudyAtlas atlas={load(t32)} status="published" manualCurrent onManual={vi.fn()} inlineMaster onSelectSheet={navigate}/>);
-  const lab=screen.getByRole('region',{name:'Simuladores jurídicos'});
-  fireEvent.click(within(lab).getByRole('button',{name:/Abrir calendario de plazos/}));
-  expect(navigate).toHaveBeenCalledWith('T32-ESK-001');
+  render(<StudyAtlas atlas={load(t32)} status="published" manualCurrent onManual={vi.fn()} activeSheetId="T32-ESK-001" onSelectSheet={navigate}/>);
+  expect(screen.queryByRole('region',{name:'Simuladores jurídicos'})).toBeNull();
+  expect(screen.getByRole('region',{name:'Calendario jurídico didáctico'})).toBeVisible();
  });
 });

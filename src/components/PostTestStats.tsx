@@ -9,7 +9,6 @@ import {
   RotateCcw,
   LayoutDashboard,
   Clock,
-  FileText,
   Flag,
   Zap,
   Info,
@@ -33,13 +32,7 @@ import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
-import QuestionNoteDrawer from './QuestionNoteDrawer';
-import QuestionErrataPanel from './QuestionErrataPanel';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
-import {
-  getUserErrataReportsForQuestions,
-  type QuestionErrataReport,
-} from '../lib/questionErrataApi';
 import {
   createAnalysisLoadTrace,
   markAnalysisCtaVisible,
@@ -168,10 +161,6 @@ export default function PostTestStats({
   const [showReview, setShowReview] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [showReviewExplanation, setShowReviewExplanation] = useState(false);
-  const [reviewNoteDrawerOpen, setReviewNoteDrawerOpen] = useState(false);
-  const [errataReportsMap, setErrataReportsMap] = useState<
-    Record<string, QuestionErrataReport[]>
-  >({});
 
   const scorableQuestionIds = useMemo(
     () => scorableQuestions.map((q) => q.id),
@@ -182,27 +171,12 @@ export default function PostTestStats({
     notesMap,
     addHighlight,
     removeHighlight,
-    saveNote,
   } = useStudyAnnotations({
     questionIds: scorableQuestionIds,
     enabled: showReview,
     localOnly,
   });
 
-  useEffect(() => {
-    if (localOnly || !showReview || scorableQuestionIds.length === 0) return;
-    let cancelled = false;
-    getUserErrataReportsForQuestions(scorableQuestionIds, userId)
-      .then((reports) => {
-        if (!cancelled) setErrataReportsMap(reports);
-      })
-      .catch(() => {
-        // Ignore
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [localOnly, scorableQuestionIds, showReview, userId]);
 
   const sessionEnd = useMemo(
     () =>
@@ -431,7 +405,6 @@ export default function PostTestStats({
 
   useEffect(() => {
     setShowReviewExplanation(false);
-    setReviewNoteDrawerOpen(false);
   }, [reviewIndex, reviewFilter, showReview]);
 
   const openMistakeReview = (preferredFilter?: ReviewFilter) => {
@@ -1227,50 +1200,13 @@ export default function PostTestStats({
                   ) : null}
                 </div>
 
-                {/* Active Study Bar: Note + Errata report */}
+                {/* Existing notes remain readable during the review. */}
                 <div className="mt-5 border-t border-slate-200/80 pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setReviewNoteDrawerOpen((prev) => !prev)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-black transition ${
-                          (notesMap[item.id] ?? '').trim()
-                            ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        <FileText size={14} />
-                        {(notesMap[item.id] ?? '').trim()
-                          ? isBasque
-                            ? 'Oharra editatu'
-                            : 'Editar nota'
-                          : isBasque
-                            ? 'Oharra gehitu'
-                            : 'Añadir nota'}
-                      </button>
-                      {!localOnly && <QuestionErrataPanel
-                        key={item.id}
-                        questionId={item.id}
-                        curriculum={curriculum}
-                        userId={userId}
-                        existingReports={errataReportsMap[item.id] ?? []}
-                        onSubmitted={(report) =>
-                          setErrataReportsMap((prev) => ({
-                            ...prev,
-                            [item.id]: [report, ...(prev[item.id] ?? [])],
-                          }))
-                        }
-                      />}
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-400">
-                      {isBasque
-                        ? 'Hautatu testua azpimarratzeko'
-                        : 'Selecciona texto para subrayar'}
-                    </span>
-                  </div>
+                  <p className="text-xs font-medium text-slate-500">
+                    {isBasque ? 'Hautatu testua azpimarratzeko' : 'Selecciona texto para subrayar'}
+                  </p>
 
-                  {(notesMap[item.id] ?? '').trim() && !reviewNoteDrawerOpen ? (
+                  {(notesMap[item.id] ?? '').trim() ? (
                     <div className="mt-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 text-xs font-medium text-amber-950">
                       <span className="font-black text-amber-800">
                         {isBasque ? 'Zure oharra: ' : 'Tu nota: '}
@@ -1279,14 +1215,6 @@ export default function PostTestStats({
                     </div>
                   ) : null}
 
-                  <QuestionNoteDrawer
-                    open={reviewNoteDrawerOpen}
-                    questionId={item.id}
-                    questionNumber={item.index}
-                    note={notesMap[item.id] ?? ''}
-                    onClose={() => setReviewNoteDrawerOpen(false)}
-                    onSave={(note) => saveNote(item.id, note)}
-                  />
                 </div>
 
                 {item.explanation?.trim() ? (

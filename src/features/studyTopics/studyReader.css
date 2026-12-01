@@ -38,6 +38,13 @@
   --sr-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Touch controls stay comfortably usable without changing the reading type size. */
+@media (max-width: 1023px) {
+  .study-reader-chrome button {
+    min-height: 44px;
+  }
+}
+
 /* En pantallas grandes la letra crece un poco para que el texto ocupe el ancho sin verse diminuto. */
 @media (min-width: 1600px) {
   .study-reader {
@@ -571,12 +578,7 @@
 
 
 /* KU-ESQ-004: prominent, keyboard accessible simulation lab */
-.esk-lab-launch{margin:0 0 1.5rem;padding:clamp(1rem,3vw,1.6rem);border:1px solid var(--sr-border);border-top:5px solid var(--esk-blue);background:var(--sr-surface);border-radius:14px}
-.study-prose .esk-lab-launch h2{font-size:clamp(1.3rem,3vw,1.8rem);border:0;margin:.35rem 0;padding:0}
-.esk-lab-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.65rem}
-.esk-lab-links button{display:grid;gap:.45rem;background:var(--esk-blue);color:#fff;padding:1rem;text-align:left;border-radius:8px;min-height:76px}
-.esk-lab-links button span{font-size:.76rem;opacity:.85}
-.esk-lab-links button:focus-visible,.esk-month-day:focus-visible,.esk-month-header button:focus-visible{outline:3px solid #d29839;outline-offset:3px}
+.esk-month-day:focus-visible,.esk-month-header button:focus-visible{outline:3px solid #d29839;outline-offset:3px}
 .esk-simulation{border:1px solid var(--sr-border);border-top:4px solid var(--esk-blue);border-radius:12px;padding:clamp(.65rem,2.4vw,1.2rem);background:var(--sr-bg);margin:1rem 0 1.5rem}
 .esk-month-calendar{border:1px solid var(--sr-border);border-radius:12px;padding:clamp(.45rem,2vw,1rem);background:var(--sr-surface);margin:1rem 0}
 .esk-month-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
@@ -595,4 +597,3 @@
 .esk-cal-legend{display:flex;gap:.7rem;flex-wrap:wrap;margin:.8rem 0;font-size:.75rem;color:var(--sr-muted)}
 .esk-cal-legend span{display:inline-flex;align-items:center;gap:.3rem}
 .esk-cal-legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--sr-border);border-radius:3px}
-@media print{.esk-lab-launch{display:none}}

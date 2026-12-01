@@ -110,6 +110,7 @@ describe('PostTestStats', () => {
 
     await user.click(screen.getByRole('button', { name: 'Analizar 2 fallos' }));
     expect(screen.getByText('Pregunta fallada 1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Añadir nota|Editar nota|Reportar errata/i })).toBeNull();
     expect(screen.queryByText('Pregunta fallada 2')).not.toBeInTheDocument();
     expect(screen.getByText('Incorrecta 1')).toBeInTheDocument();
     expect(screen.getByText('Correcta 1')).toBeInTheDocument();
