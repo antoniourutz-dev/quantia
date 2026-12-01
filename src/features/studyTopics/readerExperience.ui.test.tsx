@@ -51,10 +51,10 @@ describe('reader on a wide desktop', () => {
     expect(marks).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(marks);
     expect(screen.getByRole('complementary', { name: 'Mis marcas' })).toBeVisible();
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(screen.queryByRole('complementary', { name: 'Mis marcas' })).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
   });
 
