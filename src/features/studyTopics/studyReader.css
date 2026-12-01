@@ -1,4 +1,4 @@
-/* Lector del temario. Tres temas de lectura (claro, sepia, oscuro) y tama�o de letra ajustable. */
+/* Lector del temario. Tres temas de lectura (claro, sepia, oscuro) y tamaño de letra ajustable. */
 .study-reader {
   --sr-bg: #ffffff;
   --sr-surface: #f8fafc;
@@ -62,7 +62,7 @@
   }
 }
 
-/* Ancho de la columna de texto: medido en em para que siga al tama�o de letra. */
+/* Ancho de la columna de texto: medido en em para que siga al tamaño de letra. */
 .study-column {
   max-width: 46em;
   font-size: calc(var(--sr-font-size) * var(--sr-scale));
@@ -205,7 +205,7 @@
   border-bottom: 0;
 }
 
-/* M�vil: las tablas de tres o m�s columnas se ven como fichas, una por fila. */
+/* Móvil: las tablas de tres o más columnas se ven como fichas, una por fila. */
 @media (max-width: 640px) {
   .study-prose table[data-stack] thead {
     display: none;
@@ -241,7 +241,7 @@
   }
 }
 
-/* �Ver soluci�n� dentro del cuaderno */
+/* «Ver solución» dentro del cuaderno */
 .study-prose details {
   border: 1px solid var(--sr-border);
   border-radius: 12px;
@@ -261,10 +261,10 @@
   display: none;
 }
 .study-prose details > summary::before {
-  content: '? ';
+  content: '▸ ';
 }
 .study-prose details[open] > summary::before {
-  content: '? ';
+  content: '▾ ';
 }
 .study-prose details[open] > summary {
   border-bottom: 1px solid var(--sr-border);
@@ -276,7 +276,7 @@
   margin-top: 0.6em;
 }
 
-/* Resultado de b�squeda */
+/* Resultado de búsqueda */
 .study-prose .sr-find-flash {
   background: var(--sr-quote);
   outline: 2px solid var(--sr-accent);
@@ -304,7 +304,7 @@
   background: rgba(96, 165, 250, 0.36);
 }
 .study-prose mark.sr-hl-pink {
-  /* �Lo fallo�: rojo (el valor guardado sigue siendo pink). */
+  /* «Lo fallo»: rojo (el valor guardado sigue siendo pink). */
   background: rgba(248, 113, 113, 0.38);
 }
 .study-prose mark.sr-hl-purple {
@@ -343,7 +343,7 @@
 .eskema-atlas h2 { margin-top: 0; }
 .eskema-atlas button:focus-visible, .eskema-atlas [tabindex]:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 3px; }
 
-/* OPE ESKEMA � visual review v0.2 - independent of the Markdown reader. */
+/* OPE ESKEMA · visual review v0.2 — independent of the Markdown reader. */
 .eskema-atlas { --esk-blue:#23466b; --esk-line:#a5b7ca; --esk-yes-bg:#e5f4eb; --esk-yes-text:#14583a; --esk-no-bg:#edf0f4; --esk-no-text:#475569; --esk-ex-bg:#fff0d5; --esk-ex-text:#805218; font-size:1rem; }
 .study-reader[data-theme='dark'] .eskema-atlas { --esk-yes-bg:#173b2d;--esk-yes-text:#b1f0c9;--esk-no-bg:#293548;--esk-no-text:#d0d9e7;--esk-ex-bg:#493821;--esk-ex-text:#ffdc9c; }
 .esk-atlas-meta {font-size:.76rem;color:var(--sr-muted);margin-bottom:1rem;}
@@ -417,7 +417,7 @@
 .esk-result .esk-kicker{color:inherit;}
 .esk-flow{display:grid;gap:12px;}
 .esk-stage{border:1px solid var(--sr-border);border-radius:8px;position:relative;text-align:center;}
-.esk-stage:not(:last-child)::after{content:'';position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);line-height:16px;color:var(--sr-muted);font-weight:800;}
+.esk-stage:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);line-height:16px;color:var(--sr-muted);font-weight:800;}
 .esk-stage-label{padding:.55rem;background:var(--esk-blue);color:white;border-radius:7px 7px 0 0;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.065em;}
 .esk-stage-items{padding:.65rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:.5rem;}
 .esk-stage-items>div{padding:.65rem;font-weight:700;line-height:1.35;background:var(--sr-surface);border:1px solid var(--sr-border);border-radius:5px;font-size:.87rem;}
@@ -449,7 +449,7 @@
 .esk-tree-children .esk-tree-children>.esk-tree-branch::before{display:none;}
 @media(max-width:660px){.esk-tree-children{grid-template-columns:1fr;gap:6px;padding-left:14px;border-left:2px solid var(--esk-line);margin-left:6px}.esk-tree-children::before,.esk-tree-children>.esk-tree-branch::before,.esk-tree-edge::before{display:none}.esk-tree-edge{text-align:left;padding:6px 2px}.esk-tree-node{max-width:none;text-align:left}}
 
-/* v0.5 � advanced atlas grammar */
+/* v0.5 · advanced atlas grammar */
 .esk-advanced{border:1px solid var(--sr-border);border-radius:10px;padding:clamp(.85rem,2vw,1.3rem);min-width:0}
 .study-prose .esk-advanced h3{margin:0 0 .7rem;font-size:1.1rem}
 .esk-concept-card{background:var(--sr-surface);border:1px solid var(--sr-border);border-left:3px solid var(--esk-blue);border-radius:7px;padding:.7rem;min-width:0}
@@ -528,7 +528,7 @@
 @media(max-width:760px){.esk-master-depth-0>.esk-master-card{min-height:0}.esk-gold-nav{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.esk-sheet-select{grid-column:1/-1;grid-row:1}.esk-gold-nav>button{width:100%}.esk-recall-summary{flex-wrap:wrap;gap:.2rem}}
 
 
-/* KU-ESQ-001 � comparison focus and decision outcomes (no schema change). */
+/* KU-ESQ-001 · comparison focus and decision outcomes (no schema change). */
 .esk-matrix-focus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem .85rem;margin:0 0 .75rem;padding:.7rem .85rem;border:1px solid var(--sr-border);border-radius:8px;background:var(--sr-surface);font-size:.8rem;font-weight:700;color:var(--sr-text)}
 .esk-matrix-focus select{flex:1 1 14rem;min-width:0;max-width:100%;min-height:44px;background:var(--sr-bg);color:var(--sr-text);border:1px solid var(--sr-border);border-radius:6px;padding:.45rem .65rem;font:inherit}
 .esk-matrix-focus select:focus-visible{outline:2px solid var(--sr-accent);outline-offset:3px}
@@ -560,7 +560,7 @@
 @media print{.esk-simulation{display:none}}
 
 
-/* KU-ESQ-003 � active recall and written reconstruction */
+/* KU-ESQ-003 · active recall and written reconstruction */
 .esk-recall-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
 .esk-recall-filters button[aria-pressed=true]{background:var(--esk-blue);color:white;opacity:1;border-color:var(--esk-blue)}
 .esk-recall-filters p{flex-basis:100%;margin:0}

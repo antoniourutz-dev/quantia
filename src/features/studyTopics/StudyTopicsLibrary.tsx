@@ -54,7 +54,7 @@ const readFilter = (): Filter => {
   }
 };
 
-const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[`-?]/g, '');
+const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
@@ -66,7 +66,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const [filter, setFilterState] = useState<Filter>(readFilter);
   const [location, setLocation] = useState<ReaderLocation | null>(null);
   const [last, setLast] = useState<ReaderLocation | null>(() => readLast(userId));
-  /** Si abrimos el lector a�adiendo una entrada al historial (Atr�s debe cerrarlo). */
+  /** Si abrimos el lector añadiendo una entrada al historial (Atrás debe cerrarlo). */
   const pushedRef = useRef(false);
   const practiceLock = useRef(false);
   const [practicePending, setPracticePending] = useState(false);
@@ -133,7 +133,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     [topics],
   );
 
-  /** Abre (o cambia de documento dentro del lector) y lo refleja en la direcci�n. */
+  /** Abre (o cambia de documento dentro del lector) y lo refleja en la dirección. */
   const open = (next: ReaderLocation) => {
     setPracticeError(null);
     const hash = hashFor(next);
@@ -161,7 +161,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     refreshProgress();
   };
 
-  // La direcci�n manda: al cargar con #temario/., con Atr�s/Adelante o desde �Mis notas�.
+  // La dirección manda: al cargar con #temario/…, con Atrás/Adelante o desde «Mis notas».
   useEffect(() => {
     if (!topics) return;
     const sync = () => {
@@ -232,7 +232,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   if (!topics) {
     return (
       <div className="flex items-center gap-2 p-6 text-sm text-slate-500">
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Cargando temario.
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Cargando temario…
       </div>
     );
   }
@@ -240,13 +240,13 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   if (topics.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Todav�a no hay temas publicados para esta oposici�n.
+        Todavía no hay temas publicados para esta oposición.
       </div>
     );
   }
 
   const activeTopic = location ? (topics.find((t) => t.code === location.code) ?? null) : null;
-  // �Seguir�: lo �ltimo abierto en este dispositivo; si no hay, el tema con actividad m�s reciente sin terminar.
+  // «Seguir»: lo último abierto en este dispositivo; si no hay, el tema con actividad más reciente sin terminar.
   const recent = [...topics]
     .filter((t) => states[t.id]?.lastActivity && !states[t.id]?.done)
     .sort((a, b) => (states[b.id]?.lastActivity ?? '').localeCompare(states[a.id]?.lastActivity ?? ''))[0];
@@ -265,7 +265,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const readWords = topics.reduce((sum, t) => sum + (states[t.id]?.totalWords ?? 0) - (states[t.id]?.remainingWords ?? 0), 0);
   const overall = totalWords ? readWords / totalWords : 0;
   const remaining = Math.round((totalWords - readWords) / STUDY_WORDS_PER_MINUTE);
-  // Para repasar: temas estudiados hace m�s de una semana, los m�s antiguos primero.
+  // Para repasar: temas estudiados hace más de una semana, los más antiguos primero.
   const toReview = topics
     .filter((t) => states[t.id]?.done && daysSince(states[t.id]?.completedAt ?? null) >= REVIEW_AFTER_DAYS)
     .sort((a, b) => (states[a.id]?.completedAt ?? '').localeCompare(states[b.id]?.completedAt ?? ''))
@@ -273,7 +273,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
 
   return (
     <div className="space-y-4">
-      {/* Resumen y �seguir por aqu�� en una sola franja */}
+      {/* Resumen y «seguir por aquí» en una sola franja */}
       <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
@@ -281,8 +281,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
               <b className="text-slate-900">
                 {counts.estudiados} de {topics.length}
               </b>{' '}
-              temas estudiados � <b className="text-slate-900">{Math.round(overall * 100)} %</b> le�do
-              <span className="hidden sm:inline"> � quedan unas {formatMinutes(remaining)} de lectura</span>
+              temas estudiados · <b className="text-slate-900">{Math.round(overall * 100)} %</b> leído
+              <span className="hidden sm:inline"> · quedan unas {formatMinutes(remaining)} de lectura</span>
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
               <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.round(overall * 100)}%` }} />
@@ -295,7 +295,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-indigo-700"
             >
               <BookOpen size={16} aria-hidden="true" />
-              Seguir: Tema {lastTopic.topicNumber} � {DOCUMENT_KIND_LABEL[resumeAt.kind]}
+              Seguir: Tema {lastTopic.topicNumber} · {DOCUMENT_KIND_LABEL[resumeAt.kind]}
             </button>
           ) : (
             <button
@@ -320,7 +320,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 onClick={() => open({ code: t.code, kind: t.documents.find((d) => d.kind === 'repaso')?.kind ?? t.documents[0].kind, anchor: null })}
                 className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100"
               >
-                Tema {t.topicNumber} � repaso expr�s
+                Tema {t.topicNumber} · repaso exprés
               </button>
             ))}
           </div>
@@ -339,7 +339,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por n�mero o t�tulo"
+            placeholder="Buscar por número o título"
             className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-base shadow-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm"
           />
         </label>
@@ -385,7 +385,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400">
-                    Tema {topic.topicNumber} � {formatMinutes(readingMinutes(st?.totalWords ?? 0))}
+                    Tema {topic.topicNumber} · {formatMinutes(readingMinutes(st?.totalWords ?? 0))}
                   </span>
                   <span className="mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 line-clamp-3">
                     {topic.title}
@@ -416,9 +416,9 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                         done ? 'bg-emerald-50 text-emerald-700' : doc.kind === 'eskema' ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      {done ? '� ' : ''}
+                      {done ? '✓ ' : ''}
                       {DOCUMENT_KIND_LABEL[doc.kind]}
-                      {needsReview && <span className="ml-1 text-amber-800">� Actualizado</span>}
+                      {needsReview && <span className="ml-1 text-amber-800">· Actualizado</span>}
                     </button>
                   );
                 })}
@@ -441,7 +441,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
       </ul>
       {filtered.length === 0 ? (
         <p className="text-sm text-slate-500">
-          {query ? `Ning�n tema coincide con �${query}�.` : 'No hay temas en este filtro.'}
+          {query ? `Ningún tema coincide con «${query}».` : 'No hay temas en este filtro.'}
         </p>
       ) : null}
 
@@ -451,7 +451,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
               fallback={
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-slate-600">
                   <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
-                  <span className="text-sm font-bold">Abriendo tema.</span>
+                  <span className="text-sm font-bold">Abriendo tema…</span>
                 </div>
               }
             >
