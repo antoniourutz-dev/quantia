@@ -3,7 +3,7 @@ export type EvidenceKind='recognition'|'recall'|'transfer'|'delayed';
 export type Assessment='objective'|'self';
 export type ConceptRef={curriculum:string;topic:string;manualVersionId:string;atlasVersion:string;anchor:string;conceptId:string};
 export type ActivityRef={id:string;version:string;concept:ConceptRef;kind:EvidenceKind;assessment:Assessment;pool:'practice'|'reserved'};
-export type EvidenceEvent={id:string;attemptId:string;activityId:string;activityVersion:string;concept:ConceptRef;at:string;result:'pass'|'fail'|'partial';assisted:boolean};
+export type EvidenceEvent={id:string;attemptId:string;activityId:string;activityVersion:string;concept:ConceptRef;at:string;result:'pass'|'fail'|'partial';assisted:boolean;previouslyExposed?:boolean};
 export type ConceptState={
  concept:ConceptRef;dueDay:string|null;stage:number;lastObjectiveResult:'pass'|'fail'|'partial'|null;
  lastObjectiveAt:string|null;lastSeenAt:string|null;usedVariants:string[];
@@ -34,7 +34,7 @@ function fresh(concept:ConceptRef):ConceptState{
  return {concept,dueDay:null,stage:0,lastObjectiveResult:null,lastObjectiveAt:null,lastSeenAt:null,usedVariants:[],counts:{recognition:{attempts:0,firstUnassistedPasses:0},recall:{attempts:0,firstUnassistedPasses:0},transfer:{attempts:0,firstUnassistedPasses:0},delayed:{attempts:0,firstUnassistedPasses:0}},delayedIndependentPasses:0,transferIndependentPasses:0,selfAttempts:0};
 }
 function validRef(c:ConceptRef){return canonicalRef(c).every(validId)&&/^T\d{2}-E\d{2}-R\d{3}$/.test(c.anchor);}
-function fingerprint(e:EvidenceEvent){return JSON.stringify([e.id,e.attemptId,e.activityId,e.activityVersion,conceptKey(e.concept),e.at,e.result,e.assisted]);}
+function fingerprint(e:EvidenceEvent){return JSON.stringify([e.id,e.attemptId,e.activityId,e.activityVersion,conceptKey(e.concept),e.at,e.result,e.assisted,e.previouslyExposed??false]);}
 /** One learner's events only. Caller authenticates and scopes the stream.
  * Recompute from immutable events, independent of delivery order; reject conflicts.
  * A calendar day is local to the configured zone, not an elapsed 24h duration. */
@@ -49,15 +49,15 @@ export function projectLearning(catalog:readonly ActivityRef[],events:readonly E
  }
  const unique=new Map<string,EvidenceEvent>(),attempts=new Map<string,string>();
  for(const e of events){
-  if(!validId(e.id)||!validId(e.attemptId)||!validId(e.activityId)||!validId(e.activityVersion)||!validRef(e.concept)||!['pass','fail','partial'].includes(e.result)||typeof e.assisted!=='boolean'||instant(e.at)>cutoff)throw Error('Invalid evidence');
+  if(!validId(e.id)||!validId(e.attemptId)||!validId(e.activityId)||!validId(e.activityVersion)||!validRef(e.concept)||!['pass','fail','partial'].includes(e.result)||typeof e.assisted!=='boolean'||(e.previouslyExposed!==undefined&&typeof e.previouslyExposed!=='boolean')||instant(e.at)>cutoff)throw Error('Invalid evidence');
   const prior=unique.get(e.id);if(prior){if(fingerprint(prior)!==fingerprint(e))throw Error('Conflicting event ID');continue;}
   const a=activities.get(activityKey({id:e.activityId,version:e.activityVersion,concept:e.concept}));if(!a)throw Error('Unknown activity or obsolete version');
   const k=JSON.stringify([e.attemptId,conceptKey(e.concept)]);if(attempts.has(k))throw Error('Duplicate concept in attempt');attempts.set(k,e.id);unique.set(e.id,e);
  }
  for(const e of [...unique.values()].sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id))){
   const a=activities.get(activityKey({id:e.activityId,version:e.activityVersion,concept:e.concept}))!;
-  const s=states.get(conceptKey(e.concept))!,variant=variantKey(a),first=!s.usedVariants.includes(variant);
-  if(first)s.usedVariants.push(variant);
+  const s=states.get(conceptKey(e.concept))!,variant=variantKey(a),first=!s.usedVariants.includes(variant)&&!e.previouslyExposed;
+  if(!s.usedVariants.includes(variant))s.usedVariants.push(variant);
   s.lastSeenAt=e.at;s.counts[a.kind].attempts++;
   if(a.assessment==='self'){s.selfAttempts++;continue;}
   if(e.assisted)continue;
