@@ -58,7 +58,7 @@ export const emptyLedger=():PilotLedger=>({exposures:[],events:[]});
 function ensureDate(at:string){localDay(at,'Europe/Madrid');}
 export function expose(ledger:PilotLedger,key:string,attemptId:string,at:string):PilotLedger{
  ensureDate(at);
- if(!pilotCatalog.some(a=>activityKey(a)===key)||!attemptId.trim())throw Error('Unknown activity');
+ if(!pilotCatalog.some(a=>activityKey(a)===key)||!attemptId.trim()||attemptId.length>150)throw Error('Unknown activity');
  if(ledger.exposures.some(e=>e.attemptId===attemptId&&e.activityKey!==key&&(!caseActivities.some(a=>activityKey(a)===e.activityKey)||!caseActivities.some(a=>activityKey(a)===key))))throw Error('Attempt already assigned');
  const old=ledger.exposures.find(e=>e.attemptId===attemptId&&e.activityKey===key);
  if(old){if(old.at!==at)throw Error('Conflicting exposure');return ledger;}
@@ -74,7 +74,7 @@ function evaluate(ledger:PilotLedger,ref:ActivityRef,attemptId:string,at:string,
  if(ledger.events.some(e=>e.attemptId===attemptId&&conceptKey(e.concept)===conceptKey(ref.concept)))throw Error('Completed attempt');
  if(!own||at<own.at)throw Error('Missing exposure or invalid order');
  // Previously exposed variants can be practiced, but cannot count as independent.
- return {id:JSON.stringify([attemptId,key]),attemptId,activityId:ref.id,activityVersion:ref.version,concept:ref.concept,at,result,assisted,previouslyExposed:priorExposure(ledger,key,attemptId)||(ref.kind==='delayed'&&localDay(own.at,'Europe/Madrid')!==localDay(at,'Europe/Madrid'))};
+ return {id:JSON.stringify([attemptId,pilotCatalog.findIndex(a=>activityKey(a)===key)]),attemptId,activityId:ref.id,activityVersion:ref.version,concept:ref.concept,at,result,assisted,previouslyExposed:priorExposure(ledger,key,attemptId)||(ref.kind==='delayed'&&localDay(own.at,'Europe/Madrid')!==localDay(at,'Europe/Madrid'))};
 }
 function append(ledger:PilotLedger,events:EvidenceEvent[],at:string){
  const next={...ledger,events:[...ledger.events,...events]};
