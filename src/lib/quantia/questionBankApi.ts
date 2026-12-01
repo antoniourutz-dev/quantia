@@ -391,7 +391,7 @@ export const getQuestionBankQuestionDetail = async (params: {
 }): Promise<Question> => {
   const questionId = String(params.questionId ?? '').trim();
   if (!questionId) {
-    throw new Error('No se ha indicado una pregunta valida.');
+    throw new Error('No se ha indicado una pregunta válida.');
   }
 
   const originContext = isOriginManagedCurriculum(params.curriculum) ? await getQuestionOriginContext() : null;

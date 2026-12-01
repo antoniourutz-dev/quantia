@@ -621,7 +621,7 @@ export default function TestSelection({
 
   const renderCustomSessionLengthSelector = (className = '') => (
     <div className={`space-y-3 ${className}`}>
-      <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+      <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
         {isBasque ? 'Luzera' : 'Longitud'}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -644,7 +644,7 @@ export default function TestSelection({
           </button>
         ))}
         <label className="relative">
-          <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             type="number"
             inputMode="numeric"
@@ -666,14 +666,14 @@ export default function TestSelection({
           />
         </label>
       </div>
-      <div className="text-xs font-bold text-slate-400">
+      <div className="text-xs font-bold text-slate-500">
         {isBasque
           ? `Eskuzko kopurua: 1–${MAX_CUSTOM_SESSION_QUESTIONS}`
           : `Manual: 1–${MAX_CUSTOM_SESSION_QUESTIONS}`}
       </div>
 
       <div className="space-y-2 border-t border-slate-200 pt-3">
-        <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
           {isBasque ? 'Ordena' : 'Orden'}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -784,7 +784,7 @@ export default function TestSelection({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <BookOpen className="hidden h-5 w-5 text-indigo-600 lg:block" aria-hidden="true" />
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
+            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
               {usesLawSelection
                 ? isBasque
                   ? 'Legea'
@@ -863,7 +863,7 @@ export default function TestSelection({
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Hash className="hidden h-5 w-5 text-indigo-600 lg:block" aria-hidden="true" />
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
             {isBasque ? 'Galdera kopurua' : 'Cantidad de preguntas'}
           </span>
         </div>
@@ -908,7 +908,7 @@ export default function TestSelection({
       </div>
 
       <div className="space-y-3">
-        <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
           {isBasque ? 'Zein akats berrikusi' : 'Qué fallos repasar'}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -953,7 +953,7 @@ export default function TestSelection({
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr_auto] lg:items-end lg:gap-4">
         {!usesSingleScope && !usesLawSelection ? (
           <div className="space-y-3">
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+            <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
               {isBasque ? 'Gai-zerrenda' : 'Temario'}
             </div>
             <div className="grid grid-cols-3 gap-2 lg:gap-3">
@@ -980,7 +980,7 @@ export default function TestSelection({
         ) : null}
 
         <div className="space-y-3">
-          <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
             {isBasque ? 'Galdera kopurua' : 'Cantidad'}
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -1017,7 +1017,7 @@ export default function TestSelection({
 
       {!usesSingleScope ? (
         <div className="space-y-3">
-          <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
             {isBasque ? 'Azterketaren zatia' : 'Parte del examen'}
           </div>
           <div className="grid grid-cols-3 gap-2 lg:gap-3">
@@ -1061,7 +1061,7 @@ export default function TestSelection({
       ) : null}
 
       <div className="space-y-3">
-        <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
           {isBasque ? 'Galdera kopurua' : 'Cantidad de preguntas'}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -1099,7 +1099,7 @@ export default function TestSelection({
 
       {!usesSingleScope ? (
         <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-          <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
             {isBasque ? 'Edukia' : 'Contenido'}
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -1137,7 +1137,7 @@ export default function TestSelection({
       )}
 
       <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-        <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
           {isBasque ? 'Gaia' : 'Tema'}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -1209,11 +1209,11 @@ export default function TestSelection({
             aria-expanded={customRangeOpen}
             className="flex flex-1 items-center justify-between gap-3 text-left"
           >
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
               {isBasque ? 'Tartea (aukerakoa)' : 'Rango (opcional)'}
             </span>
             <ChevronDown
-              className={`h-4 w-4 text-slate-400 transition-transform ${customRangeOpen ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 text-slate-500 transition-transform ${customRangeOpen ? 'rotate-180' : ''}`}
             />
           </button>
           {customFrom.trim() || customTo.trim() ? (
@@ -1234,7 +1234,7 @@ export default function TestSelection({
         {customRangeOpen ? (
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="relative">
-              <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 inputMode="numeric"
                 value={customFrom}
@@ -1247,7 +1247,7 @@ export default function TestSelection({
               />
             </div>
             <div className="relative">
-              <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Hash className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 inputMode="numeric"
                 value={customTo}
@@ -1362,7 +1362,7 @@ export default function TestSelection({
           {penaltyRule ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
               <div className="inline-flex items-center gap-1.5 font-semibold">
-                <Scale size={14} className="text-slate-400 shrink-0" aria-hidden="true" />
+                <Scale size={14} className="text-slate-500 shrink-0" aria-hidden="true" />
                 <span>
                   {isBasque ? 'Zigor-araua:' : 'Penalización activa:'}{' '}
                   <strong className="font-black text-slate-700">

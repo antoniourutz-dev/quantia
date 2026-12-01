@@ -77,13 +77,13 @@ const adminInvokeFunction = async <T = unknown>(functionName: string, body: Reco
     parsed = raw ? (JSON.parse(raw) as unknown) : null;
   } catch {
     if (raw) {
-      throw new Error(`La Edge Function ${functionName} ha devuelto una respuesta no valida para JSON.`);
+      throw new Error(`La Edge Function ${functionName} ha devuelto una respuesta no válida para JSON.`);
     }
   }
 
   if (!response.ok) {
     if (response.status === 401) {
-      throw new Error('Sesion no valida para invocar Edge Functions. Cierra sesion y vuelve a iniciar sesion.');
+      throw new Error('Sesión no válida para invocar Edge Functions. Cierra sesión y vuelve a iniciar sesión.');
     }
     const parsedObject =
       parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;

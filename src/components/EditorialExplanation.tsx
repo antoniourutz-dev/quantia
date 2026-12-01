@@ -1,7 +1,6 @@
 import { AlertTriangle, BookOpen, CheckCircle2, Info, Lightbulb, ListChecks, Puzzle, Brain } from 'lucide-react';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
 import { useAppLocale } from '../lib/locale';
-
 import { parseExplanationSections, explanationSectionTitle, type EditorialTone, type ExplanationSection } from '../lib/editorialExplanation';
 
 type EditorialExplanationProps = {
@@ -24,7 +23,7 @@ const SECTION_META: Record<
 > = {
   basis: {
     icon: BookOpen,
-    labelClass: 'text-slate-500',
+    labelClass: 'text-slate-600',
     boxClass: 'border-slate-200 bg-white',
   },
   answer: {
@@ -72,16 +71,18 @@ export default function EditorialExplanation({
   onAddHighlight,
   onRemoveHighlight,
   readOnly = true,
-  emptyLabel = 'Sin explicación disponible.',
+  emptyLabel,
   maxSelectionChars = 160,
 }: EditorialExplanationProps) {
   const locale = useAppLocale();
+  const resolvedEmptyLabel =
+    emptyLabel ?? (locale === 'eu' ? 'Ez dago azalpenik eskuragarri.' : 'Sin explicación disponible.');
   const source = String(text ?? '').trim();
   if (!source) {
-    return <div className="text-sm font-bold text-slate-500">{emptyLabel}</div>;
+    return <div className="text-sm font-bold text-slate-500">{resolvedEmptyLabel}</div>;
   }
 
-  const sections = parseExplanationSections(source);
+  const sections = parseExplanationSections(source, locale);
 
   return (
     <div className="space-y-3">

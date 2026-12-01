@@ -174,7 +174,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
       <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-10">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 text-slate-400">
+            <div className="flex items-center gap-2 text-slate-500">
               <Calendar size={16} />
               <span className="text-[10px] font-black uppercase tracking-[0.3em]">{isBasque ? 'Helburua' : 'Objetivo'}</span>
             </div>
@@ -213,7 +213,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 <ListChecks size={20} />
               </div>
               <div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                   {isBasque ? 'Ikusgai dauden oposizioak' : 'Oposiciones visibles'}
                 </div>
                 <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
@@ -259,7 +259,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
               <SlidersHorizontal size={20} />
             </div>
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                 {isBasque ? 'Praktikatzeko moduak' : 'Formas de practicar'}
               </div>
               <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
@@ -329,7 +329,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
               <CheckCircle2 size={20} />
             </div>
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                 {isBasque ? 'Testeko laguntzak' : 'Ayudas en el test'}
               </div>
               <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
@@ -388,7 +388,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
               <Scale size={20} />
             </div>
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                 {isBasque ? 'Zigor-araua / Nota garbia' : 'Regla de penalización / Nota neta'}
               </div>
               <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
@@ -461,7 +461,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
         <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 md:grid-cols-2 md:gap-8">
           <div className="space-y-5 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:rounded-[2rem] sm:p-8 sm:space-y-6">
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
                 {isBasque ? 'Azterketa data' : 'Fecha de examen'}
               </div>
               <input
@@ -470,7 +470,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 onChange={(e) => setExamDate(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
               />
-              <div className="mt-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <div className="mt-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
                 {examDate
                   ? isBasque
                     ? `Helburua: ${examDate}`
@@ -482,7 +482,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             </div>
 
             <div className="rounded-2xl border border-slate-100 bg-white px-5 py-4 sm:px-6 sm:py-5">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
                 {isBasque ? 'Eguneko gaitasun osoa' : 'Capacidad diaria total'}
               </div>
               <div className="text-4xl font-black text-slate-900">{derived.total}</div>
@@ -496,7 +496,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
 
           <div className="space-y-5 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:rounded-[2rem] sm:p-8 sm:space-y-6">
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
                 {isBasque ? 'Errepasoa (galdera/egun)' : 'Repaso (preguntas/día)'}
               </div>
               <input
@@ -507,13 +507,13 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 onChange={(e) => setDailyReviewCapacity(Number(e.target.value))}
                 className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
               />
-              <div className="mt-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <div className="mt-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
                 {isBasque ? 'Igo ezazu gauzak pilatzen bazaizkizu errepasatzeko.' : 'Súbelo si se te acumulan cosas por repasar.'}
               </div>
             </div>
 
             <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
+              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
                 {isBasque ? 'Berriak (galdera/egun)' : 'Nuevas (preguntas/día)'}
               </div>
               <input
@@ -524,7 +524,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 onChange={(e) => setDailyNewCapacity(Number(e.target.value))}
                 className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
               />
-              <div className="mt-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <div className="mt-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
                 {isBasque ? 'Igo ezazu gai berria ireki badezakezu haria galdu gabe.' : 'Súbelo si puedes abrir materia nueva sin perder el hilo.'}
               </div>
             </div>
@@ -607,7 +607,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             </button>
           ) : null}
           <div className="flex-1 rounded-[1.75rem] border border-slate-100 bg-white px-5 py-4 sm:rounded-[2rem] sm:px-6 sm:py-5">
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">
+            <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
               {isBasque ? 'Honek zer aldatzen duen' : 'Qué cambia con esto'}
             </div>
             <div className="text-sm font-medium text-slate-600 leading-relaxed">

@@ -255,7 +255,7 @@ describe('StatsDashboard', () => {
     expect(screen.queryByText('Pregunta constitucional')).not.toBeInTheDocument();
 
     // Desplegar el acordeón del Temario Común
-    const expandCommonBtn = screen.getByRole('button', { name: /Temario Comun.*Ver temas/i });
+    const expandCommonBtn = screen.getByRole('button', { name: /Temario Común.*Ver temas/i });
     expect(expandCommonBtn).toHaveAttribute('aria-expanded', 'false');
     await user.click(expandCommonBtn);
     expect(expandCommonBtn).toHaveAttribute('aria-expanded', 'true');

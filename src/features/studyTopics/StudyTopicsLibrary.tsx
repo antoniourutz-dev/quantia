@@ -449,7 +449,11 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
         ? createPortal(
             <Suspense
               fallback={
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-slate-600">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-slate-600"
+                >
                   <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
                   <span className="text-sm font-bold">Abriendo tema…</span>
                 </div>

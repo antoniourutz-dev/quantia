@@ -839,7 +839,7 @@ export const updateMyExamTarget = async (input: {
 export const buildRandomPracticeSession = (questions: Question[]): ActivePracticeSession => ({
   id: createId(),
   mode: 'random',
-  title: 'Sesion aleatoria',
+  title: 'Sesión aleatoria',
   startedAt: new Date().toISOString(),
   questions,
   batchNumber: 1,

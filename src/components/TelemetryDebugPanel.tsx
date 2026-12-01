@@ -106,16 +106,17 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('Cerrar panel de telemetría', 'Telemetria panela itxi')}
             className="p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition-all"
           >
-            <X className="h-5 w-5 text-slate-600" />
+            <X className="h-5 w-5 text-slate-600" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <div className="rounded-[2.5rem] bg-white border border-slate-100 shadow-sm p-8">
         <div className="flex items-center justify-between gap-6 flex-wrap">
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
             <Filter size={14} />
             {t('Filtros', 'Iragazkiak')}
           </div>

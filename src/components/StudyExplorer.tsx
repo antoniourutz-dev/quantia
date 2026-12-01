@@ -183,7 +183,7 @@ export default function StudyExplorer({
     <div className="mx-auto max-w-7xl space-y-6 lg:space-y-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-center justify-between gap-4">
         <div className="hidden lg:block">
-          <div className="flex items-center gap-3 text-slate-400">
+          <div className="flex items-center gap-3 text-slate-500">
             <BookOpen size={18} />
             <span className="text-[10px] font-black uppercase tracking-[0.3em]">{isBasque ? 'Ikasketa' : simpleC1?'Estudio':'Modo Estudio Profesional'}</span>
           </div>
@@ -274,7 +274,7 @@ export default function StudyExplorer({
           {studyMode === 'topic' ? (
              <div className="space-y-8 animate-in slide-in-from-right-4 fade-in duration-300">
                 <div className="space-y-3">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                  <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                     {isBasque ? 'Gai-zerrenda' : 'Temario'}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -298,10 +298,10 @@ export default function StudyExplorer({
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                       {isBasque ? 'Gaia' : 'Tema (Opcional)'}
                     </div>
-                    <div className="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em]">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                       {availableTopics.length}
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export default function StudyExplorer({
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-slate-700">
                     <Hash size={18} className="text-indigo-600" />
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                       {isBasque ? 'Kopurua' : 'Cantidad'}
                     </div>
                   </div>
@@ -334,7 +334,7 @@ export default function StudyExplorer({
                         className={`py-4 rounded-2xl border-2 font-black text-lg transition-all ${
                           count === value
                             ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-100 bg-white text-slate-400 hover:border-indigo-100'
+                            : 'border-slate-100 bg-white text-slate-500 hover:border-indigo-100'
                         }`}
                       >
                         {value}
@@ -366,7 +366,7 @@ export default function StudyExplorer({
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-3">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                       {isBasque ? 'Hasiera' : 'Pregunta Inicio'}
                     </div>
                     <input 
@@ -382,7 +382,7 @@ export default function StudyExplorer({
                     />
                   </div>
                   <div className="space-y-3">
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                    <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
                       {isBasque ? 'Amaiera' : 'Pregunta Fin'}
                     </div>
                     <input 
@@ -400,7 +400,7 @@ export default function StudyExplorer({
                 </div>
 
                 {rangeBoundsLoading ? (
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
                     <Loader2 size={14} className="animate-spin" />
                     {isBasque ? 'Tartea kargatzen…' : 'Cargando rango…'}
                   </div>
@@ -468,7 +468,7 @@ export default function StudyExplorer({
                  <Tag size={18} />
                </div>
                <p className="text-[13px] font-bold text-indigo-900/80 leading-relaxed">
-                 {isBasque ? 'Ikasketa moduan ez dago zigorrik, eta Quantia-ko zure metrikak ez dira aldatzen. Entrenamendu hutsa da.' : 'En modo Estudio no se penaliza ni se alteran tus métricas de Quantia. Es gimnasio puro.'}
+                 {isBasque ? 'Ikasketa moduan ez dago zigorrik, eta kuantia-ko zure metrikak ez dira aldatzen. Entrenamendu hutsa da.' : 'En modo Estudio no se penaliza ni se alteran tus métricas de kuantia. Es gimnasio puro.'}
                </p>
             </div>
           </div>

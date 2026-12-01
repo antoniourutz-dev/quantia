@@ -231,14 +231,14 @@ export default function NetScoreSimulatorCard({
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">
                   {t('Nota neta proyectada', 'Proiektatutako nota garbia')}
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className={`text-3xl sm:text-4xl font-black tabular-nums ${scoreTone}`}>
                     {formatNetScore(simulation.scoreBase10)}
                   </span>
-                  <span className="text-sm font-black text-slate-400">/ 10</span>
+                  <span className="text-sm font-black text-slate-500">/ 10</span>
                 </div>
               </div>
 
@@ -258,7 +258,7 @@ export default function NetScoreSimulatorCard({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
               <div className="rounded-xl bg-slate-50 px-2.5 py-2">
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[10px] font-bold uppercase text-slate-500">
                   {t('Aciertos', 'Zuzenak')}
                 </div>
                 <div className="text-sm font-black text-emerald-600 tabular-nums">
@@ -266,7 +266,7 @@ export default function NetScoreSimulatorCard({
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 px-2.5 py-2">
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[10px] font-bold uppercase text-slate-500">
                   {t('Fallos', 'Hutsak')}
                 </div>
                 <div className="text-sm font-black text-rose-600 tabular-nums">
@@ -274,7 +274,7 @@ export default function NetScoreSimulatorCard({
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 px-2.5 py-2">
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[10px] font-bold uppercase text-slate-500">
                   {t('En blanco', 'Zuri')}
                 </div>
                 <div className="text-sm font-black text-slate-700 tabular-nums">
@@ -282,7 +282,7 @@ export default function NetScoreSimulatorCard({
                 </div>
               </div>
               <div className="rounded-xl bg-slate-50 px-2.5 py-2">
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[10px] font-bold uppercase text-slate-500">
                   {t('Penalización', 'Zigorra')}
                 </div>
                 <div className="text-sm font-black text-amber-700 tabular-nums">
@@ -400,7 +400,7 @@ export default function NetScoreSimulatorCard({
 
           {/* 3-rule mini comparison */}
           <div className="space-y-2">
-            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
               {t('Comparativa rápida por regla', 'Arauen arteko alderaketa azkarra')}
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -502,7 +502,7 @@ export default function NetScoreSimulatorCard({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                       <div className="text-left sm:text-right">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                           {t('Ganancia est.', 'Irabazi est.')}
                         </div>
                         <div className="text-sm font-black text-emerald-700 tabular-nums">

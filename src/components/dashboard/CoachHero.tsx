@@ -17,7 +17,7 @@ export default function CoachHero({
   label = 'Sugerencia de hoy',
   title,
   description,
-  ctaLabel = 'Empezar por aqui',
+  ctaLabel = 'Empezar por aquí',
   compact = false,
   disabled = false,
 }: CoachHeroProps) {
@@ -42,7 +42,7 @@ export default function CoachHero({
           <span className="text-xs font-black tracking-[0.2em] uppercase text-indigo-200">{label}</span>
         </div>
 
-        <h1
+        <h2
           data-home-lcp-title="true"
           className={`${compact ? 'text-[2rem] sm:text-4xl' : 'text-4xl md:text-6xl'} font-black ${compact ? 'mb-4' : 'mb-8'} leading-[1.05] tracking-tight`}
         >
@@ -54,7 +54,7 @@ export default function CoachHero({
               {part}
             </span>
           ))}
-        </h1>
+        </h2>
 
         <p className={`${compact ? 'text-sm sm:text-lg' : 'text-xl'} text-indigo-100/70 ${compact ? 'mb-6' : 'mb-12'} leading-relaxed font-medium max-w-2xl`}>
           {description}
@@ -62,6 +62,7 @@ export default function CoachHero({
 
         <div className="flex flex-wrap items-center gap-6">
           <button
+            type="button"
             onClick={onAction}
             disabled={disabled}
             className={`inline-flex items-center gap-3 rounded-2xl font-black transition-all duration-500 group shadow-[0_0_40px_-5px_rgba(255,255,255,0.3)] ${

@@ -22,6 +22,7 @@ import EditorialExplanation from './EditorialExplanation';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 
 const formatCountdownTime = (seconds: number) => {
@@ -132,7 +133,14 @@ export default function TestInterface({
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const exitConfirmDialogRef = useRef<HTMLDivElement>(null);
   const finishStartedRef = useRef(false);
+
+  useDialogA11y({
+    open: exitConfirmOpen,
+    onClose: () => setExitConfirmOpen(false),
+    containerRef: exitConfirmDialogRef,
+  });
   const wasFinishingRef = useRef(false);
   const viewOccurrencesRef = useRef(new Map<string, number>());
   const currentViewEventIdRef = useRef<string | null>(null);
@@ -756,7 +764,7 @@ export default function TestInterface({
                     onExpire={requestFinish}
                   />
                   <span className="mx-0.5 text-slate-200">|</span>
-                  <Trophy size={14} className="text-slate-400" />
+                  <Trophy size={14} className="text-slate-500" />
                   <span>{answeredCount}/{activeQuestions.length}</span>
                 </div>
                 ) : (
@@ -809,7 +817,7 @@ export default function TestInterface({
                   {isBasque ? 'Analisia' : 'Análisis'}
                 </button>
                 {isMistakeReview ? (
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                     {currentIndex + 1} / {activeQuestions.length}
                   </span>
                 ) : (
@@ -969,14 +977,14 @@ export default function TestInterface({
                       <span className="rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white">
                         OFICIAL
                       </span>
-                      <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-500">
                         {officialMetadata.sourceInstitution} {officialMetadata.sourceYear ?? ''}
                         {officialMetadata.sourceThemeNumber ? ` · Tema ${officialMetadata.sourceThemeNumber}` : ''}
                         {` · Pregunta ${officialMetadata.officialQuestionNumber}`}
                       </span>
                     </div>
                   ) : null}
-                  <span className="block truncate text-[10px] font-black uppercase tracking-widest text-slate-400 max-w-[220px] sm:max-w-xs">
+                  <span className="block truncate text-[10px] font-black uppercase tracking-widest text-slate-500 max-w-[220px] sm:max-w-xs">
                     {isFocusMode
                       ? `${answeredCount} / ${activeQuestions.length}`
                       : currentIndex + 1}
@@ -1218,7 +1226,7 @@ export default function TestInterface({
                         : isAnalysisInteractive
                           ? 'bg-white text-indigo-700 border-2 border-indigo-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 hover:scale-105 cursor-pointer shadow-xs'
                           : selectedAnswer === null
-                            ? 'bg-white text-slate-400 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600 group-hover:scale-110 group-hover:shadow-md'
+                            ? 'bg-white text-slate-500 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600 group-hover:scale-110 group-hover:shadow-md'
                             : 'bg-slate-100 text-slate-600'
                 }`;
 
@@ -1408,7 +1416,7 @@ export default function TestInterface({
                     />
                     {officialMetadata ? (
                       <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600">
-                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
                           Respuesta oficial
                         </div>
                         <div className="mt-1 text-slate-900">{currentQuestion.correctAnswer?.toUpperCase() ?? 'Sin respuesta asignada'}</div>
@@ -1486,7 +1494,7 @@ export default function TestInterface({
                   className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
                     closingSession
                       ? 'cursor-not-allowed text-slate-300'
-                      : 'text-slate-400 hover:bg-white hover:text-slate-600'
+                      : 'text-slate-500 hover:bg-white hover:text-slate-600'
                   }`}
                 >
                   <XCircle size={15} />
@@ -1563,7 +1571,7 @@ export default function TestInterface({
                       className={`flex h-7 w-8 items-center justify-center rounded-lg font-black transition-colors ${option.className} ${
                         focusTextSize === option.id
                           ? 'bg-indigo-100 text-indigo-700'
-                          : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'
+                          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-600'
                       }`}
                     >
                       {option.label}
@@ -1580,7 +1588,7 @@ export default function TestInterface({
                 closingSession
                   ? 'bg-slate-900 text-white cursor-wait'
                   : isMistakeReview && selectedAnswer === null
-                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
                     : selectedAnswer === null && currentIndex < activeQuestions.length - 1
                       ? 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm'
                       : 'bg-indigo-600 text-white hover:bg-indigo-700 hover:translate-y-[-2px]'
@@ -1596,15 +1604,15 @@ export default function TestInterface({
                   <span>
                     {isMistakeReview
                       ? mistakeReview?.kind === 'all' && currentIndex === activeQuestions.length - 1
-                        ? isBasque ? 'Repasoa amaitu' : 'Terminar repaso'
-                        : isBasque ? 'Repasoa jarraitu' : 'Continuar repaso'
+                        ? isBasque ? 'Errepasoa amaitu' : 'Terminar repaso'
+                        : isBasque ? 'Errepasoa jarraitu' : 'Continuar repaso'
                       : currentIndex === activeQuestions.length - 1
                         ? isBasque ? 'Amaitu' : 'Finalizar'
                         : selectedAnswer === null
                           ? isBasque ? 'Zuri utzi' : 'Dejar en blanco'
                           : isBasque ? 'Hurrengoa' : 'Siguiente'}
                   </span>
-                  <ChevronRight size={20} />
+                  <ChevronRight size={20} aria-hidden="true" />
                 </>
               )}
             </button>
@@ -1616,29 +1624,31 @@ export default function TestInterface({
               <div className="flex items-center gap-2 rounded-2xl bg-slate-900/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl ring-1 ring-white/10">
                 {currentIndex > 0 && !isFocusMode && (
                   <button
+                    type="button"
                     onClick={prevQuestion}
                     className="flex shrink-0 items-center justify-center rounded-xl p-3.5 text-slate-300 transition-all hover:bg-white/10 hover:text-white"
                     aria-label={isBasque ? 'Aurrekoa' : 'Anterior'}
                   >
-                    <ChevronLeft size={22} className="relative -left-[1px]" />
+                    <ChevronLeft size={22} className="relative -left-[1px]" aria-hidden="true" />
                   </button>
                 )}
                 
                 <button
+                  type="button"
                   onClick={nextQuestion}
                   disabled={closingSession || (isMistakeReview && selectedAnswer === null)}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3.5 text-[15px] font-bold text-white shadow-md shadow-indigo-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
                 >
                   {isMistakeReview
                     ? mistakeReview?.kind === 'all' && currentIndex === activeQuestions.length - 1
-                      ? isBasque ? 'Repasoa amaitu' : 'Terminar repaso'
-                      : isBasque ? 'Repasoa jarraitu' : 'Continuar repaso'
+                      ? isBasque ? 'Errepasoa amaitu' : 'Terminar repaso'
+                      : isBasque ? 'Errepasoa jarraitu' : 'Continuar repaso'
                     : currentIndex === activeQuestions.length - 1
-                      ? isBasque ? 'Amaitu test' : 'Finalizar test'
+                      ? isBasque ? 'Testa amaitu' : 'Finalizar test'
                       : selectedAnswer === null
                         ? isBasque ? 'Zuri utzi' : 'Dejar en blanco'
                         : isBasque ? 'Hurrengo galdera' : 'Siguiente'}
-                  <ChevronRight size={20} className="relative left-[1px]" />
+                  <ChevronRight size={20} className="relative left-[1px]" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -1653,7 +1663,11 @@ export default function TestInterface({
           aria-modal="true"
           aria-labelledby="test-exit-confirm-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+          <div
+            ref={exitConfirmDialogRef}
+            tabIndex={-1}
+            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 outline-none"
+          >
             <div className="space-y-1.5">
               <h2
                 id="test-exit-confirm-title"

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Check from 'lucide-react/dist/esm/icons/check';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
 import User from 'lucide-react/dist/esm/icons/user';
 import { useAppLocale } from '../lib/locale';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import type { CurriculumOption } from '../lib/quantiaApi';
 
 export default function MobileTopBar({
@@ -39,6 +40,20 @@ export default function MobileTopBar({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const accountDialogRef = useRef<HTMLDivElement>(null);
+  const curriculumDialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({
+    open: accountOpen,
+    onClose: () => setAccountOpen(false),
+    containerRef: accountDialogRef,
+  });
+
+  useDialogA11y({
+    open: sheetOpen,
+    onClose: () => setSheetOpen(false),
+    containerRef: curriculumDialogRef,
+  });
 
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -58,13 +73,13 @@ export default function MobileTopBar({
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <div className={`truncate font-black tracking-tight text-slate-900 ${compact ? 'text-[1rem]' : 'text-[1.08rem]'}`}>
+              <h1 className={`truncate font-black tracking-tight text-slate-900 ${compact ? 'text-[1rem]' : 'text-[1.08rem]'}`}>
                 {title}
-              </div>
-              <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] font-bold leading-none text-slate-500">
+              </h1>
+              <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] font-bold leading-none text-slate-600">
                 {statusLabel ? <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} /> : null}
                 {statusLabel ? <span className="truncate">{statusLabel}</span> : null}
-                {statusLabel ? <span className="shrink-0 text-slate-300">/</span> : null}
+                {statusLabel ? <span className="shrink-0 text-slate-400" aria-hidden="true">/</span> : null}
                 <span className="truncate">{subtitle}</span>
               </div>
             </div>
@@ -73,13 +88,13 @@ export default function MobileTopBar({
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
-                aria-label={t('Cambiar oposicion', 'Oposizioa aldatu')}
+                aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
                 className={`inline-flex items-center gap-2 rounded-[1.15rem] border border-indigo-100 bg-indigo-50 px-3 font-black text-indigo-700 shadow-sm shadow-indigo-100/50 transition-all ${
                   compact ? 'h-10 max-w-[8.5rem] text-[11px]' : 'h-11 max-w-[9.75rem] text-[11px]'
                 }`}
               >
                 <span className="min-w-0 truncate">{t('Oposición', 'Oposizioa')}</span>
-                <ChevronDown size={14} className="shrink-0" />
+                <ChevronDown size={14} className="shrink-0" aria-hidden="true" />
               </button>
 
               <button
@@ -90,7 +105,7 @@ export default function MobileTopBar({
                   compact ? 'h-10 w-10' : 'h-11 w-11'
                 }`}
               >
-                <User size={16} />
+                <User size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -101,17 +116,27 @@ export default function MobileTopBar({
         <div className="lg:hidden fixed inset-0 z-50">
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setAccountOpen(false)}
             className="absolute inset-0 bg-black/40"
             aria-hidden="true"
           />
-          <div className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl">
+          <div
+            ref={accountDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-account-sheet-title"
+            tabIndex={-1}
+            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl outline-none"
+          >
             <div className="px-6 pt-3">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
             </div>
             <div className="px-6 pt-5 pb-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Cuenta', 'Kontua')}</div>
-              <div className="mt-2 text-2xl font-black tracking-tight text-slate-900">{t('Acciones rápidas', 'Ekintza azkarrak')}</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">{t('Cuenta', 'Kontua')}</div>
+              <h2 id="mobile-account-sheet-title" className="mt-2 text-2xl font-black tracking-tight text-slate-900">
+                {t('Acciones rápidas', 'Ekintza azkarrak')}
+              </h2>
             </div>
             <div className="px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
               <button
@@ -122,7 +147,7 @@ export default function MobileTopBar({
                 }}
                 className="flex w-full items-center justify-center gap-3 rounded-[1.75rem] border border-rose-200 bg-rose-50 px-6 py-5 text-lg font-black text-rose-700"
               >
-                <LogOut size={18} />
+                <LogOut size={18} aria-hidden="true" />
                 {t('Cerrar sesión', 'Saioa itxi')}
               </button>
             </div>
@@ -134,24 +159,35 @@ export default function MobileTopBar({
         <div className="lg:hidden fixed inset-0 z-50">
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setSheetOpen(false)}
             className="absolute inset-0 bg-black/40"
             aria-hidden="true"
           />
-          <div className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl">
+          <div
+            ref={curriculumDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-curriculum-sheet-title"
+            tabIndex={-1}
+            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl outline-none"
+          >
             <div className="px-6 pt-3">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
             </div>
             <div className="px-6 pt-5 pb-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
-                {t('Selecciona oposicion', 'Hautatu oposizioa')}
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
+                {t('Selecciona oposición', 'Hautatu oposizioa')}
               </div>
-              <div className="mt-2 text-2xl font-black tracking-tight text-slate-900">{t('Mis oposiciones', 'Nire oposizioak')}</div>
+              <h2 id="mobile-curriculum-sheet-title" className="mt-2 text-2xl font-black tracking-tight text-slate-900">
+                {t('Mis oposiciones', 'Nire oposizioak')}
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('Elige la oposición que quieres preparar.', 'Aukeratu prestatu nahi duzun oposizioa.')}</p>
               <div className="mt-4">
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  aria-label={t('Buscar oposición', 'Bilatu oposizioa')}
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
                   placeholder={t('Buscar...', 'Bilatu...')}
                 />

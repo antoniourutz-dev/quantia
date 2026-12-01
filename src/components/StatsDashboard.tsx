@@ -800,9 +800,9 @@ export default function StatsDashboard({
 
   return (
     <div className="space-y-5 pb-12 sm:space-y-6 lg:pb-20">
-      <h1 className="sr-only">
+      <h2 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
-      </h1>
+      </h2>
 
       {telemetryError ? (
         <div

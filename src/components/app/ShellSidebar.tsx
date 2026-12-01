@@ -173,6 +173,18 @@ export default function ShellSidebar({
     };
   }, [curriculumMenuOpen]);
 
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseSidebar();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen, onCloseSidebar]);
+
   const navigate = (view: View) => {
     onSelectView(view);
     onCloseSidebar();
@@ -182,6 +194,7 @@ export default function ShellSidebar({
     <>
       <button
         type="button"
+        tabIndex={-1}
         onClick={onCloseSidebar}
         className={`lg:hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] transition-opacity ${
           sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
@@ -189,6 +202,7 @@ export default function ShellSidebar({
         aria-hidden="true"
       />
       <aside
+        aria-label={t('Navegación principal', 'Nabigazio nagusia')}
         className={`w-64 bg-[#090d1a] text-slate-200 flex flex-col px-4 py-5 border-r border-white/[0.07] shadow-2xl fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 overflow-y-auto`}

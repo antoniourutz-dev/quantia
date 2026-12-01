@@ -727,7 +727,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       coachCtaLabel: heroCopy.cta ?? t('Practicar ahora', 'Orain praktikatu'),
       primaryCardTitle: homeCardCopy.line1,
       primaryCardDescription: homeCardCopy.line2 ?? '',
-      primaryCardCtaLabel: homeCardCopy.cta ?? t('Seguir por aqui', 'Hemendik jarraitu'),
+      primaryCardCtaLabel: homeCardCopy.cta ?? t('Seguir por aquí', 'Hemendik jarraitu'),
     };
     persistHomeFirstPaintModel(nextModel);
   }, [
@@ -797,7 +797,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           dominantState: coachSurfaceState,
           primaryAction: coachPlan?.primaryAction ?? null,
           tone: coachPlan?.tone ?? null,
-          visibleCta: t('Hacer sesion recomendada', 'Gomendatutako saioa egin'),
+          visibleCta: t('Hacer sesión recomendada', 'Gomendatutako saioa egin'),
           confidence,
         },
       );
@@ -1206,6 +1206,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   return (
     <LocaleProvider locale={locale}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-black focus:text-white focus:shadow-xl"
+        >
+          {t('Saltar al contenido principal', 'Eduki nagusira joan')}
+        </a>
         {!isTesting && (
           <ShellSidebar
             sidebarOpen={sidebarOpen}
@@ -1261,10 +1267,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <div className="min-w-0 flex-1 text-left">
-                <div className="truncate text-sm font-black tracking-tight text-slate-900">
+                <h1 className="truncate text-sm font-black tracking-tight text-slate-900">
                   {mobileTitle}
-                </div>
-                <div className="truncate text-[11px] font-medium text-slate-500">
+                </h1>
+                <div className="truncate text-[11px] font-medium text-slate-600">
                   {activeCurriculumLabel}
                 </div>
               </div>
@@ -1274,6 +1280,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
         {/* Main Content */}
         <main
+          id="main-content"
           ref={mainScrollRef}
           data-app-scroll-container="true"
           className={`flex-1 overflow-y-auto relative z-10 transition-all duration-700 ${
@@ -1341,7 +1348,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               coachLabel={
                 bundle
                   ? homeHeroFinalModel?.label ?? heroCopy.eyebrow ?? t('Sugerencia de hoy', 'Gaurko proposamena')
-                  : homeFirstPaintModel?.coachLabel ?? t('Direccion inmediata', 'Berehalako norabidea')
+                  : homeFirstPaintModel?.coachLabel ?? t('Dirección inmediata', 'Berehalako norabidea')
               }
               coachTitle={
                 bundle
@@ -1353,14 +1360,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   ? homeHeroFinalModel?.description ?? `${continuityLine ? `${continuityLine} ` : ''}${heroCopy.line2 ?? ''}`.trim()
                   : homeFirstPaintModel?.coachDescription ??
                     t(
-                      'Primero vamos a fijar la recomendacion principal. El resto del contexto llega despues.',
+                      'Primero vamos a fijar la recomendación principal. El resto del contexto llega después.',
                       'Lehenengo gomendio nagusia finkatuko dugu. Gainerako testuingurua ondoren iritsiko da.',
                     )
               }
               coachCtaLabel={
                 bundle
                   ? homeHeroFinalModel?.ctaLabel ?? heroCopy.cta ?? t('Practicar ahora', 'Orain praktikatu')
-                  : homeFirstPaintModel?.coachCtaLabel ?? t('Preparando recomendacion', 'Gomendioa prestatzen')
+                  : homeFirstPaintModel?.coachCtaLabel ?? t('Preparando recomendación', 'Gomendioa prestatzen')
               }
               commonProgress={dashboardMetrics.commonProgress}
               specificProgress={dashboardMetrics.specificProgress}
@@ -1372,14 +1379,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   ? homeCardCopy.line2 ?? dashboardMetrics.weeklyInsightSummary
                   : homeFirstPaintModel?.primaryCardDescription ??
                     t(
-                      'En cuanto terminemos de leer tu estado, esta accion quedara lista para arrancar.',
+                      'En cuanto terminemos de leer tu estado, esta acción quedará lista para arrancar.',
                       'Zure egoera irakurtzen amaitzean, ekintza hau prest geratuko da hasteko.',
                     )
               }
               primaryCardCtaLabel={
                 bundle
-                  ? homeCardCopy.cta ?? t('Seguir por aqui', 'Hemendik jarraitu')
-                  : homeFirstPaintModel?.primaryCardCtaLabel ?? t('Preparando sesion', 'Saioa prestatzen')
+                  ? homeCardCopy.cta ?? t('Seguir por aquí', 'Hemendik jarraitu')
+                  : homeFirstPaintModel?.primaryCardCtaLabel ?? t('Preparando sesión', 'Saioa prestatzen')
               }
               primaryCardProgressLabel={undefined}
               primaryCardProgressValue={undefined}
@@ -1882,7 +1889,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                         if (!topic) return;
                         handleStartChallenge(
                           orderTopicQuestions(questions, topic.randomize),
-                          `Temas · Repaso · ${topic.label}`,
+                          t(`Temas · Repaso · ${topic.label}`, `Gaiak · Errepasoa · ${topic.label}`),
                           topic,
                         );
                       }}
@@ -1952,7 +1959,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     curriculum,
                     action: 'cta_clicked',
                     context: {
-                      cta: t('Hacer sesion recomendada', 'Gomendatutako saioa egin'),
+                      cta: t('Hacer sesión recomendada', 'Gomendatutako saioa egin'),
                       primaryAction: coachPlan?.primaryAction ?? null,
                     },
                   });

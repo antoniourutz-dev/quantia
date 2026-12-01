@@ -109,7 +109,7 @@ export const buildPracticeEmptyStateModel = (input: {
       title: t('Este bloque aún no tiene preguntas', 'Bloke honek oraindik ez du galderarik'),
       body: t(
         'No hay contenido disponible aquí. Puedes seguir con otro temario o una sesión general.',
-        'Hemen ez dago eduki erabilgarririk. Beste temario batekin edo saio orokor batekin jarrai dezakezu.',
+        'Hemen ez dago eduki erabilgarririk. Beste gai-zerrenda batekin edo saio orokor batekin jarrai dezakezu.',
       ),
       primaryCta: { label: t('Ver otras opciones', 'Beste aukerak ikusi'), action: { type: 'go_test_selection' } },
       secondaryCta: { label: t('Cerrar aviso', 'Itxi abisua'), action: { type: 'go_dashboard' } },

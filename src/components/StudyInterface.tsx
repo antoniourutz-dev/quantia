@@ -20,6 +20,7 @@ import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivit
 
 import { getStudyData, saveStudyData, setLastVisitedStudyQuestion } from '../lib/quantiaApi';
 import { scrollAppToTop } from '../lib/scroll';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface StudyInterfaceProps {
   questions: Question[];
@@ -50,6 +51,13 @@ export default function StudyInterface({
   const [isNoteDrawerOpen, setIsNoteDrawerOpen] = useState(false);
   const [currentNote, setCurrentNote] = useState('');
   const [savingNote, setSavingNote] = useState(false);
+  const noteDrawerRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({
+    open: isNoteDrawerOpen,
+    onClose: () => setIsNoteDrawerOpen(false),
+    containerRef: noteDrawerRef,
+  });
   
   const currentQuestion = questions[currentIndex];
   const selectedAnswer = selectedAnswers[currentIndex];
@@ -304,7 +312,7 @@ export default function StudyInterface({
                           : isAnswerCorrect && selectedAnswer !== null
                             ? 'bg-emerald-500 text-white scale-105 shadow-md shadow-emerald-100'
                             : selectedAnswer === null
-                              ? 'bg-white text-slate-400 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600'
+                              ? 'bg-white text-slate-600 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600'
                               : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -348,7 +356,7 @@ export default function StudyInterface({
           <div className="mt-4 px-4 sm:px-0 animate-in fade-in slide-in-from-top-2 duration-500">
             <div className="rounded-2xl bg-indigo-50/50 border border-indigo-100 p-5">
               <div className="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-widest mb-3">
-                <Info size={16} />
+                <Info size={16} aria-hidden="true" />
                 {isBasque ? 'Zehaztapena' : 'Explicación detallada'}
               </div>
               <p role="status" className={`mb-3 text-sm font-semibold ${currentQuestion.correctAnswer == null ? 'text-slate-600' : selectedAnswer === currentQuestion.correctAnswer ? 'text-emerald-700' : 'text-rose-700'}`}>
@@ -380,19 +388,21 @@ export default function StudyInterface({
 
       <div className="hidden sm:flex items-center justify-between gap-4 px-4 sm:px-0 pt-2 mb-safe">
         <button
+          type="button"
           onClick={prevQuestion}
           disabled={currentIndex === 0}
           className={`flex items-center gap-2 rounded-2xl px-6 py-4 font-bold transition-all ${
             currentIndex === 0
-              ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
+              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
               : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-100 shadow-sm'
           }`}
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={20} aria-hidden="true" />
           <span>{isBasque ? 'Aurrekoa' : 'Anterior'}</span>
         </button>
 
         <button
+          type="button"
           onClick={nextQuestion}
           className={`flex items-center gap-2 rounded-2xl px-8 py-4 font-bold transition-all shadow-lg ${
             selectedAnswer === null
@@ -405,7 +415,7 @@ export default function StudyInterface({
               ? isBasque ? 'Amaitu' : 'Finalizar estudio'
               : isBasque ? 'Hurrengoa' : 'Siguiente'}
           </span>
-          <ChevronRight size={20} />
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
 
@@ -413,14 +423,17 @@ export default function StudyInterface({
         <div className="flex items-center gap-2 rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.15)] backdrop-blur-xl ring-1 ring-slate-200">
           {currentIndex > 0 && (
             <button
+              type="button"
               onClick={prevQuestion}
-              className="flex shrink-0 items-center justify-center rounded-xl p-3.5 text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-800"
+              aria-label={isBasque ? 'Aurreko galdera' : 'Pregunta anterior'}
+              className="flex shrink-0 items-center justify-center rounded-xl p-3.5 text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900"
             >
-              <ChevronLeft size={22} className="relative -left-[1px]" />
+              <ChevronLeft size={22} className="relative -left-[1px]" aria-hidden="true" />
             </button>
           )}
           
           <button
+            type="button"
             onClick={nextQuestion}
             className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-[15px] font-bold text-white shadow-md transition-all active:scale-[0.98] ${
               selectedAnswer === null ? 'bg-slate-800 shadow-slate-800/20' : 'bg-indigo-600 shadow-indigo-600/30'
@@ -429,29 +442,48 @@ export default function StudyInterface({
             {currentIndex === questions.length - 1
               ? isBasque ? 'Amaitu' : 'Finalizar'
               : isBasque ? 'Hurrengoa' : 'Siguiente'}
-            <ChevronRight size={20} className="relative left-[1px]" />
+            <ChevronRight size={20} className="relative left-[1px]" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {isNoteDrawerOpen && (
         <div className="fixed inset-0 z-[100] flex justify-end">
-          <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" onClick={() => setIsNoteDrawerOpen(false)} />
-          <div className="relative w-full max-w-sm h-[70vh] bottom-0 absolute sm:h-full sm:right-0 bg-white shadow-2xl rounded-t-[2.5rem] sm:rounded-none sm:rounded-l-[2.5rem] flex flex-col transition-transform animate-in slide-in-from-bottom sm:slide-in-from-right duration-300">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm"
+            onClick={() => setIsNoteDrawerOpen(false)}
+          />
+          <div
+            ref={noteDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="study-note-drawer-title"
+            tabIndex={-1}
+            className="absolute bottom-0 right-0 flex h-[70vh] w-full max-w-sm flex-col rounded-t-[2.5rem] bg-white shadow-2xl outline-none transition-transform animate-in slide-in-from-bottom sm:h-full sm:rounded-none sm:rounded-l-[2.5rem] sm:slide-in-from-right duration-300"
+          >
              <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
-                <div className="flex items-center gap-2 text-slate-800 font-bold">
-                  <MessageSquare size={18} className="text-amber-500" />
+                <h2 id="study-note-drawer-title" className="flex items-center gap-2 text-slate-800 font-bold">
+                  <MessageSquare size={18} className="text-amber-500" aria-hidden="true" />
                   {isBasque ? 'Nire apunteak' : 'Mis anotaciones personales'}
-                </div>
-                <button onClick={() => setIsNoteDrawerOpen(false)} className="p-2 -mr-2 text-slate-400 hover:bg-slate-50 rounded-full">
-                  <X size={20} />
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsNoteDrawerOpen(false)}
+                  aria-label={isBasque ? 'Oharren panela itxi' : 'Cerrar panel de notas'}
+                  className="p-2 -mr-2 text-slate-600 hover:bg-slate-50 rounded-full"
+                >
+                  <X size={20} aria-hidden="true" />
                 </button>
              </div>
              <div className="flex-1 p-6 overflow-hidden flex flex-col">
-                <p className="text-xs text-slate-500 font-medium mb-4">
+                <p className="text-xs text-slate-600 font-medium mb-4">
                   {isBasque ? 'Idatzi hemen galdera honi buruzko ohartxoak. Zuretzat bakarrik.' : 'Escribe aquí anotaciones, reglas mnemotécnicas o dudas sobre esta pregunta.'}
                 </p>
                 <textarea
+                  aria-label={isBasque ? 'Galderaren ohar pertsonala' : 'Nota personal de la pregunta'}
                   className="flex-1 w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-slate-700 font-medium text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-400"
                   placeholder={isBasque ? 'Idatzi zure oharra...' : 'Escribe tu nota...'}
                   value={currentNote}
@@ -460,11 +492,12 @@ export default function StudyInterface({
              </div>
              <div className="p-6 border-t border-slate-100">
                 <button
+                  type="button"
                   onClick={handleSaveNote}
                   disabled={savingNote}
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-white font-bold py-4 hover:bg-slate-800 disabled:opacity-70 disabled:cursor-wait"
                 >
-                  {savingNote ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                  {savingNote ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} aria-hidden="true" />}
                   {isBasque ? 'Gorde oharra' : 'Guardar nota'}
                 </button>
              </div>

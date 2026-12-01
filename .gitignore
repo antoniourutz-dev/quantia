@@ -1,11 +1,15 @@
 node_modules/
 dist/
-.env.local
+.env
+.env.*
+!.env.example
 *.log
 .DS_Store
 .vscode/
+.agents/
+.lighthouse-*.json
 .tmp-supabase-download/
 supabase/.temp/
+supabase/supabase/.temp/
 playwright-report/
 test-results/
-

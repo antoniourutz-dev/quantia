@@ -141,7 +141,7 @@ export const buildSessionEndDecision = (input: {
     impulse: [
       {
         t: t('Tienes agilidad de sobra: solo falta frenar dos segundos.', 'Arintasuna sobran duzu: bi segundo gelditzea bakarrik falta da.'),
-        b: t('Has ido muy rápido y ahí se han escapado aciertos que sí te sabes. Con una lectura un poco más pausada tu nota va a despegar.', 'Oso azkar joan zara eta hor ihes egin dute badakizkizun asmatzeek. Irakurketa apur bat lasaiagoarekin zure nota gora egingo du.'),
+        b: t('Has ido muy rápido y ahí se han escapado aciertos que sí te sabes. Con una lectura un poco más pausada tu nota va a despegar.', 'Oso azkar joan zara eta hor ihes egin dute badakizkizun asmatzeek. Irakurketa apur bat lasaiagoarekin zure notak gora egingo du.'),
       },
       {
         t: t('Tu velocidad ya es de examen; ahora toca afinar el ojo.', 'Zure abiadura azterketakoa da jada; orain begia fintzea tokatzen da.'),
@@ -239,7 +239,7 @@ export const buildSessionEndDecision = (input: {
       },
       {
         t: t('¡Paso de opositor constante!', 'Oposiziogile jarraituaren pausoa!'),
-        b: t('Has defendido el bloque con solvencia. Cada sesión como esta consolida tu memoria a largo plazo.', 'Solvitatez defendatu duzu blokea. Horrelako saio bakoitzak epe luzeko memoria finkatzen du.'),
+        b: t('Has defendido el bloque con solvencia. Cada sesión como esta consolida tu memoria a largo plazo.', 'Kaudimenez defendatu duzu blokea. Horrelako saio bakoitzak epe luzeko memoria finkatzen du.'),
       },
       {
         t: t('Sesión muy sólida: estás cogiendo ritmo de plaza.', 'Oso saio sendoa: plaza-erritmoa hartzen ari zara.'),

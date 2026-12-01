@@ -4,6 +4,7 @@ import StudentOppositions from './StudentOppositions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Plus, Search, Trash2, User2, X } from 'lucide-react';
 import { useAppLocale } from '../../lib/locale';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import type { AdminUserDetail, AdminUserListItem } from '../../types';
 import {
   adminCreateRestrictedQuestionBankViewer,
@@ -53,6 +54,20 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
   const [savingPassword, setSavingPassword] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [acting, setActing] = useState(false);
+  const createDialogRef = useRef<HTMLDivElement>(null);
+  const confirmDialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({
+    open: createOpen,
+    onClose: () => setCreateOpen(false),
+    containerRef: createDialogRef,
+  });
+
+  useDialogA11y({
+    open: Boolean(confirmAction),
+    onClose: () => setConfirmAction(null),
+    containerRef: confirmDialogRef,
+  });
 
   const refresh = async (nextPage = page) => {
     setLoading(true);
@@ -384,7 +399,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
         <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Ficha', 'Fitxa')}</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">{t('Ficha', 'Fitxa')}</div>
               <div className="mt-2 text-xl font-black text-slate-900 truncate">
                 {detail ? (detail.email ?? detail.userId) : t('Selecciona un alumno', 'Hautatu ikasle bat')}
               </div>
@@ -392,6 +407,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
             {detail ? (
               <button
                 type="button"
+                aria-label={t('Cerrar ficha de alumno', 'Ikaslearen fitxa itxi')}
                 onClick={() => {
                   setSelectedId(null);
                   setDetail(null);
@@ -399,7 +415,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                 }}
                 className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600"
               >
-                <X size={18} />
+                <X size={18} aria-hidden="true" />
               </button>
             ) : null}
           </div>
@@ -515,28 +531,41 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
 
       {createOpen ? (
         <div className="fixed inset-0 z-50">
-          <button type="button" onClick={() => setCreateOpen(false)} className="absolute inset-0 bg-black/40" aria-hidden="true" />
-          <div className="absolute left-0 right-0 bottom-0 rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl overflow-hidden">
+          <button type="button" tabIndex={-1} onClick={() => setCreateOpen(false)} className="absolute inset-0 bg-black/40" aria-hidden="true" />
+          <div
+            ref={createDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-create-user-title"
+            tabIndex={-1}
+            className="absolute left-0 right-0 bottom-0 rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl overflow-hidden outline-none"
+          >
             <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Crear', 'Sortu')}</div>
-                <div className="mt-2 text-2xl font-black text-slate-900">{t('Nuevo usuario', 'Erabiltzaile berria')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">{t('Crear', 'Sortu')}</div>
+                <h2 id="admin-create-user-title" className="mt-2 text-2xl font-black text-slate-900">{t('Nuevo usuario', 'Erabiltzaile berria')}</h2>
               </div>
-              <button type="button" onClick={() => setCreateOpen(false)} className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                aria-label={t('Cerrar ventana', 'Leihoa itxi')}
+                className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600"
+              >
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
             <div className="px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-4">
               <input
                 value={createEmail}
                 onChange={(e) => setCreateEmail(e.target.value)}
+                aria-label={t('Correo electrónico', 'Helbide elektronikoa')}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
                 placeholder="email"
               />
               <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="text-xs font-black text-slate-900">{t('Modo de cuenta', 'Kontu modua')}</div>
-                  <div className="mt-1 text-[11px] font-bold text-slate-500">
+                  <div className="mt-1 text-[11px] font-bold text-slate-600">
                     {createRestrictedViewer
                       ? t('Revisor (solo banco de preguntas)', 'Ikuskatzailea (galdera-bankua soilik)')
                       : t('Alumno (normal)', 'Ikaslea (arrunta)')}
@@ -560,18 +589,20 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                       : 'border-slate-200 bg-slate-50 text-slate-700'
                   }`}
                 >
-                  {createRestrictedViewer ? t('Revisor', 'Ikus') : t('Alumno', 'Ikas')}
+                  {createRestrictedViewer ? t('Revisor', 'Ikuskatzailea') : t('Alumno', 'Ikaslea')}
                 </button>
               </div>
               <input
                 value={createPassword}
                 onChange={(e) => setCreatePassword(e.target.value)}
+                aria-label={t('Contraseña inicial', 'Hasierako pasahitza')}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
                 placeholder={t('Contraseña inicial (opcional)', 'Hasierako pasahitza (aukerakoa)')}
               />
               <input
                 value={createUsername}
                 onChange={(e) => setCreateUsername(e.target.value)}
+                aria-label={t('Nombre de usuario', 'Erabiltzaile-izena')}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
                 placeholder={t('Nombre (opcional)', 'Izena (aukerakoa)')}
               />
@@ -583,6 +614,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                   <input
                     value={createMagicLink}
                     readOnly
+                    aria-label={t('Enlace de acceso', 'Sarrera-esteka')}
                     className="w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-[11px] font-bold text-emerald-900 outline-none"
                   />
                   <button
@@ -605,7 +637,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                 disabled={creating}
                 className="w-full rounded-[2rem] bg-slate-900 px-6 py-5 text-white font-black text-lg flex items-center justify-center gap-3 shadow-xl disabled:bg-slate-300"
               >
-                {creating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus size={18} />}
+                {creating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus size={18} aria-hidden="true" />}
                 {creating
                   ? t('Creando...', 'Sortzen...')
                   : createRestrictedViewer
@@ -619,28 +651,41 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
 
       {confirmAction ? (
         <div className="fixed inset-0 z-50">
-          <button type="button" onClick={() => setConfirmAction(null)} className="absolute inset-0 bg-black/40" aria-hidden="true" />
-          <div className="absolute left-0 right-0 bottom-0 rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl overflow-hidden">
+          <button type="button" tabIndex={-1} onClick={() => setConfirmAction(null)} className="absolute inset-0 bg-black/40" aria-hidden="true" />
+          <div
+            ref={confirmDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-confirm-action-title"
+            tabIndex={-1}
+            className="absolute left-0 right-0 bottom-0 rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl overflow-hidden outline-none"
+          >
             <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Confirmación', 'Baieztapena')}</div>
-                <div className="mt-2 text-2xl font-black text-slate-900">
-                  {confirmAction.type === 'delete' ? t('Borrar usuario', 'Erabiltzailea ezabatu') : t('Resetear datos', 'Datuak reset')}
-                </div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">{t('Confirmación', 'Baieztapena')}</div>
+                <h2 id="admin-confirm-action-title" className="mt-2 text-2xl font-black text-slate-900">
+                  {confirmAction.type === 'delete' ? t('Borrar usuario', 'Erabiltzailea ezabatu') : t('Resetear datos', 'Datuak berrezarri')}
+                </h2>
                 <div className="mt-2 text-sm font-bold text-slate-600">
                   {confirmAction.type === 'delete'
                     ? t('Escribe BORRAR para confirmar.', 'Idatzi BORRAR baieztatzeko.')
                     : t('Escribe RESET para confirmar.', 'Idatzi RESET baieztatzeko.')}
                 </div>
               </div>
-              <button type="button" onClick={() => setConfirmAction(null)} className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setConfirmAction(null)}
+                aria-label={t('Cerrar confirmación', 'Baieztapena itxi')}
+                className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600"
+              >
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
             <div className="px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-4">
               <input
                 value={confirmAction.confirm}
                 onChange={(e) => setConfirmAction((prev) => (prev ? { ...prev, confirm: e.target.value } : prev))}
+                aria-label={t('Texto de confirmación', 'Baieztapen-testua')}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm font-black text-slate-800 outline-none focus:border-rose-400 focus:bg-white"
               />
               <button
@@ -649,8 +694,8 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                 disabled={!confirmMatches(confirmAction) || acting}
                 className="w-full rounded-[2rem] bg-rose-600 px-6 py-5 text-white font-black text-lg flex items-center justify-center gap-3 shadow-xl disabled:bg-slate-300"
               >
-                {acting ? <Loader2 className="h-5 w-5 animate-spin" /> : <AlertTriangle size={18} />}
-                {confirmAction.type === 'delete' ? t('Borrar', 'Ezabatu') : t('Reset', 'Reset')}
+                {acting ? <Loader2 className="h-5 w-5 animate-spin" /> : <AlertTriangle size={18} aria-hidden="true" />}
+                {confirmAction.type === 'delete' ? t('Borrar', 'Ezabatu') : t('Resetear', 'Berrezarri')}
               </button>
               <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 text-xs font-bold text-slate-600">
                 {confirmAction.type === 'delete'

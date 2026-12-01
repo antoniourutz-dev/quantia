@@ -112,7 +112,7 @@ export default function AuthScreen({
                 { k: t('Progreso', 'Aurrerapena'), v: t('Nota neta y temas clave', 'Nota garbia eta gai gakoak') },
               ].map((item) => (
                 <div key={item.k} className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">{item.k}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">{item.k}</div>
                   <div className="mt-1.5 text-sm font-bold text-slate-900">{item.v}</div>
                 </div>
               ))}
@@ -127,12 +127,12 @@ export default function AuthScreen({
               </div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 <ShieldCheck size={12} aria-hidden="true" />
-                {t('Acceso privado', 'Sarbide pribatua')}
+                {t('Acceso controlado', 'Sarbide kontrolatua')}
               </div>
             </div>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400">
+                <div className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-500">
                   {t('Inicio de sesión', 'Saio hasiera')}
                 </div>
                 <h1 className="mt-1.5 text-3xl font-black text-slate-900 tracking-tight lg:hidden">
@@ -199,7 +199,7 @@ export default function AuthScreen({
                         ? t('Ocultar contraseña', 'Pasahitza ezkutatu')
                         : t('Mostrar contraseña', 'Pasahitza erakutsi')
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />

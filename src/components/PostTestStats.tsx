@@ -511,7 +511,7 @@ export default function PostTestStats({
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 leading-none">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 leading-none">
                       {isBasque ? 'Nota garbia' : 'Nota neta'}
                     </span>
                     <span className="inline-flex items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-800 tabular-nums leading-none">
@@ -543,7 +543,7 @@ export default function PostTestStats({
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 leading-none">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 leading-none">
                       {isBasque ? 'Emaitza' : 'Resultado'}
                     </span>
                     {onOpenSettings ? (
@@ -1007,7 +1007,7 @@ export default function PostTestStats({
                                 </button>
                               );
                             })()}
-                            <span className="text-slate-400">
+                            <span className="text-slate-500">
                               {law.correct}/{law.total}
                             </span>
                           </div>
@@ -1122,13 +1122,13 @@ export default function PostTestStats({
                     {item.isCorrect ? (
                       <CheckCircle2 size={28} className="text-emerald-600" />
                     ) : (
-                      <XCircle size={28} className={item.isUnanswered ? 'text-slate-400' : 'text-rose-600'} />
+                      <XCircle size={28} className={item.isUnanswered ? 'text-slate-500' : 'text-rose-600'} />
                     )}
                   </div>
                 </div>
 
                 <div className="mt-6 space-y-3">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                     {isBasque ? 'Erantzun aukerak' : 'Opciones de respuesta'}
                   </div>
                   {item.options.map((option, optionIndex) => {
@@ -1238,7 +1238,7 @@ export default function PostTestStats({
                           <button
                             type="button"
                             onClick={() => setShowReviewExplanation(false)}
-                            className="text-[10px] font-black uppercase tracking-widest text-slate-400 transition-colors hover:text-indigo-600"
+                            className="text-[10px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:text-indigo-600"
                           >
                             {isBasque ? 'Itxi' : 'Cerrar'}
                           </button>
@@ -1284,7 +1284,7 @@ export default function PostTestStats({
                 <ArrowLeft size={16} />
                 {isBasque ? 'Aurrekoa' : 'Anterior'}
               </button>
-              <div className="text-center text-xs font-black uppercase tracking-widest text-slate-400">
+              <div className="text-center text-xs font-black uppercase tracking-widest text-slate-500">
                 {reviewIndex + 1} / {reviewFiltered.length}
               </div>
               <button

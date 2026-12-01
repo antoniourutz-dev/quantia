@@ -682,8 +682,9 @@ export default function AdminQuestions({
                     disabled={!canNavigate || navLoading !== null}
                     className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600 disabled:opacity-50"
                     title={t('Anterior', 'Aurrekoa')}
+                    aria-label={t('Pregunta anterior', 'Aurreko galdera')}
                   >
-                    {navLoading === 'prev' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronLeft size={18} />}
+                    {navLoading === 'prev' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronLeft size={18} aria-hidden="true" />}
                   </button>
                   <button
                     type="button"
@@ -691,16 +692,18 @@ export default function AdminQuestions({
                     disabled={!canNavigate || navLoading !== null}
                     className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600 disabled:opacity-50"
                     title={t('Siguiente', 'Hurrengoa')}
+                    aria-label={t('Siguiente pregunta', 'Hurrengo galdera')}
                   >
-                    {navLoading === 'next' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight size={18} />}
+                    {navLoading === 'next' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight size={18} aria-hidden="true" />}
                   </button>
                   <button
                     type="button"
                     onClick={startCreate}
                     className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600"
                     title={t('Nueva', 'Berria')}
+                    aria-label={t('Nueva pregunta', 'Galdera berria')}
                   >
-                    <Plus size={18} />
+                    <Plus size={18} aria-hidden="true" />
                   </button>
                 </>
               ) : (
@@ -714,8 +717,9 @@ export default function AdminQuestions({
                   }}
                   className="h-11 w-11 rounded-2xl border border-slate-200 bg-white flex items-center justify-center text-slate-600"
                   title={t('Limpiar', 'Garbitu')}
+                  aria-label={t('Limpiar borrador', 'Zirriborroa garbitu')}
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
               )}
             </div>

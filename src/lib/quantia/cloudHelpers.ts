@@ -21,10 +21,10 @@ export const mapPracticeCloudError = (error: PostgrestLikeError) => {
     normalizedMessage.includes('temporarily unavailable') ||
     normalizedMessage.includes('timeout')
   ) {
-    return 'El backend de Supabase no esta disponible ahora mismo (proyecto pausado o caida temporal). Reactiva el proyecto en Supabase y vuelve a intentarlo.';
+    return 'El servicio no está disponible en este momento. Inténtalo de nuevo en unos segundos.';
   }
   if (error.code === '42501' || normalizedMessage.includes('not_authenticated')) {
-    return 'La sesion ha caducado. Vuelve a iniciar sesion.';
+    return 'La sesión ha caducado. Vuelve a iniciar sesión.';
   }
   if (
     normalizedMessage.includes('permission denied') ||
@@ -32,12 +32,12 @@ export const mapPracticeCloudError = (error: PostgrestLikeError) => {
     normalizedMessage.includes('row level security') ||
     normalizedMessage.includes('rls')
   ) {
-    return 'No hay permisos para leer la tabla de preguntas desde la app (RLS/policies). Activa una policy SELECT para el rol authenticated (o anon si procede) en la tabla preguntas.';
+    return 'No tienes permisos para consultar este contenido. Revisa tu acceso o vuelve a iniciar sesión.';
   }
   if (normalizedMessage.includes('could not find the function')) {
-    return 'Faltan RPCs del backend de practica en Supabase. Revisa las migraciones.';
+    return 'El servicio de práctica se está actualizando. Inténtalo de nuevo en unos instantes.';
   }
-  return message || 'No se ha podido completar la operacion.';
+  return message || 'No se ha podido completar la operación.';
 };
 
 const getErrorSignature = (error: PostgrestLikeError) =>
@@ -71,7 +71,7 @@ export const getFreshSessionForFunctionInvoke = async (requiredEmail?: string) =
   let session = initialSession;
 
   if (error || !session?.access_token) {
-    throw new Error('No hay sesion activa. Inicia sesion de nuevo para guardar el progreso.');
+    throw new Error('No hay sesión activa. Inicia sesión de nuevo para guardar el progreso.');
   }
 
   const expiresAtMs = (session.expires_at ?? 0) * 1000;
@@ -83,7 +83,7 @@ export const getFreshSessionForFunctionInvoke = async (requiredEmail?: string) =
   }
 
   if (!session?.access_token) {
-    throw new Error('No se ha podido refrescar la sesion. Inicia sesion de nuevo.');
+    throw new Error('No se ha podido refrescar la sesión. Inicia sesión de nuevo.');
   }
 
   const {
@@ -92,7 +92,7 @@ export const getFreshSessionForFunctionInvoke = async (requiredEmail?: string) =
   } = await supabase.auth.getUser(session.access_token);
 
   if (userError || !user?.email) {
-    throw new Error('La sesion no es valida. Cierra sesion y vuelve a iniciar sesion.');
+    throw new Error('La sesión no es válida. Cierra sesión y vuelve a iniciar sesión.');
   }
 
   if (requiredEmail && normalizeEmail(user.email) !== normalizeEmail(requiredEmail)) {

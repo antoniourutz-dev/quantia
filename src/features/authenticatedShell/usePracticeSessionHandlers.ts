@@ -1195,7 +1195,7 @@ export function usePracticeSessionHandlers(params: {
           throw new Error(
             t(
               'No hay preguntas disponibles para ese temario/tema en este momento.',
-              'Une honetan ez dago galderarik eskuragarri temario/gai horretarako.',
+              'Une honetan ez dago galderarik eskuragarri gai-zerrenda/gai horretarako.',
             ),
           );
         }

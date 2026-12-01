@@ -62,9 +62,12 @@ export default function QuestionNoteDrawer({
   return (
     <div
       role="dialog"
-      aria-modal="true"
+      aria-modal="false"
       aria-label={t('Nota personal de la pregunta', 'Galderaren ohar pertsonala')}
-      onKeyDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key === 'Escape') onClose();
+      }}
       className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-3"
     >
       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">

@@ -110,7 +110,7 @@ export default function ShellDesktopHeader({
 
       <div className="flex items-center justify-end gap-4 shrink-0">
         <div className="flex flex-col items-end">
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">
             {t('Estado', 'Egoera')}
           </span>
           <div className="bg-indigo-50 text-indigo-700 px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-black flex flex-wrap items-center gap-3 border border-indigo-100 shadow-sm shadow-indigo-100/50 max-w-full">

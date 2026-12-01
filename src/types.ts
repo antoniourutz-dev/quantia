@@ -445,7 +445,7 @@ export const formatSyllabusLabel = (
     if (locale === 'eu') {
       return syllabus === 'common' ? 'Gai-zerrenda arrunta' : 'Gai-zerrenda espezifikoa';
     }
-    return syllabus === 'common' ? 'Temario Comun' : 'Temario Especifico';
+    return syllabus === 'common' ? 'Temario Común' : 'Temario Específico';
   }
 
   if (variant === 'compact') {
@@ -459,13 +459,13 @@ export const formatSyllabusLabel = (
     if (locale === 'eu') {
       return syllabus === 'common' ? 'Zati arrunta' : 'Zati espezifikoa';
     }
-    return syllabus === 'common' ? 'Parte comun' : 'Parte especifica';
+    return syllabus === 'common' ? 'Parte común' : 'Parte específica';
   }
 
   if (locale === 'eu') {
     return syllabus === 'common' ? 'Orokorra' : 'Espezifikoa';
   }
-  return syllabus === 'common' ? 'Comun' : 'Especifico';
+  return syllabus === 'common' ? 'Común' : 'Específico';
 };
 
 export const formatModeLabel = (mode: PracticeMode, locale: AppLocale = 'es') => {
@@ -479,11 +479,11 @@ export const formatModeLabel = (mode: PracticeMode, locale: AppLocale = 'es') =>
     case 'custom':
       return locale === 'eu' ? 'Pertsonalizatua' : 'Personalizado';
     case 'quick_five':
-      return locale === 'eu' ? 'Azkarra' : 'Rapida';
+      return locale === 'eu' ? 'Azkarra' : 'Rápida';
     case 'weakest':
       return locale === 'eu' ? 'Errepasoa' : 'Repaso';
     case 'review':
-      return locale === 'eu' ? 'Berrikuspena' : 'Revision';
+      return locale === 'eu' ? 'Berrikuspena' : 'Revisión';
     case 'random':
       return locale === 'eu' ? 'Ausazkoa' : 'Aleatorio';
     default:
