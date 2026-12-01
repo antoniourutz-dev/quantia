@@ -354,7 +354,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 filter === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              {label} <span className={filter === id ? 'text-white/70' : 'text-slate-400'}>{counts[id]}</span>
+              {label} <span className={filter === id ? 'text-white/90' : 'text-slate-600'}>{counts[id]}</span>
             </button>
           ))}
         </div>
@@ -384,7 +384,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                   {st?.done ? <Check size={18} aria-label="Estudiado" /> : topic.topicNumber}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400">
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
                     Tema {topic.topicNumber} · {formatMinutes(readingMinutes(st?.totalWords ?? 0))}
                   </span>
                   <span className="mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 line-clamp-3">

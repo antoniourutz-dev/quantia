@@ -886,7 +886,7 @@ export default function TestSelection({
                 {count === 5 ? (
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
-                      isSelected ? 'bg-indigo-600 text-white' : 'bg-amber-100 text-amber-700'
+                      isSelected ? 'bg-indigo-600 text-white' : 'bg-amber-100 text-amber-800'
                     }`}
                   >
                     {isBasque ? 'Azkarra' : 'Rápido'}

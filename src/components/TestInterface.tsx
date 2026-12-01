@@ -842,7 +842,7 @@ export default function TestInterface({
                   className={`hidden sm:flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold transition-all ${
                     closingSession
                       ? 'cursor-not-allowed bg-slate-50 text-slate-300'
-                      : 'bg-slate-50 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600'
+                      : 'bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
                   }`}
                 >
                   <Zap size={12} />
@@ -863,7 +863,7 @@ export default function TestInterface({
                       ? 'cursor-not-allowed border-transparent bg-slate-50 text-slate-300'
                       : isAnalysisMode
                         ? 'border-amber-300 bg-amber-50 text-amber-800 shadow-2xs'
-                        : 'border-transparent bg-slate-50 text-slate-500 hover:bg-amber-50 hover:text-amber-700'
+                        : 'border-transparent bg-slate-50 text-slate-600 hover:bg-amber-50 hover:text-amber-800'
                   }`}
                 >
                   <Highlighter size={12} />
@@ -1691,7 +1691,7 @@ export default function TestInterface({
                   type="button"
                   onClick={nextQuestion}
                   disabled={closingSession || (isMistakeReview && selectedAnswer === null)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3.5 text-[15px] font-bold text-white shadow-md shadow-indigo-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-[15px] font-bold text-white shadow-md shadow-indigo-600/20 transition-all hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50"
                 >
                   {isMistakeReview
                     ? mistakeReview?.kind === 'all' && currentIndex === activeQuestions.length - 1
