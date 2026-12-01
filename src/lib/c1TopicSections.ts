@@ -14,6 +14,47 @@ const ce:Range[]=[
   {id:'ce-preliminary',title:'Principios constitucionales generales · arts. 1–9',from:1,to:9},
   {id:'ce-administration',title:'Actuación administrativa · arts. 103–106',from:103,to:106},
 ];
+// Tema 2: clasificación editorial revisada por enunciado y referencia jurídica
+// (67 preguntas aprobadas a 2026-12-01). Los IDs son los originales de
+// preguntas; no se alteran respuestas, progreso ni claves del manual.
+// El mapa de alcance GOLD 002 guía los límites y nombres de los apartados.
+const territorial:Range[]=[
+  {id:'ce-territory-general',title:'Unidad, autonomía y solidaridad · arts. 2, 137–139',from:2,to:2},
+  {id:'ce-territory-local',title:'Organización territorial local · arts. 140–142',from:140,to:142},
+  {id:'ce-territory-access',title:'Acceso a la autonomía · arts. 143–144, 146 y 151',from:143,to:144},
+  {id:'ce-territory-statute',title:'Estatutos de autonomía y reforma · art. 147',from:147,to:147},
+  {id:'ce-territory-autonomous',title:'Competencias autonómicas · art. 148',from:148,to:148},
+  {id:'ce-territory-state',title:'Competencias estatales y distribución · art. 149',from:149,to:149},
+  {id:'ce-territory-transfer',title:'Transferencia, delegación y armonización · art. 150',from:150,to:150},
+  {id:'ce-territory-institutions',title:'Organización institucional autonómica · art. 152',from:152,to:152},
+  {id:'ce-territory-control',title:'Relaciones y control autonómico · arts. 145, 153–155',from:153,to:155},
+  {id:'ce-territory-finance',title:'Financiación autonómica · arts. 156–158',from:156,to:158},
+];
+const territorialReviewed:Record<string,string> = Object.fromEntries([
+  ...[5769,5770,7405,7413,7414,7416,7418,7429,7432,8142,8247].map(id=>[String(id),'ce-territory-general'] as const),
+  ...[5771,7417,8238,8241].map(id=>[String(id),'ce-territory-local'] as const),
+  ...[5772,5773,5783,7420,7421,8143,8245].map(id=>[String(id),'ce-territory-access'] as const),
+  ...[5775,5788,7406,7407,7409,7412,7415,7431,8239,8240].map(id=>[String(id),'ce-territory-statute'] as const),
+  ...[8235,8244].map(id=>[String(id),'ce-territory-autonomous'] as const),
+  ...[5777,5784,7410,7419,8146,8147,8236,8243,8246].map(id=>[String(id),'ce-territory-state'] as const),
+  ...[5778,5779,5780].map(id=>[String(id),'ce-territory-transfer'] as const),
+  ...[5776,8144,8234,8237,8242,8248].map(id=>[String(id),'ce-territory-institutions'] as const),
+  ...[5774,5781,5785,5786,5787,7411,7422,7423,7424,8145].map(id=>[String(id),'ce-territory-control'] as const),
+  ...[5782,7425,7426,7427,7428].map(id=>[String(id),'ce-territory-finance'] as const),
+]);
+function territorialSection(q:Question,ref:string):Range|undefined{
+  const reviewed=territorialReviewed[q.id];
+  if(reviewed)return territorial.find(r=>r.id===reviewed);
+  // New questions with an unambiguous single-law reference can be classified;
+  // genuinely mixed references remain available in the residual group.
+  const range=articleRange(ref.replace(/;\s*R\d+\s*$/i,'').replace(/,\s*(?=arts?\.?)/i,' '),cePrefix,true);
+  if(!range)return undefined;
+  const [from,to]=range;
+  if(from>=137&&to<=139)return territorial[0];
+  if(from===146&&to===146||from===151&&to===151)return territorial[2];
+  if(from===145&&to===145)return territorial[8];
+  return territorial.find(r=>from>=r.from&&to<=r.to);
+}
 const procedure:Range[]=[
   {id:'lpac-general',title:'Disposiciones generales · arts. 1–2',from:1,to:2},
   {id:'lpac-interested',title:'Personas interesadas y representación · arts. 3–8',from:3,to:8},
@@ -56,7 +97,9 @@ export function groupC1TopicQuestions(topicNumber:number,questions:Question[]):T
     const ref=q.studyLawReference?.trim()??'';
     const isProcedure=[30,31,32,33].includes(topicNumber);
     let group:{id:string;title:string}|undefined;
-    if(topicNumber===1||isProcedure){
+    if(topicNumber===2){
+      group=territorialSection(q,ref);
+    }else if(topicNumber===1||isProcedure){
       const range=articleRange(ref,topicNumber===1?cePrefix:lpacPrefix,topicNumber===1);
       const catalog=topicNumber===1?ce:procedure;
       group=range?catalog.find(r=>range[0]>=r.from&&range[1]<=r.to):undefined;
@@ -70,6 +113,6 @@ export function groupC1TopicQuestions(topicNumber:number,questions:Question[]):T
     const existing=groups.get(group.id)??{id:group.id,title:group.title,questions:[]};
     existing.questions.push(q);groups.set(group.id,existing);
   }
-  const order=[...ce,...procedure].map(r=>r.id);
+  const order=[...ce,...territorial,...procedure].map(r=>r.id);
   return [...groups.values()].sort((a,b)=>a.id==='unclassified'?1:b.id==='unclassified'?-1:(order.indexOf(a.id)-order.indexOf(b.id)||a.title.localeCompare(b.title,'es',{numeric:true})));
 }
