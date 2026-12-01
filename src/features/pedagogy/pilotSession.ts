@@ -47,7 +47,7 @@ export const multiFacts=[
  {id:'keyboard',label:'Teclado',fact:'Superficie brillante, con espacio suficiente delante.'},
  {id:'footrest',label:'Reposapiés',fact:'Disponible para quien lo desea; no se utiliza en este puesto.'}
 ];
-const caseActivities=pilotConcepts.filter(c=>multiTargets.some(t=>conceptKey(t.concept)===conceptKey(c.ref))).map(c=>activityFor(c,{id:'inspection-office-b',version:'1',kind:'transfer',assessment:'objective',pool:'reserved'}));
+export const caseActivities=pilotConcepts.filter(c=>multiTargets.some(t=>conceptKey(t.concept)===conceptKey(c.ref))).map(c=>activityFor(c,{id:'inspection-office-b',version:'1',kind:'transfer',assessment:'objective',pool:'reserved'}));
 export const pilotCatalog=[...pilotItems.map(i=>i.ref),...caseActivities];
 export type PilotAttempt={id:string;activityKey:string;at:string;assisted:boolean;answerId:string};
 /** Preview only: in production the server validates results. Exposure is tracked separately
@@ -59,6 +59,7 @@ function ensureDate(at:string){localDay(at,'Europe/Madrid');}
 export function expose(ledger:PilotLedger,key:string,attemptId:string,at:string):PilotLedger{
  ensureDate(at);
  if(!pilotCatalog.some(a=>activityKey(a)===key)||!attemptId.trim())throw Error('Unknown activity');
+ if(ledger.exposures.some(e=>e.attemptId===attemptId&&e.activityKey!==key&&(!caseActivities.some(a=>activityKey(a)===e.activityKey)||!caseActivities.some(a=>activityKey(a)===key))))throw Error('Attempt already assigned');
  const old=ledger.exposures.find(e=>e.attemptId===attemptId&&e.activityKey===key);
  if(old){if(old.at!==at)throw Error('Conflicting exposure');return ledger;}
  if(ledger.events.some(e=>e.attemptId===attemptId))throw Error('Completed attempt');
@@ -70,6 +71,7 @@ function priorExposure(ledger:PilotLedger,key:string,attemptId:string){
 function evaluate(ledger:PilotLedger,ref:ActivityRef,attemptId:string,at:string,result:EvidenceEvent['result'],assisted:boolean):EvidenceEvent{
  ensureDate(at);const key=activityKey(ref);
  const own=ledger.exposures.find(e=>e.activityKey===key&&e.attemptId===attemptId);
+ if(ledger.events.some(e=>e.attemptId===attemptId&&conceptKey(e.concept)===conceptKey(ref.concept)))throw Error('Completed attempt');
  if(!own||at<own.at)throw Error('Missing exposure or invalid order');
  // Previously exposed variants can be practiced, but cannot count as independent.
  return {id:JSON.stringify([attemptId,key]),attemptId,activityId:ref.id,activityVersion:ref.version,concept:ref.concept,at,result,assisted:assisted||priorExposure(ledger,key,attemptId)};
@@ -97,7 +99,9 @@ export function submitCase(ledger:PilotLedger,attemptId:string,at:string,answers
  return {ledger:append(ledger,events,at),report};
 }
 export function pilotPlan(ledger:PilotLedger,now:string){
+ ensureDate(now);
  const states=projectLearning(pilotCatalog,ledger.events,now);
+ if(ledger.exposures.some(e=>e.at>now))throw Error('Future exposure');
  // Include abandoned exposures in selection exclusion without fabricating a scored event.
  for(const state of states){
   for(const a of pilotCatalog.filter(a=>conceptKey(a.concept)===conceptKey(state.concept))){
