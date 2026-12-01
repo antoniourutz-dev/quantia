@@ -1,3 +1,4 @@
+import { validSpatialVisual, type SpatialVisual } from './atlasSpatial';
 /** Additive presentation metadata for atlas 1.2.0. Original blocks remain the accessible fallback. */
 export interface NormativeContext {
  notice: string;
@@ -16,7 +17,7 @@ export interface ClocksVisual {
 }
 export interface AtlasMotorPresentation {
  normative?:NormativeContext;
- visuals?: (ComparisonVisual|ClocksVisual)[];
+ visuals?: (ComparisonVisual|ClocksVisual|SpatialVisual)[];
 }
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const str=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=2000;
@@ -46,5 +47,5 @@ function clocks(v:Record<string,unknown>):boolean{
 }
 export function validMotorPresentation(v:unknown):boolean{
  if(!obj(v)||(v.normative===undefined&&v.visuals===undefined))return false;
- return (v.normative===undefined||norm(v.normative))&&(v.visuals===undefined||arr(v.visuals,4,x=>obj(x)&&str(x.heading)&&str(x.note)&&(x.type==='comparison'?comparison(x):x.type==='clocks'?clocks(x):false)));
+ return (v.normative===undefined||norm(v.normative))&&(v.visuals===undefined||arr(v.visuals,4,x=>obj(x)&&str(x.heading)&&str(x.note)&&(x.type==='comparison'?comparison(x):x.type==='clocks'?clocks(x):x.type==='spatial'?validSpatialVisual(x):false)));
 }
