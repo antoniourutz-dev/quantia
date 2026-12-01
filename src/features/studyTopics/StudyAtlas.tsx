@@ -1,3 +1,4 @@
+import AtlasMotorVisuals, { NormativeNotice } from './AtlasMotorVisuals';
 import { useMemo, useState } from 'react';
 import { articleMatches, buildRecallTasks, missedRecall, recallQueue, type RecallFilter, type RecallRating } from './atlasRecall';
 import type { AtlasBlock, StudyAtlasData } from './atlas';
@@ -151,13 +152,15 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
       <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
       <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
       <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
+      {sheet.motor?.normative&&<NormativeNotice context={sheet.motor.normative} showRegimes={mode==='study'}/>}
       <div className="esk-modes" aria-label="Modo de estudio">
         <button type="button" aria-pressed={mode==='study'} onClick={()=>setMode('study')}>Estudiar</button>
-        <button type="button" aria-pressed={mode==='reconstruct'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
-        <button type="button" aria-pressed={mode==='questions'} onClick={()=>setMode('questions')}>Practicar de memoria</button>
+        <button type="button" aria-pressed={mode==='reconstruct'} disabled={sheet.motor?.normative?.recall_policy==='study-only'} onClick={()=>{setMode('reconstruct');setAttempt(a=>a+1)}}>Reconstruir</button>
+        <button type="button" aria-pressed={mode==='questions'} disabled={sheet.motor?.normative?.recall_policy==='study-only'} onClick={()=>setMode('questions')}>Practicar de memoria</button>
       </div>
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
+      {mode==='study'&&sheet.motor&&<AtlasMotorVisuals motor={sheet.motor}/>}
       {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
       {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i},displayIndex)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={displayIndex} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
     </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
