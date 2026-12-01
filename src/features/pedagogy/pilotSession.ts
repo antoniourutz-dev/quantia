@@ -74,7 +74,7 @@ function evaluate(ledger:PilotLedger,ref:ActivityRef,attemptId:string,at:string,
  if(ledger.events.some(e=>e.attemptId===attemptId&&conceptKey(e.concept)===conceptKey(ref.concept)))throw Error('Completed attempt');
  if(!own||at<own.at)throw Error('Missing exposure or invalid order');
  // Previously exposed variants can be practiced, but cannot count as independent.
- return {id:JSON.stringify([attemptId,key]),attemptId,activityId:ref.id,activityVersion:ref.version,concept:ref.concept,at,result,assisted:assisted||priorExposure(ledger,key,attemptId)};
+ return {id:JSON.stringify([attemptId,key]),attemptId,activityId:ref.id,activityVersion:ref.version,concept:ref.concept,at,result,assisted,previouslyExposed:priorExposure(ledger,key,attemptId)||(ref.kind==='delayed'&&localDay(own.at,'Europe/Madrid')!==localDay(at,'Europe/Madrid'))};
 }
 function append(ledger:PilotLedger,events:EvidenceEvent[],at:string){
  const next={...ledger,events:[...ledger.events,...events]};
