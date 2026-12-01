@@ -1,0 +1,1612 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T12",
+  "topic_id": "d2975696-50e1-47de-a92c-2862ab984515",
+  "source": {
+    "document_id": "e55f81dc-5a81-4569-9145-ebdf15d6e9a5",
+    "version_id": "301d43a9-e791-48a6-a8b6-6474f8742f14",
+    "version": "1.4",
+    "body_sha256": "d5e29845262b9e89e61ea4d45912b23c8eb78628499b2eaed889b48d41355dd5",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-8671"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T12-ESK-001",
+      "title": "Ámbito: seis exclusiones y una condición decisiva",
+      "objective": "Determinar si el RD se aplica y no confundir exclusión especial con ausencia de prevención.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R001",
+          "article": "RD 488/1997 art. 1"
+        },
+        {
+          "anchor": "T12-E01-R002",
+          "article": "RD 2.c"
+        },
+        {
+          "anchor": "T12-E01-R003",
+          "article": "Guía técnica 2021, comentario 1.3 y 2.c (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Letra 1.3",
+            "Exclusión",
+            "Condición decisiva"
+          ],
+          "rows": [
+            [
+              "a",
+              "Puestos de conducción vehículos/máquinas",
+              "Puesto de conducción"
+            ],
+            [
+              "b",
+              "Sistemas informáticos embarcados",
+              "En medio de transporte"
+            ],
+            [
+              "c",
+              "Sistemas informáticos para público",
+              "Destinados prioritariamente al público"
+            ],
+            [
+              "d",
+              "Sistemas portátiles",
+              "Solo si no se utilizan de modo continuado en puesto"
+            ],
+            [
+              "e",
+              "Calculadoras, cajas registradoras y otros equipos",
+              "Pequeña visualización necesaria para utilización directa"
+            ],
+            [
+              "f",
+              "Máquinas de escribir clásicas",
+              "Máquinas de ventanilla"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿El portátil queda excluido por 1.3.d?",
+          "start": "cont",
+          "nodes": [
+            {
+              "id": "cont",
+              "label": "¿Uso continuado en un puesto de trabajo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "trab"
+                },
+                {
+                  "label": "No",
+                  "to": "exc"
+                }
+              ]
+            },
+            {
+              "id": "exc",
+              "label": "Exclusión d",
+              "detail": "La LPRL sigue aplicándose."
+            },
+            {
+              "id": "trab",
+              "label": "¿Uso habitual y parte relevante del trabajo normal?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "No excluido por d; trabajador 2.c",
+              "detail": "Comprobar restantes exclusiones y obligaciones."
+            },
+            {
+              "id": "no",
+              "label": "No reúne 2.c por lo acreditado",
+              "detail": "Evaluar igualmente riesgos generales; no basta uso diario breve."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Alcance",
+          "items": [
+            {
+              "label": "Objeto",
+              "detail": "Disposiciones mínimas de seguridad y salud para utilización de equipos con pantallas. LPRL plenamente aplicable al ámbito RD 1.2.",
+              "tone": "rule"
+            },
+            {
+              "label": "NV12-01",
+              "detail": "Corte del examen no acreditado. Manual v1.4 revisado 29-11-2026; RD sin modificaciones según manual. Guía y recomendaciones identificadas como apoyo.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera las seis exclusiones del 1.3.",
+          "answer": "Conducción; embarcados; público prioritario; portátil no continuado; calculadoras/cajas y pequeña visualización necesaria; máquinas clásicas de ventanilla."
+        },
+        {
+          "question": "Caso: quiosco de citas destinado prioritariamente a ciudadanía. ¿Letra?",
+          "answer": "c."
+        },
+        {
+          "question": "Caso: portátil usado continuadamente en puesto por trabajador 2.c. ¿Excluido por d?",
+          "answer": "No."
+        },
+        {
+          "question": "¿RD sustituye LPRL?",
+          "answer": "No, LPRL se aplica plenamente."
+        },
+        {
+          "question": "¿Exclusión RD exime de prevención general?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-002",
+      "title": "Pantalla, puesto y trabajador: dos condiciones acumulativas",
+      "objective": "Reconstruir los tres conceptos y distinguir criterio legal de valoración técnica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R002",
+          "article": "RD 2"
+        },
+        {
+          "anchor": "T12-E01-R003",
+          "article": "Guía técnica 2021 p.11 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Puesto de trabajo 2.b",
+          "root": {
+            "id": "puesto",
+            "label": "Equipo con pantalla y entorno inmediato",
+            "article": "2.b",
+            "children": [
+              {
+                "id": "pant",
+                "label": "Pantalla",
+                "article": "2.a",
+                "detail": "Alfanumérica o gráfica, independiente método representación."
+              },
+              {
+                "id": "entr",
+                "label": "En su caso teclado o adquisición datos"
+              },
+              {
+                "id": "prog",
+                "label": "Programa persona/máquina"
+              },
+              {
+                "id": "acc",
+                "label": "Accesorios ofimáticos"
+              },
+              {
+                "id": "mob",
+                "label": "Asiento y mesa/superficie"
+              },
+              {
+                "id": "ent",
+                "label": "Entorno laboral inmediato"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Plano",
+            "Criterio"
+          ],
+          "rows": [
+            [
+              "RD 2.c",
+              "Uso habitual Y parte relevante del trabajo normal; sin cifra horaria"
+            ],
+            [
+              "Guía 2021 (apoyo)",
+              "Frecuencia, duración, intensidad y ritmo de períodos continuos"
+            ],
+            [
+              "Otros factores de guía",
+              "Atención/concentración, rapidez/continuidad información, ritmo impuesto, imposibilidad pausas voluntarias, repetición y consecuencias errores"
+            ],
+            [
+              "Criterios históricos",
+              "2/4 h diarias, 10/20 semanales y 5 de 7 no son criterios de inclusión guía 2021 ni umbrales legales"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Decisión fundamentada",
+          "items": [
+            {
+              "label": "No umbral",
+              "detail": "No clasificar solo por horas; valorar tarea, condiciones, persona y riesgos. Guía técnica no es norma.",
+              "tone": "trap"
+            },
+            {
+              "label": "Protección",
+              "detail": "No cumplir 2.c no exime de evaluar otros riesgos; extensión voluntaria medidas no altera definición legal.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Dos requisitos acumulados de trabajador?",
+          "answer": "Uso habitual y durante parte relevante del trabajo normal."
+        },
+        {
+          "question": "¿Cuántas horas fija RD?",
+          "answer": "Ninguna."
+        },
+        {
+          "question": "¿Pantalla depende del método de representación?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: uso breve pero ritmo impuesto y atención intensa. ¿Decidir solo por horas?",
+          "answer": "No; valorar conjuntamente condiciones y criterios técnicos."
+        },
+        {
+          "question": "¿Entorno inmediato forma parte del puesto?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-003",
+      "title": "Evaluación: tres riesgos y tres criterios",
+      "objective": "Reconstruir ambas listas y detectar efectos combinados sin imponer método técnico único.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R004",
+          "article": "RD 3.1–2"
+        },
+        {
+          "anchor": "T12-E01-R014",
+          "article": "Remisión T11 LPRL 16, RSP 4 y 6"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Riesgos a considerar",
+            "Criterios especialmente considerados"
+          ],
+          "rows": [
+            [
+              "Vista",
+              "a Tiempo promedio utilización diaria"
+            ],
+            [
+              "Problemas físicos",
+              "b Tiempo máximo atención continua requerido por tarea habitual"
+            ],
+            [
+              "Carga mental",
+              "c Grado de atención exigido por tarea"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Evaluación y actuación",
+          "stages": [
+            {
+              "label": "Prevenir",
+              "tone": "purpose",
+              "items": [
+                "Evitar riesgo o reducir al mínimo si imposible",
+                "Cumplir anexo según observación preliminar"
+              ]
+            },
+            {
+              "label": "Evaluar",
+              "tone": "principle",
+              "items": [
+                "Características puesto y exigencias tarea",
+                "Vista, físicos, carga mental y efecto añadido/combinado; tres criterios temporales/atención"
+              ]
+            },
+            {
+              "label": "Decidir",
+              "tone": "limit",
+              "items": [
+                "Medidas según resultado; consultar usuarios, actualizar/revisar según régimen general",
+                "Personal competente: no fórmula única"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo técnico delimitado",
+          "items": [
+            {
+              "label": "Lista anexo",
+              "detail": "Guía 2021 apéndice 2: sí/no/no aplicable según observación; negativos requieren medidas. No sustituye evaluación completa.",
+              "tone": "rule"
+            },
+            {
+              "label": "Métodos",
+              "detail": "ROSA (escala 1–10), cuestionarios confort lumínico, ESCAM son ejemplos orientativos; no métodos obligatorios del RD.",
+              "tone": "exception"
+            },
+            {
+              "label": "No correspondencia exclusiva",
+              "detail": "Las columnas agrupan dos listas, no implican relación exclusiva uno a uno. Grado de atención es criterio, carga mental es riesgo.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Tres riesgos y tres criterios.",
+          "answer": "Vista, físicos, carga mental y combinación; promedio diario, máximo atención continua, grado atención."
+        },
+        {
+          "question": "Caso: cumple anexo completo. ¿Puede omitir evaluación?",
+          "answer": "No, art.3.2."
+        },
+        {
+          "question": "¿Grado de atención es riesgo o criterio?",
+          "answer": "Criterio."
+        },
+        {
+          "question": "¿ROSA es obligatorio?",
+          "answer": "No, método orientativo."
+        },
+        {
+          "question": "¿Solo evaluar pantalla sustituye resto riesgos?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-004",
+      "title": "Alternancia, pausas y convenio: elegir medida por riesgo",
+      "objective": "Aplicar la condición de pausas y separar duración legal de ejemplos técnicos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R005",
+          "article": "RD 3.3–4; guía 2021 y FAQ INSST (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Qué exige reducir trabajo continuado?",
+          "start": "riesgo",
+          "nodes": [
+            {
+              "id": "riesgo",
+              "label": "¿Evaluación muestra riesgo actual o posible?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "alt"
+                },
+                {
+                  "label": "No",
+                  "to": "gen"
+                }
+              ]
+            },
+            {
+              "id": "gen",
+              "label": "Mantener prevención y revisión",
+              "detail": "No inferir dispensa general."
+            },
+            {
+              "id": "alt",
+              "label": "¿Alternancia posible y suficiente para disminuir riesgo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "pausa"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Organizar alternancia suficiente",
+              "detail": "Otras medidas técnicas/organizativas y pausas adicionales pueden proceder."
+            },
+            {
+              "id": "pausa",
+              "label": "Establecer pausas necesarias",
+              "detail": "Cuando alternancia inviable o insuficiente; otras medidas necesarias también."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Fuente",
+            "Qué establece"
+          ],
+          "rows": [
+            [
+              "RD 3.3",
+              "Reducir máximo continuo mediante alternancia suficiente o pausas necesarias"
+            ],
+            [
+              "RD 3.4",
+              "Convenio podrá acordar periodicidad, duración y organización; no requisito previo para pausas"
+            ],
+            [
+              "FAQ INSST, orientación",
+              "10–15 min por 90 min; tareas gran atención/precisión al menos 10 por 60; pausas antes fatiga, breves/frecuentes y no acelerar para compensar"
+            ],
+            [
+              "Guía apéndice 1, orientación",
+              "20-20-20: 20 segundos a unos 6 m cada 20 min; descanso visual, no pausa legal"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Principio",
+          "items": [
+            {
+              "label": "Sin minutos legales",
+              "detail": "RD no fija frecuencia ni duración; evaluación y convenio aplicable determinan organización.",
+              "tone": "trap"
+            },
+            {
+              "label": "Enfoque conjunto de guía",
+              "detail": "Requisitos legales, diseño puesto, organización (incluidas pausas) e información/formación.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: alternancia imposible, evaluación revela riesgo. ¿Qué procede?",
+          "answer": "Pausas necesarias y demás medidas técnicas/organizativas."
+        },
+        {
+          "question": "¿RD fija 10 minutos cada hora?",
+          "answer": "No; ejemplo técnico para tareas de atención/precisión, no mínimo RD."
+        },
+        {
+          "question": "¿Convenio debe fijar pausas para que existan?",
+          "answer": "No; podrá acordar condiciones."
+        },
+        {
+          "question": "¿20-20-20 sustituye medidas organizativas?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Se pueden adoptar otras medidas aunque alternancia suficiente?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-005",
+      "title": "Vigilancia de salud: tres momentos y una decisión clínica",
+      "objective": "Diferenciar ofrecimiento de imposición y reconocimiento general de oftalmológico.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R006",
+          "article": "RD 4.1–2; LPRL 22; RSP 37.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Ofrecimiento de vigilancia",
+          "stages": [
+            {
+              "label": "Antes",
+              "tone": "purpose",
+              "items": [
+                "Antes de comenzar a trabajar con pantalla"
+              ]
+            },
+            {
+              "label": "Después",
+              "tone": "principle",
+              "items": [
+                "Periodicidad ajustada a nivel riesgo a juicio médico responsable"
+              ]
+            },
+            {
+              "label": "Ante trastornos",
+              "tone": "limit",
+              "items": [
+                "Cuando aparezcan trastornos posiblemente debidos a este trabajo"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Procede reconocimiento oftalmológico?",
+          "start": "res",
+          "nodes": [
+            {
+              "id": "res",
+              "label": "¿Resultados vigilancia muestran necesidad?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Derecho a reconocimiento oftalmológico",
+              "detail": "No confundir con toda vigilancia visual."
+            },
+            {
+              "id": "no",
+              "label": "No automático por 4.2",
+              "detail": "Mantener vigilancia adecuada según riesgo."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Garantías",
+          "items": [
+            {
+              "label": "Vigilancia",
+              "detail": "Vista, físicos, carga mental, combinación y eventual patología acompañante; personal sanitario competente según pautas/protocolos autoridades.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ofrecer ≠ imponer",
+              "detail": "Voluntaria salvo excepciones LPRL 22 (T11); confidencialidad. No anual universal.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Tres momentos de ofrecimiento.",
+          "answer": "Antes, periódico según riesgo a juicio médico y aparición trastornos posiblemente relacionados."
+        },
+        {
+          "question": "¿Periodicidad anual obligatoria?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Quién determina periodicidad ajustada a riesgo?",
+          "answer": "Médico responsable."
+        },
+        {
+          "question": "¿Oftalmológico automático?",
+          "answer": "No, cuando resultados vigilancia lo hacen necesario."
+        },
+        {
+          "question": "¿Ofrecimiento implica obligatoriedad?",
+          "answer": "No, regla voluntariedad LPRL 22."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-006",
+      "title": "Correctores especiales: dos requisitos, gratuidad y alcance",
+      "objective": "Aplicar el doble requisito y explicar jurisprudencia sin convertir toda gafa en derecho.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R007",
+          "article": "RD 4.3; STJUE C-392/21 (apoyo)"
+        },
+        {
+          "anchor": "T12-E01-R006",
+          "article": "RD 4.1–2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Debe proporcionar corrector especial gratis?",
+          "start": "vig",
+          "nodes": [
+            {
+              "id": "vig",
+              "label": "¿Resultados vigilancia acreditan necesidad de corrector especial adecuado a pantalla?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "norm"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "Falta primer requisito",
+              "detail": "No derecho indiscriminado a gafas."
+            },
+            {
+              "id": "norm",
+              "label": "¿No pueden utilizarse correctores normales?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "Falta segundo requisito",
+              "detail": "No basta graduación o filtro por sí solo."
+            },
+            {
+              "id": "si",
+              "label": "Proporcionar gratuitamente",
+              "detail": "Corrector especial adecuado; entrega o reembolso coste concreto según interpretación TJUE."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Afirmación",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "Toda gafa graduada es especial",
+              "No: función y necesidad acreditada"
+            ],
+            [
+              "Debe haber originado el trabajo el trastorno",
+              "No exigido por STJUE C-392/21 según manual"
+            ],
+            [
+              "Uso exclusivo profesional",
+              "No exigido por STJUE"
+            ],
+            [
+              "Complemento salarial general",
+              "No satisface por sí solo suministro gratuito"
+            ],
+            [
+              "Entrega o reembolso concreto",
+              "Posibles según STJUE, manteniendo 4.3"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo interpretativo",
+          "items": [
+            {
+              "label": "Guía p.15",
+              "detail": "Corrector específico para distancias del puesto; nombre comercial no decide.",
+              "tone": "rule"
+            },
+            {
+              "label": "C-392/21",
+              "detail": "Interpretación europea según manual; no prescripción clínica ni derecho a cualquier gafa.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Dos condiciones del 4.3.",
+          "answer": "Necesidad acreditada por vigilancia y normales no utilizables."
+        },
+        {
+          "question": "Caso: corrector normal sirve. ¿Obligación especial 4.3?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Debe originarse trastorno en trabajo?",
+          "answer": "No según interpretación TJUE."
+        },
+        {
+          "question": "¿Puede reembolsarse coste concreto?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Complemento salarial general basta?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-007",
+      "title": "Información, formación y consulta: obligaciones diferenciadas",
+      "objective": "Reconstruir destinatarios, contenidos y momentos; enlazar T11 sin duplicarlo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R008",
+          "article": "RD 5–6; LPRL 18–19"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Artículo",
+            "Obligación"
+          ],
+          "rows": [
+            [
+              "5.1",
+              "Formación e información adecuadas a trabajadores y representantes sobre riesgos y medidas"
+            ],
+            [
+              "5.2",
+              "Informar personal sobre todos aspectos seguridad/salud del puesto y medidas de 3 y 4"
+            ],
+            [
+              "5.3",
+              "Cada trabajador recibe formación adecuada modalidades de uso antes de empezar y cada modificación apreciable organización puesto"
+            ],
+            [
+              "6",
+              "Consulta y participación personal o representantes conforme 18.2 LPRL; propuestas de mejora"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No sustituir",
+          "items": [
+            {
+              "label": "LPRL 19",
+              "detail": "Teórica/práctica, suficiente/adecuada, específica, adaptada y repetida si necesaria; jornada y coste según T11.",
+              "tone": "rule"
+            },
+            {
+              "label": "Responsabilidad",
+              "detail": "Consultar no traslada deber empresarial; entregar manual no sustituye formación.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Dos momentos 5.3?",
+          "answer": "Antes de comenzar y cada modificación apreciable de organización puesto."
+        },
+        {
+          "question": "¿5.2 remite a qué artículos?",
+          "answer": "3 y 4."
+        },
+        {
+          "question": "Caso: se modifica apreciablemente organización del puesto. ¿Formación?",
+          "answer": "Sí, 5.3."
+        },
+        {
+          "question": "¿Quién recibe 5.1?",
+          "answer": "Trabajadores y representantes."
+        },
+        {
+          "question": "¿Consulta sustituye decisión preventiva?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-008",
+      "title": "Anexo: observación preliminar y pantalla",
+      "objective": "Localizar requisitos legales y distinguirlos de geometría orientativa.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R009",
+          "article": "Anexo observación preliminar, 1.a–b; guía INSST p.19 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Aplica una obligación concreta del anexo?",
+          "start": "ex",
+          "nodes": [
+            {
+              "id": "ex",
+              "label": "¿Existe elemento considerado en puesto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "tarea"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No por ese elemento ausente",
+              "detail": "Cumplir restantes obligaciones y evaluación."
+            },
+            {
+              "id": "tarea",
+              "label": "¿Exigencias/características intrínsecas de tarea se oponen?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no2"
+                },
+                {
+                  "label": "No",
+                  "to": "si"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "Examinar límite observación preliminar",
+              "detail": "No dispensa por mera conveniencia; medidas y evaluación."
+            },
+            {
+              "id": "si",
+              "label": "Aplica disposición correspondiente",
+              "detail": "Tener en cuenta criterios RSP 5.3 en su caso."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Anexo 1.b pantalla",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "Caracteres",
+              "Bien definidos, claros, dimensión suficiente, espacio adecuado"
+            ],
+            [
+              "Imagen",
+              "Estable sin destellos, centelleos u otras inestabilidades"
+            ],
+            [
+              "Luminosidad/contraste",
+              "Fácil ajuste por usuario, adaptables al entorno"
+            ],
+            [
+              "Orientación",
+              "Orientable e inclinable fácilmente a voluntad; pedestal/mesa regulable posible"
+            ],
+            [
+              "Reflejos",
+              "Sin reflejos o reverberaciones molestos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Guía técnica (orientación, no RD)",
+            "Magnitud"
+          ],
+          "rows": [
+            [
+              "Distancia",
+              "No menos de 300 mm recomendados; usual oficina 400–750 mm, según tarea/pantalla/persona"
+            ],
+            [
+              "Zona visual",
+              "Horizontal ojos hasta 40° por debajo"
+            ],
+            [
+              "Flexión cervical",
+              "0–25° recomendados; distinta de ángulo visual"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisión",
+          "items": [
+            {
+              "label": "1.a",
+              "detail": "Uso equipo no debe ser fuente riesgo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ajuste individual",
+              "detail": "No distancia/ángulo único obligatorio; lentes específicas pueden requerir adaptación.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Dos condiciones observación preliminar.",
+          "answer": "Elemento existe y exigencias/características intrínsecas tarea no se oponen."
+        },
+        {
+          "question": "¿Qué debe poder ajustar usuario?",
+          "answer": "Luminosidad, contraste, orientación e inclinación con facilidad."
+        },
+        {
+          "question": "¿40° de zona visual significa flexión cervical de 40°?",
+          "answer": "No, magnitudes diferentes."
+        },
+        {
+          "question": "¿RD exige 40–75 cm?",
+          "answer": "No, habitual según guía."
+        },
+        {
+          "question": "Caso: pantalla no ajustable y caracteres ilegibles. ¿Qué localizar?",
+          "answer": "Anexo 1.b, requisitos ajuste y caracteres."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-009",
+      "title": "Teclado, mesa, asiento y reposapiés: mapa de elementos",
+      "objective": "Reconstruir requisitos por elemento y aplicar al portátil continuado.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R010",
+          "article": "Anexo 1.c–e; guía INSST pp.20–22 (apoyo)"
+        },
+        {
+          "anchor": "T12-E01-R009",
+          "article": "Anexo 1.b"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Equipo físico · inventario normativo",
+          "root": {
+            "id": "equipo",
+            "label": "Anexo 1.c–e",
+            "children": [
+              {
+                "id": "tec",
+                "label": "Teclado",
+                "article": "1.c",
+                "detail": "Inclinable e independiente; espacio delante para apoyar brazos/manos; mate; teclas/disposición fáciles, símbolos resaltan y legibles."
+              },
+              {
+                "id": "mesa",
+                "label": "Mesa/superficie",
+                "article": "1.d",
+                "detail": "Poco reflectante, dimensiones suficientes, colocación flexible; soporte documentos estable/regulable, reduce movimientos incómodos cabeza/ojos; espacio postura cómoda."
+              },
+              {
+                "id": "silla",
+                "label": "Asiento",
+                "article": "1.e",
+                "detail": "Estable, libertad movimiento y postura confortable; altura regulable, respaldo reclinable y altura ajustable."
+              },
+              {
+                "id": "pie",
+                "label": "Reposapiés",
+                "article": "1.e",
+                "detail": "A disposición de quienes lo deseen."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Guía técnica, apoyo",
+            "Finalidad"
+          ],
+          "rows": [
+            [
+              "Altura silla/apoyo lumbar/pies",
+              "Apoyo, libertad para variar postura; espacio bajo muslos"
+            ],
+            [
+              "Brazos, hombros, muñecas",
+              "Hombros relajados, apoyo suficiente; evitar extensión, desviación/flexión sostenida"
+            ],
+            [
+              "Pantalla y documentos",
+              "Reducir giros/flexiones mantenidos y facilitar lectura"
+            ],
+            [
+              "Teclado orientativo",
+              "Fila central ≤30 mm, inclinación 0–15°, apoyo unos 10 cm o equivalente; no cifras RD"
+            ],
+            [
+              "Variabilidad",
+              "Alternar tareas y posturas; no inmovilidad prolongada"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación",
+          "items": [
+            {
+              "label": "Reposapiés",
+              "detail": "Disponibilidad a quien lo desee, no uso universal obligatorio.",
+              "tone": "trap"
+            },
+            {
+              "label": "Portátil continuado",
+              "detail": "Valorar elevar/separar pantalla, teclado/ratón externo, silla, documentos, reflejos y alternancia según evaluación; no solución única por etiqueta.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres ajustes del asiento/respaldo?",
+          "answer": "Altura asiento regulable, respaldo reclinable y altura respaldo ajustable."
+        },
+        {
+          "question": "¿Reposapiés obligatorio para todos?",
+          "answer": "Debe ponerse a disposición de quienes lo deseen; no uso obligatorio."
+        },
+        {
+          "question": "¿Teclado debe ser independiente de pantalla?",
+          "answer": "Sí según 1.c y observación preliminar."
+        },
+        {
+          "question": "¿30 mm es mínimo/máximo legal RD?",
+          "answer": "No, recomendación técnica de altura fila central."
+        },
+        {
+          "question": "¿Soporte documentos debe ser cómo?",
+          "answer": "Estable y regulable, colocado para reducir movimientos incómodos."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-010",
+      "title": "Entorno: siete factores, sin cifras inventadas",
+      "objective": "Relacionar cada letra del anexo 2 con su finalidad y distinguir luz, ruido y ambiente.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R011",
+          "article": "Anexo 2.a–c"
+        },
+        {
+          "anchor": "T12-E01-R012",
+          "article": "Anexo 2.d–g"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Letra",
+            "Factor",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "a",
+              "Espacio",
+              "Dimensión y acondicionamiento para cambios postura/movimientos"
+            ],
+            [
+              "b",
+              "Iluminación",
+              "Niveles y luminancias adecuados según trabajo, necesidades visuales y pantalla; coordinar lugar/puesto/luz artificial para evitar deslumbramientos/reflejos"
+            ],
+            [
+              "c",
+              "Reflejos/deslumbramientos",
+              "Fuentes luz no provocan directo ni reflejos molestos; ventanas con cobertura adecuada y regulable"
+            ],
+            [
+              "d",
+              "Ruido",
+              "Equipos: no perturbar atención ni palabra"
+            ],
+            [
+              "e",
+              "Calor",
+              "Equipos no producen calor adicional que cause molestias"
+            ],
+            [
+              "f",
+              "Emisiones",
+              "Radiación salvo visible a niveles insignificantes para seguridad/salud"
+            ],
+            [
+              "g",
+              "Humedad",
+              "Crear y mantener aceptable"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Evitar extrapolaciones",
+          "items": [
+            {
+              "label": "Ventanas",
+              "detail": "Orientación frontal no prohibida por sí sola; valorar deslumbramiento y reflejos, cobertura regulable.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cifras",
+              "detail": "RD 488/1997 no fija decibelios, grados o humedad; otras normas pueden exigir valores, fuera alcance.",
+              "tone": "trap"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Riesgo (apoyo guía)",
+            "Factores / medidas orientativas"
+          ],
+          "rows": [
+            [
+              "Visual",
+              "Fijación, reflejos, legibilidad; ajuste pantalla/luz y descanso visual"
+            ],
+            [
+              "Físico",
+              "Postura estática/forzada y repetición; ajustar mobiliario, distribución y movilidad"
+            ],
+            [
+              "Mental",
+              "Demandas, ritmo, monotonía; organización, autonomía cuando posible, interfaz e información/formación"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera siete factores entorno.",
+          "answer": "Espacio, iluminación, reflejos/deslumbramientos, ruido, calor, emisiones, humedad."
+        },
+        {
+          "question": "¿Qué exige ventana?",
+          "answer": "Cobertura adecuada y regulable para atenuar luz día."
+        },
+        {
+          "question": "¿Qué excepción radiación 2.f?",
+          "answer": "Parte visible del espectro."
+        },
+        {
+          "question": "¿Ruido no debe perturbar qué?",
+          "answer": "Atención ni palabra."
+        },
+        {
+          "question": "¿RD fija humedad concreta?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: molestias de cuello y fatiga visual. ¿Diagnóstico directo?",
+          "answer": "No; factores combinados, evaluación y vigilancia competente."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-011",
+      "title": "Interconexión ordenador/persona y control del trabajo",
+      "objective": "Relacionar ergonomía de software con garantías de información y consulta; conectar protección de datos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R013",
+          "article": "Anexo 3.a–e"
+        },
+        {
+          "anchor": "T12-E01-R014",
+          "article": "Remisiones T10, T11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Letra",
+            "Exigencia"
+          ],
+          "rows": [
+            [
+              "a",
+              "Programa adaptado a tarea"
+            ],
+            [
+              "b",
+              "Fácil de usar y adaptable en su caso a conocimientos/experiencia; ningún control cuantitativo/cualitativo sin información y previa consulta representantes"
+            ],
+            [
+              "c",
+              "Indicaciones sobre desarrollo de sistemas"
+            ],
+            [
+              "d",
+              "Información en formato y ritmo adaptados a operadores"
+            ],
+            [
+              "e",
+              "Principios ergonomía en particular tratamiento información por persona"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede activar dispositivo de control?",
+          "start": "ctrl",
+          "nodes": [
+            {
+              "id": "ctrl",
+              "label": "¿Control cuantitativo o cualitativo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "inf"
+                },
+                {
+                  "label": "No",
+                  "to": "otros"
+                }
+              ]
+            },
+            {
+              "id": "otros",
+              "label": "No por esa cláusula específica",
+              "detail": "Mantener requisitos ergonomía, privacidad y prevención."
+            },
+            {
+              "id": "inf",
+              "label": "¿Trabajadores informados y previa consulta representantes?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "Falta garantía del anexo 3.b",
+              "detail": "No activar sin cumplir ambas."
+            },
+            {
+              "id": "si",
+              "label": "Cumple este filtro preventivo",
+              "detail": "Si trata datos personales, comprobar además licitud y garantías RGPD (T10); no autorización total."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos planos jurídicos",
+          "items": [
+            {
+              "label": "Prevención",
+              "detail": "El anexo 3.b no exige consentimiento individual como garantía preventiva.",
+              "tone": "rule"
+            },
+            {
+              "label": "Datos personales",
+              "detail": "Información y consulta no sustituyen base jurídica RGPD ni derechos. No presumir licitud del control.",
+              "tone": "trap"
+            },
+            {
+              "label": "Momento",
+              "detail": "Elaborar, elegir, comprar y modificar programas y definir tareas con pantallas: tener en cuenta factores 3.a–e.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Recupera cinco requisitos a–e.",
+          "answer": "Adaptado tarea, fácil/adaptable y garantías control, indicaciones desarrollo, formato/ritmo adaptados, ergonomía información."
+        },
+        {
+          "question": "Caso: contador tareas por persona y hora. ¿Qué dos garantías previas?",
+          "answer": "Informar trabajadores y consultar previamente representantes."
+        },
+        {
+          "question": "¿Basta informar?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Cumplir 3.b legitima datos automáticamente?",
+          "answer": "No, comprobar RGPD."
+        },
+        {
+          "question": "¿Consentimiento individual exigido por 3.b como garantía preventiva?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-012",
+      "title": "Transferencia: auditar un puesto ficticio de atención ciudadana",
+      "objective": "Explicar, reconstruir y aplicar el RD a un caso nuevo, distinguiendo norma y orientación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R001",
+          "article": "RD 1"
+        },
+        {
+          "anchor": "T12-E01-R002",
+          "article": "RD 2"
+        },
+        {
+          "anchor": "T12-E01-R004",
+          "article": "RD 3.1–2"
+        },
+        {
+          "anchor": "T12-E01-R005",
+          "article": "RD 3.3–4"
+        },
+        {
+          "anchor": "T12-E01-R006",
+          "article": "RD 4.1–2"
+        },
+        {
+          "anchor": "T12-E01-R007",
+          "article": "RD 4.3"
+        },
+        {
+          "anchor": "T12-E01-R008",
+          "article": "RD 5–6"
+        },
+        {
+          "anchor": "T12-E01-R009",
+          "article": "Anexo 1.a–b"
+        },
+        {
+          "anchor": "T12-E01-R010",
+          "article": "Anexo 1.c–e"
+        },
+        {
+          "anchor": "T12-E01-R011",
+          "article": "Anexo 2.a–c"
+        },
+        {
+          "anchor": "T12-E01-R012",
+          "article": "Anexo 2.d–g"
+        },
+        {
+          "anchor": "T12-E01-R013",
+          "article": "Anexo 3"
+        },
+        {
+          "anchor": "T12-E01-R014",
+          "article": "Remisiones T10/T11"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Método de análisis",
+          "stages": [
+            {
+              "label": "Ámbito",
+              "tone": "purpose",
+              "items": [
+                "Identificar equipo, puesto, habitualidad y relevancia",
+                "Comprobar seis exclusiones y LPRL general"
+              ]
+            },
+            {
+              "label": "Diagnóstico",
+              "tone": "principle",
+              "items": [
+                "Separar equipo, entorno e interfaz; evaluar tres riesgos y tres criterios",
+                "Distinguir RD de guía y factores personales/tarea"
+              ]
+            },
+            {
+              "label": "Medidas y garantías",
+              "tone": "limit",
+              "items": [
+                "Alternancia/pausas según evaluación, medidas técnicas y organizativas",
+                "Vigilancia, correctores, formación, consulta; control y revisión"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Hallazgo ficticio",
+            "Qué debe justificar opositor"
+          ],
+          "rows": [
+            [
+              "Portátil continuado, uso habitual/relevante",
+              "No exclusión d; evaluar y comprobar anexo"
+            ],
+            [
+              "Ventana sin cobertura regulable y reflejos",
+              "Anexo 2.c y 1.b; medidas según evaluación"
+            ],
+            [
+              "Asiento fijo, persona solicita reposapiés",
+              "1.e: altura regulable y disponibilidad reposapiés"
+            ],
+            [
+              "Tarea de atención continua, alternancia insuficiente",
+              "3.3 pausas necesarias; no inventar minutos legales"
+            ],
+            [
+              "Vigilancia acredita corrector especial; normal no sirve",
+              "4.3 suministro gratuito"
+            ],
+            [
+              "Interfaz registra productividad individual",
+              "3.b informar + consulta previa, además RGPD"
+            ],
+            [
+              "Cambio apreciable organización puesto",
+              "5.3 formación; revisión según LPRL/RSP cuando proceda"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Criterio de excelencia",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Por qué cumplir anexo no sustituye evaluación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reconstruir",
+              "detail": "Sin mirar: 6 exclusiones, 2 condiciones, 3+3, 3 momentos, 2+2 requisitos y anexo 5/7/5.",
+              "tone": "rule"
+            },
+            {
+              "label": "Transferir",
+              "detail": "Cambiar un hecho, localizar artículo, justificar condición y medida; no dictaminar ergonomía clínica/técnica sin evaluación competente.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: portátil para persona de uso breve, no continuado. ¿Qué cambia?",
+          "answer": "Puede exclusión d; sigue LPRL general."
+        },
+        {
+          "question": "Caso: ventana frontal con cobertura regulable, sin reflejos molestos. ¿Prohibición por orientación?",
+          "answer": "No por sí sola."
+        },
+        {
+          "question": "Caso: la alternancia sí disminuye suficientemente riesgo. ¿Pausa de diez minutos impuesta RD?",
+          "answer": "No; no cifra RD; otras medidas/pausas pueden proceder."
+        },
+        {
+          "question": "Caso: empleado solicita gafas normales que sirven. ¿4.3?",
+          "answer": "No se acreditan dos condiciones de especial."
+        },
+        {
+          "question": "Caso: registro productividad consultado, trabajadores no informados. ¿Puede activarlo?",
+          "answer": "No por 3.b."
+        },
+        {
+          "question": "Explica diferencia norma, guía y medida concreta.",
+          "answer": "RD exige mínimos; guía aporta orientación no normativa; medida concreta depende de evaluación/persona/tarea y régimen aplicable."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 12 · Pantallas: ámbito, evaluación, medidas y puesto",
+    "branches": [
+      {
+        "id": "amb",
+        "label": "Ámbito y conceptos",
+        "summary": "Exclusiones y uso relevante.",
+        "sheet_ids": [
+          "T12-ESK-001",
+          "T12-ESK-002"
+        ]
+      },
+      {
+        "id": "eva",
+        "label": "Evaluación y medidas",
+        "summary": "Riesgos, criterios, alternancia y pausas.",
+        "sheet_ids": [
+          "T12-ESK-003",
+          "T12-ESK-004"
+        ]
+      },
+      {
+        "id": "sal",
+        "label": "Salud y formación",
+        "summary": "Vigilancia, correctores y participación.",
+        "sheet_ids": [
+          "T12-ESK-005",
+          "T12-ESK-006",
+          "T12-ESK-007"
+        ]
+      },
+      {
+        "id": "anexo",
+        "label": "Anexo · equipo, entorno e interfaz",
+        "summary": "Requisitos por elemento, separados de guía.",
+        "sheet_ids": [
+          "T12-ESK-008",
+          "T12-ESK-009",
+          "T12-ESK-010",
+          "T12-ESK-011"
+        ]
+      },
+      {
+        "id": "trans",
+        "label": "Transferencia",
+        "summary": "Caso de oficina integrado.",
+        "sheet_ids": [
+          "T12-ESK-012"
+        ]
+      }
+    ]
+  }
+}
