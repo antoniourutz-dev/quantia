@@ -401,6 +401,17 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
     }
 
     if (pathname.endsWith('/rest/v1/preguntas')) {
+      if (method === 'HEAD') {
+        return route.fulfill({
+          status: 200,
+          headers: {
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'content-range',
+            'content-range': `0-${MOCK_QUESTIONS.length - 1}/${MOCK_QUESTIONS.length}`,
+          },
+          body: '',
+        });
+      }
       return json(MOCK_QUESTIONS);
     }
 
@@ -595,7 +606,7 @@ test('Temario displays Esquemas only for available material and opens GOLD', asy
   const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T01-ESK-001')});
   await expect(sheet.getByRole('heading',{name:/Garantías constitucionales/})).toBeVisible();
   await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
-  await sheet.getByRole('button',{name:'Comprobar respuesta'}).click();
+  await sheet.getByRole('button',{name:'He respondido mentalmente'}).click();
   await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
   await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
   await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();

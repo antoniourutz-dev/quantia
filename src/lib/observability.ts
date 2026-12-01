@@ -1,9 +1,11 @@
 type SentryModule = typeof import('@sentry/react');
 
 const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+const release = (import.meta.env.VITE_APP_RELEASE as string | undefined) || 'kuantia@1.0.0';
 
 let initialized = false;
 let sentryPromise: Promise<SentryModule> | null = null;
+let pendingUserId: string | null | undefined;
 
 const loadSentry = (): Promise<SentryModule> => {
   if (!sentryPromise) {
@@ -19,13 +21,29 @@ export const initObservability = () => {
     .then((Sentry) => {
       Sentry.init({
         dsn,
+        release,
         environment: import.meta.env.MODE,
         sendDefaultPii: false,
         tracesSampleRate: 0.05,
       });
+      if (pendingUserId !== undefined) {
+        Sentry.setUser(pendingUserId ? { id: pendingUserId } : null);
+      }
     })
     .catch(() => {
       // Ignore telemetry bootstrap errors
+    });
+};
+
+export const setObservabilityUser = (userId: string | null) => {
+  pendingUserId = userId;
+  if (!dsn) return;
+  void loadSentry()
+    .then((Sentry) => {
+      Sentry.setUser(userId ? { id: userId } : null);
+    })
+    .catch(() => {
+      // Ignore telemetry user binding errors
     });
 };
 

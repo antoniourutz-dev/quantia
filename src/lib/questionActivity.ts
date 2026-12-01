@@ -168,7 +168,25 @@ const writeEvents = (context: ActivityContext, events: QuestionActivityEvent[]):
   }
 };
 
+const onlineContexts = new Map<string, ActivityContext>();
+let onlineListenerAttached = false;
+
+const ensureOnlineSyncListener = (context: ActivityContext) => {
+  if (typeof window === 'undefined') return;
+  onlineContexts.set(storageKey(context), context);
+  if (onlineListenerAttached) return;
+  onlineListenerAttached = true;
+  window.addEventListener('online', () => {
+    for (const ctx of onlineContexts.values()) {
+      void syncQuestionActivity(ctx).catch(() => {
+        // Retry on next online cycle or page load
+      });
+    }
+  });
+};
+
 export const recordQuestionView = (input: ViewInput) => {
+  ensureOnlineSyncListener(input);
   const events = readEvents(input);
   if (events.some((event) => event.eventId === input.eventId)) return;
   events.push({
@@ -179,7 +197,7 @@ export const recordQuestionView = (input: ViewInput) => {
     questionId: input.question.id,
     questionNumber: input.question.number,
     scope: input.question.syllabus,
-    text: input.question.text,
+    text: '',
     viewedAt: new Date().toISOString(),
     answeredAt: null,
     isCorrect: null,

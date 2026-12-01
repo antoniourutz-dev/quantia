@@ -83,13 +83,15 @@ import {
 } from './curriculumRegistry';
 import {
   buildQuestionDedupKey,
+  clearTopicOptionsCache,
   getQuestionCountFromTables,
   getQuestionSnapshotFromTables,
   getQuestionsFromTables,
   getRandomPracticeBatchPreview,
 } from './questionQueries';
-import { getQuestionBankIndex } from './questionBankApi';
+import { clearQuestionBankCaches, getQuestionBankIndex } from './questionBankApi';
 import { clearStudyLocalState } from './studyAnnotationsApi';
+import { clearStudyTopicBodyCache } from '../../features/studyTopics/studyTopicsApi';
 
 const STATS_CLOUD_CACHE_TTL_MS = 20_000;
 let statsCacheEpoch = 0;
@@ -1504,6 +1506,9 @@ export const signOut = async () => {
   const session = await getSafeSupabaseSession().catch(() => null);
   const userId = session?.user?.id ?? null;
   invalidateCloudStatsCaches();
+  clearQuestionBankCaches();
+  clearTopicOptionsCache();
+  clearStudyTopicBodyCache();
   clearStudyLocalState(userId);
   if (typeof window !== 'undefined') {
     for (const key of SHARED_LOCAL_KEYS_TO_CLEAR_ON_SIGNOUT) {

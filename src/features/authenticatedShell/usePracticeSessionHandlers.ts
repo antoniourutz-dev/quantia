@@ -29,6 +29,7 @@ import {
 } from '../../lib/quantiaApi';
 import type { DailySrsPlan } from '../../lib/srsEngine';
 import type { MistakeReviewPeriod } from '../../lib/questionBlockStats';
+import { captureClientException } from '../../lib/observability';
 import { trackEffect } from '../../lib/telemetry';
 import {
   formatSyllabusLabel,
@@ -1045,6 +1046,11 @@ export function usePracticeSessionHandlers(params: {
             await refreshDashboardSilently();
           } catch (error) {
             console.error('Session sync failed:', error);
+            captureClientException(error, {
+              surface: 'practice_session_sync',
+              curriculum: curriculumSnapshot,
+              mode: sessionSnapshot.mode,
+            });
             setDataError(
               error instanceof Error
                 ? error.message

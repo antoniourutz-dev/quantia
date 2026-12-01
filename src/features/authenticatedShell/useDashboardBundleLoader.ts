@@ -339,14 +339,25 @@ export function useDashboardBundleLoader(params: {
   useEffect(() => {
     if (!session?.user?.id) return;
     let disposed = false;
+    const userId = session.user.id;
 
-    void retryPendingPracticeSessionsInCloud(session.user.id).then((result) => {
-      if (disposed || result.synced === 0) return;
-      void refreshDashboardSilently();
-    });
+    const drainPendingSessions = () => {
+      void retryPendingPracticeSessionsInCloud(userId).then((result) => {
+        if (disposed || result.synced === 0) return;
+        void refreshDashboardSilently();
+      });
+    };
+
+    drainPendingSessions();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', drainPendingSessions);
+    }
 
     return () => {
       disposed = true;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', drainPendingSessions);
+      }
     };
   }, [refreshDashboardSilently, session?.user?.id]);
 

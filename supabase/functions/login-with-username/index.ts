@@ -90,6 +90,8 @@ const resolveProfileSource = async (
   return null;
 };
 
+const escapeLikePattern = (value: string) => value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+
 const resolveEmailFromProfiles = async (
   service: ReturnType<typeof createClient>,
   normalized: string,
@@ -98,12 +100,13 @@ const resolveEmailFromProfiles = async (
   if (!source) return null;
 
   const client = source.schema === 'app' ? service.schema('app') : service.schema('public');
+  const escapedPattern = escapeLikePattern(normalized);
 
   for (const nameColumn of source.nameColumns) {
     const { data, error } = await client
       .from(source.table)
       .select(`${source.userIdColumn},${nameColumn}`)
-      .ilike(nameColumn, normalized)
+      .ilike(nameColumn, escapedPattern)
       .limit(10);
 
     if (error || !Array.isArray(data)) continue;
@@ -130,6 +133,21 @@ const resolveEmailForUsername = async (service: ReturnType<typeof createClient>,
 
   // If user typed an email, use it directly.
   if (normalized.includes('@')) return normalized;
+
+  // Fast O(1) lookup via indexed DB RPC (avoids listUsers pagination ceiling).
+  try {
+    const { data: resolvedEmail, error: rpcError } = await service.rpc(
+      'resolve_login_email_by_username',
+      { p_username: normalized },
+    );
+    if (!rpcError) {
+      const candidate = readText(resolvedEmail).toLowerCase();
+      if (candidate && candidate.includes('@')) return candidate;
+      return null;
+    }
+  } catch {
+    // Fall back to legacy lookup if the RPC is not yet deployed.
+  }
 
   for (let page = 1; page <= 5; page += 1) {
     const result = await service.auth.admin.listUsers({ page, perPage: 200 });

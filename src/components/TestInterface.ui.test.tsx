@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TestInterface from './TestInterface';
@@ -56,6 +56,10 @@ const sampleQuestions: Question[] = [
 ];
 
 describe('TestInterface', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
   it('permite dejar preguntas en blanco/saltar y omite las no contestadas en onFinish', async () => {
     window.scrollTo = vi.fn();
     const onFinish = vi.fn();
@@ -401,5 +405,57 @@ describe('TestInterface', () => {
       vi.useRealTimers();
     }
   });
+
+  it('persiste respuestas, posición y preguntas marcadas del simulacro tras remontar y limpia al finalizar', async () => {
+    window.scrollTo = vi.fn();
+    const user = userEvent.setup();
+    const onFinish = vi.fn();
+
+    const firstRender = render(
+      <TestInterface
+        questions={sampleQuestions}
+        mode="simulacro"
+        activityContext={{ userId: 'user-draft-test', curriculum: 'gv_adm_c1_2026', sessionId: 'sess-draft-1' }}
+        onFinish={onFinish}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    // Answer Q1, flag Q1, move to Q2 and answer Q2
+    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /^Duda$/i }));
+    await user.click(screen.getAllByRole('button', { name: /Siguiente/i })[0]);
+    expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Opción B2/i }));
+
+    // Simulate reload via unmount + remount with the same session set
+    firstRender.unmount();
+
+    render(
+      <TestInterface
+        questions={sampleQuestions}
+        mode="simulacro"
+        activityContext={{ userId: 'user-draft-test', curriculum: 'gv_adm_c1_2026', sessionId: 'sess-draft-1' }}
+        onFinish={onFinish}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    // Must restore position (Q2), 2 answered questions, and 1 flagged question
+    expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
+    const progress = screen.getByRole('progressbar', { name: 'Preguntas respondidas' });
+    expect(progress).toHaveAttribute('aria-valuenow', '2');
+    await user.click(screen.getByRole('button', { name: /Mapa de preguntas/i }));
+    expect(screen.getByText('Con duda: 1')).toBeInTheDocument();
+
+    // Finish clears the draft and submits both restored answers
+    await user.click(screen.getAllByRole('button', { name: /Siguiente/i })[0]);
+    await user.click(screen.getAllByRole('button', { name: /^Finalizar$/i })[0]);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0][0].answers).toHaveLength(2);
+    expect(onFinish.mock.calls[0][0].score).toBe(2);
+    expect(window.sessionStorage.length).toBe(0);
+  });
 });
+
 

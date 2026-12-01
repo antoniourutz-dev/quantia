@@ -322,6 +322,36 @@ export const getQuestionCountFromTables = async (
   curriculum: string,
   questionScope: PracticeQuestionScopeFilter = 'all',
 ) => {
+  if (
+    questionScope === 'all' &&
+    !isOriginManagedCurriculum(curriculum) &&
+    !hasSharedQuestionSources(curriculum, questionScope) &&
+    !shouldUseExamSourceScopedTables(curriculum)
+  ) {
+    const targets = await resolveQuestionCurriculumTargets(curriculum, questionScope);
+    if (targets.length === 1) {
+      const target = targets[0];
+      for (const source of QUESTION_TABLE_SOURCES) {
+        if (isKnownMissingTableSource(source)) continue;
+        for (const field of QUESTION_CURRICULUM_FIELD_ALIASES) {
+          const { count, error } = await getSchemaClient(source.schema)
+            .from(source.table)
+            .select('id', { count: 'exact', head: true })
+            .in(field, target.candidates);
+          if (!error && typeof count === 'number') {
+            return count;
+          }
+          if (error && isMissingColumnError(error)) continue;
+          if (error && isMissingRelationError(error)) {
+            markTableSourceMissing(source);
+            break;
+          }
+          break;
+        }
+      }
+    }
+  }
+
   const snapshot = await getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 4000,
@@ -440,6 +470,8 @@ export const getQuestionsByNumberRange = async (params: {
   return randomize ? shuffleQuestions(filtered) : filtered;
 };
 
+const DIRECT_ID_CHUNK_SIZE = 100;
+
 export const getPracticeQuestionsByIds = async (params: {
   curriculum: string;
   questionIds: string[];
@@ -459,6 +491,60 @@ export const getPracticeQuestionsByIds = async (params: {
   );
   if (ids.length === 0) return [];
 
+  if (!params.filters) {
+    const practicalIds = isOriginManagedCurriculum(curriculum) ? await loadC1PracticalQuestionIds() : null;
+    const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
+    const activeExamSourceKey = getActiveExamSourceKey(curriculum);
+
+    for (const source of QUESTION_TABLE_SOURCES) {
+      if (isKnownMissingTableSource(source)) continue;
+      const collected: Question[] = [];
+      let sourceFailed = false;
+
+      for (let start = 0; start < ids.length; start += DIRECT_ID_CHUNK_SIZE) {
+        const chunk = ids.slice(start, start + DIRECT_ID_CHUNK_SIZE);
+        let query = getSchemaClient(source.schema)
+          .from(source.table)
+          .select('*')
+          .in('id', chunk);
+
+        if (originContext) {
+          query = query
+            .eq('audit_status', 'approved')
+            .in('question_origin', allowedQuestionOrigins(originContext.preference));
+        }
+        if (activeExamSourceKey) {
+          query = query.eq('exam_source_key', activeExamSourceKey);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+          if (isMissingRelationError(error)) {
+            markTableSourceMissing(source);
+          }
+          sourceFailed = true;
+          break;
+        }
+        const rows = (data ?? []) as Array<Record<string, unknown>>;
+        if (rows.length > 0) {
+          const mapped = filterQuestionsByScope(mapQuestionRows(rows), questionScope);
+          const filtered = practicalIds
+            ? filterC1QuestionKind(mapped, practicalIds, params.contentKind ?? 'theory')
+            : mapped;
+          collected.push(...filtered);
+        }
+      }
+
+      if (!sourceFailed && collected.length > 0) {
+        const byId = new Map(collected.map((q) => [q.id, q] as const));
+        const ordered = ids.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
+        if (ordered.length > 0) {
+          return ordered.slice(0, limit);
+        }
+      }
+    }
+  }
+
   const snapshot = await getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 5000,
@@ -474,6 +560,10 @@ export const getPracticeQuestionsByIds = async (params: {
 export type CurriculumTopicOption = { label: string; count: number };
 
 const topicOptionsCache = new Map<string, Promise<CurriculumTopicOption[]>>();
+
+export const clearTopicOptionsCache = () => {
+  topicOptionsCache.clear();
+};
 
 export const getCurriculumTopicOptionsWithCounts = async (params: {
   curriculum: string;

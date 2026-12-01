@@ -1,3 +1,4 @@
+import { captureClientException } from '../../lib/observability';
 import { supabase } from '../../lib/supabaseClient';
 import type {
   AnnotationColor,
@@ -107,6 +108,10 @@ export const listStudyTopics = async (curriculum: string): Promise<StudyTopicSum
 
 const bodyCache = new Map<string, string>();
 
+export const clearStudyTopicBodyCache = () => {
+  bodyCache.clear();
+};
+
 export const getStudyVersionBody = async (versionId: string): Promise<string> => {
   const cached = bodyCache.get(versionId);
   if (cached !== undefined) return cached;
@@ -193,7 +198,10 @@ export const createStudyAnnotation = async (input: NewAnnotation): Promise<Study
     })
     .select(ANNOTATION_SELECT)
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    captureClientException(error, { surface: 'study_annotation_create', documentId: input.documentId });
+    throw new Error(error.message);
+  }
   return mapAnnotation(data as Row);
 };
 
@@ -212,13 +220,19 @@ export const updateStudyAnnotation = async (
     .eq('id', id)
     .select(ANNOTATION_SELECT)
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    captureClientException(error, { surface: 'study_annotation_update', annotationId: id });
+    throw new Error(error.message);
+  }
   return mapAnnotation(data as Row);
 };
 
 export const deleteStudyAnnotation = async (id: string): Promise<void> => {
   const { error } = await supabase.from('user_study_annotations').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  if (error) {
+    captureClientException(error, { surface: 'study_annotation_delete', annotationId: id });
+    throw new Error(error.message);
+  }
 };
 
 const mapProgress = (row: Row): StudyProgress => ({
@@ -262,7 +276,10 @@ export const saveStudyProgress = async (
     p_last_block: input.lastBlock,
     p_completed: input.completed ?? null,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    captureClientException(error, { surface: 'study_progress_save', documentId: input.documentId });
+    throw new Error(error.message);
+  }
   const row = Array.isArray(data) ? data[0] : data;
   if (!row || row.document_id !== input.documentId || row.version_id !== input.versionId || row.user_id !== userId) throw new Error('No se pudo confirmar el progreso guardado.');
   return mapProgress(row as Row);

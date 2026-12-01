@@ -71,17 +71,35 @@ export async function getCaseAssets(caseId: string): Promise<Array<CaseAsset & {
   const { data, error } = await supabase.from('practical_case_assets')
     .select('id,title,source_page,position,sha256').eq('case_id', caseId).order('position');
   if (error) throw error;
+  const assets = (data ?? []) as CaseAsset[];
+  if (assets.length === 0) return [];
+
   // Bytes are RLS protected too; no public bucket, repository asset or signed URL.
-  return Promise.all((data ?? []).map(async (asset: CaseAsset) => {
-    const { data: chunks, error: chunkError } = await supabase.from('practical_case_asset_chunks')
-      .select('part,png_base64').eq('asset_id', asset.id).order('part');
-    if (chunkError) throw chunkError;
-    if (!chunks?.length || chunks.some((c,i) => c.part !== i)) throw new Error('Imagen incompleta.');
-    const raw = atob(chunks.map(c => c.png_base64).join(''));
-    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2,'0')).join('');
+  const { data: allChunks, error: chunkError } = await supabase
+    .from('practical_case_asset_chunks')
+    .select('asset_id,part,png_base64')
+    .in('asset_id', assets.map((asset) => asset.id))
+    .order('part');
+  if (chunkError) throw chunkError;
+
+  const chunksByAsset = new Map<string, Array<{ part: number; png_base64: string }>>();
+  for (const row of allChunks ?? []) {
+    const key = row.asset_id ?? (assets.length === 1 ? assets[0].id : '');
+    if (!key) continue;
+    const list = chunksByAsset.get(key) ?? [];
+    list.push({ part: row.part, png_base64: row.png_base64 });
+    chunksByAsset.set(key, list);
+  }
+
+  return Promise.all(assets.map(async (asset) => {
+    const chunks = (chunksByAsset.get(asset.id) ?? []).sort((a, b) => a.part - b.part);
+    if (!chunks.length || chunks.some((c, i) => c.part !== i)) throw new Error('Imagen incompleta.');
+    const combinedBase64 = chunks.map((c) => c.png_base64).join('');
+    const raw = atob(combinedBase64);
+    const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
     if (hash !== asset.sha256) throw new Error('No se ha podido verificar la imagen original.');
     // Data URLs live only in component state, avoiding object URL leaks on failed requests.
-    return { ...asset, url: `data:image/png;base64,${chunks.map(c => c.png_base64).join('')}` };
+    return { ...asset, url: `data:image/png;base64,${combinedBase64}` };
   }));
 }

@@ -22,6 +22,12 @@ import EditorialExplanation from './EditorialExplanation';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
+import {
+  buildSimulacroDraftKey,
+  clearSimulacroDraft,
+  loadSimulacroDraft,
+  saveSimulacroDraft,
+} from '../lib/simulacroDraft';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 
@@ -106,12 +112,35 @@ export default function TestInterface({
 }: TestInterfaceProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const simulacroDraftKey = useMemo(
+    () =>
+      mode === 'simulacro'
+        ? buildSimulacroDraftKey({
+            userId: activityContext?.userId ?? null,
+            curriculum: activityContext?.curriculum ?? 'general',
+            questionIds: questions.map((q) => q.id),
+          })
+        : null,
+    [activityContext?.curriculum, activityContext?.userId, mode, questions],
+  );
+  const initialSimulacroDraft = useMemo(
+    () => (simulacroDraftKey ? loadSimulacroDraft(simulacroDraftKey, questions.length) : null),
+    [simulacroDraftKey, questions.length],
+  );
+  const simulacroDeadlineRef = useRef<number>(
+    initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
+  );
+  const initialSimulacroSeconds = useMemo(() => {
+    if (!initialSimulacroDraft) return questions.length * 90;
+    return Math.max(1, Math.ceil((initialSimulacroDraft.deadlineMs - Date.now()) / 1000));
+  }, [initialSimulacroDraft, questions.length]);
+
+  const [currentIndex, setCurrentIndex] = useState(initialSimulacroDraft?.currentIndex ?? 0);
   const [selectedAnswers, setSelectedAnswers] = useState<(OptionKey | null)[]>(
-    new Array(questions.length).fill(null),
+    () => initialSimulacroDraft?.selectedAnswers ?? new Array(questions.length).fill(null),
   );
   const [answerDetails, setAnswerDetails] = useState<Array<TestAnswer | null>>(
-    new Array(questions.length).fill(null),
+    () => initialSimulacroDraft?.answerDetails ?? new Array(questions.length).fill(null),
   );
   const [showExplanation, setShowExplanation] = useState(false);
   const [manualExplanationOpen, setManualExplanationOpen] = useState(false);
@@ -130,7 +159,9 @@ export default function TestInterface({
     answerDetails: Array<TestAnswer | null>;
   } | null>(null);
   const [resolvedMistakeQuestionIds, setResolvedMistakeQuestionIds] = useState<string[]>([]);
-  const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
+  const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>(
+    () => initialSimulacroDraft?.flaggedQuestionIds ?? [],
+  );
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const exitConfirmDialogRef = useRef<HTMLDivElement>(null);
@@ -276,7 +307,12 @@ export default function TestInterface({
     wasFinishingRef.current = isFinishing;
   }, [isFinishing]);
 
+  const hasResetOnceRef = useRef(false);
   useEffect(() => {
+    if (!hasResetOnceRef.current) {
+      hasResetOnceRef.current = true;
+      return;
+    }
     setFinishRequested(false);
     finishStartedRef.current = false;
     setMistakeReview(null);
@@ -317,6 +353,22 @@ export default function TestInterface({
     });
   }, [activityCurriculum, activitySessionId, activityUserId, currentIndex, currentQuestion, isMistakeReview, isSimulacro, mode]);
 
+  useEffect(() => {
+    if (!simulacroDraftKey || closingSession) return;
+    const hasAnyProgress =
+      currentIndex > 0 ||
+      flaggedQuestionIds.length > 0 ||
+      selectedAnswers.some((answer) => answer !== null);
+    if (!hasAnyProgress) return;
+    saveSimulacroDraft(simulacroDraftKey, {
+      deadlineMs: simulacroDeadlineRef.current,
+      currentIndex,
+      selectedAnswers,
+      answerDetails,
+      flaggedQuestionIds,
+    });
+  }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey]);
+
   const requestFinish = useCallback(() => {
     if (mistakeReview) {
       setCurrentIndex(mistakeReview.returnIndex);
@@ -329,6 +381,7 @@ export default function TestInterface({
     if (finishStartedRef.current) return;
     finishStartedRef.current = true;
     setFinishRequested(true);
+    if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
 
     // In Simulacro mode, answers can be changed or cleared before submission;
     // persist only final non-blank answers to user_question_activity on finish.
@@ -759,7 +812,7 @@ export default function TestInterface({
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
                   <Timer size={14} className="text-indigo-600" />
                   <SimulacroTimer
-                    initialSeconds={questions.length * 90}
+                    initialSeconds={initialSimulacroSeconds}
                     paused={closingSession}
                     onExpire={requestFinish}
                   />
@@ -849,6 +902,7 @@ export default function TestInterface({
                     if (answeredCount > 0 && !isMistakeReview) {
                       setExitConfirmOpen(true);
                     } else {
+                      if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
                       onCancel();
                     }
                   }}
@@ -1703,6 +1757,7 @@ export default function TestInterface({
                 type="button"
                 onClick={() => {
                   setExitConfirmOpen(false);
+                  if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
                   onCancel();
                 }}
                 className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"

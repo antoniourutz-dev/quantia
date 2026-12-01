@@ -251,6 +251,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   useEffect(() => {
     let active = true;
     initialManagerLandingAppliedRef.current = false;
+    if (assignedKeys !== undefined) {
+      setManagementPermissions({});
+      setIsManagementOwner(false);
+      return;
+    }
     setManagementPermissions(null);
     setIsManagementOwner(false);
     void getQuantiaManagementPermissions()
@@ -266,7 +271,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return () => {
       active = false;
     };
-  }, [session.user.id]);
+  }, [assignedKeys, session.user.id]);
 
   const hasManagementAccess = Object.values(managementPermissions ?? {}).some(Boolean);
   const canManageQuestions = managementPermissions?.['questions.manage'] === true;

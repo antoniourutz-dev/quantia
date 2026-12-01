@@ -61,6 +61,11 @@ export type QuestionBankCacheRow = {
 const questionBankDetailCache = new Map<string, Question>();
 const questionBankIndexCache = new Map<string, Promise<QuestionBankCacheRow[]>>();
 
+export const clearQuestionBankCaches = () => {
+  questionBankDetailCache.clear();
+  questionBankIndexCache.clear();
+};
+
 const mapQuestionBankCacheRow = (row: Record<string, unknown>): QuestionBankCacheRow | null => {
   const id = readText(row.id ?? row.question_id ?? row.uuid ?? row.slug);
   const correctAnswer =

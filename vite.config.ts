@@ -85,7 +85,7 @@ export default defineConfig({
             options: {
               cacheName: 'quantia-assets-v2',
               expiration: { maxEntries: 120, maxAgeSeconds: 30 * 24 * 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

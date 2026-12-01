@@ -5,6 +5,7 @@ import AuthScreen from './components/AuthScreen';
 import AppErrorBoundary from './components/app/AppErrorBoundary';
 import { loginWithUsername } from './lib/auth';
 import { LocaleProvider, getLocaleForCurriculum, useAppLocale, type AppLocale } from './lib/locale';
+import { captureClientException, setObservabilityUser } from './lib/observability';
 import { supabaseConfigError } from './lib/supabaseConfig';
 import { getSafeSupabaseSession, supabase } from './lib/supabaseClient';
 
@@ -12,6 +13,8 @@ const AuthenticatedAppShell = lazy(() => import('./components/app/AuthenticatedA
 const RestrictedQuestionBankShell = lazy(() => import('./components/app/RestrictedQuestionBankShell'));
 
 const PUBLIC_LOCALE_STORAGE_KEY = 'quantia.public_locale.v1';
+const ACCESS_SCOPE_POLL_MS = 5 * 60 * 1000;
+const ACCESS_SCOPE_FOCUS_THROTTLE_MS = 30 * 1000;
 
 const readSavedPublicLocale = (): AppLocale | null => {
   try {
@@ -32,12 +35,19 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
   useEffect(() => {
     let active = true;
     let sequence = 0;
-    const refresh = async () => {
+    let lastCheckedAt = 0;
+    const refresh = async (force = false) => {
+      if (!force && typeof document !== 'undefined' && document.hidden) return;
+      const now = Date.now();
+      if (!force && now - lastCheckedAt < ACCESS_SCOPE_FOCUS_THROTTLE_MS) return;
+      lastCheckedAt = now;
       const ticket = ++sequence;
       try {
         const {data,error} = await supabase.rpc('student_access_scope');
         if (!active || ticket !== sequence) return;
-        if (error || !Array.isArray(data?.keys) || typeof data?.manager !== 'boolean') throw new Error();
+        if (error || !Array.isArray(data?.keys) || typeof data?.manager !== 'boolean') {
+          throw error ?? new Error('Invalid student_access_scope payload');
+        }
         const sortedKeys = [...data.keys].map(String).sort();
         setScope((prev) => {
           if (
@@ -51,7 +61,8 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
           return { manager: data.manager, keys: sortedKeys };
         });
         setFailed(false);
-      } catch {
+      } catch (err) {
+        captureClientException(err, { area: 'assignment_gate', userId: session.user.id });
         // Keep the last valid scope on transient background/focus errors so active tests are never destroyed.
         if (active && ticket === sequence) {
           setScope((prev) => {
@@ -61,10 +72,19 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
         }
       }
     };
-    void refresh();
-    window.addEventListener('focus', refresh);
-    const interval = window.setInterval(refresh, 60000);
-    return () => { active = false; window.removeEventListener('focus', refresh); window.clearInterval(interval); };
+    void refresh(true);
+    const onFocus = () => {
+      void refresh(false);
+    };
+    window.addEventListener('focus', onFocus);
+    const interval = window.setInterval(() => {
+      void refresh(false);
+    }, ACCESS_SCOPE_POLL_MS);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(interval);
+    };
   }, [session.user.id, retryToken]);
   if (!scope || (!scope.manager && !scope.keys.length)) {
     return (
@@ -183,10 +203,12 @@ export default function App() {
       .then((nextSession) => {
         if (disposed) return;
         setSession(nextSession);
+        setObservabilityUser(nextSession?.user.id ?? null);
         setSessionReady(true);
       })
       .catch((error) => {
         if (disposed) return;
+        captureClientException(error, { area: 'session_bootstrap' });
         setAuthError(
           error instanceof Error ? error.message : t('No se ha podido leer la sesión.', 'Ezin izan da saioa irakurri.'),
         );
@@ -197,6 +219,7 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
+      setObservabilityUser(nextSession?.user.id ?? null);
       setAuthError(null);
     });
 
@@ -247,14 +270,16 @@ export default function App() {
 
   if (!session) {
     return (
-      <LocaleProvider locale={publicLocale}>
-        <AuthScreen
-          error={authError}
-          loading={authLoading}
-          onSubmit={handleLogin}
-          onChangeLocale={handleChangePublicLocale}
-        />
-      </LocaleProvider>
+      <AppErrorBoundary>
+        <LocaleProvider locale={publicLocale}>
+          <AuthScreen
+            error={authError}
+            loading={authLoading}
+            onSubmit={handleLogin}
+            onChangeLocale={handleChangePublicLocale}
+          />
+        </LocaleProvider>
+      </AppErrorBoundary>
     );
   }
 
