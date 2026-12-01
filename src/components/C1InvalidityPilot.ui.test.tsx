@@ -24,6 +24,13 @@ describe('C1 invalidity pilot interaction',()=>{
    fireEvent.click(screen.getByRole('button',{name:'Cerrar refuerzo'}));
    expect(screen.queryByText(focus.criteria[0])).toBeNull();
  });
+ it('labels voluntary practice without asserting a previous error',()=>{
+   render(<C1InvalidityPilot focus={invalidityFocuses[0]} disabled={false} entry="manual"/>);
+   expect(screen.getByText(/Práctica de prueba elegida por ti/)).toBeTruthy();
+   expect(screen.queryByText(/Una pregunta relacionada quedó fallada/)).toBeNull();
+   fireEvent.click(screen.getByRole('button',{name:'Probar refuerzo (~3 min)'}));
+   expect(screen.getByRole('textbox')).toBeTruthy();
+ });
  it('does not open a disabled intervention',()=>{
    render(<C1InvalidityPilot focus={invalidityFocuses[0]} disabled/>);
    expect((screen.getByRole('button',{name:'Probar refuerzo (~3 min)'}) as HTMLButtonElement).disabled).toBe(true);
