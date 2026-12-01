@@ -371,7 +371,7 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
 
     // Finish cleanly and land on PostTestStats
     await page.getByRole('button', { name: /^Siguiente$/i }).first().click();
-    await page.getByRole('button', { name: /^Finalizar$/i }).first().click();
+    await page.getByRole('button', { name: /^Finalizar(\s+test)?$/i }).first().click();
     await expect(page.getByRole('button', { name: /Ver desglose|Ver mis estadísticas/i }).first()).toBeVisible();
     await assertNoHorizontalOverflow(page, 'PostTestStats');
     expect(pageErrors).toEqual([]);
