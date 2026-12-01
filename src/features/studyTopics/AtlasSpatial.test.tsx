@@ -36,12 +36,15 @@ describe('EV-11 spatial scene',()=>{
   expect(screen.queryByText(fixture.points[0].caseFeedback)).toBeNull();
   expect(screen.getByRole('button',{name:'Comprobar elemento'})).toBeDisabled();
   const list=screen.getByLabelText('Lista accesible de elementos');
-  fireEvent.click(within(list).getByRole('button',{name:'1 Punto 1'}));
+  const target=fixture.points.findIndex(p=>screen.queryByText(p.casePrompt)!==null);
+  expect(target).toBeGreaterThanOrEqual(0);
+  fireEvent.click(within(list).getByRole('button',{name:'Seleccionar punto '+(target+1),exact:true}));
   fireEvent.click(screen.getByRole('button',{name:'Comprobar elemento'}));
   expect(screen.getByRole('status')).toHaveTextContent('Localización correcta');
-  expect(screen.getByText(fixture.points[0].caseFeedback)).toBeVisible();
+  expect(screen.getByText(fixture.points[target].caseFeedback)).toBeVisible();
   fireEvent.click(screen.getByRole('button',{name:'Siguiente situación'}));
-  expect(screen.getByText(fixture.points[1].casePrompt)).toBeVisible();
+  expect(screen.queryByText(fixture.points[target].casePrompt)).toBeNull();
+  expect(fixture.points.some(p=>screen.queryByText(p.casePrompt)!==null)).toBe(true);
   expect(screen.getByText('Aciertos por situación: 1/1. Sin persistencia.')).toBeVisible();
  });
 });
