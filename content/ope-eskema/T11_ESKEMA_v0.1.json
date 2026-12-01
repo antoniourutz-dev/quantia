@@ -1,0 +1,2121 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T11",
+  "topic_id": "1768b846-71d5-49c1-b0db-c661caaadd34",
+  "source": {
+    "document_id": "187ab484-75f3-4fe9-a453-48c721edab84",
+    "version_id": "5a0377ff-9bbd-449b-948e-e16a394d8e55",
+    "version": "1.3",
+    "body_sha256": "a3b5f58505b462f39d2a9d29d9d4c0730aa411443dcad66c5a8750ca60893c23",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T11-ESK-001",
+      "title": "Objeto y ámbito: protección también en la Administración",
+      "objective": "Explicar finalidad, mínimo indisponible y exclusiones por actividad, no colectivo.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E01-R001",
+          "article": "LPRL 2; CE 40.2 (apoyo)"
+        },
+        {
+          "anchor": "T11-E01-R002",
+          "article": "LPRL 3; DA 3.ª.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Quién está comprendido",
+          "root": {
+            "id": "amb",
+            "label": "LPRL 3.1",
+            "detail": "Con las peculiaridades de la ley y desarrollo.",
+            "children": [
+              {
+                "id": "lab",
+                "label": "Relaciones laborales",
+                "article": "ET"
+              },
+              {
+                "id": "pub",
+                "label": "Personal administrativo o estatutario",
+                "article": "AAPP"
+              },
+              {
+                "id": "coop",
+                "label": "Cooperativas",
+                "article": "Socios que prestan trabajo personal"
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Actividad / norma",
+            "Regla y límite"
+          ],
+          "rows": [
+            [
+              "Policía, seguridad, resguardo aduanero",
+              "Exclusión solo actividades cuyas particularidades lo impidan"
+            ],
+            [
+              "Protección civil operativa y peritaje forense",
+              "En grave riesgo, catástrofe, calamidad pública, si particularidades lo impiden"
+            ],
+            [
+              "Fuerzas Armadas y actividades militares Guardia Civil",
+              "Exclusión funcional; ley inspira normativa específica"
+            ],
+            [
+              "Centros militares / penitenciarios",
+              "Aplicación con particularidades / adaptación cuando justificada"
+            ],
+            [
+              "Hogar familiar",
+              "Antiguo 3.4 suprimido RDL 16/2022; no memorizar exclusión derogada"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Alcance del manual",
+          "items": [
+            {
+              "label": "2.1",
+              "detail": "Promover seguridad y salud mediante medidas/actividades; principios, eliminar/disminuir riesgo, información, consulta, participación equilibrada y formación; regula actuaciones de AAPP, empresarios, trabajadores y organizaciones.",
+              "tone": "rule"
+            },
+            {
+              "label": "2.2",
+              "detail": "Disposiciones laborales de ley y reglamentos: derecho necesario mínimo indisponible, mejorable por convenio.",
+              "tone": "rule"
+            },
+            {
+              "label": "DA 3.ª.2",
+              "detail": "Para personal civil administrativo/estatutario, 14.2 exceptúa remisión capítulo IV, 18.2 capítulo V, 19.2 referencia medios propios/concertados del carácter básico. No excluye artículos completos. Resto general en defecto normativa específica salvo naturaleza jurídico-laboral.",
+              "tone": "trap"
+            },
+            {
+              "label": "NV11-01",
+              "detail": "Corte del examen no acreditado; manual v1.3 revisado 29-11-2026. No trasladar organización AGE a Euskadi ni propuestas de reforma a obligaciones.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Objeto LPRL 2?",
+          "answer": "Promover seguridad y salud mediante medidas y actividades para prevenir riesgos derivados del trabajo."
+        },
+        {
+          "question": "Caso: convenio reduce protección mínima laboral. ¿Puede?",
+          "answer": "No; mínimo indisponible."
+        },
+        {
+          "question": "Caso: oficina administrativa de protección civil. ¿Excluida por pertenecer al servicio?",
+          "answer": "No por esa sola pertenencia; exclusión funcional."
+        },
+        {
+          "question": "¿Tres relaciones comprendidas 3.1?",
+          "answer": "Laboral, administrativa/estatutaria, socios trabajadores de cooperativas."
+        },
+        {
+          "question": "¿DA 3.ª excluye todo art.19?",
+          "answer": "No, solo referencia a medios propios/concertados del carácter básico para personal indicado."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-002",
+      "title": "Riesgo, daño y condiciones: distinguir posibilidad y consecuencia",
+      "objective": "Clasificar conceptos y valorar gravedad sin inventar fórmulas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E01-R003",
+          "article": "LPRL 4.1–8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Concepto",
+            "Elementos decisivos"
+          ],
+          "rows": [
+            [
+              "1 Prevención",
+              "Medidas/actividades en todas fases para evitar/disminuir riesgos"
+            ],
+            [
+              "2 Riesgo laboral",
+              "Posibilidad de daño; gravedad valora conjuntamente probabilidad y severidad"
+            ],
+            [
+              "3 Daño",
+              "Enfermedad, patología o lesión con motivo u ocasión trabajo"
+            ],
+            [
+              "4 Grave e inminente",
+              "Probable racionalmente materialización en futuro inmediato y daño grave; exposición inmediata a agentes con daño grave aunque manifestación posterior"
+            ],
+            [
+              "5 Potencialmente peligroso",
+              "Proceso/actividad/operación/equipo/producto origina riesgo sin medidas específicas"
+            ],
+            [
+              "6 Equipo de trabajo",
+              "Máquina, aparato, instrumento o instalación utilizada"
+            ],
+            [
+              "7 Condición",
+              "Característica que influye significativamente en generación riesgos"
+            ],
+            [
+              "8 EPI",
+              "Equipo llevado/sujetado para proteger, incluidos complementos/accesorios"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Condiciones de trabajo 4.7",
+          "root": {
+            "id": "cond",
+            "label": "Cuatro familias",
+            "children": [
+              {
+                "id": "a",
+                "label": "Locales, instalaciones, equipos y productos"
+              },
+              {
+                "id": "b",
+                "label": "Agentes físicos, químicos y biológicos",
+                "article": "4.7.b",
+                "detail": "Intensidades, concentraciones, niveles."
+              },
+              {
+                "id": "c",
+                "label": "Procedimientos de utilización de agentes"
+              },
+              {
+                "id": "d",
+                "label": "Otras características, incluida organización y ordenación"
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "No confundir",
+          "items": [
+            {
+              "label": "Probabilidad + severidad",
+              "detail": "Valorar conjuntamente no significa suma aritmética legal. No incorporar matriz técnica como método obligatorio.",
+              "tone": "trap"
+            },
+            {
+              "label": "Inminencia",
+              "detail": "En agentes, exposición inmediata probable; daño puede manifestarse después.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Dos dimensiones gravedad?",
+          "answer": "Probabilidad y severidad, conjuntamente."
+        },
+        {
+          "question": "¿Riesgo equivale a daño?",
+          "answer": "No, posibilidad frente a enfermedad, patología o lesión."
+        },
+        {
+          "question": "Caso: exposición inmediata probable a agente con daño grave diferido. ¿Puede ser grave e inminente?",
+          "answer": "Sí, 4.4 contempla esa situación."
+        },
+        {
+          "question": "¿Organización del trabajo puede ser condición?",
+          "answer": "Sí, 4.7.d."
+        },
+        {
+          "question": "¿EPI incluye accesorios destinados a protección?",
+          "answer": "Sí."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-003",
+      "title": "Protección eficaz: deber que no se delega",
+      "objective": "Relacionar derecho, obligación, integración, seguimiento y coste.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R004",
+          "article": "LPRL 14"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Derecho y deber correlativo",
+          "root": {
+            "id": "prot",
+            "label": "Protección eficaz",
+            "article": "14.1",
+            "children": [
+              {
+                "id": "info",
+                "label": "Información, consulta y participación"
+              },
+              {
+                "id": "form",
+                "label": "Formación"
+              },
+              {
+                "id": "para",
+                "label": "Paralización ante riesgo grave e inminente"
+              },
+              {
+                "id": "sal",
+                "label": "Vigilancia de salud"
+              },
+              {
+                "id": "deber",
+                "label": "Deber de empresario/AAPP",
+                "article": "14.2–5",
+                "detail": "Todos aspectos trabajo; integrar, adoptar medidas necesarias, seguimiento permanente, adaptar a cambios."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Intervención",
+            "Efecto sobre deber"
+          ],
+          "rows": [
+            [
+              "Personal cumple sus obligaciones",
+              "Complementa, no exime"
+            ],
+            [
+              "Servicio propio o atribución funciones",
+              "Complementa, no exime"
+            ],
+            [
+              "Concierto entidad especializada",
+              "Complementa, no exime"
+            ],
+            [
+              "Coste de medidas",
+              "Nunca recae en personal"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación",
+          "items": [
+            {
+              "label": "14.2",
+              "detail": "Identificar, evaluar y controlar riesgos no evitados; perfeccionamiento continuo.",
+              "tone": "rule"
+            },
+            {
+              "label": "AAPP",
+              "detail": "La ausencia de contrato laboral no elimina obligación preventiva.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién garantiza seguridad y salud de funcionario?",
+          "answer": "Administración, con peculiaridades legales."
+        },
+        {
+          "question": "Caso: servicio ajeno contratado. ¿Exime deber?",
+          "answer": "No, 14.4."
+        },
+        {
+          "question": "¿Quién soporta coste medidas?",
+          "answer": "No el personal."
+        },
+        {
+          "question": "¿Basta aprobación de plan?",
+          "answer": "No, medidas necesarias, seguimiento permanente y adaptación."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-004",
+      "title": "Equipos y protección: actuar antes de recurrir al EPI",
+      "objective": "Seleccionar controles por prioridad y distinguir uso de mantenimiento.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R005",
+          "article": "LPRL 17"
+        },
+        {
+          "anchor": "T11-E03-R012",
+          "article": "LPRL 15.1.h"
+        },
+        {
+          "anchor": "T11-E02-R011",
+          "article": "Remisión T12; LPRL 17"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Selección de protección",
+          "start": "ev",
+          "nodes": [
+            {
+              "id": "ev",
+              "label": "¿Se puede evitar el riesgo?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "el"
+                },
+                {
+                  "label": "No",
+                  "to": "col"
+                }
+              ]
+            },
+            {
+              "id": "el",
+              "label": "Evitar",
+              "detail": "Primera prioridad; verificar eficacia."
+            },
+            {
+              "id": "col",
+              "label": "¿Protección colectiva/organización limita suficientemente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "med"
+                },
+                {
+                  "label": "No",
+                  "to": "epi"
+                }
+              ]
+            },
+            {
+              "id": "med",
+              "label": "Priorizar medidas colectivas/organizativas",
+              "detail": "No sustituir automáticamente por EPI."
+            },
+            {
+              "id": "epi",
+              "label": "EPI adecuado cuando necesario",
+              "detail": "Empresario proporciona y vela por uso efectivo; no elimina otros deberes."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Equipo con riesgo específico",
+            "Quién"
+          ],
+          "rows": [
+            [
+              "Utilización",
+              "Encargados de utilización"
+            ],
+            [
+              "Reparación, transformación, mantenimiento, conservación",
+              "Personal específicamente capacitado"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "17.1–2",
+          "items": [
+            {
+              "label": "Adecuación",
+              "detail": "Equipos adecuados y adaptados al trabajo, garantizan seguridad/salud.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión",
+              "detail": "Pantallas T12; no ampliar aquí especificaciones técnicas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuándo recurrir a EPI?",
+          "answer": "Riesgo no evitable o no suficientemente limitado por colectiva/organización."
+        },
+        {
+          "question": "¿Quién proporciona y vela uso efectivo?",
+          "answer": "Empresario/AAPP."
+        },
+        {
+          "question": "Caso: usuario autorizado repara equipo peligroso sin capacitación específica. ¿Basta autorización de uso?",
+          "answer": "No, 17.1.b."
+        },
+        {
+          "question": "¿Protección individual antes que colectiva?",
+          "answer": "No, 15.1.h."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-005",
+      "title": "Información, consulta, participación y emergencias",
+      "objective": "Diferenciar canal informativo, intervención del personal y organización de emergencias.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R006",
+          "article": "LPRL 18"
+        },
+        {
+          "anchor": "T11-E02-R007",
+          "article": "LPRL 20"
+        },
+        {
+          "anchor": "T11-E02-R011",
+          "article": "Remisión T13; LPRL 20"
+        },
+        {
+          "anchor": "T11-E07-R020",
+          "article": "LPRL 18–20"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "18.1 Información",
+            "Canal"
+          ],
+          "rows": [
+            [
+              "a Riesgos generales y de cada puesto/función",
+              "Por representantes si existen"
+            ],
+            [
+              "b Medidas y actividades protección/prevención",
+              "Por representantes; del puesto directamente a cada persona"
+            ],
+            [
+              "c Medidas emergencias 20",
+              "Información necesaria"
+            ],
+            [
+              "Riesgos específicos y medidas del puesto",
+              "Directamente a cada trabajador, aunque haya representantes"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Organización de emergencias 20",
+          "stages": [
+            {
+              "label": "Analizar",
+              "tone": "purpose",
+              "items": [
+                "Tamaño, actividad y posible presencia personas ajenas"
+              ]
+            },
+            {
+              "label": "Preparar",
+              "tone": "principle",
+              "items": [
+                "Primeros auxilios, incendios, evacuación",
+                "Designar personal formado, suficiente y material adecuado"
+              ]
+            },
+            {
+              "label": "Comprobar y coordinar",
+              "tone": "limit",
+              "items": [
+                "Comprobación periódica en su caso",
+                "Servicios externos: auxilios, asistencia urgente, salvamento, incendios; rapidez y eficacia"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Participación",
+          "items": [
+            {
+              "label": "18.2",
+              "detail": "Consultar y permitir participación en todas cuestiones seguridad/salud; propuestas a empresario y órganos representación/participación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Personas ajenas",
+              "detail": "Atención ciudadana: considerar público en análisis.",
+              "tone": "rule"
+            },
+            {
+              "label": "Remisión",
+              "detail": "Actuaciones básicas socorro T13; aquí organización, no técnica.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres contenidos 18.1?",
+          "answer": "Riesgos, medidas de protección/prevención, emergencias."
+        },
+        {
+          "question": "Caso: hay delegados. ¿Basta informarles del riesgo específico de una persona?",
+          "answer": "No, información directa a esa persona."
+        },
+        {
+          "question": "¿Tres medidas emergencia?",
+          "answer": "Primeros auxilios, lucha incendios, evacuación."
+        },
+        {
+          "question": "¿Tres requisitos personal designado?",
+          "answer": "Formación necesaria, número suficiente, material adecuado."
+        },
+        {
+          "question": "¿Presencia público cuenta en análisis?",
+          "answer": "Sí."
+        },
+        {
+          "question": "¿Consulta es idéntica a informar?",
+          "answer": "No, permite participación y propuestas."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-006",
+      "title": "Riesgo grave e inminente: dos vías y un plazo",
+      "objective": "Distinguir interrupción individual, paralización colectiva, obligaciones e indemnidad.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R008",
+          "article": "LPRL 21; DA 3.ª.2.b"
+        },
+        {
+          "anchor": "T11-E01-R003",
+          "article": "LPRL 4.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Vía",
+            "Individual 21.2",
+            "Colectiva 21.3"
+          ],
+          "rows": [
+            [
+              "Quién",
+              "Trabajador",
+              "Representantes legales por mayoría; delegados prevención por mayoría si no se reúne con urgencia órgano"
+            ],
+            [
+              "Condición",
+              "Considera riesgo grave e inminente vida/salud",
+              "Empresario no adopta o no permite medidas"
+            ],
+            [
+              "Acción",
+              "Interrumpir y abandonar si necesario",
+              "Acordar paralización afectados"
+            ],
+            [
+              "Control",
+              "Sin autorización previa autoridad laboral",
+              "Comunicar inmediato empresa y autoridad laboral; ratifica/anula en 24 h"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Deber empresarial 21.1",
+          "stages": [
+            {
+              "label": "Informar cuanto antes",
+              "tone": "purpose",
+              "items": [
+                "A todos afectados: riesgo y medidas"
+              ]
+            },
+            {
+              "label": "Permitir protección inmediata",
+              "tone": "principle",
+              "items": [
+                "Instrucciones para interrumpir/abandonar ante peligro grave, inminente e inevitable",
+                "No reanudar mientras persista, salvo excepción justificada seguridad y reglamentaria"
+              ]
+            },
+            {
+              "label": "Si no contacta superior",
+              "tone": "limit",
+              "items": [
+                "Posibilitar actuación según conocimientos y medios técnicos para evitar consecuencias a sí, otros o terceros"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites",
+          "items": [
+            {
+              "label": "21.4",
+              "detail": "Sin perjuicio por medidas salvo mala fe o negligencia grave.",
+              "tone": "rule"
+            },
+            {
+              "label": "24 horas",
+              "detail": "Control de vía colectiva; no espera para decisión individual.",
+              "tone": "trap"
+            },
+            {
+              "label": "AAPP",
+              "detail": "Autoridad laboral/Inspección pueden atribuirse a órganos diferentes en CCAA/local; no identificar órgano vasco sin fuente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Urgencia",
+              "detail": "No esperar investigación o evaluación para protección inmediata; reparación corresponde a personal competente.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: trabajador considera peligro grave e inminente. ¿Necesita ratificación previa?",
+          "answer": "No, 21.2."
+        },
+        {
+          "question": "¿Quién acuerda paralización colectiva ordinaria?",
+          "answer": "Representantes legales por mayoría."
+        },
+        {
+          "question": "¿Cuándo delegados?",
+          "answer": "Si no se puede reunir con urgencia órgano de representación, por mayoría."
+        },
+        {
+          "question": "¿Quién ratifica/anula y plazo?",
+          "answer": "Autoridad laboral en 24 horas desde comunicación inmediata."
+        },
+        {
+          "question": "¿Cuándo pierde indemnidad?",
+          "answer": "Mala fe o negligencia grave."
+        },
+        {
+          "question": "¿Puede exigir reanudar con peligro persistente?",
+          "answer": "No salvo excepción justificada seguridad y reglamentariamente determinada."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-007",
+      "title": "Vigilancia de salud: voluntariedad, excepciones y confidencialidad",
+      "objective": "Aplicar tres excepciones y distinguir diagnóstico de conclusiones preventivas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R009",
+          "article": "LPRL 22; remisión RGPD 6 y 9"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede realizarse reconocimiento sin consentimiento?",
+          "start": "cons",
+          "nodes": [
+            {
+              "id": "cons",
+              "label": "¿Trabajador consiente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "vol"
+                },
+                {
+                  "label": "No",
+                  "to": "ex"
+                }
+              ]
+            },
+            {
+              "id": "vol",
+              "label": "Vigilancia voluntaria",
+              "detail": "Periódica según riesgos; pruebas proporcionales y menos molestas; personal sanitario competente."
+            },
+            {
+              "id": "ex",
+              "label": "¿Concurre excepción tasada y previo informe representantes?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Excepción a voluntariedad",
+              "detail": "Solo en términos 22.1; no equivale a autorización de revelar diagnóstico."
+            },
+            {
+              "id": "no",
+              "label": "No por esta regla",
+              "detail": "Mantener voluntariedad; comprobar condiciones."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "22.1 Excepción",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "Evaluación efectos condiciones trabajo",
+              "Reconocimiento imprescindible"
+            ],
+            [
+              "Verificar peligro para sí, otros trabajadores o terceros",
+              "Reconocimiento imprescindible"
+            ],
+            [
+              "Riesgo específico/actividad especial peligrosidad",
+              "Disposición legal"
+            ],
+            [
+              "Todas",
+              "Previo informe representantes; proporcionalidad y menor molestia"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Información",
+            "Quién puede conocerla"
+          ],
+          "rows": [
+            [
+              "Resultados",
+              "Trabajador"
+            ],
+            [
+              "Información médica",
+              "Personal médico y autoridades sanitarias que realizan vigilancia; empresario/otros solo consentimiento expreso"
+            ],
+            [
+              "Conclusiones aptitud o necesidad de medidas",
+              "Empresario y responsables prevención"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Garantías",
+          "items": [
+            {
+              "label": "22.2–6",
+              "detail": "Intimidad, dignidad, confidencialidad; no discriminación/perjuicio; prolongación tras relación si naturaleza riesgos exige según reglamento; sanitario con competencia/formación/capacidad acreditada.",
+              "tone": "rule"
+            },
+            {
+              "label": "T10",
+              "detail": "Informe representantes ≠ consentimiento expreso de revelar clínica; RGPD 6+9, minimización y secreto; no asumir única base consentimiento.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Regla vigilancia salud?",
+          "answer": "Voluntaria, periódica según riesgos, garantizada por empresario."
+        },
+        {
+          "question": "Recupera tres excepciones.",
+          "answer": "Imprescindible evaluar efectos; imprescindible verificar peligro; disposición legal riesgos específicos/especial peligrosidad; previo informe representantes."
+        },
+        {
+          "question": "Caso: jefatura pide diagnóstico sin consentimiento expreso. ¿Puede?",
+          "answer": "No; recibe conclusiones aptitud/medidas."
+        },
+        {
+          "question": "¿Informe representantes permite revelar historia clínica?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Puede prolongarse tras fin relación?",
+          "answer": "Sí cuando naturaleza riesgo lo exige, en términos reglamentarios."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-008",
+      "title": "Obligaciones del personal: seis conductas y su límite",
+      "objective": "Reconstruir obligaciones 29 y relacionarlas con formación, instrucciones y disciplina.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R010",
+          "article": "LPRL 29"
+        },
+        {
+          "anchor": "T11-E02-R004",
+          "article": "LPRL 14.4"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "29.2",
+            "Obligación"
+          ],
+          "rows": [
+            [
+              "1",
+              "Usar adecuadamente máquinas, herramientas, sustancias, transporte y otros medios"
+            ],
+            [
+              "2",
+              "Usar correctamente medios/equipos protección facilitados"
+            ],
+            [
+              "3",
+              "No desactivar y usar correctamente dispositivos seguridad"
+            ],
+            [
+              "4",
+              "Informar de inmediato a superior directo y designados o servicio prevención de riesgo apreciado con motivos razonables"
+            ],
+            [
+              "5",
+              "Contribuir cumplimiento obligaciones autoridad competente"
+            ],
+            [
+              "6",
+              "Cooperar con empresario para condiciones seguras"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Responsabilidad delimitada",
+          "items": [
+            {
+              "label": "29.1",
+              "detail": "Según posibilidades, formación e instrucciones; seguridad propia y otras personas afectadas por actividad.",
+              "tone": "rule"
+            },
+            {
+              "label": "29.3",
+              "detail": "Incumplimiento laboral o falta según régimen disciplinario funcionario/estatutario (T09).",
+              "tone": "rule"
+            },
+            {
+              "label": "14.4",
+              "detail": "Obligaciones del personal complementan deber empresarial, no lo trasladan.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera seis obligaciones 29.2.",
+          "answer": "Uso medios, uso EPI, dispositivos seguridad, informar riesgo, contribuir autoridad, cooperar."
+        },
+        {
+          "question": "Caso: detecta riesgo razonable. ¿A quién informa?",
+          "answer": "Superior directo y designados o servicio prevención, inmediatamente."
+        },
+        {
+          "question": "¿Qué limita exigencia al personal?",
+          "answer": "Posibilidades, formación e instrucciones."
+        },
+        {
+          "question": "¿Incumplimiento funcionario es sanción laboral ET sin más?",
+          "answer": "No, régimen disciplinario aplicable."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-009",
+      "title": "Nueve principios preventivos: orden, finalidad y aplicación",
+      "objective": "Reconstruir a–i y aplicar a oficinas sin convertir agrupación didáctica en secuencia legal rígida.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E03-R012",
+          "article": "LPRL 15.1"
+        },
+        {
+          "anchor": "T11-E02-R005",
+          "article": "LPRL 17.2"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Letra",
+            "Principio",
+            "Caso ficticio"
+          ],
+          "rows": [
+            [
+              "a",
+              "Evitar riesgos",
+              "Eliminar tarea innecesaria peligrosa"
+            ],
+            [
+              "b",
+              "Evaluar no evitables",
+              "Estimar riesgos residuales"
+            ],
+            [
+              "c",
+              "Combatir en origen",
+              "Corregir causa de fuga"
+            ],
+            [
+              "d",
+              "Adaptar trabajo a persona",
+              "Rediseñar tarea repetitiva y puesto/equipos/métodos"
+            ],
+            [
+              "e",
+              "Evolución técnica",
+              "Considerar tecnología más segura"
+            ],
+            [
+              "f",
+              "Sustituir peligroso por poco/nada peligroso",
+              "Producto menos peligroso"
+            ],
+            [
+              "g",
+              "Planificar conjunto coherente",
+              "Técnica, organización, condiciones, relaciones sociales, ambiente"
+            ],
+            [
+              "h",
+              "Colectiva antes individual",
+              "Protección colectiva adecuada antes de EPI exclusivo"
+            ],
+            [
+              "i",
+              "Debidas instrucciones",
+              "Explicar actuación segura"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Agrupación para recuperar, no nuevos ordinales",
+          "root": {
+            "id": "p",
+            "label": "Principios a–i",
+            "children": [
+              {
+                "id": "orig",
+                "label": "Eliminar y controlar",
+                "article": "a–c",
+                "detail": "Evitar; evaluar residual; origen."
+              },
+              {
+                "id": "adapt",
+                "label": "Diseñar y sustituir",
+                "article": "d–f",
+                "detail": "Persona; técnica; sustitución."
+              },
+              {
+                "id": "org",
+                "label": "Organizar protección",
+                "article": "g–i",
+                "detail": "Planificar; colectiva; instrucciones."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Reglas de frontera",
+          "items": [
+            {
+              "label": "Primero evitar",
+              "detail": "Evaluar los riesgos no evitados.",
+              "tone": "rule"
+            },
+            {
+              "label": "d",
+              "detail": "Adaptar trabajo a persona, no al revés; atenuar monotonía y repetición.",
+              "tone": "rule"
+            },
+            {
+              "label": "Casos",
+              "detail": "Pueden concurrir varios principios; no prescribir técnica sin evaluación competente.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Reconstruye a–i sin mirar.",
+          "answer": "Evitar, evaluar no evitables, origen, adaptar trabajo a persona, evolución técnica, sustituir, planificar, colectiva antes individual, instrucciones."
+        },
+        {
+          "question": "Caso: alternar tareas monótonas. ¿Principio directo?",
+          "answer": "d."
+        },
+        {
+          "question": "Caso: cambiar producto por menos peligroso. ¿Letra?",
+          "answer": "f."
+        },
+        {
+          "question": "¿Cinco elementos planificación g?",
+          "answer": "Técnica, organización, condiciones, relaciones sociales y factores ambientales."
+        },
+        {
+          "question": "¿Qué evalúa b?",
+          "answer": "Riesgos que no puedan evitarse."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-010",
+      "title": "Capacidades, zonas de riesgo e imprudencias",
+      "objective": "Aplicar 15.2–5 sin convertir seguro en obligación ni aceptar riesgos adicionales injustificados.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E03-R013",
+          "article": "LPRL 15.2–5"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Apartado",
+            "Regla"
+          ],
+          "rows": [
+            [
+              "2",
+              "Encomendar tareas considerando capacidades profesionales seguridad/salud"
+            ],
+            [
+              "3",
+              "Zonas riesgo grave y específico: solo quienes recibieron información suficiente y adecuada"
+            ],
+            [
+              "4",
+              "Prever distracciones/imprudencias no temerarias; riesgos adicionales solo si sustancialmente inferiores y sin alternativas más seguras"
+            ],
+            [
+              "5",
+              "Podrán concertarse seguros empresa, autónomos, cooperativas"
+            ]
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿Puede adoptarse medida con riesgo adicional?",
+          "start": "mag",
+          "nodes": [
+            {
+              "id": "mag",
+              "label": "¿Riesgo adicional sustancialmente inferior al que controla?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "alt"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "no",
+              "label": "No reúne 15.4",
+              "detail": "No basta que sea algo menor."
+            },
+            {
+              "id": "alt",
+              "label": "¿No hay alternativa más segura?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no2"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Reúne estas dos condiciones",
+              "detail": "Valorar demás medidas y evaluación competente."
+            },
+            {
+              "id": "no2",
+              "label": "No reúne 15.4",
+              "detail": "Preferir alternativa más segura."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No generalizar",
+          "items": [
+            {
+              "label": "Imprudencia",
+              "detail": "Prever distracciones y no temerarias; no convertir esto en exención automática de responsabilidad.",
+              "tone": "rule"
+            },
+            {
+              "label": "Seguro",
+              "detail": "Posible, no obligatorio; no sustituye prevención.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Información para zona grave y específica?",
+          "answer": "Suficiente y adecuada."
+        },
+        {
+          "question": "¿Qué imprudencias prever?",
+          "answer": "No temerarias y distracciones."
+        },
+        {
+          "question": "¿Dos requisitos riesgo adicional?",
+          "answer": "Magnitud sustancialmente inferior y no alternativas más seguras."
+        },
+        {
+          "question": "¿Seguro obligatorio por 15.5?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-011",
+      "title": "Plan de prevención: integración y documento único",
+      "objective": "Distinguir política organizativa de evaluación y planificación; conocer opción simplificada.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E04-R014",
+          "article": "LPRL 16.1–2; RSP 2.1–3"
+        },
+        {
+          "anchor": "T11-E04-R015",
+          "article": "LPRL 16.2 bis,23; RSP 2.4 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Plan: herramienta de integración",
+          "root": {
+            "id": "plan",
+            "label": "RSP 2",
+            "article": "LPRL 16.1",
+            "detail": "Integra en actividades y todos niveles jerárquicos.",
+            "children": [
+              {
+                "id": "dir",
+                "label": "Aprobado por dirección"
+              },
+              {
+                "id": "as",
+                "label": "Asumido por estructura"
+              },
+              {
+                "id": "con",
+                "label": "Conocido por todo personal"
+              },
+              {
+                "id": "instr",
+                "label": "Instrumentos esenciales",
+                "detail": "Evaluación y planificación; fases programadas posibles."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "RSP 2.2",
+            "Contenido del documento"
+          ],
+          "rows": [
+            [
+              "a",
+              "Identificación empresa, actividad, centros y personal"
+            ],
+            [
+              "b",
+              "Estructura, funciones, responsabilidades y comunicación niveles"
+            ],
+            [
+              "c",
+              "Producción: procesos técnicos, prácticas, procedimientos"
+            ],
+            [
+              "d",
+              "Prevención: modalidad y órganos representación"
+            ],
+            [
+              "e",
+              "Política, objetivos, metas y recursos humanos, técnicos, materiales, económicos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Documentación / simplificación",
+            "Condición"
+          ],
+          "rows": [
+            [
+              "A disposición plan RSP 2.2",
+              "Autoridad laboral, sanitarias y representantes"
+            ],
+            [
+              "LPRL 23.1 a–c",
+              "Plan, evaluación con controles, planificación con medidas/material; d–e salud y accidentes/enfermedades incapacidad superior 1 día (apoyo)"
+            ],
+            [
+              "RSP 2.4",
+              "Hasta 50 trabajadores y sin anexo I; único documento breve, comprensible y adaptado; no reducir protección"
+            ],
+            [
+              "Contenido simplificado",
+              "Medidas operativas integración, puestos con riesgo, medidas jerarquizadas y plazos"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Tres instrumentos, no tres nombres para lo mismo",
+          "items": [
+            {
+              "label": "Plan",
+              "detail": "Organizar responsabilidades y política.",
+              "tone": "rule"
+            },
+            {
+              "label": "Evaluación",
+              "detail": "Estimar riesgos residuales.",
+              "tone": "rule"
+            },
+            {
+              "label": "Planificación",
+              "detail": "Medidas, responsables, plazos, medios.",
+              "tone": "rule"
+            },
+            {
+              "label": "Documento único",
+              "detail": "Opción pequeñas empresas; no regla Administración ni desaparición instrumentos.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Quién aprueba, asume y conoce?",
+          "answer": "Dirección, toda estructura y todo personal."
+        },
+        {
+          "question": "Recupera cinco elementos RSP 2.2.",
+          "answer": "Identificación, estructura, producción, prevención, política/objetivos/metas/recursos."
+        },
+        {
+          "question": "¿Dos instrumentos esenciales?",
+          "answer": "Evaluación y planificación."
+        },
+        {
+          "question": "Caso: 50 trabajadores sin anexo I. ¿Documento único posible?",
+          "answer": "Sí, si condiciones y sin reducir protección."
+        },
+        {
+          "question": "Caso: 51 sin anexo I. ¿2.4 habilita?",
+          "answer": "No por ese umbral."
+        },
+        {
+          "question": "¿Documento único elimina evaluación?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-012",
+      "title": "Evaluación: inicial, nueva, revisión e investigación",
+      "objective": "Elegir actuación por hecho desencadenante y no confundir periodicidades.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E05-R016",
+          "article": "LPRL 16.2.a,16.3; RSP 3–4,6"
+        },
+        {
+          "anchor": "T11-E05-R017",
+          "article": "RSP 4.1.b,4.2.c"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Actuación",
+            "Desencadenante / contenido"
+          ],
+          "rows": [
+            [
+              "Inicial",
+              "Actividad, puesto, personal; elegir equipos/sustancias y acondicionar lugares; cada puesto con riesgo; sensibilidad"
+            ],
+            [
+              "Nueva RSP 4.2",
+              "Equipos/sustancias/tecnología/lugares; cambio condiciones; incorporación especialmente sensible"
+            ],
+            [
+              "Revisión RSP 6.1",
+              "Disposición específica, daños o controles (incluida vigilancia) muestran prevención posiblemente insuficiente"
+            ],
+            [
+              "Periódica 6.2",
+              "Periodicidad acordada empresa/representantes, deterioro tiempo; no anual universal"
+            ],
+            [
+              "Investigación 16.3",
+              "Daño o indicios insuficiencia por vigilancia salud; detectar causas"
+            ],
+            [
+              "Controles 16.2.a",
+              "Si resultado evaluación lo hace necesario: condiciones y actividad, detectar peligro"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Evaluación de riesgos no evitados",
+          "stages": [
+            {
+              "label": "Preparar",
+              "tone": "purpose",
+              "items": [
+                "Identificar puestos y características",
+                "Consultar procedimiento a representantes o trabajadores si no existen"
+              ]
+            },
+            {
+              "label": "Estimar",
+              "tone": "principle",
+              "items": [
+                "Personal competente; magnitud de riesgos residuales",
+                "Decidir necesidad y tipo medidas"
+              ]
+            },
+            {
+              "label": "Actuar y revisar",
+              "tone": "limit",
+              "items": [
+                "Eliminar/reducir (origen, organización, colectiva, individual, información/formación)",
+                "Controles de condiciones, organización, métodos y salud; considerar investigación, reducción/control y epidemiología al revisar"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Dos deberes distintos",
+          "items": [
+            {
+              "label": "Investigación",
+              "detail": "Detectar causas; no esperar para proteger.",
+              "tone": "rule"
+            },
+            {
+              "label": "Revisión",
+              "detail": "Actualizar evaluación, considerar resultados investigación; puede actuar en paralelo.",
+              "tone": "rule"
+            },
+            {
+              "label": "No introducir método",
+              "detail": "RSP 5 y 7 fuera núcleo; sin fórmula obligatoria ni plazo anual universal.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: nueva tecnología en puesto. ¿Qué actuación?",
+          "answer": "Nueva evaluación puesto afectado, RSP 4.2."
+        },
+        {
+          "question": "Caso: daño salud. ¿Investigar o revisar?",
+          "answer": "Ambas obligaciones según 16.3 y 6.1, sin retrasar protección."
+        },
+        {
+          "question": "¿Quién consulta procedimiento a quién?",
+          "answer": "Empresario a representantes o trabajadores si no existen."
+        },
+        {
+          "question": "¿Quién realiza evaluación?",
+          "answer": "Personal competente."
+        },
+        {
+          "question": "¿Revisión anual universal?",
+          "answer": "No, periodicidad acordada y circunstancias/norma."
+        },
+        {
+          "question": "¿Qué cuatro resultados considerar al revisar?",
+          "answer": "Investigación daños, reducción, control y situación epidemiológica."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-013",
+      "title": "Personal especialmente sensible: protección específica sin automatismos",
+      "objective": "Relacionar características, riesgo concreto y evaluación; distinguir vigilancia sanitaria.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E05-R017",
+          "article": "LPRL 25.1; RSP 4"
+        },
+        {
+          "anchor": "T11-E02-R009",
+          "article": "LPRL 22"
+        },
+        {
+          "anchor": "T11-E05-R016",
+          "article": "RSP 4.2.c"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Incorporación a un puesto",
+          "start": "sens",
+          "nodes": [
+            {
+              "id": "sens",
+              "label": "¿Características personales/estado biológico conocido implican especial sensibilidad a condiciones del puesto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ree"
+                },
+                {
+                  "label": "No",
+                  "to": "gen"
+                }
+              ]
+            },
+            {
+              "id": "gen",
+              "label": "Evaluación general del puesto",
+              "detail": "No inferir especial sensibilidad solo por discapacidad reconocida."
+            },
+            {
+              "id": "ree",
+              "label": "Volver a evaluar puesto",
+              "detail": "Personal competente; considerar características y medidas específicas; no emplear si peligro para sí/otros o estado transitorio incompatible con exigencias psicofísicas."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Evaluación",
+            "Vigilancia salud"
+          ],
+          "rows": [
+            [
+              "25.1 y RSP 4: puesto, características y medidas",
+              "22: salud periódica según riesgos, voluntaria salvo excepciones"
+            ],
+            [
+              "Especial sensibilidad a condiciones concretas",
+              "Confidencialidad clínica; conclusiones preventivas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo delimitado",
+          "items": [
+            {
+              "label": "25.2",
+              "detail": "Factores que afectan procreación, agentes físicos/químicos/biológicos mutagénicos o tóxicos; fertilidad y descendencia; medidas. Apoyo preexistente, no ampliar R017.",
+              "tone": "rule"
+            },
+            {
+              "label": "No diagnóstico",
+              "detail": "No convertir discapacidad reconocida en incapacidad general; no divulgar información médica.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: discapacidad reconocida sin especial sensibilidad concreta. ¿Reevaluación 4.2.c automática por etiqueta?",
+          "answer": "No; comprobar sensibilidad al puesto."
+        },
+        {
+          "question": "Caso: incorporación especialmente sensible. ¿Qué procede?",
+          "answer": "Volver a evaluar y adoptar medidas necesarias."
+        },
+        {
+          "question": "¿Puede ocupar puesto que por características ponga a otros en peligro?",
+          "answer": "No, 25.1."
+        },
+        {
+          "question": "¿Evaluación especial equivale a reconocimiento obligatorio?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-014",
+      "title": "Planificación: prioridades, ejecución y control",
+      "objective": "Construir ficha de actuación y distinguir plazo de ejecución de revisión periódica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E06-R018",
+          "article": "LPRL 16.2.b; RSP 8–9"
+        },
+        {
+          "anchor": "T11-E04-R014",
+          "article": "RSP 2.3"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Para cada actividad 16.2.b",
+            "Pregunta"
+          ],
+          "rows": [
+            [
+              "Medida",
+              "¿Qué elimina, reduce o controla riesgo?"
+            ],
+            [
+              "Plazo",
+              "¿Cuándo se ejecuta?"
+            ],
+            [
+              "Responsable",
+              "¿Quién ejecuta?"
+            ],
+            [
+              "Recursos humanos/materiales",
+              "¿Con qué medios?"
+            ],
+            [
+              "Seguimiento continuo",
+              "¿Se ejecutó efectivamente? ¿Es adecuada?"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "Planificación RSP 8–9",
+          "root": {
+            "id": "pl",
+            "label": "Prioridades y recursos",
+            "children": [
+              {
+                "id": "pri",
+                "label": "Prioridad",
+                "article": "8",
+                "detail": "Magnitud riesgo y número expuestos; riesgos específicos y 15."
+              },
+              {
+                "id": "med",
+                "label": "Medios",
+                "article": "9.1",
+                "detail": "Humanos, materiales y económicos."
+              },
+              {
+                "id": "inte",
+                "label": "Integrar",
+                "article": "9.2",
+                "detail": "Emergencias, vigilancia, información y formación; coordinación."
+              },
+              {
+                "id": "per",
+                "label": "Período",
+                "article": "9.3",
+                "detail": "Fases, prioridades, seguimiento/control periódico; si superior a un año, programa anual."
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "No mezclar relojes",
+          "items": [
+            {
+              "label": "Programa anual",
+              "detail": "Solo en planificación de período superior a un año, RSP 9.3.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reevaluación",
+              "detail": "No anual universal por ese motivo.",
+              "tone": "trap"
+            },
+            {
+              "label": "Controles",
+              "detail": "Modificar actividades si controles periódicos muestran inadecuación; comprobar ejecución.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Dos criterios prioridad?",
+          "answer": "Magnitud y número trabajadores expuestos."
+        },
+        {
+          "question": "¿Tres datos mínimos por actividad además medida?",
+          "answer": "Plazo, responsable, recursos humanos/materiales."
+        },
+        {
+          "question": "Caso: planifica dos años. ¿Programa anual?",
+          "answer": "Sí, 9.3."
+        },
+        {
+          "question": "Caso: control muestra medida insuficiente. ¿Qué hace empresario?",
+          "answer": "Modificar actividad; revisión evaluación si procede."
+        },
+        {
+          "question": "¿Programa anual obliga reevaluación anual universal?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-015",
+      "title": "Formación: cuándo, cómo, jornada y coste",
+      "objective": "Diferenciar información, formación y capacitación; aplicar al nombramiento público.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E07-R019",
+          "article": "LPRL 19; DA 3.ª.2.a"
+        },
+        {
+          "anchor": "T11-E07-R020",
+          "article": "LPRL 18–20"
+        },
+        {
+          "anchor": "T11-E02-R006",
+          "article": "LPRL 18"
+        },
+        {
+          "anchor": "T11-E02-R007",
+          "article": "LPRL 20"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Figura",
+            "Finalidad",
+            "Destinatario"
+          ],
+          "rows": [
+            [
+              "Información 18",
+              "Conocer riesgos, medidas, emergencia",
+              "Todos; riesgo específico directo"
+            ],
+            [
+              "Formación 19",
+              "Teórica y práctica, suficiente y adecuada, centrada puesto",
+              "Cada persona"
+            ],
+            [
+              "Capacitación 20",
+              "Aplicar medidas emergencia",
+              "Personal designado, formado, suficiente, equipado"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Formación a lo largo del trabajo",
+          "stages": [
+            {
+              "label": "Incorporación",
+              "tone": "purpose",
+              "items": [
+                "Al contratar cualquiera modalidad/duración; también nombramiento público con peculiaridades"
+              ]
+            },
+            {
+              "label": "Cambios",
+              "tone": "principle",
+              "items": [
+                "Funciones, nuevas tecnologías o cambios equipos",
+                "Adaptar a evolución riesgos/nuevos"
+              ]
+            },
+            {
+              "label": "Repetición",
+              "tone": "limit",
+              "items": [
+                "Periódica si necesaria; no frecuencia anual universal"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Jornada y coste",
+          "items": [
+            {
+              "label": "19.2",
+              "detail": "Dentro jornada siempre que posible; si no, otras horas con descuento en jornada del tiempo invertido; nunca coste al personal.",
+              "tone": "rule"
+            },
+            {
+              "label": "Medios",
+              "detail": "Propios o concertados; referencia exceptuada carácter básico para personal civil administrativo/estatutario, no toda formación.",
+              "tone": "rule"
+            },
+            {
+              "label": "Folleto",
+              "detail": "Informar no sustituye formación teórica y práctica.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuándo garantizar formación?",
+          "answer": "Contratación/incorporación, cambio funciones, nuevas tecnologías/equipos; adaptar y repetir si necesario."
+        },
+        {
+          "question": "Caso: contrato muy corto. ¿Exento?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: dos horas fuera jornada porque imposible dentro. ¿Qué efecto?",
+          "answer": "Descuento de dos horas en jornada según 19.2."
+        },
+        {
+          "question": "¿Quién paga?",
+          "answer": "Nunca el trabajador."
+        },
+        {
+          "question": "¿Folleto equivale a formación?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Qué diferencia capacitación emergencia?",
+          "answer": "Personal designado, formación necesaria para aplicar medidas específicas."
+        }
+      ]
+    },
+    {
+      "id": "T11-ESK-016",
+      "title": "Transferencia integrada: una oficina con archivo y atención ciudadana",
+      "objective": "Explicar y reconstruir ciclo, elegir actuación por hecho y justificar artículo; casos ficticios no instrucciones técnicas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T11-E02-R004",
+          "article": "LPRL 14"
+        },
+        {
+          "anchor": "T11-E02-R005",
+          "article": "LPRL 17"
+        },
+        {
+          "anchor": "T11-E02-R008",
+          "article": "LPRL 21"
+        },
+        {
+          "anchor": "T11-E02-R009",
+          "article": "LPRL 22"
+        },
+        {
+          "anchor": "T11-E03-R012",
+          "article": "LPRL 15"
+        },
+        {
+          "anchor": "T11-E04-R014",
+          "article": "LPRL 16.1; RSP 2"
+        },
+        {
+          "anchor": "T11-E05-R016",
+          "article": "LPRL 16.2.a,16.3; RSP 3–6"
+        },
+        {
+          "anchor": "T11-E05-R017",
+          "article": "LPRL 25"
+        },
+        {
+          "anchor": "T11-E06-R018",
+          "article": "LPRL 16.2.b; RSP 8–9"
+        },
+        {
+          "anchor": "T11-E07-R019",
+          "article": "LPRL 19"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "Ciclo de integración y mejora",
+          "stages": [
+            {
+              "label": "Plan y evitar",
+              "tone": "purpose",
+              "items": [
+                "Integrar prevención en organización y niveles",
+                "Evitar riesgos, no comenzar por EPI"
+              ]
+            },
+            {
+              "label": "Evaluar y planificar",
+              "tone": "principle",
+              "items": [
+                "Personal competente estima residual, consulta procedimiento",
+                "Medidas, prioridad magnitud/expuestos, plazo/responsable/medios"
+              ]
+            },
+            {
+              "label": "Ejecutar, controlar, aprender",
+              "tone": "limit",
+              "items": [
+                "Seguimiento y modificación; revisar por cambios/daños/insuficiencia",
+                "Investigar causas si corresponde; no aplazar protección inmediata"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Cambio en caso ficticio",
+            "Actuación a justificar"
+          ],
+          "rows": [
+            [
+              "Equipo nuevo en archivo",
+              "Nueva evaluación y formación según 19"
+            ],
+            [
+              "Daño salud o indicios por vigilancia",
+              "Investigación causas; revisión cuando proceda; medidas inmediatas necesarias"
+            ],
+            [
+              "Peligro grave e inminente",
+              "21: vía individual/colectiva y 24 h solo control colectivo"
+            ],
+            [
+              "Incorporación especialmente sensible",
+              "Nueva evaluación puesto y medidas específicas"
+            ],
+            [
+              "Jefatura quiere conocer diagnóstico",
+              "22: conclusiones aptitud/medidas, no clínica sin consentimiento expreso"
+            ],
+            [
+              "Planificación de 18 meses",
+              "Programa anual; no confundir con revisión periódica"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Criterio pedagógico",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Por qué contratar prevención no elimina deber.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reconstruir",
+              "detail": "Sin mirar, tres instrumentos, nueve principios, dos vías de paralización y tres figuras formativas.",
+              "tone": "rule"
+            },
+            {
+              "label": "Transferir",
+              "detail": "Cambiar un hecho y justificar actuación y artículo; no resolver ingeniería de seguridad sin personal competente.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: se sustituye equipo y cambian condiciones. ¿Evaluación y formación?",
+          "answer": "Nueva evaluación puesto afectado y formación adaptada."
+        },
+        {
+          "question": "Caso: riesgo grave e inminente, se propone esperar investigación. ¿Correcto?",
+          "answer": "No; protección inmediata y deberes de investigación/revisión diferenciados."
+        },
+        {
+          "question": "Caso: servicio externo contratado, no hay seguimiento. ¿Qué falta?",
+          "answer": "Deber 14.2 y 16.2.b sigue siendo empresario/AAPP."
+        },
+        {
+          "question": "Caso: dos riesgos distinta magnitud y expuestos. ¿Cómo priorizar?",
+          "answer": "Considerar conjuntamente magnitud y número; no fórmula inventada."
+        },
+        {
+          "question": "Caso: solo EPI aunque colectiva suficiente. ¿Qué principio?",
+          "answer": "15.1.h y 17.2."
+        },
+        {
+          "question": "Explica plan, evaluación, planificación y seguimiento.",
+          "answer": "Integrar organización; estimar residual; decidir medidas/plazos/responsables/medios; verificar ejecución y eficacia, adaptar."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 11 · Prevención: integrar, evitar, evaluar y actuar",
+    "branches": [
+      {
+        "id": "obj",
+        "label": "01 · Objeto",
+        "summary": "Ámbito y definiciones.",
+        "sheet_ids": [
+          "T11-ESK-001",
+          "T11-ESK-002"
+        ]
+      },
+      {
+        "id": "der",
+        "label": "02 · Derechos y obligaciones",
+        "summary": "Protección eficaz, equipos, emergencias, salud y deberes.",
+        "sheet_ids": [
+          "T11-ESK-003",
+          "T11-ESK-004",
+          "T11-ESK-005",
+          "T11-ESK-006",
+          "T11-ESK-007",
+          "T11-ESK-008"
+        ]
+      },
+      {
+        "id": "prin",
+        "label": "03 · Principios",
+        "summary": "Nueve principios y condiciones.",
+        "sheet_ids": [
+          "T11-ESK-009",
+          "T11-ESK-010"
+        ]
+      },
+      {
+        "id": "plan",
+        "label": "04 · Plan",
+        "summary": "Integración y documentación.",
+        "sheet_ids": [
+          "T11-ESK-011"
+        ]
+      },
+      {
+        "id": "eva",
+        "label": "05 · Evaluación",
+        "summary": "Desencadenantes y sensibilidad.",
+        "sheet_ids": [
+          "T11-ESK-012",
+          "T11-ESK-013"
+        ]
+      },
+      {
+        "id": "pla",
+        "label": "06 · Planificación",
+        "summary": "Prioridades y ejecución.",
+        "sheet_ids": [
+          "T11-ESK-014"
+        ]
+      },
+      {
+        "id": "form",
+        "label": "07 · Formación",
+        "summary": "Información, formación, capacitación.",
+        "sheet_ids": [
+          "T11-ESK-015"
+        ]
+      },
+      {
+        "id": "trans",
+        "label": "Transferencia",
+        "summary": "Caso integrado.",
+        "sheet_ids": [
+          "T11-ESK-016"
+        ]
+      }
+    ]
+  }
+}
