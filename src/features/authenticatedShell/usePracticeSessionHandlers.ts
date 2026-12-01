@@ -7,6 +7,8 @@ import { createId } from '../../lib/id';
 import { filterPersistablePractice } from '../../lib/privatePractice';
 import type { AppLocale } from '../../lib/locale';
 import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
+import { isKnowledgePilotCurriculum } from '../../lib/knowledgePractice';
+import { prepareKnowledgePractice } from '../../lib/knowledgePracticeApi';
 import {
   buildPracticeEmptyStateModel,
   resolveEmptyStateReason,
@@ -294,7 +296,7 @@ export function usePracticeSessionHandlers(params: {
         if (mode === 'review') {
           questions = await getMostFailedPracticeBatch({
             curriculum,
-            batchSize,
+            batchSize: isKnowledgePilotCurriculum(curriculum) ? Math.min(120, Math.max(batchSize, batchSize * 3)) : batchSize,
             questionScope: scope,
             mistakeReviewPeriod,
           });
@@ -372,6 +374,11 @@ export function usePracticeSessionHandlers(params: {
             context: { reason: kind, requestedMode: mode, syllabus: syllabus ?? null, count: batchSize },
           });
           return;
+        }
+
+        if (isKnowledgePilotCurriculum(curriculum) && mode !== 'simulacro') {
+          questions = await prepareKnowledgePractice(curriculum, questions, mode === 'review' ? 'review' : 'spacing', batchSize);
+          if (launchSeq !== launchSeqRef.current) return;
         }
 
         trackEffect({
@@ -630,12 +637,17 @@ export function usePracticeSessionHandlers(params: {
             },
           });
 
+          // Keep the coach's due-review/focus ordering, enriching only the selected questions.
+          const dailyQuestions = isKnowledgePilotCurriculum(curriculum)
+            ? await prepareKnowledgePractice(curriculum, combined, 'metadata')
+            : combined;
+          if (launchSeq !== launchSeqRef.current) return;
           const activePracticeSession: ActivePracticeSession = {
             id: createId(),
             mode: 'standard',
             title: sessionSrsPlan.sessionTitle,
             startedAt: new Date().toISOString(),
-            questions: combined,
+            questions: dailyQuestions,
             batchNumber: 1,
             totalBatches: 1,
             batchStartIndex: null,
@@ -874,6 +886,12 @@ export function usePracticeSessionHandlers(params: {
           const model = buildPracticeEmptyStateModel({ locale, kind, request });
           setPracticeEmptyState(model);
           return;
+        }
+
+        // Preserve the sequence of cases and intentionally ordered custom practice.
+        if (isKnowledgePilotCurriculum(plan.curriculum) && !config.practicalCaseId && plan.randomize) {
+          questions = await prepareKnowledgePractice(plan.curriculum, questions, 'spacing');
+          if (launchSeq !== launchSeqRef.current) return;
         }
 
         let mixedCaseTitle: string | null = null;

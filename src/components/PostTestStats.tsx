@@ -31,6 +31,7 @@ import { trackDecision, trackEffect } from '../lib/telemetry';
 import { buildSessionEndExperience } from '../lib/sessionEndExperience';
 import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
+import { isKnowledgePilotCurriculum, summarizeKnowledgeSession } from '../lib/knowledgePractice';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
 import QuestionNoteDrawer from './QuestionNoteDrawer';
@@ -120,6 +121,12 @@ export default function PostTestStats({
   );
   const total = scorableQuestions.length;
   const answerMap = useMemo(() => new Map(answers.map((a) => [a.questionId, a])), [answers]);
+  const knowledgeSummary = useMemo(() =>
+    isKnowledgePilotCurriculum(curriculum) && mode !== 'simulacro'
+      ? summarizeKnowledgeSession(scorableQuestions, answers)
+      : null,
+    [curriculum, mode, scorableQuestions, answers],
+  );
   const flaggedSet = useMemo(
     () => new Set(payload.flaggedQuestionIds ?? []),
     [payload.flaggedQuestionIds],
@@ -596,6 +603,30 @@ export default function PostTestStats({
             </div>
           ) : null}
         </div>
+
+        {knowledgeSummary && knowledgeSummary.familiesWorked > 0 ? (
+          <section aria-label="Conocimientos trabajados" data-testid="knowledge-session-summary" className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+            <h3 className="text-sm font-bold text-slate-800">Conocimientos trabajados</h3>
+            <p className="mt-1 text-xs text-slate-500">Resultado de esta sesión, no dominio definitivo del temario.</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-white p-2.5">
+                <div className="text-xl font-black text-slate-800 tabular-nums">{knowledgeSummary.familiesWorked}</div>
+                <p className="mt-1 text-xs font-medium text-slate-600">Conocimientos</p>
+              </div>
+              <div className="rounded-xl bg-emerald-50 p-2.5">
+                <div className="text-xl font-black text-emerald-700 tabular-nums">{knowledgeSummary.familiesWithoutError}</div>
+                <p className="mt-1 text-xs font-medium text-emerald-800">Sin fallos</p>
+              </div>
+              <div className="rounded-xl bg-amber-50 p-2.5">
+                <div className="text-xl font-black text-amber-700 tabular-nums">{knowledgeSummary.familiesToReinforce}</div>
+                <p className="mt-1 text-xs font-medium text-amber-800">Para reforzar</p>
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              {knowledgeSummary.classifiedAnswered} respuestas clasificadas · {knowledgeSummary.unclassifiedAnswered} sin clasificar. Las omisiones no aportan evidencia.
+            </p>
+          </section>
+        ) : null}
 
         <div className="mb-4 space-y-2">
           <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
