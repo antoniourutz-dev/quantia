@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T09",
+  "topic_id": "8f15d8eb-11a2-4a23-81b1-903cc4ca32ea",
+  "source": {
+    "document_id": "33ee1f24-16d6-42ed-9e03-837d57170f28",
+    "version_id": "31bc2086-23d9-444d-bd75-36a2d3c7ccbe",
+    "version": "1.5",
+    "body_sha256": "b54906bd905474f92cedb54cadeac3719093dbd34bcc25999908435f0285e471",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-353"
+  },
+  "atlas_version": "0.2",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T09-ESK-017",
+      "title": "Tres relojes: prescripción de falta, sanción y cancelación",
+      "objective": "Reconstruir hecho inicial, plazo y consecuencia sin trasladar fechas entre relojes.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T09-E04-R026",
+          "article": "LEPV 175–176; EBEP 97"
+        },
+        {
+          "anchor": "T09-E04-R027",
+          "article": "LEPV 185.8"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Reloj",
+            "Muy grave",
+            "Grave",
+            "Leve",
+            "Inicio"
+          ],
+          "rows": [
+            [
+              "Prescripción falta",
+              "3 años",
+              "2 años",
+              "6 meses",
+              "Comisión o cese si continuada"
+            ],
+            [
+              "Prescripción sanción",
+              "3 años",
+              "2 años",
+              "1 año",
+              "Firmeza; LEPV en vía administrativa"
+            ],
+            [
+              "Cancelación anotación funcionarial",
+              "3 años",
+              "2 años",
+              "1 año",
+              "Cumplimiento sanción"
+            ]
+          ]
+        },
+        {
+          "type": "timeline",
+          "heading": "Tres orígenes, ejemplo ficticio sin incidencias",
+          "note": "Tres hitos ilustrativos, no prescripción simultánea de falta y sanción: cada reloj presupone su hecho inicial y ausencia de incidencias.",
+          "events": [
+            {
+              "label": "Comisión de falta leve",
+              "when": "10-1-2026",
+              "detail": "Reloj falta: seis meses si no interrupción.",
+              "tone": "start"
+            },
+            {
+              "label": "Sanción firme",
+              "when": "10-4-2026",
+              "detail": "Reloj sanción: un año desde firmeza si no ejecución/interrupción.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cumplimiento",
+              "when": "10-5-2026",
+              "detail": "Reloj cancelación: un año desde cumplimiento.",
+              "tone": "outcome"
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Lo que no cambia",
+          "items": [
+            {
+              "label": "175.1",
+              "detail": "Responsabilidad extingue por cumplimiento, fallecimiento o prescripción.",
+              "tone": "rule"
+            },
+            {
+              "label": "176",
+              "detail": "Anotación funcionarial tras firmeza; cancelación de oficio o a instancia; no contar canceladas para reincidencia.",
+              "tone": "rule"
+            },
+            {
+              "label": "185.8",
+              "detail": "Ejecución máximo tres meses es otro plazo distinto de prescripción sanción.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Reconstruye 3×3 cifras y hechos iniciales.",
+          "answer": "Falta 3a/2a/6m comisión; sanción 3a/2a/1a firmeza; cancelación 3a/2a/1a cumplimiento."
+        },
+        {
+          "question": "Caso: falta continuada cesa en marzo. ¿Desde cuándo prescribe?",
+          "answer": "Desde cese comisión."
+        },
+        {
+          "question": "Caso: sanción leve firme enero, cumplida abril. ¿Desde cuándo cancelación?",
+          "answer": "Abril, cumplimiento."
+        },
+        {
+          "question": "¿Qué añade LEPV a firmeza de sanción?",
+          "answer": "En vía administrativa."
+        },
+        {
+          "question": "¿Se cancela solo a instancia?",
+          "answer": "No, también oficio."
+        },
+        {
+          "question": "¿Qué tres causas extinguen responsabilidad?",
+          "answer": "Cumplimiento, fallecimiento y prescripción."
+        }
+      ],
+      "motor": {
+        "visuals": [
+          {
+            "type": "clocks",
+            "heading": "Tres relojes jurídicos independientes",
+            "note": "LEPV 175–176 y EBEP 97. No calculan vencimientos ni sustituyen reglas de interrupción o cómputo.",
+            "columns": [
+              "Leve",
+              "Grave",
+              "Muy grave"
+            ],
+            "clocks": [
+              {
+                "label": "Prescripción de la falta",
+                "start": "Comisión o cese si continuada",
+                "durations": [
+                  "6 meses",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "Desde el hecho, si no concurre incidencia en el cómputo."
+              },
+              {
+                "label": "Prescripción de la sanción",
+                "start": "Firmeza de la resolución (LEPV: en vía administrativa)",
+                "durations": [
+                  "1 año",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "No confundir con ejecución máxima del art. 185.8."
+              },
+              {
+                "label": "Cancelación de anotación funcionarial",
+                "start": "Cumplimiento de la sanción",
+                "durations": [
+                  "1 año",
+                  "2 años",
+                  "3 años"
+                ],
+                "condition": "De oficio o a instancia; antecedentes cancelados no cuentan para reincidencia."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

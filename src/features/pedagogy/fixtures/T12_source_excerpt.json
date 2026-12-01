@@ -1,0 +1,415 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T12",
+  "topic_id": "d2975696-50e1-47de-a92c-2862ab984515",
+  "source": {
+    "document_id": "e55f81dc-5a81-4569-9145-ebdf15d6e9a5",
+    "version_id": "301d43a9-e791-48a6-a8b6-6474f8742f14",
+    "version": "1.4",
+    "body_sha256": "d5e29845262b9e89e61ea4d45912b23c8eb78628499b2eaed889b48d41355dd5",
+    "legal_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-8671"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T12-ESK-008",
+      "title": "Anexo: observación preliminar y pantalla",
+      "objective": "Localizar requisitos legales y distinguirlos de geometría orientativa.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R009",
+          "article": "Anexo observación preliminar, 1.a–b; guía INSST p.19 (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "¿Aplica una obligación concreta del anexo?",
+          "start": "ex",
+          "nodes": [
+            {
+              "id": "ex",
+              "label": "¿Existe elemento considerado en puesto?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "tarea"
+                },
+                {
+                  "label": "No",
+                  "to": "no1"
+                }
+              ]
+            },
+            {
+              "id": "no1",
+              "label": "No por ese elemento ausente",
+              "detail": "Cumplir restantes obligaciones y evaluación."
+            },
+            {
+              "id": "tarea",
+              "label": "¿Exigencias/características intrínsecas de tarea se oponen?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "no2"
+                },
+                {
+                  "label": "No",
+                  "to": "si"
+                }
+              ]
+            },
+            {
+              "id": "no2",
+              "label": "Examinar límite observación preliminar",
+              "detail": "No dispensa por mera conveniencia; medidas y evaluación."
+            },
+            {
+              "id": "si",
+              "label": "Aplica disposición correspondiente",
+              "detail": "Tener en cuenta criterios RSP 5.3 en su caso."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Anexo 1.b pantalla",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "Caracteres",
+              "Bien definidos, claros, dimensión suficiente, espacio adecuado"
+            ],
+            [
+              "Imagen",
+              "Estable sin destellos, centelleos u otras inestabilidades"
+            ],
+            [
+              "Luminosidad/contraste",
+              "Fácil ajuste por usuario, adaptables al entorno"
+            ],
+            [
+              "Orientación",
+              "Orientable e inclinable fácilmente a voluntad; pedestal/mesa regulable posible"
+            ],
+            [
+              "Reflejos",
+              "Sin reflejos o reverberaciones molestos"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Guía técnica (orientación, no RD)",
+            "Magnitud"
+          ],
+          "rows": [
+            [
+              "Distancia",
+              "No menos de 300 mm recomendados; usual oficina 400–750 mm, según tarea/pantalla/persona"
+            ],
+            [
+              "Zona visual",
+              "Horizontal ojos hasta 40° por debajo"
+            ],
+            [
+              "Flexión cervical",
+              "0–25° recomendados; distinta de ángulo visual"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Precisión",
+          "items": [
+            {
+              "label": "1.a",
+              "detail": "Uso equipo no debe ser fuente riesgo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Ajuste individual",
+              "detail": "No distancia/ángulo único obligatorio; lentes específicas pueden requerir adaptación.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Dos condiciones observación preliminar.",
+          "answer": "Elemento existe y exigencias/características intrínsecas tarea no se oponen."
+        },
+        {
+          "question": "¿Qué debe poder ajustar usuario?",
+          "answer": "Luminosidad, contraste, orientación e inclinación con facilidad."
+        },
+        {
+          "question": "¿40° de zona visual significa flexión cervical de 40°?",
+          "answer": "No, magnitudes diferentes."
+        },
+        {
+          "question": "¿RD exige 40–75 cm?",
+          "answer": "No, habitual según guía."
+        },
+        {
+          "question": "Caso: pantalla no ajustable y caracteres ilegibles. ¿Qué localizar?",
+          "answer": "Anexo 1.b, requisitos ajuste y caracteres."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-009",
+      "title": "Teclado, mesa, asiento y reposapiés: mapa de elementos",
+      "objective": "Reconstruir requisitos por elemento y aplicar al portátil continuado.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R010",
+          "article": "Anexo 1.c–e; guía INSST pp.20–22 (apoyo)"
+        },
+        {
+          "anchor": "T12-E01-R009",
+          "article": "Anexo 1.b"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_map",
+          "heading": "Equipo físico · inventario normativo",
+          "root": {
+            "id": "equipo",
+            "label": "Anexo 1.c–e",
+            "children": [
+              {
+                "id": "tec",
+                "label": "Teclado",
+                "article": "1.c",
+                "detail": "Inclinable e independiente; espacio delante para apoyar brazos/manos; mate; teclas/disposición fáciles, símbolos resaltan y legibles."
+              },
+              {
+                "id": "mesa",
+                "label": "Mesa/superficie",
+                "article": "1.d",
+                "detail": "Poco reflectante, dimensiones suficientes, colocación flexible; soporte documentos estable/regulable, reduce movimientos incómodos cabeza/ojos; espacio postura cómoda."
+              },
+              {
+                "id": "silla",
+                "label": "Asiento",
+                "article": "1.e",
+                "detail": "Estable, libertad movimiento y postura confortable; altura regulable, respaldo reclinable y altura ajustable."
+              },
+              {
+                "id": "pie",
+                "label": "Reposapiés",
+                "article": "1.e",
+                "detail": "A disposición de quienes lo deseen."
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Guía técnica, apoyo",
+            "Finalidad"
+          ],
+          "rows": [
+            [
+              "Altura silla/apoyo lumbar/pies",
+              "Apoyo, libertad para variar postura; espacio bajo muslos"
+            ],
+            [
+              "Brazos, hombros, muñecas",
+              "Hombros relajados, apoyo suficiente; evitar extensión, desviación/flexión sostenida"
+            ],
+            [
+              "Pantalla y documentos",
+              "Reducir giros/flexiones mantenidos y facilitar lectura"
+            ],
+            [
+              "Teclado orientativo",
+              "Fila central ≤30 mm, inclinación 0–15°, apoyo unos 10 cm o equivalente; no cifras RD"
+            ],
+            [
+              "Variabilidad",
+              "Alternar tareas y posturas; no inmovilidad prolongada"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Aplicación",
+          "items": [
+            {
+              "label": "Reposapiés",
+              "detail": "Disponibilidad a quien lo desee, no uso universal obligatorio.",
+              "tone": "trap"
+            },
+            {
+              "label": "Portátil continuado",
+              "detail": "Valorar elevar/separar pantalla, teclado/ratón externo, silla, documentos, reflejos y alternancia según evaluación; no solución única por etiqueta.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres ajustes del asiento/respaldo?",
+          "answer": "Altura asiento regulable, respaldo reclinable y altura respaldo ajustable."
+        },
+        {
+          "question": "¿Reposapiés obligatorio para todos?",
+          "answer": "Debe ponerse a disposición de quienes lo deseen; no uso obligatorio."
+        },
+        {
+          "question": "¿Teclado debe ser independiente de pantalla?",
+          "answer": "Sí según 1.c y observación preliminar."
+        },
+        {
+          "question": "¿30 mm es mínimo/máximo legal RD?",
+          "answer": "No, recomendación técnica de altura fila central."
+        },
+        {
+          "question": "¿Soporte documentos debe ser cómo?",
+          "answer": "Estable y regulable, colocado para reducir movimientos incómodos."
+        }
+      ]
+    },
+    {
+      "id": "T12-ESK-010",
+      "title": "Entorno: siete factores, sin cifras inventadas",
+      "objective": "Relacionar cada letra del anexo 2 con su finalidad y distinguir luz, ruido y ambiente.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T12-E01-R011",
+          "article": "Anexo 2.a–c"
+        },
+        {
+          "anchor": "T12-E01-R012",
+          "article": "Anexo 2.d–g"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Letra",
+            "Factor",
+            "Requisito"
+          ],
+          "rows": [
+            [
+              "a",
+              "Espacio",
+              "Dimensión y acondicionamiento para cambios postura/movimientos"
+            ],
+            [
+              "b",
+              "Iluminación",
+              "Niveles y luminancias adecuados según trabajo, necesidades visuales y pantalla; coordinar lugar/puesto/luz artificial para evitar deslumbramientos/reflejos"
+            ],
+            [
+              "c",
+              "Reflejos/deslumbramientos",
+              "Fuentes luz no provocan directo ni reflejos molestos; ventanas con cobertura adecuada y regulable"
+            ],
+            [
+              "d",
+              "Ruido",
+              "Equipos: no perturbar atención ni palabra"
+            ],
+            [
+              "e",
+              "Calor",
+              "Equipos no producen calor adicional que cause molestias"
+            ],
+            [
+              "f",
+              "Emisiones",
+              "Radiación salvo visible a niveles insignificantes para seguridad/salud"
+            ],
+            [
+              "g",
+              "Humedad",
+              "Crear y mantener aceptable"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Evitar extrapolaciones",
+          "items": [
+            {
+              "label": "Ventanas",
+              "detail": "Orientación frontal no prohibida por sí sola; valorar deslumbramiento y reflejos, cobertura regulable.",
+              "tone": "rule"
+            },
+            {
+              "label": "Cifras",
+              "detail": "RD 488/1997 no fija decibelios, grados o humedad; otras normas pueden exigir valores, fuera alcance.",
+              "tone": "trap"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Riesgo (apoyo guía)",
+            "Factores / medidas orientativas"
+          ],
+          "rows": [
+            [
+              "Visual",
+              "Fijación, reflejos, legibilidad; ajuste pantalla/luz y descanso visual"
+            ],
+            [
+              "Físico",
+              "Postura estática/forzada y repetición; ajustar mobiliario, distribución y movilidad"
+            ],
+            [
+              "Mental",
+              "Demandas, ritmo, monotonía; organización, autonomía cuando posible, interfaz e información/formación"
+            ]
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Enumera siete factores entorno.",
+          "answer": "Espacio, iluminación, reflejos/deslumbramientos, ruido, calor, emisiones, humedad."
+        },
+        {
+          "question": "¿Qué exige ventana?",
+          "answer": "Cobertura adecuada y regulable para atenuar luz día."
+        },
+        {
+          "question": "¿Qué excepción radiación 2.f?",
+          "answer": "Parte visible del espectro."
+        },
+        {
+          "question": "¿Ruido no debe perturbar qué?",
+          "answer": "Atención ni palabra."
+        },
+        {
+          "question": "¿RD fija humedad concreta?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: molestias de cuello y fatiga visual. ¿Diagnóstico directo?",
+          "answer": "No; factores combinados, evaluación y vigilancia competente."
+        }
+      ]
+    }
+  ]
+}

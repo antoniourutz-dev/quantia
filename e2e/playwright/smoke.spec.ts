@@ -595,9 +595,37 @@ test('Temario displays Esquemas only for available material and opens GOLD', asy
   const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T01-ESK-001')});
   await expect(sheet.getByRole('heading',{name:/Garantías constitucionales/})).toBeVisible();
   await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
-  await sheet.getByRole('button',{name:'Comprobar respuesta'}).click();
+  await expect(sheet.getByRole('button',{name:'Comprobar respuesta'})).toBeDisabled();
+  await sheet.getByRole('button',{name:'He respondido mentalmente'}).click();
   await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
   await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
   await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
+});
+
+test('LE-02 common plan prioritizes actual errors and excludes abandoned variants',async({page})=>{
+ await page.goto('/?learningLab=le02');
+ await expect(page.getByRole('heading',{name:'Un plan, tres materias'})).toBeVisible();
+ const plan=page.getByRole('region',{name:'Plan común'});
+ await plan.getByRole('button',{name:'Iniciar Tres relojes disciplinarios'}).click();
+ const activity=page.getByRole('region',{name:'Actividad actual'});
+ await expect(activity.getByRole('img',{name:/Tres relojes separados/})).toBeVisible();
+ await activity.getByRole('radio',{name:'Comisión de la falta',exact:true}).check();
+ await activity.getByRole('button',{name:'Comprobar respuesta'}).click();
+ await expect(page.getByRole('status')).toContainText('Revisar.');
+ await expect(plan.locator('article').first()).toContainText('Tres relojes disciplinarios');
+ await expect(plan.locator('article').first()).toContainText('Reforzar error');
+ await plan.getByRole('button',{name:'Iniciar Tutela reforzada y amparo'}).click();
+ await activity.getByRole('radio',{name:'Tutela preferente y sumaria y eventual amparo'}).check();
+ await activity.getByRole('button',{name:'Comprobar respuesta'}).click();
+ await plan.getByRole('button',{name:'Iniciar Asiento',exact:true}).click();
+ await activity.getByRole('radio',{name:'Altura del asiento y del respaldo, y reclinación del respaldo'}).check();
+ await activity.getByRole('button',{name:'Comprobar respuesta'}).click();
+ await expect(page.getByText('3 resultados registrados')).toBeVisible();
+ await page.getByRole('button',{name:'Avanzar un día'}).click();
+ await expect(plan.getByText('Repaso pendiente',{exact:true})).toHaveCount(3);
+ await plan.getByRole('button',{name:'Iniciar Tutela reforzada y amparo'}).click();
+ await activity.getByRole('button',{name:'Abandonar actividad'}).click();
+ await expect(plan.locator('article').filter({has:page.getByRole('heading',{name:'Tutela reforzada y amparo'})}).getByRole('button',{name:'Sin variante inédita disponible'})).toBeDisabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(2);
 });

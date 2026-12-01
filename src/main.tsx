@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import LearningPilot from './features/pedagogy/LearningPilot'
 import './index.css'
 import { initObservability } from './lib/observability'
 
@@ -49,13 +50,15 @@ if (import.meta.env.DEV || isLocalHost) {
   void cleanupLegacyBrowserState()
 }
 
-if (!isLocalHost) {
+const isLearningPilot = import.meta.env.DEV && new URLSearchParams(window.location.search).get('learningLab') === 'le02'
+
+if (!isLocalHost && !isLearningPilot) {
   registerSW({ immediate: true })
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {isLearningPilot ? <LearningPilot /> : <App />}
   </React.StrictMode>,
 )
 

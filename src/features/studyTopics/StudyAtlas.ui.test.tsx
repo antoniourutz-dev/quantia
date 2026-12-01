@@ -21,7 +21,8 @@ describe('StudyAtlas',()=>{
    fireEvent.click(screen.getByRole('button',{name:'Practicar de memoria'}));
    expect(screen.queryByText('Localiza el derecho')).toBeNull();
    expect(screen.queryByText('Respuesta de recuperación')).toBeNull();
-   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
+   expect(screen.getByRole('button',{name:'Comprobar respuesta'})).toBeDisabled();
+   fireEvent.click(screen.getByRole('button',{name:'He respondido mentalmente'}));
    expect(screen.getByText('Respuesta de recuperación')).toBeVisible();
    fireEvent.click(screen.getByRole('button',{name:'Estudiar'}));
    expect(screen.getByText('Localiza el derecho')).toBeVisible();
