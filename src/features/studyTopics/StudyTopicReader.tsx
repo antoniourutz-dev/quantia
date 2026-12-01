@@ -167,6 +167,8 @@ export default function StudyTopicReader({
   const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
   const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
+  const [atlasIssue,setAtlasIssue]=useState<string|null>(null);
+  const [loadAttempt,setLoadAttempt]=useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
@@ -255,6 +257,7 @@ export default function StudyTopicReader({
     let cancelled = false;
     setBody(null);
     setAtlas(null);
+    setAtlasIssue(null);
     setLoadError(null);
     setProgressSaveError(null);
     setSelection(null);
@@ -269,15 +272,17 @@ export default function StudyTopicReader({
     };
     // En el cuaderno, cada ejercicio lleva su solución plegada («Ver solución»).
     const solucionesBody = document.kind === 'cuaderno' ? bodyOf('soluciones') : Promise.resolve(null);
-    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).catch(() => null) : Promise.resolve(null)])
+    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).then(payload=>({payload,failed:false})).catch(()=>({payload:null,failed:true})) : Promise.resolve({payload:null,failed:false})])
       .then(([value, manualMd, erroresMd, solucionesMd, atlasPayload]) => {
         if (cancelled) return;
         const context = buildStudentViewContext(topic.code, manualMd, erroresMd);
         let view = toStudentView(value, context, document.kind);
         if (solucionesMd)
           view = attachSolutions(view, splitSolutions(toStudentView(solucionesMd, context, 'soluciones')));
-        const parsed = document.kind === 'eskema' ? parseStudyAtlas(atlasPayload, { topicId: topic.id, topicCode: topic.code }) : null;
-        setAtlas(parsed && parsed.atlas_version === version.version ? parsed : null);
+        const parsed = document.kind === 'eskema' ? parseStudyAtlas(atlasPayload.payload, { topicId: topic.id, topicCode: topic.code }) : null;
+        const valid=parsed&&parsed.atlas_version===version.version?parsed:null;
+        setAtlas(valid);
+        if(document.kind==='eskema'&&!valid)setAtlasIssue(atlasPayload.failed?'No se ha podido cargar el contenido visual.':atlasPayload.payload===null?'Este documento no contiene un atlas visual.':'El atlas visual no corresponde a esta versión del documento.');
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
@@ -301,7 +306,7 @@ export default function StudyTopicReader({
     return () => {
       cancelled = true;
     };
-  }, [version.id, topic.id]);
+  }, [version.id, topic.id, loadAttempt]);
 
   // Glosario del tema (abreviaturas y términos), si lo tiene.
   useEffect(() => {
@@ -1746,7 +1751,7 @@ export default function StudyTopicReader({
                 {document.kind === 'eskema' && atlas ? (
                   <StudyAtlas atlas={atlas} status={version.status} inlineMaster practicePending={practicePending} onPracticeRule={onPracticeSection && version.status==='published' && atlas.curriculum_key==='gv_adm_c1_2026' && topic.documents.some(d=>d.kind==='manual'&&d.current?.status==='published'&&d.current.id===atlas.source.version_id&&d.id===atlas.source.document_id) ? rule=>onPracticeSection(topic,{anchor:rule.anchor,title:'Art. '+rule.article,versionId:atlas.source.version_id,version:atlas.source.version,limit:10,mode:'ready'}) : undefined} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onSelectSheet={id => articleRef.current?.querySelector(`[id="${id}"]`)?.scrollIntoView({block:'start', behavior:'smooth'})} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
                 ) : <>
-                  {document.kind === 'eskema' && <p role="status">Vista de texto del esquema. La versión visual no está disponible.</p>}
+                  {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto · simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no está disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
                   <MarkdownBody body={body} />
                 </>}
               </article>
