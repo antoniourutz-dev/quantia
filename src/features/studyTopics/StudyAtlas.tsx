@@ -50,7 +50,7 @@ function Decision({block,masked,interactiveFirst=false}:{block:Extract<AtlasBloc
  const current=block.nodes.find(n=>n.id===path[path.length-1])!;
  return <div className="esk-decision">
  <h3>{block.heading}</h3>
- <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>Simular decisión</button></div>
+ <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>{interactiveFirst?'Simular decisión':'Explorar decisión'}</button></div>
  {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
  <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
  <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{masked&&!reveal&&!n.choices?'Resultado pendiente':n.label}</button>
@@ -159,7 +159,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
       {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
-      {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i})=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
+      {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i},displayIndex)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={displayIndex} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
     </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
       <div className="esk-kicker">Fundamento normativo · manual</div>
@@ -169,11 +169,12 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
 }
 
 export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false,onPracticeRule,practicePending}:Props) {
+  const [launch,setLaunch]=useState<{id:string;count:number}|null>(null);
   return <div className="eskema-atlas min-w-0">
     <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
-    {onSelectSheet&&atlas.sheets.some(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation))&&<section className="esk-lab-launch" aria-label="Simuladores jurídicos"><div className="esk-kicker">Laboratorio jurídico</div><h2>Prueba la ley, no solo la leas</h2><p>Elige una actividad y modifica el supuesto para descubrir la consecuencia jurídica.</p><div className="esk-lab-links">{atlas.sheets.filter(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation)).map(s=><button type="button" key={s.id} onClick={()=>onSelectSheet(s.id)}><strong>{s.id==='T30-ESK-001'?'Simular el silencio':s.blocks.some(b=>b.type==='timeline'&&b.simulation==='deadline_calendar')?'Abrir calendario de plazos':'Comparar duración y urgencia'}</strong><span>Entrar en la actividad →</span></button>)}</div></section>}
+    {onSelectSheet&&atlas.sheets.some(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation))&&<section className="esk-lab-launch" aria-label="Simuladores jurídicos"><div className="esk-kicker">Laboratorio jurídico</div><h2>Prueba la ley, no solo la leas</h2><p>Elige una actividad y modifica el supuesto para descubrir la consecuencia jurídica.</p><div className="esk-lab-links">{atlas.sheets.filter(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation)).map(s=><button type="button" key={s.id} onClick={()=>{setLaunch(prev=>({id:s.id,count:(prev?.count??0)+1}));onSelectSheet(s.id)}}><strong>{s.id==='T30-ESK-001'?'Simular el silencio':s.blocks.some(b=>b.type==='timeline'&&b.simulation==='deadline_calendar')?'Abrir calendario de plazos':'Comparar duración y urgencia'}</strong><span>Entrar en la actividad →</span></button>)}</div></section>}
     {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
     {atlas.master_map&&onSelectSheet&&!activeSheetId&&<MasterMap atlas={atlas} onSelect={onSelectSheet}/>}
-    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
+    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id+(launch?.id===sheet.id?'-'+launch.count:'')} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
   </div>;
 }
