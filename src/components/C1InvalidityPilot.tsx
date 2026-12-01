@@ -2,7 +2,7 @@ import {useState} from 'react';
 import type {InvalidityFocus} from '../lib/c1InvalidityPilot';
 
 type Rating='complete'|'partial'|'missing';
-export default function C1InvalidityPilot({focus,disabled}:{focus:InvalidityFocus;disabled:boolean}){
+export default function C1InvalidityPilot({focus,disabled,entry='recommended'}:{focus:InvalidityFocus;disabled:boolean;entry?:'recommended'|'manual'}){
  const [phase,setPhase]=useState<'closed'|'recall'|'review'|'apply'|'done'>('closed');
  const [answer,setAnswer]=useState('');
  const [rating,setRating]=useState<Rating|null>(null);
@@ -13,7 +13,7 @@ export default function C1InvalidityPilot({focus,disabled}:{focus:InvalidityFocu
  const start=()=>{if(!disabled){setStartedAt(Date.now());setPhase('recall');}};
  const save=()=>{
    if(phase!=='done'||startedAt===null||finishedAt===null||rating===null||selected===null)return;
-   const record={schema:'c1-invalidity-pilot-001',curriculum:'gv_adm_c1_2026',topic:30,sourceQuestionId:focus.questionId,units:focus.units,
+   const record={schema:'c1-invalidity-pilot-001',curriculum:'gv_adm_c1_2026',topic:30,sourceQuestionId:focus.questionId,units:focus.units,entry,
       recallSelfRating:rating,applicationCorrect:selected===focus.application.correct,applicationFormat:'options_after_feedback',
       elapsedSeconds:Math.max(0,Math.round((finishedAt-startedAt)/1000)),independentRetention:false};
    const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
@@ -23,7 +23,7 @@ export default function C1InvalidityPilot({focus,disabled}:{focus:InvalidityFocu
    <p className="text-xs font-bold text-indigo-200">Tema 30 · Refuerzo experimental opcional</p>
    <h3 className="mt-1 font-bold">{focus.title}</h3>
    {phase==='closed'?<>
-     <p className="mt-2 text-slate-300">Una pregunta relacionada quedó fallada. Comprueba qué recuerdas y practica la diferencia. No significa que se haya identificado la causa del error.</p>
+     <p className="mt-2 text-slate-300">{entry==='manual'?'Práctica de prueba elegida por ti. No requiere fallar preguntas ni presupone ninguna dificultad.':'Una pregunta relacionada quedó fallada. Comprueba qué recuerdas y practica la diferencia. No significa que se haya identificado la causa del error.'}</p>
      <button type="button" disabled={disabled} onClick={start} className="mt-3 rounded-lg border border-indigo-300 px-3 py-2 font-bold disabled:opacity-50">Probar refuerzo (~3 min)</button>
    </>:<>
      <div className="mt-3 space-y-3">
