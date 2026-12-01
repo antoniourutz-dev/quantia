@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { computeDeadline, parseHolidays, procedureExample, type DeadlineUnit, type ProcedureMode } from './atlasSimulations';
+import { computeDeadline, parseDate, parseHolidays, procedureExample, type DeadlineUnit, type ProcedureMode } from './atlasSimulations';
 
 const format=(date:string)=>date.split('-').reverse().join('/');
 const unitNames:Record<DeadlineUnit,string>={business:'Días hábiles',calendar:'Días naturales',months:'Meses',years:'Años'};
@@ -19,20 +19,51 @@ export function DeadlineCalendar(){
  const [holidays,setHolidays]=useState('');
  const [revealed,setRevealed]=useState(false);
  const [guess,setGuess]=useState('');
+ const [monthOffset,setMonthOffset]=useState(0);
  const change=()=>{setRevealed(false);setGuess('')};
  let result:ReturnType<typeof computeDeadline>|null=null,error='';
  try{result=computeDeadline(start,Number(amount),unit,parseHolidays(holidays))}catch(e){error=e instanceof Error?e.message:'Supuesto inválido.'}
+ let origin:Date|null=null;let holidayDates:string[]=[];
+ try{origin=parseDate(start);holidayDates=parseHolidays(holidays)}catch{/* input validation below */}
+ const month=origin?new Date(Date.UTC(origin.getUTCFullYear(),origin.getUTCMonth()+monthOffset,1)):null;
+ const monthTitle=month?new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(month):'';
+ const firstWeekday=month?(month.getUTCDay()+6)%7:0;
+ const days=month?new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,0)).getUTCDate():0;
+ const dayMap=new Map((revealed?result?.steps??[]:[]).map(step=>[step.date,step]));
+ const holidaySet=new Set(holidayDates);
+ function toggleHoliday(date:string){
+  try{const values=parseHolidays(holidays);const next=values.includes(date)?values.filter(v=>v!==date):[...values,date];if(next.length>100)return;setHolidays(next.sort().join(', '));change()}catch{/* correct manually entered dates first */}
+ }
+ function jumpTo(date:string){if(!origin)return;const d=new Date(date+'T00:00:00Z');setMonthOffset((d.getUTCFullYear()-origin.getUTCFullYear())*12+d.getUTCMonth()-origin.getUTCMonth())}
  return <section className="esk-simulation" aria-label="Calendario jurídico didáctico">
  <h4>Calendario manipulable · artículo 30.2–7</h4>
  <p className="esk-small">Supuesto de estudio: notificación, publicación o silencio. Sábados y domingos se excluyen en días hábiles. Introduce los festivos del lugar de residencia y de la sede del órgano; no se cargan automáticamente. No aplica al calendario único del registro electrónico del art. 31.3 ni a plazos por horas.</p>
  <div className="esk-simulation-controls">
- <label>Fecha del hecho inicial<input type="date" min="1900-01-01" max="2090-12-31" value={start} onChange={e=>{setStart(e.target.value);change()}}/></label>
+ <label>Fecha del hecho inicial<input type="date" min="1900-01-01" max="2090-12-31" value={start} onChange={e=>{setStart(e.target.value);setMonthOffset(0);change()}}/></label>
  <label>Tipo de plazo<select value={unit} onChange={e=>{setUnit(e.target.value as DeadlineUnit);setAmount(e.target.value==='months'||e.target.value==='years'?'1':'10');change()}}>{Object.entries(unitNames).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
  <label>Duración<input type="number" min={1} max={unit==='months'?24:unit==='years'?5:60} value={amount} onChange={e=>{setAmount(e.target.value);change()}}/></label>
  <label>Festivos adicionales (AAAA-MM-DD)<textarea rows={2} placeholder="2027-02-08, 2027-02-15" value={holidays} onChange={e=>{setHolidays(e.target.value);change()}}/></label>
  </div>
+ {month&&<div className="esk-month-calendar">
+  <div className="esk-month-header"><button type="button" className="esk-control" aria-label="Mes anterior" disabled={monthOffset<=-12} onClick={()=>setMonthOffset(v=>v-1)}>←</button><strong aria-live="polite">{monthTitle}</strong><button type="button" className="esk-control" aria-label="Mes siguiente" disabled={monthOffset>=61} onClick={()=>setMonthOffset(v=>v+1)}>→</button></div>
+  <p className="esk-small">Pulsa un día laborable para marcarlo o desmarcarlo como festivo del supuesto. Los sábados y domingos ya son inhábiles.</p>
+  <div className="esk-month-grid">
+   {['L','M','X','J','V','S','D'].map((d,i)=><span className="esk-weekday" key={i}>{d}</span>)}
+   {Array.from({length:firstWeekday},(_,i)=><span aria-hidden="true" key={'empty-'+i}/>)}
+   {Array.from({length:days},(_,i)=>{
+    const date=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),i+1));const iso=date.toISOString().slice(0,10);
+    const weekend=date.getUTCDay()===0||date.getUTCDay()===6;const holiday=holidaySet.has(iso);
+    const step=dayMap.get(iso);const initial=iso===start;const due=revealed&&iso===result?.end;
+    const label=[format(iso),initial?'Fecha inicial':'',due?'Vencimiento':'',holiday?'Festivo añadido':weekend?'Fin de semana':'',step?.count?'Día computado '+step.count:step?stateNames[step.state]:''].filter(Boolean).join(' · ');
+    const classes=['esk-month-day',weekend||holiday?'esk-day-off':'',initial?'esk-day-origin':'',step?.state==='counted'?'esk-day-counted':'',step?.state==='rolled'?'esk-day-rolled':'',due?'esk-day-due':''].filter(Boolean).join(' ');
+    return <button type="button" key={iso} className={classes} aria-label={label} aria-pressed={holiday} disabled={weekend||date.getUTCFullYear()<1900||date.getUTCFullYear()>2090} onClick={()=>toggleHoliday(iso)}><span>{i+1}</span><small>{due?'Fin':initial?'Inicio':step?.count??(holiday?'F':weekend?'–':'')}</small></button>;
+   })}
+  </div>
+  <div className="esk-cal-legend"><span><i className="esk-day-origin"/> Inicio</span><span><i className="esk-day-off"/> Inhábil</span>{revealed&&<><span><i className="esk-day-counted"/> Computa</span><span><i className="esk-day-due"/> Vencimiento</span></>}</div>
+  {revealed&&result&&<div className="esk-rating"><button type="button" className="esk-control" onClick={()=>jumpTo(start)}>Ver inicio</button><button type="button" className="esk-control" onClick={()=>jumpTo(result.end)}>Ver vencimiento</button></div>}
+ </div>}
  {unit==='calendar'&&<p className="esk-small">Días naturales: presupone habilitación por ley o Derecho de la UE e indicación en la notificación (30.2).</p>}
- {error?<p role="alert">{error}</p>:result&&<><label className="esk-simulation-guess">¿Qué fecha de vencimiento calculas?<input type="date" value={guess} onChange={e=>{setGuess(e.target.value);setRevealed(false)}}/></label><button type="button" className="esk-control esk-primary" onClick={()=>setRevealed(true)}>Comprobar cómputo</button>
+ {error?<p role="alert">{error}</p>:result&&<><label className="esk-simulation-guess">¿Qué fecha de vencimiento calculas?<input type="date" value={guess} onChange={e=>{setGuess(e.target.value);setRevealed(false)}}/></label><button type="button" className="esk-control esk-primary" onClick={()=>{setRevealed(true);jumpTo(result.end)}}>Comprobar cómputo</button>
  {revealed&&<div aria-live="polite">
  {guess&&<p><strong>{guess===result.end?'Coincide con el supuesto.':'Revisa tu cálculo.'}</strong></p>}
  <div className="esk-sim-summary"><div><small>Primer día del cómputo</small><strong>{format(result.start)}</strong></div><div><small>Vencimiento nominal</small><strong>{format(result.nominal)}</strong></div><div><small>Vencimiento ajustado</small><strong>{format(result.end)}</strong></div></div>
