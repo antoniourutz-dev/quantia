@@ -243,7 +243,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
     <div className="mx-auto max-w-7xl space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Administración', 'Administrazioa')}</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Administración', 'Administrazioa')}</div>
           <h2 className="mt-3 text-3xl font-black text-slate-900 tracking-tight">{t('Gestión de alumnos', 'Ikasleen kudeaketa')}</h2>
           <div className="mt-2 text-sm font-medium text-slate-500">{t('Buscar, revisar y actuar.', 'Bilatu, berrikusi eta ekin.')}</div>
         </div>
@@ -276,9 +276,9 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-6">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Buscar', 'Bilatu')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Buscar', 'Bilatu')}</div>
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -288,7 +288,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
             </div>
           </div>
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Tamaño', 'Tamaina')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Tamaño', 'Tamaina')}</div>
             <select
               value={perPage}
               onChange={(e) => setPerPage(Number(e.target.value))}
@@ -331,7 +331,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_520px] gap-6 items-start">
         <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-100">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               {loading ? t('Cargando...', 'Kargatzen...') : `${t('Alumnos', 'Ikasleak')}: ${items.length}`}
             </div>
             <div className="flex items-center gap-2">
@@ -371,7 +371,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                   <div className="min-w-0">
                     <div className="text-sm font-black text-slate-900 truncate">{item.currentUsername ?? item.email ?? item.userId}</div>
                     <div className="mt-1 text-xs font-bold text-slate-500 truncate">{item.email ?? '—'}</div>
-                    <div className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex flex-wrap gap-2">
+                    <div className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex flex-wrap gap-2">
                       <span>{t('Alta', 'Alta')}: {formatDate(item.createdAt)}</span>
                       <span>{t('Último', 'Azkena')}: {formatDate(item.lastSignInAt)}</span>
                       {item.activeCurriculum ? <span>{t('Activo', 'Aktibo')}: {item.activeCurriculum}</span> : null}
@@ -441,7 +441,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
               {canReadStatistics && <StudentProgress key={detail.userId} userId={detail.userId} />}
 
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Nombre', 'Izena')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Nombre', 'Izena')}</div>
                 <input
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
@@ -462,7 +462,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
 
               {isOwner ? <>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Cambiar contraseña', 'Pasahitza aldatu')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Cambiar contraseña', 'Pasahitza aldatu')}</div>
                 <input
                   value={passwordDraft}
                   onChange={(e) => setPasswordDraft(e.target.value)}

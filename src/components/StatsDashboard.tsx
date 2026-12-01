@@ -2345,7 +2345,7 @@ export default function StatsDashboard({
                   <>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-xs font-black uppercase tracking-wider text-slate-400">
+                        <div className="text-xs font-black uppercase tracking-wider text-slate-500">
                           {t('Día', 'Eguna')}
                         </div>
                         <div className="text-sm font-black text-slate-900">

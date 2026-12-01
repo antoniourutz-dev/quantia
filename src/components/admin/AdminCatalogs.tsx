@@ -143,7 +143,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
     <div className="mx-auto max-w-7xl space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Administración', 'Administrazioa')}</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Administración', 'Administrazioa')}</div>
           <h2 className="mt-3 text-3xl font-black text-slate-900 tracking-tight">{t('Catálogos', 'Katalogoak')}</h2>
           <div className="mt-2 text-sm font-medium text-slate-500">{t('Oposiciones, leyes y temas.', 'Oposizioak, legeak eta gaiak.')}</div>
         </div>
@@ -159,7 +159,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="space-y-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Tabla', 'Taula')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Tabla', 'Taula')}</div>
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -199,10 +199,10 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Crear', 'Sortu')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Crear', 'Sortu')}</div>
             <div className="mt-2 text-xl font-black text-slate-900 truncate">{selected}</div>
           </div>
-          <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 flex items-center gap-2">
+          <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 flex items-center gap-2">
             <Database size={14} />
             {t('Campos', 'Eremuak')}: {editableColumns.length}
           </div>
@@ -218,7 +218,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {editableColumns.slice(0, 8).map((col) => (
                 <div key={col.columnName} className="space-y-2">
-                  <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+                  <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
                     {labelFor(col.columnName)}{requiredForInsert(col) ? ' *' : ''}
                   </div>
                   <input
@@ -232,11 +232,11 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
 
             {editableColumns.length > 8 ? (
               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Más campos', 'Eremu gehiago')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Más campos', 'Eremu gehiago')}</div>
                 <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                   {editableColumns.slice(8).map((col) => (
                     <div key={col.columnName} className="space-y-2">
-                      <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+                      <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
                         {labelFor(col.columnName)}{requiredForInsert(col) ? ' *' : ''}
                       </div>
                       <input
@@ -275,7 +275,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
 
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-4">
-          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
             {t('Registros', 'Erregistroak')}: {state.rows.length}
           </div>
         </div>

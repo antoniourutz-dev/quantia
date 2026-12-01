@@ -63,7 +63,7 @@ export default function PrimaryActionCard({
 
         {progressLabel && (
           <div className="space-y-3 pt-4 sm:space-y-4 sm:pt-8">
-            <div className="flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
+            <div className="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
               <span>{progressLabel}</span>
               <span className={colors.text}>{progressValue}%</span>
             </div>
@@ -82,7 +82,7 @@ export default function PrimaryActionCard({
         disabled={disabled}
         className={`group/btn relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] py-4 text-base font-black transition-all duration-500 sm:rounded-[2rem] sm:py-6 sm:text-xl ${
           disabled
-            ? 'bg-slate-200 text-slate-400 shadow-none cursor-not-allowed'
+            ? 'bg-slate-200 text-slate-500 shadow-none cursor-not-allowed'
             : `${colors.cta} text-white shadow-xl hover:-translate-y-2 active:scale-[0.98]`
         }`}
       >

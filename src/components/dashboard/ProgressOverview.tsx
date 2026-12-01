@@ -64,7 +64,7 @@ export default function ProgressOverview({
             <stat.icon size={20} />
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 sm:text-xs">{stat.label}</p>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 sm:text-xs">{stat.label}</p>
             <h3 className="text-xl font-black tracking-tight text-slate-800 sm:text-2xl">{stat.value}</h3>
           </div>
         </div>

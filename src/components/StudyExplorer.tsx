@@ -181,21 +181,12 @@ export default function StudyExplorer({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 lg:space-y-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex items-center justify-between gap-4">
-        <div className="hidden lg:block">
-          <div className="flex items-center gap-3 text-slate-500">
-            <BookOpen size={18} />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em]">{isBasque ? 'Ikasketa' : simpleC1?'Estudio':'Modo Estudio Profesional'}</span>
-          </div>
-          <h2 className="mt-3 text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-            {isBasque ? 'Ikasi test baten moduan' : simpleC1?'Estudio':'Territorios de Estudio'}
-          </h2>
-          <p className="mt-2 text-slate-500 text-lg font-medium max-w-2xl">
-            {isBasque
-              ? 'Aukeratu gai-zerrenda eta gaia. Joan galderaz galdera, erantzun zuzena eta azalpena ikusiz.'
-              : 'Asimila el temario de forma activa. Una pregunta a la vez, con subrayados y anotaciones persistentes.'}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="hidden lg:block text-sm font-medium text-slate-600 max-w-xl">
+          {isBasque
+            ? 'Aukeratu gai-zerrenda eta gaia, eta landu galderaz galdera erantzun zuzena eta azalpena ikusiz.'
+            : 'Asimila el temario de forma activa, una pregunta a la vez, con subrayados y anotaciones persistentes.'}
+        </p>
 
         {onNavigateStudyTab || onOpenNotesLibrary ? (
           <StudySubNav

@@ -13,6 +13,7 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    serviceWorkers: 'block',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     launchOptions: {
@@ -34,12 +35,19 @@ export default defineConfig({
         viewport: { width: 390, height: 844 },
       },
     },
+    {
+      name: 'mobile-375',
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 375, height: 667 },
+      },
+    },
   ],
   webServer: {
-    command: 'npx vite --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 120_000,
     env: {
       ...process.env,
       VITE_SUPABASE_URL: 'https://playwright-mock.supabase.co',

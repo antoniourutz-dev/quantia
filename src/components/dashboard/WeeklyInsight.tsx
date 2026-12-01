@@ -64,7 +64,7 @@ export default function WeeklyInsight({ data, summary, deltaLabel: delta }: Week
             </div>
             {delta}
           </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] pl-2">
+          <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] pl-2">
             {isBasque ? 'Aste honetako erritmoa' : 'Ritmo de esta semana'}
           </p>
         </div>

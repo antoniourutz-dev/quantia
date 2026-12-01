@@ -283,7 +283,7 @@ export default function OfficialPastQuestionsPanel({
 function SummaryPill({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-      <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</div>
+      <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</div>
       <div className="mt-1 text-lg font-black text-slate-900">{value}</div>
     </div>
   );
@@ -302,7 +302,7 @@ function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -327,7 +327,7 @@ function FilterInput({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</span>
       <input
         value={value}
         inputMode={inputMode}

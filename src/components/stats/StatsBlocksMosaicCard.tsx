@@ -85,7 +85,7 @@ export default function StatsBlocksMosaicCard({
             <Grid size={18} />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+            <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               {t('Detalle por pregunta', 'Galderaz galderako xehetasuna')}
             </div>
             <h3 className="text-lg sm:text-xl font-black text-slate-900">

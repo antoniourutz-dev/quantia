@@ -87,7 +87,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
       <div className="rounded-[2.5rem] bg-white border border-slate-100 shadow-sm p-8">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 text-slate-400">
+            <div className="flex items-center gap-2 text-slate-500">
               <ShieldAlert size={16} />
               <span className="text-[10px] font-black uppercase tracking-[0.3em]">
                 {t('Panel interno', 'Barne panela')}
@@ -124,7 +124,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-5 gap-4">
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
               {t('Surface', 'Surface')}
             </div>
             <select
@@ -143,7 +143,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
               {t('Primary action', 'Primary action')}
             </div>
             <select
@@ -161,7 +161,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
               {t('Dominant state', 'Dominant state')}
             </div>
             <select
@@ -179,7 +179,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
               {t('Periodo', 'Aldia')}
             </div>
             <select
@@ -199,7 +199,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
               {t('Buscar CTA', 'CTA bilatu')}
             </div>
             <input
@@ -215,7 +215,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="rounded-[2.5rem] bg-white border border-slate-100 shadow-sm p-8 lg:col-span-2">
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               <BarChart3 size={14} />
               {t('Resumen ejecutivo', 'Laburpen exekutiboa')}
             </div>
@@ -223,26 +223,26 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="rounded-3xl border border-slate-100 bg-slate-50 px-5 py-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
                 {t('Decisiones', 'Erabakiak')}
               </div>
               <div className="text-2xl font-black text-slate-900">{report.funnel.decisionsShown}</div>
             </div>
             <div className="rounded-3xl border border-slate-100 bg-slate-50 px-5 py-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
                 {t('Clicks CTA', 'CTA klikak')}
               </div>
               <div className="text-2xl font-black text-slate-900">{report.funnel.ctaClicked}</div>
               <div className="mt-1 text-xs font-bold text-slate-500">{formatPct(clickRate)}</div>
             </div>
             <div className="rounded-3xl border border-slate-100 bg-slate-50 px-5 py-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
                 {t('Sesiones iniciadas', 'Hasierak')}
               </div>
               <div className="text-2xl font-black text-slate-900">{report.funnel.sessionsStarted}</div>
             </div>
             <div className="rounded-3xl border border-slate-100 bg-slate-50 px-5 py-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
                 {t('Sesiones completas', 'Amaierak')}
               </div>
               <div className="text-2xl font-black text-slate-900">{report.funnel.sessionsCompleted}</div>
@@ -251,7 +251,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
           </div>
 
           <div className="mt-6 rounded-3xl border border-slate-100 bg-white px-6 py-5">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-3">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-3">
               {t('Funnel', 'Funnel')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
@@ -263,7 +263,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
                 { label: 'returned_next_day', value: report.funnel.returnedNextDay ?? '—' },
               ].map((step) => (
                 <div key={step.label} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4">
-                  <div className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">
+                  <div className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">
                     {step.label}
                   </div>
                   <div className="text-xl font-black text-slate-900">{String(step.value)}</div>
@@ -274,7 +274,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
         </div>
 
         <div className="rounded-[2.5rem] bg-white border border-slate-100 shadow-sm p-8">
-          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4">
+          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-4">
             {t('Señales de calibración', 'Kalibrazio seinaleak')}
           </div>
           <div className="space-y-3">
@@ -304,7 +304,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
       <div className="rounded-[2.5rem] bg-white border border-slate-100 shadow-sm p-8">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               {t('Efectividad por decisión', 'Erabakiaren eraginkortasuna')}
             </div>
             <div className="mt-2 text-sm font-medium text-slate-500">
@@ -312,7 +312,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               {t('Ordenar', 'Ordenatu')}
             </div>
             <select
@@ -332,7 +332,7 @@ export default function TelemetryDebugPanel({ onClose }: { onClose: () => void }
         <div className="mt-6 overflow-x-auto">
           <table className="min-w-[980px] w-full text-left">
             <thead>
-              <tr className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+              <tr className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
                 <th className="pb-3">{t('Surface', 'Surface')}</th>
                 <th className="pb-3">{t('Primary action', 'Primary action')}</th>
                 <th className="pb-3">{t('CTA visible', 'CTA ikusgarria')}</th>

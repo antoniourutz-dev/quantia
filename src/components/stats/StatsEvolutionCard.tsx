@@ -128,7 +128,7 @@ export default function StatsEvolutionCard({
       <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl text-xs">
         <div className="font-black text-slate-900">{row.longLabel}</div>
         {q === 0 ? (
-          <div className="mt-1 font-bold text-slate-400">
+          <div className="mt-1 font-bold text-slate-500">
             {t('Sin actividad', 'Jarduerarik gabe')}
           </div>
         ) : (

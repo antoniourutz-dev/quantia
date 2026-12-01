@@ -328,13 +328,13 @@ export default function StudyTopicNotes({ curriculum, onOpenTemario }: Props) {
                                       >
                                         <ChevronRight
                                           size={13}
-                                          className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`}
+                                          className={`shrink-0 text-slate-500 transition-transform ${open ? 'rotate-90' : ''}`}
                                           aria-hidden="true"
                                         />
                                         <span className="line-clamp-2 min-w-0 flex-1" title={section.title}>
                                           {section.title}
                                         </span>
-                                        <span className="shrink-0 text-[11px] text-slate-400">
+                                        <span className="shrink-0 text-[11px] text-slate-500">
                                           {section.items.length}
                                         </span>
                                       </button>
@@ -370,7 +370,7 @@ export default function StudyTopicNotes({ curriculum, onOpenTemario }: Props) {
                                                 />
                                               )}
                                               <span className="min-w-0 flex-1">
-                                                <span className="block text-[10.5px] font-black uppercase tracking-wide text-slate-400">
+                                                <span className="block text-[10.5px] font-black uppercase tracking-wide text-slate-500">
                                                   {item.kind === 'note'
                                                     ? 'Nota'
                                                     : MARK_CATEGORY[item.color ?? 'yellow'].label}

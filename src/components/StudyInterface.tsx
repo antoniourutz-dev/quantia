@@ -211,12 +211,12 @@ export default function StudyInterface({
              </div>
           </div>
           <div className="flex items-center gap-3">
-             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+             <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                 {currentIndex + 1} / {questions.length}
              </span>
              <button
                onClick={onCancel}
-               className="text-xs mx-1 font-bold text-slate-400 transition-colors hover:text-slate-600"
+               className="text-xs mx-1 font-bold text-slate-600 transition-colors hover:text-slate-800"
              >
                {isBasque ? 'Irten' : 'Salir'}
              </button>
@@ -234,7 +234,7 @@ export default function StudyInterface({
 
         <div className="px-4 sm:px-0 pb-4 pt-4 sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-100 sm:border-transparent transition-all">
           <div className="mb-2.5 flex items-center justify-between gap-2">
-            <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-400 max-w-[220px] sm:max-w-md">
+            <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-500 max-w-[220px] sm:max-w-md">
               {currentIndex + 1} · {currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}
             </span>
             <button

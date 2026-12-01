@@ -461,10 +461,14 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
         <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 md:grid-cols-2 md:gap-8">
           <div className="space-y-5 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:rounded-[2rem] sm:p-8 sm:space-y-6">
             <div>
-              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
+              <label
+                htmlFor="settings-exam-date"
+                className="block text-[10px] font-black text-slate-600 uppercase tracking-[0.3em] mb-2"
+              >
                 {isBasque ? 'Azterketa data' : 'Fecha de examen'}
-              </div>
+              </label>
               <input
+                id="settings-exam-date"
                 type="date"
                 value={examDate}
                 onChange={(e) => setExamDate(e.target.value)}
@@ -482,7 +486,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             </div>
 
             <div className="rounded-2xl border border-slate-100 bg-white px-5 py-4 sm:px-6 sm:py-5">
-              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
+              <div className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em] mb-2">
                 {isBasque ? 'Eguneko gaitasun osoa' : 'Capacidad diaria total'}
               </div>
               <div className="text-4xl font-black text-slate-900">{derived.total}</div>
@@ -496,10 +500,14 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
 
           <div className="space-y-5 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-5 sm:rounded-[2rem] sm:p-8 sm:space-y-6">
             <div>
-              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
+              <label
+                htmlFor="settings-daily-review"
+                className="block text-[10px] font-black text-slate-600 uppercase tracking-[0.3em] mb-2"
+              >
                 {isBasque ? 'Errepasoa (galdera/egun)' : 'Repaso (preguntas/día)'}
-              </div>
+              </label>
               <input
+                id="settings-daily-review"
                 type="number"
                 min={5}
                 max={200}
@@ -513,10 +521,14 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             </div>
 
             <div>
-              <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">
+              <label
+                htmlFor="settings-daily-new"
+                className="block text-[10px] font-black text-slate-600 uppercase tracking-[0.3em] mb-2"
+              >
                 {isBasque ? 'Berriak (galdera/egun)' : 'Nuevas (preguntas/día)'}
-              </div>
+              </label>
               <input
+                id="settings-daily-new"
                 type="number"
                 min={0}
                 max={100}

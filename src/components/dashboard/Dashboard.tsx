@@ -111,7 +111,7 @@ export default function Dashboard({
         onClick={() => onStartTest('specific')}
         disabled={actionsDisabled}
         className={`flex items-center justify-between gap-4 rounded-[2rem] border px-6 py-5 shadow-sm transition-all hover:shadow-md ${
-          actionsDisabled ? 'border-slate-100 bg-slate-100 text-slate-400' : 'border-slate-100 bg-white text-slate-700 hover:bg-slate-50'
+          actionsDisabled ? 'border-slate-100 bg-slate-100 text-slate-500' : 'border-slate-100 bg-white text-slate-700 hover:bg-slate-50'
         }`}
       >
         <div className="flex items-center gap-4 min-w-0">
@@ -119,7 +119,7 @@ export default function Dashboard({
             <PlayCircle className="text-slate-700" size={22} />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               {isBasque ? 'Alternatiba' : 'Alternativa'}
             </div>
             <div className="mt-1 text-lg font-black truncate">
@@ -127,7 +127,7 @@ export default function Dashboard({
             </div>
           </div>
         </div>
-        <ChevronDown className="h-5 w-5 text-slate-300 rotate-[-90deg]" />
+        <ChevronDown className="h-5 w-5 text-slate-400 rotate-[-90deg]" />
       </button>
 
       <div>
@@ -141,7 +141,7 @@ export default function Dashboard({
           className={`flex w-full items-center justify-between rounded-[1.75rem] border px-5 py-4 text-base font-black shadow-sm ${
             secondaryHydrated
               ? 'border-slate-200 bg-white text-slate-700'
-              : 'border-slate-100 bg-slate-50 text-slate-400'
+              : 'border-slate-100 bg-slate-50 text-slate-500'
           }`}
         >
           <span>{mobileExpanded ? t('Ver menos', 'Gutxiago ikusi') : t('Ver detalle', 'Xehetasunak ikusi')}</span>
@@ -189,8 +189,8 @@ export default function Dashboard({
             </div>
 
             <div className="md:col-span-4 space-y-4">
-              <div className="flex items-center gap-3 px-1 text-slate-400 sm:px-2">
-                <TrendingUp size={16} className="text-slate-400" />
+              <div className="flex items-center gap-3 px-1 text-slate-500 sm:px-2">
+                <TrendingUp size={16} className="text-slate-500" />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">
                   {isBasque ? 'Aste honetako mugimendua' : 'Lo que llevas esta semana'}
                 </span>
@@ -212,7 +212,7 @@ export default function Dashboard({
             </div>
 
             <div className="md:col-span-4 space-y-4">
-              <div className="flex items-center gap-3 px-1 text-slate-400 sm:px-2">
+              <div className="flex items-center gap-3 px-1 text-slate-500 sm:px-2">
                 <Sparkles size={16} />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">
                   {isBasque ? 'Orain egitea komeni dena' : 'Lo que te conviene hacer ahora'}

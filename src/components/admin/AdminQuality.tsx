@@ -369,7 +369,7 @@ export default function AdminQuality({
                           {statusMeta.label}
                         </span>
                       </div>
-                      <span className="text-xs font-semibold text-slate-400 tabular-nums">
+                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
                         {new Date(report.createdAt).toLocaleString('es-ES', {
                           dateStyle: 'short',
                           timeStyle: 'short',
@@ -388,7 +388,7 @@ export default function AdminQuality({
                         “{report.comment}”
                       </blockquote>
                     ) : (
-                      <p className="text-xs italic text-slate-400">Sin comentario adicional.</p>
+                      <p className="text-xs italic text-slate-500">Sin comentario adicional.</p>
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">

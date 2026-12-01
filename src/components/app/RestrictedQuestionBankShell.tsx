@@ -114,7 +114,7 @@ export default function RestrictedQuestionBankShell({ session, assignedKeys }: {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="font-black tracking-tighter text-xl">kuantia</div>
-              <div className="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">{curriculumLocale === 'eu' ? 'Galdera-bankua' : 'Banco de preguntas'}</div>
+              <div className="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">{curriculumLocale === 'eu' ? 'Galdera-bankua' : 'Banco de preguntas'}</div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <select

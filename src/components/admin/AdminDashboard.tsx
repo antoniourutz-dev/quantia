@@ -112,7 +112,7 @@ export default function AdminDashboard({
     <div className="mx-auto max-w-7xl space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Workspace admin', 'Admin workspace')}</div>
+          <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Workspace admin', 'Admin workspace')}</div>
           <h2 className="mt-3 text-3xl font-black text-slate-900 tracking-tight">{t('Dashboard admin', 'Admin panela')}</h2>
           <div className="mt-2 text-sm font-medium text-slate-500">{t('Lectura ejecutiva del estado de la app.', 'App-aren egoeraren irakurketa exekutiboa.')}</div>
         </div>
@@ -183,11 +183,11 @@ export default function AdminDashboard({
         ].map((card) => (
           <div key={card.label} className="rounded-[2.5rem] border border-slate-100 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{card.label}</div>
-              <card.icon size={18} className="text-slate-400" />
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{card.label}</div>
+              <card.icon size={18} className="text-slate-500" />
             </div>
             <div className="mt-3 text-4xl font-black text-slate-900">
-              {loading ? <Loader2 className="h-7 w-7 animate-spin text-slate-400" /> : card.value ?? '—'}
+              {loading ? <Loader2 className="h-7 w-7 animate-spin text-slate-500" /> : card.value ?? '—'}
             </div>
           </div>
         ))}
@@ -196,14 +196,14 @@ export default function AdminDashboard({
       {canReadStatistics ? <div className="rounded-[2.5rem] border border-slate-100 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Contenido', 'Edukia')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Contenido', 'Edukia')}</div>
             <div className="mt-2 text-2xl font-black text-slate-900">{t('Preguntas nuevas', 'Galdera berriak')}</div>
             <div className="mt-1 text-sm font-medium text-slate-500">
               {t('Nuevas creadas desde el rango seleccionado.', 'Hautatutako tartean sortutako berriak.')}
             </div>
           </div>
           <div className="text-4xl font-black text-slate-900">
-            {loading ? <Loader2 className="h-7 w-7 animate-spin text-slate-400" /> : questionsNew ?? '—'}
+            {loading ? <Loader2 className="h-7 w-7 animate-spin text-slate-500" /> : questionsNew ?? '—'}
           </div>
         </div>
       </div> : null}

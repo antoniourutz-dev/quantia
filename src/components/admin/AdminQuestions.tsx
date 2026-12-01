@@ -417,7 +417,7 @@ export default function AdminQuestions({
     <div className="mx-auto max-w-7xl space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-slate-400">
+          <div className="flex items-center gap-2 text-slate-500">
             <Database size={16} />
             <span className="text-[10px] font-black uppercase tracking-[0.3em]">{t('Gestión', 'Kudeaketa')}</span>
           </div>
@@ -450,9 +450,9 @@ export default function AdminQuestions({
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-4">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Buscar', 'Bilatu')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Buscar', 'Bilatu')}</div>
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -463,7 +463,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-3">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Oposición', 'Oposizioa')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Oposición', 'Oposizioa')}</div>
             <select
               value={filterCurriculum}
               onChange={(e) => setFilterCurriculum(e.target.value)}
@@ -479,7 +479,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-3">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">opposition_id</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">opposition_id</div>
             <input
               value={filterOppositionId}
               onChange={(e) => setFilterOppositionId(e.target.value)}
@@ -489,7 +489,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Temario', 'Gai-zerrenda')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Temario', 'Gai-zerrenda')}</div>
             <select
               value={filterScope}
               onChange={(e) => setFilterScope(e.target.value as PracticeQuestionScopeFilter)}
@@ -502,7 +502,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">curriculum_key</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">curriculum_key</div>
             <input
               value={filterCurriculumKey}
               onChange={(e) => setFilterCurriculumKey(e.target.value)}
@@ -512,7 +512,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Idioma', 'Hizkuntza')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Idioma', 'Hizkuntza')}</div>
             <select
               value={filterLanguageCode}
               onChange={(e) => setFilterLanguageCode(e.target.value)}
@@ -525,7 +525,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Tema/bloque', 'Gaia/blokea')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Tema/bloque', 'Gaia/blokea')}</div>
             <input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -535,7 +535,7 @@ export default function AdminQuestions({
           </div>
 
           <div className="md:col-span-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{t('Ley ref.', 'Lege ref.')}</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Ley ref.', 'Lege ref.')}</div>
             <input
               value={lawReference}
               onChange={(e) => setLawReference(e.target.value)}
@@ -582,7 +582,7 @@ export default function AdminQuestions({
       {executedKey ? (
         <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-100 flex-wrap">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
               {loading ? t('Cargando...', 'Kargatzen...') : `${t('Resultados', 'Emaitzak')}: ${items.length}`}
             </div>
             <div className="flex items-center gap-2">
@@ -631,12 +631,12 @@ export default function AdminQuestions({
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">
+                    <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500">
                       {item.curriculum ?? '—'} • {item.syllabus === 'common' ? t('Común', 'Orokorra') : t('Específico', 'Espezifikoa')}
                       {typeof item.number === 'number' ? ` • #${item.number}` : ''}
                     </div>
                     <div className="mt-2 text-sm font-black text-slate-900 leading-relaxed max-h-[3.25rem] overflow-hidden">{item.text}</div>
-                    <div className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex flex-wrap gap-2">
+                    <div className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex flex-wrap gap-2">
                       <span>
                         {t('Resp', 'Erantz')}: {item.correctAnswer ? item.correctAnswer.toUpperCase() : '—'}
                       </span>
@@ -666,7 +666,7 @@ export default function AdminQuestions({
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
                 {editorMode === 'create' ? t('Nueva pregunta', 'Galdera berria') : t('Edición', 'Edizioa')}
               </div>
               <div className="mt-2 text-xl font-black text-slate-900 truncate">
@@ -735,7 +735,7 @@ export default function AdminQuestions({
           <div className="mt-6 space-y-5">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('opposition_id', 'opposition_id')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('opposition_id', 'opposition_id')}</div>
                 <input
                   value={draft.oppositionId}
                   onChange={(e) => setDraft((prev) => ({ ...prev, oppositionId: e.target.value }))}
@@ -744,7 +744,7 @@ export default function AdminQuestions({
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Curriculum', 'Curriculuma')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Curriculum', 'Curriculuma')}</div>
                 <select
                   value={draft.curriculum}
                   onChange={(e) => setDraft((prev) => ({ ...prev, curriculum: e.target.value }))}
@@ -761,7 +761,7 @@ export default function AdminQuestions({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('curriculum_key', 'curriculum_key')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('curriculum_key', 'curriculum_key')}</div>
                 <input
                   value={draft.curriculumKey}
                   onChange={(e) => setDraft((prev) => ({ ...prev, curriculumKey: e.target.value }))}
@@ -770,7 +770,7 @@ export default function AdminQuestions({
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Temario', 'Gai-zerrenda')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Temario', 'Gai-zerrenda')}</div>
                 <select
                   value={draft.syllabus}
                   onChange={(e) => setDraft((prev) => ({ ...prev, syllabus: e.target.value as SyllabusType }))}
@@ -784,7 +784,7 @@ export default function AdminQuestions({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Idioma', 'Hizkuntza')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Idioma', 'Hizkuntza')}</div>
                 <select
                   value={draft.languageCode}
                   onChange={(e) => setDraft((prev) => ({ ...prev, languageCode: e.target.value }))}
@@ -795,7 +795,7 @@ export default function AdminQuestions({
                 </select>
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Dificultad', 'Zailtasuna')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Dificultad', 'Zailtasuna')}</div>
                 <input
                   value={draft.difficulty}
                   onChange={(e) => setDraft((prev) => ({ ...prev, difficulty: normalizeNumberInput(e.target.value) }))}
@@ -808,7 +808,7 @@ export default function AdminQuestions({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Número', 'Zenbakia')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Número', 'Zenbakia')}</div>
                 <input
                   value={draft.number}
                   onChange={(e) => setDraft((prev) => ({ ...prev, number: normalizeNumberInput(e.target.value) }))}
@@ -818,7 +818,7 @@ export default function AdminQuestions({
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Correcta', 'Zuzena')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Correcta', 'Zuzena')}</div>
                 <select
                   value={draft.correctAnswer}
                   onChange={(e) => setDraft((prev) => ({ ...prev, correctAnswer: e.target.value as OptionKey }))}
@@ -833,7 +833,7 @@ export default function AdminQuestions({
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Pregunta', 'Galdera')}</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Pregunta', 'Galdera')}</div>
               <textarea
                 value={draft.text}
                 onChange={(e) => setDraft((prev) => ({ ...prev, text: e.target.value }))}
@@ -863,7 +863,7 @@ export default function AdminQuestions({
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Explicación', 'Azalpena')}</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Explicación', 'Azalpena')}</div>
               <textarea
                 value={draft.explanation}
                 onChange={(e) => setDraft((prev) => ({ ...prev, explanation: e.target.value }))}
@@ -872,7 +872,7 @@ export default function AdminQuestions({
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Explicación editorial', 'Azalpen editoriala')}</div>
+              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Explicación editorial', 'Azalpen editoriala')}</div>
               <textarea
                 value={draft.editorialExplanation}
                 onChange={(e) => setDraft((prev) => ({ ...prev, editorialExplanation: e.target.value }))}
@@ -882,7 +882,7 @@ export default function AdminQuestions({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Tema/bloque', 'Gaia/blokea')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Tema/bloque', 'Gaia/blokea')}</div>
                 <input
                   value={draft.topic}
                   onChange={(e) => setDraft((prev) => ({ ...prev, topic: e.target.value }))}
@@ -890,7 +890,7 @@ export default function AdminQuestions({
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('subject_key', 'subject_key')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('subject_key', 'subject_key')}</div>
                 <input
                   value={draft.subjectKey}
                   onChange={(e) => setDraft((prev) => ({ ...prev, subjectKey: e.target.value }))}
@@ -899,7 +899,7 @@ export default function AdminQuestions({
                 />
               </div>
               <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('Ley ref.', 'Lege ref.')}</div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Ley ref.', 'Lege ref.')}</div>
                 <input
                   value={draft.lawReference}
                   onChange={(e) => setDraft((prev) => ({ ...prev, lawReference: e.target.value }))}
@@ -920,7 +920,7 @@ export default function AdminQuestions({
               <div className="rounded-[2rem] border border-slate-100 bg-slate-50 p-5 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">question_scope_key</div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">question_scope_key</div>
                     <input
                       value={draft.questionScopeKey}
                       onChange={(e) => setDraft((prev) => ({ ...prev, questionScopeKey: e.target.value }))}
@@ -929,7 +929,7 @@ export default function AdminQuestions({
                     />
                   </div>
                   <div className="space-y-2">
-                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">dominant_trap_type</div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">dominant_trap_type</div>
                     <input
                       value={draft.dominantTrapType}
                       onChange={(e) => setDraft((prev) => ({ ...prev, dominantTrapType: e.target.value }))}
@@ -941,7 +941,7 @@ export default function AdminQuestions({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">subject_id</div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">subject_id</div>
                     <input
                       value={draft.subjectId}
                       onChange={(e) => setDraft((prev) => ({ ...prev, subjectId: e.target.value }))}
@@ -950,7 +950,7 @@ export default function AdminQuestions({
                     />
                   </div>
                   <div className="space-y-2">
-                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">scope_id</div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">scope_id</div>
                     <input
                       value={draft.scopeId}
                       onChange={(e) => setDraft((prev) => ({ ...prev, scopeId: e.target.value }))}
