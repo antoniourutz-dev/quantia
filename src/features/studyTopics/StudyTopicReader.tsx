@@ -355,6 +355,7 @@ export default function StudyTopicReader({
         const mine = map[document.id];
         if (mine && mine.versionId === version.id) {
           maxRatioRef.current = Math.max(maxRatioRef.current, mine.progress);
+          if (!dirtyRef.current && lastBlockRef.current === null) lastBlockRef.current = mine.lastBlock;
           if (!anchor && mine.lastBlock && mine.progress > 0.03 && !mine.completedAt) setResumeBlock(mine.lastBlock);
         }
         const draft = readProgressDraft(draftKey);

@@ -119,4 +119,13 @@ describe('reader on a wide desktop', () => {
     await screen.findByText('Texto del manual de prueba.');
     expect(navigate).not.toHaveBeenCalled();
   });
+  it('keeps the newer server position when recovering an older local draft', async () => {
+    const key = progressDraftKey('test-user', 'manual-1', 'version-1');
+    writeProgressDraft(key, { progress: 0.4, lastBlock: 'b3' });
+    vi.mocked(listStudyProgress).mockResolvedValueOnce([{ documentId: 'manual-1', versionId: 'version-1', progress: 0.6, lastBlock: 'b6', completedAt: null, updatedAt: '2026-12-01' }]);
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso pendiente de sincronizar'));
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(saveStudyProgress).toHaveBeenCalledWith('test-user', expect.objectContaining({ progress: 0.6, lastBlock: 'b6' })));
+  });
 });
