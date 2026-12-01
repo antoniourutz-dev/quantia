@@ -23,12 +23,15 @@ create table learning_private.activity_catalog (
  unique(topic_id,manual_version_id,atlas_version_id,anchor,concept_id,activity_id,activity_version),
  check(pool <> 'reserved' or (assessment='objective' and kind in ('transfer','delayed'))),
  check(array_position(options,null) is null and cardinality(options) between 2 and 12),
+ check(array_position(options,'') is null),
  check((assessment='objective' and correct_option is not null and correct_option=any(options))
     or (assessment='self' and correct_option is null and options=array['pass','fail','partial']::text[]))
 );
 alter table learning_private.activity_catalog enable row level security;
 revoke all on learning_private.activity_catalog from public, anon, authenticated, service_role;
-grant select,insert,update on learning_private.activity_catalog to service_role;
+grant select,insert on learning_private.activity_catalog to service_role;
+-- Published catalog identity and scoring key cannot be rewritten by the application.
+grant update(enabled) on learning_private.activity_catalog to service_role;
 -- One attempt per catalog entry. Multiple-concept submissions need an atomic batch in the next increment.
 create table public.learning_memory_attempts (
  user_id uuid not null references auth.users(id) on delete cascade,
