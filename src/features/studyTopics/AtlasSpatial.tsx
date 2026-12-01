@@ -50,23 +50,26 @@ function Artwork({scene}:{scene:SpatialScene}){
  switch(scene){case 'office-workstation-v1':return <OfficeArtwork/>;}
 }
 type Mode='explore'|'rebuild'|'apply';
+function inspectionOrder(count:number){const order=Array.from({length:count},(_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}return order;}
 export default function AtlasSpatial({visual,initialMode='explore'}:{visual:SpatialVisual;initialMode?:Mode}){
  const [mode,setMode]=useState<Mode>(initialMode);
  const [selected,setSelected]=useState(0);
  const [question,setQuestion]=useState(0);
+ const [order,setOrder]=useState(()=>inspectionOrder(visual.points.length));
  const [chosen,setChosen]=useState<number|null>(null);
  const [checked,setChecked]=useState(false);
  const [draft,setDraft]=useState('');
  const [revealed,setRevealed]=useState(false);
  const [ratings,setRatings]=useState<Record<number,'remembered'|'review'>>({});
  const [answers,setAnswers]=useState<Record<number,boolean>>({});
- const point=visual.points[selected],target=visual.points[question];
- function reset(next:Mode){setMode(next);setSelected(0);setQuestion(0);setChosen(null);setChecked(false);setDraft('');setRevealed(false);setRatings({});setAnswers({});}
+ const targetIndex=order[question];
+ const point=visual.points[selected],target=visual.points[targetIndex];
+ function reset(next:Mode){setMode(next);setSelected(0);setQuestion(0);setOrder(inspectionOrder(visual.points.length));setChosen(null);setChecked(false);setDraft('');setRevealed(false);setRatings({});setAnswers({});}
  function select(i:number){
   if(mode==='apply'){if(!checked)setChosen(i);return;}
   setSelected(i);setDraft('');setRevealed(false);
  }
- function check(){if(chosen===null||checked)return;setChecked(true);setAnswers(old=>({...old,[question]:chosen===question}));}
+ function check(){if(chosen===null||checked)return;setChecked(true);setAnswers(old=>({...old,[question]:chosen===targetIndex}));}
  function next(){setQuestion(q=>(q+1)%visual.points.length);setChosen(null);setChecked(false);}
  const active=mode==='apply'?chosen:selected;
  const answerCount=Object.keys(answers).length;
@@ -82,18 +85,18 @@ export default function AtlasSpatial({visual,initialMode='explore'}:{visual:Spat
   <div className="esk-spatial-layout">
    <div className="esk-spatial-image">
     <Artwork scene={visual.scene}/>
-    {visual.points.map((p,i)=><button type="button" key={p.id} className={'esk-hotspot'+(active===i?' is-active':'')+(checked&&mode==='apply'&&i===question?' is-correct':'')} style={{left:p.x+'%',top:p.y+'%'}} aria-label={mode==='explore'?'Punto '+(i+1)+': '+p.label:'Punto '+(i+1)} aria-pressed={active===i} disabled={mode==='apply'&&checked} onClick={()=>select(i)}>{i+1}</button>)}
+    {visual.points.map((p,i)=><button type="button" key={p.id} className={'esk-hotspot'+(active===i?' is-active':'')+(checked&&mode==='apply'&&i===targetIndex?' is-correct':'')} style={{left:p.x+'%',top:p.y+'%'}} aria-label={mode==='explore'?'Punto '+(i+1)+': '+p.label:'Punto '+(i+1)} aria-pressed={active===i} disabled={mode==='apply'&&checked} onClick={()=>select(i)}>{i+1}</button>)}
    </div>
    <div className="esk-spatial-side">
     <div className="esk-spatial-points" aria-label="Lista accesible de elementos">
-     {visual.points.map((p,i)=><button key={p.id} type="button" aria-pressed={active===i} disabled={mode==='apply'&&checked} onClick={()=>select(i)}><span>{i+1}</span>{mode==='explore'?p.label:'Punto '+(i+1)}{mode==='rebuild'&&ratings[i]&&<small>{ratings[i]==='remembered'?'Recordado':'Repasar'}</small>}</button>)}
+     {visual.points.map((p,i)=><button key={p.id} type="button" aria-label={'Seleccionar punto '+(i+1)+(mode==='explore'?': '+p.label:'')} aria-pressed={active===i} disabled={mode==='apply'&&checked} onClick={()=>select(i)}><span>{i+1}</span>{mode==='explore'?p.label:'Punto '+(i+1)}{mode==='rebuild'&&ratings[i]&&<small>{ratings[i]==='remembered'?'Recordado':'Repasar'}</small>}</button>)}
     </div>
     {mode==='explore'&&<div className="esk-spatial-detail"><span className="esk-spatial-source">Obligación normativa · {point.article}</span><h4>{point.label}</h4><p>{point.rule}</p>{point.guidance&&<div className="esk-spatial-guidance"><strong>Orientación técnica (no mínimo legal)</strong><p>{point.guidance}</p></div>}</div>}
     {mode==='rebuild'&&<div className="esk-spatial-detail"><h4>Punto {selected+1}</h4><p>{point.prompt}</p><label><span>Tu explicación</span><textarea rows={3} value={draft} readOnly={revealed} onChange={e=>setDraft(e.target.value)}/></label>
      {!revealed?<button type="button" className="esk-control" onClick={()=>setRevealed(true)}>Ver referencia</button>:<><span className="esk-spatial-source">{point.article}</span><p><strong>{point.label}</strong> — {point.rule}</p><p className="esk-small">Autoevaluación: ¿lo explicaste sin ayuda?</p><div className="esk-rating"><button type="button" disabled={!draft.trim()} onClick={()=>setRatings(old=>({...old,[selected]:'remembered'}))}>Lo reconstruí</button><button type="button" onClick={()=>setRatings(old=>({...old,[selected]:'review'}))}>Repasar</button></div></>}
      <p className="esk-small">Valorados: {Object.keys(ratings).length}/{visual.points.length}. No es una calificación oficial.</p></div>}
     {mode==='apply'&&<div className="esk-spatial-detail">{!checked?<><p>Elemento seleccionado: {chosen===null?'ninguno':chosen+1}</p><button className="esk-control esk-primary" type="button" disabled={chosen===null} onClick={check}>Comprobar elemento</button></>:<>
-     <p role="status"><strong>{chosen===question?'Localización correcta':'Revisa la localización'}</strong></p><span className="esk-spatial-source">{target.article}</span><h4>{target.label}</h4><p>{target.caseFeedback}</p><button className="esk-control" type="button" onClick={next}>Siguiente situación</button></>}
+     <p role="status"><strong>{chosen===targetIndex?'Localización correcta':'Revisa la localización'}</strong></p><span className="esk-spatial-source">{target.article}</span><h4>{target.label}</h4><p>{target.caseFeedback}</p><button className="esk-control" type="button" onClick={next}>Siguiente situación</button></>}
      <p className="esk-small">Aciertos por situación: {Object.values(answers).filter(Boolean).length}/{answerCount}. Sin persistencia.</p></div>}
    </div>
   </div>
