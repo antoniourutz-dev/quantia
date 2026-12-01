@@ -1,0 +1,95 @@
+{
+  "type": "spatial",
+  "heading": "Explora el puesto de trabajo",
+  "note": "RD 488/1997, anexo 1 y 2. Ilustración propia esquemática, no modelo a escala ni prescripción de postura. Se aplican las disposiciones en la medida en que existan los elementos y la tarea no se oponga.",
+  "scene": "office-workstation-v1",
+  "points": [
+    {
+      "id": "screen",
+      "label": "Pantalla",
+      "x": 66,
+      "y": 26,
+      "article": "Anexo 1.b",
+      "anchor": "T12-E01-R009",
+      "rule": "Caracteres claros de tamaño y separación suficientes, imagen estable, luminosidad y contraste ajustables, orientación e inclinación fáciles y ausencia de reflejos molestos.",
+      "guidance": "Guía INSST 2021: distancia habitual de oficina 400–750 mm, no menos de 300 mm como recomendación; ajustar a tarea y persona. No son cifras del RD.",
+      "prompt": "Identifica el elemento y explica sus requisitos de ajuste, legibilidad y estabilidad.",
+      "casePrompt": "La imagen centellea y el usuario no puede ajustar el contraste. ¿En qué elemento se localiza esta exigencia?",
+      "caseFeedback": "La pantalla debe ofrecer imagen estable y ajuste fácil de luminosidad y contraste. Anexo 1.b."
+    },
+    {
+      "id": "keyboard",
+      "label": "Teclado",
+      "x": 51,
+      "y": 48,
+      "article": "Anexo 1.c",
+      "anchor": "T12-E01-R010",
+      "rule": "Inclinable e independiente de la pantalla; espacio delante para apoyar brazos y manos, superficie mate, disposición fácil y símbolos legibles.",
+      "guidance": "Guía: altura de fila central no superior a 30 mm, inclinación 0–15° y apoyo de unos 10 cm o equivalente; criterios orientativos.",
+      "prompt": "Identifica el elemento y explica las condiciones de independencia, apoyo y superficie.",
+      "casePrompt": "Las teclas tienen reflejos y no hay espacio para apoyar las manos. ¿Qué elemento debes revisar?",
+      "caseFeedback": "El teclado debe ser mate y disponer de espacio suficiente delante para el apoyo de brazos y manos."
+    },
+    {
+      "id": "table",
+      "label": "Mesa o superficie",
+      "x": 80,
+      "y": 60,
+      "article": "Anexo 1.d",
+      "anchor": "T12-E01-R010",
+      "rule": "Poco reflectante, dimensiones suficientes y colocación flexible de pantalla, teclado, documentos y accesorios; espacio para postura cómoda.",
+      "prompt": "Identifica el elemento y reconstruye las exigencias de superficie, dimensiones y colocación.",
+      "casePrompt": "La superficie no deja espacio para colocar los documentos ni adoptar una posición cómoda. ¿Qué elemento es el foco?",
+      "caseFeedback": "La mesa debe tener dimensiones suficientes, permitir colocación flexible y dejar espacio para postura cómoda."
+    },
+    {
+      "id": "chair",
+      "label": "Asiento",
+      "x": 15,
+      "y": 60,
+      "article": "Anexo 1.e",
+      "anchor": "T12-E01-R010",
+      "rule": "Estable, permite libertad de movimiento y postura confortable. Altura regulable; respaldo reclinable y de altura ajustable.",
+      "guidance": "Ajustar apoyo lumbar, altura y movilidad a la persona y la tarea, sin imponer postura inmóvil.",
+      "prompt": "Identifica el elemento y distingue qué partes son regulables, reclinables y ajustables.",
+      "casePrompt": "El respaldo no se reclina y la altura del asiento es fija. ¿Dónde localizas el incumplimiento?",
+      "caseFeedback": "Anexo 1.e exige altura de asiento regulable y respaldo reclinable de altura ajustable."
+    },
+    {
+      "id": "footrest",
+      "label": "Reposapiés",
+      "x": 49,
+      "y": 91,
+      "article": "Anexo 1.e",
+      "anchor": "T12-E01-R010",
+      "rule": "Debe ponerse a disposición de quienes lo deseen. No obliga a que toda persona lo utilice.",
+      "prompt": "Identifica el elemento y diferencia disponibilidad de uso obligatorio.",
+      "casePrompt": "Una persona solicita un apoyo para los pies, pero se le responde que no se ofrece a nadie. ¿Qué elemento debe estar disponible?",
+      "caseFeedback": "El reposapiés debe ponerse a disposición de quienes lo deseen; no es de uso obligatorio."
+    },
+    {
+      "id": "window",
+      "label": "Ventana",
+      "x": 87,
+      "y": 20,
+      "article": "Anexo 2.c",
+      "anchor": "T12-E01-R011",
+      "rule": "Dispositivo de cobertura adecuado y regulable para atenuar la luz del día; las fuentes de luz no deben provocar deslumbramiento directo ni reflejos molestos.",
+      "prompt": "Identifica el elemento y explica el requisito de cobertura y la finalidad.",
+      "casePrompt": "La luz natural produce deslumbramiento directo y no hay cobertura regulable. ¿Qué elemento debes revisar?",
+      "caseFeedback": "La ventana debe tener cobertura adecuada y regulable; controlar deslumbramientos y reflejos."
+    },
+    {
+      "id": "documents",
+      "label": "Soporte documental",
+      "x": 73,
+      "y": 45,
+      "article": "Anexo 1.d",
+      "anchor": "T12-E01-R010",
+      "rule": "Estable y regulable, colocado para reducir al mínimo movimientos incómodos de cabeza y ojos.",
+      "prompt": "Identifica el elemento y explica su estabilidad, ajuste y finalidad.",
+      "casePrompt": "La persona gira repetidamente la cabeza porque el soporte de expedientes es inestable y no se puede regular. ¿Dónde intervienes?",
+      "caseFeedback": "El soporte documental debe ser estable, regulable y estar colocado para minimizar movimientos incómodos."
+    }
+  ]
+}

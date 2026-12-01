@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import SpatialLabPreview from './features/studyTopics/SpatialLabPreview'
 import './index.css'
 import { initObservability } from './lib/observability'
 
@@ -49,13 +50,15 @@ if (import.meta.env.DEV || isLocalHost) {
   void cleanupLegacyBrowserState()
 }
 
-if (!isLocalHost) {
+const isSpatialLab = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('eskemaLab') === 'spatial'
+
+if (!isLocalHost && !isSpatialLab) {
   registerSW({ immediate: true })
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {isSpatialLab ? <SpatialLabPreview /> : <App />}
   </React.StrictMode>,
 )
 

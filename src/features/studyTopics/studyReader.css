@@ -622,3 +622,35 @@
 .eskema-atlas .esk-clock-values dt {font-size:.76rem}
 .eskema-atlas .esk-clock-values dd {font-size:1.05rem;font-weight:700;margin:4px 0 0;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.eskema-atlas .esk-motor-visual{padding:10px}.eskema-atlas .esk-clock-values{gap:4px}.eskema-atlas .esk-clock-values div{padding:6px}}
+
+/* EV-11 experimental spatial scenes */
+.eskema-atlas .esk-spatial{padding:clamp(12px,2vw,24px);background:#fff;color:#243f59;border-color:#d6e1ea}
+.eskema-atlas .esk-spatial-head h3{font-size:clamp(1.25rem,2.4vw,1.8rem);margin:.35rem 0;font-weight:750;line-height:1.2}
+.eskema-atlas .esk-spatial-head p{color:#536b7d;line-height:1.55}
+.eskema-atlas .esk-spatial-modes{margin:16px 0}
+.eskema-atlas .esk-spatial-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:18px}
+.eskema-atlas .esk-spatial-image{position:relative;min-width:0;aspect-ratio:720/440;border:1px solid #d5e0e9;border-radius:16px;background:#f2f6f9;overflow:hidden}
+.eskema-atlas .esk-spatial-art{display:block;width:100%;height:auto}
+.eskema-atlas .esk-hotspot{position:absolute;transform:translate(-50%,-50%);width:clamp(28px,4vw,42px);height:clamp(28px,4vw,42px);display:grid;place-items:center;line-height:1;border:3px solid white;border-radius:50%;background:#23466b;color:#fff;box-shadow:0 2px 6px #20394c55;font-weight:800;cursor:pointer;z-index:1}
+.eskema-atlas .esk-hotspot.is-active{background:#28785a;box-shadow:0 0 0 3px #28785a55,0 2px 6px #20394c55;z-index:2}
+.eskema-atlas .esk-hotspot.is-correct{background:#28785a;box-shadow:0 0 0 4px #28785a66;z-index:3}
+.eskema-atlas .esk-hotspot:focus-visible,.eskema-atlas .esk-spatial-points button:focus-visible{outline:3px solid #b27b29;outline-offset:3px}
+.eskema-atlas .esk-spatial-side{min-width:0}
+.eskema-atlas .esk-spatial-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.eskema-atlas .esk-spatial-points button{min-height:44px;display:flex;align-items:center;gap:7px;border:1px solid #d5e0e9;border-radius:9px;padding:8px;background:#fff;color:#23466b;font-size:.81rem;font-weight:650;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.eskema-atlas .esk-spatial-points button[aria-pressed=true]{background:#e8f4ed;border-color:#28785a;color:#1b6146}
+.eskema-atlas .esk-spatial-points button span{display:grid;place-items:center;background:#23466b;color:#fff;flex:0 0 22px;height:22px;border-radius:50%;font-size:.73rem}
+.eskema-atlas .esk-spatial-points button small{font-size:.65rem}
+.eskema-atlas .esk-spatial-detail{padding:14px;border:1px solid #d5e0e9;border-radius:12px;background:#f8fafc;line-height:1.6;overflow-wrap:anywhere}
+.eskema-atlas .esk-spatial-detail h4{font-size:1.12rem;font-weight:750;margin:8px 0}
+.eskema-atlas .esk-spatial-detail p{font-size:.9rem;margin:.5rem 0;color:#354e65}
+.eskema-atlas .esk-spatial-source{display:inline-block;color:#22583e;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.eskema-atlas .esk-spatial-guidance{border-top:1px solid #d5e0e9;margin-top:12px;padding-top:12px;font-size:.82rem;color:#775017}
+.eskema-atlas .esk-spatial-guidance p{color:#654a28;font-size:.82rem}
+.eskema-atlas .esk-spatial-question{display:grid;gap:5px;border-left:3px solid #23466b;background:#eef3f8;padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.eskema-atlas .esk-spatial-question small{font-size:.72rem;text-transform:uppercase;font-weight:700;color:#47627a}
+.eskema-atlas .esk-spatial-question p{font-size:.85rem;margin:0}
+.eskema-atlas .esk-spatial-detail label{display:grid;gap:5px;margin:12px 0;font-size:.82rem;font-weight:650}
+.eskema-atlas .esk-spatial-detail textarea{border:1px solid #9db1c3;border-radius:8px;min-width:0;width:100%;padding:8px;resize:vertical;color:#233f59;background:white;font:inherit}
+@media(max-width:850px){.eskema-atlas .esk-spatial-layout{grid-template-columns:minmax(0,1fr)}.eskema-atlas .esk-spatial-points{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.eskema-atlas .esk-spatial-points{grid-template-columns:repeat(2,minmax(0,1fr))}.eskema-atlas .esk-hotspot{width:30px;height:30px;border-width:2px}.eskema-atlas .esk-spatial-detail{padding:10px}}

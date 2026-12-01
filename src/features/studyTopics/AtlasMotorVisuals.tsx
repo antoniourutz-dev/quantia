@@ -1,3 +1,4 @@
+import AtlasSpatial from './AtlasSpatial';
 import type { AtlasMotorPresentation, NormativeContext, ComparisonVisual, ClocksVisual } from './atlasMotor';
 
 const tones={first:'#23466B',second:'#28785A',third:'#A16B19',fourth:'#758292'};
@@ -32,6 +33,6 @@ export function LegalClocks({visual}:{visual:ClocksVisual}){
   </div>)}
  </section>;
 }
-export default function AtlasMotorVisuals({motor}:{motor:AtlasMotorPresentation}){
- return <>{motor.visuals?.map((v,i)=>v.type==='comparison'?<Comparison key={i} visual={v}/>:<LegalClocks key={i} visual={v}/>)}</>;
+export default function AtlasMotorVisuals({motor,reconstruct=false}:{motor:AtlasMotorPresentation;reconstruct?:boolean}){
+ return <>{motor.visuals?.map((v,i)=>v.type==='spatial'?<AtlasSpatial key={i+'-'+reconstruct} visual={v} initialMode={reconstruct?'rebuild':'explore'}/>:reconstruct?null:v.type==='comparison'?<Comparison key={i} visual={v}/>:<LegalClocks key={i} visual={v}/>)}</>;
 }
