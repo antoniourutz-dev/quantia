@@ -1,0 +1,21 @@
+-- Isolated PostgreSQL integration test. Minimal stand-ins for actual reviewed Supabase tables.
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+grant usage on schema auth to authenticated, service_role;
+grant execute on function auth.uid() to authenticated, service_role;
+create table public.oppositions(id uuid primary key,is_active boolean not null);
+create table public.student_opposition_access(user_id uuid,opposition_id uuid,primary key(user_id,opposition_id));
+create table public.study_topics(id uuid primary key,opposition_id uuid,curriculum_key text,code text,status text);
+create table public.study_documents(id uuid primary key,topic_id uuid,kind text);
+create table public.study_document_versions(id uuid primary key,document_id uuid,status text,version text,body_sha256 text,body_json jsonb);
+grant select on all tables in schema public to service_role;
+insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002'),('00000000-0000-4000-8000-000000000003');
+insert into public.oppositions values ('00000000-0000-4000-8000-000000000010',true);
+insert into public.student_opposition_access values ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000010'),('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000010');
+insert into public.study_topics values ('00000000-0000-4000-8000-000000000020','00000000-0000-4000-8000-000000000010','gv_adm_c1_2026','GV-ADM-C1-2026-T12','published');
+insert into public.study_documents values ('00000000-0000-4000-8000-000000000030','00000000-0000-4000-8000-000000000020','manual'),('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000020','eskema');
+insert into public.study_document_versions values ('00000000-0000-4000-8000-000000000040','00000000-0000-4000-8000-000000000030','published','1.4','hash',null),('00000000-0000-4000-8000-000000000041','00000000-0000-4000-8000-000000000031','published','0.1','atlas','{"source":{"version_id":"00000000-0000-4000-8000-000000000040","body_sha256":"hash"},"sheets":[{"rules":[{"anchor":"T12-E01-R010"}]}]}'::jsonb);
