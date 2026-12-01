@@ -14,7 +14,7 @@ export type ReaderWidth = 'normal' | 'amplio' | 'completo';
 export const READER_WIDTHS: ReaderWidth[] = ['normal', 'amplio', 'completo'];
 
 const KEY = 'quantia.studyReader.prefs.v1';
-const DEFAULTS: ReaderPrefs = { size: 3, font: 'serif', theme: 'light', width: 'completo' };
+const DEFAULTS: ReaderPrefs = { size: 3, font: 'serif', theme: 'light', width: 'normal' };
 
 export const readPrefs = (): ReaderPrefs => {
   try {

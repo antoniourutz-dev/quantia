@@ -86,7 +86,7 @@ export interface ReaderLocation {
   anchor: string | null;
   /** Subrayado o nota al que saltar al abrir. */
   annotationId?: string | null;
-  /** Resultado de búsqueda: texto y número de aparición en el documento. */
+  /** Resultado de b�squeda: texto y n�mero de aparici�n en el documento. */
   find?: { q: string; n: number } | null;
 }
 
@@ -118,8 +118,8 @@ type OpenAnnotation = {
 } | null;
 
 const WIDE_QUERY = '(min-width: 1800px)';
-/** Barra de selección: seis colores con su nombre, nota y copiar. */
-const TOOLBAR_WIDTH = 392; // en el móvil se ajusta a la pantalla (max-w)
+/** Barra de selecci�n: seis colores con su nombre, nota y copiar. */
+const TOOLBAR_WIDTH = 392; // en el m�vil se ajusta a la pantalla (max-w)
 const plainGlossaryText = (md: string) =>
   md.replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 const TOC_HIDDEN_KEY = 'quantia.study.tocHidden';
@@ -177,11 +177,9 @@ export default function StudyTopicReader({
   const completionLock = useRef(false);
   const [toc, setToc] = useState<TocEntry[]>([]);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
-  // En pantallas muy anchas el panel de notas queda abierto al lado del texto.
-  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | 'glossary' | null>(() =>
-    isWide() ? 'notes' : null,
-  );
-  // El índice lateral del escritorio se puede ocultar; la elección se recuerda en este navegador.
+  // Reading starts without a secondary panel at every screen size.
+  const [panel, setPanel] = useState<'toc' | 'notes' | 'settings' | 'search' | 'glossary' | null>(null);
+  // El �ndice lateral del escritorio se puede ocultar; la elecci�n se recuerda en este navegador.
   const [tocHidden, setTocHidden] = useState(() => {
     try {
       return window.localStorage.getItem(TOC_HIDDEN_KEY) === '1';
@@ -194,7 +192,7 @@ export default function StudyTopicReader({
       try {
         window.localStorage.setItem(TOC_HIDDEN_KEY, hidden ? '0' : '1');
       } catch {
-        /* sin almacenamiento: solo dura esta sesión */
+        /* sin almacenamiento: solo dura esta sesi�n */
       }
       return !hidden;
     });
@@ -211,7 +209,7 @@ export default function StudyTopicReader({
   const [orphanIds, setOrphanIds] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Filtro de «Mis marcas» por significado (vacío = todas). Se aplica a la lista y al texto.
+  // Filtro de �Mis marcas� por significado (vac�o = todas). Se aplica a la lista y al texto.
   const [markFilter, setMarkFilterState] = useState<Set<MarkFilterKey>>(() => loadMarkFilter());
   const setMarkFilter = (next: Set<MarkFilterKey>) => {
     setMarkFilterState(next);
@@ -223,7 +221,7 @@ export default function StudyTopicReader({
     else next.add(key);
     setMarkFilter(next);
   };
-  // Apartados plegados en «Mis marcas» (clave documento|ancla).
+  // Apartados plegados en �Mis marcas� (clave documento|ancla).
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [glossary, setGlossary] = useState<Glossary | null>(null);
   const [glossaryQuery, setGlossaryQuery] = useState('');
@@ -265,14 +263,23 @@ export default function StudyTopicReader({
     maxRatioRef.current = 0;
     lastBlockRef.current = null;
     dirtyRef.current = false;
-    // Los códigos internos (R001, E01, PLAZO) se traducen para el alumno con el manual y los errores del tema.
+    // Los c�digos internos (R001, E01, PLAZO) se traducen para el alumno con el manual y los errores del tema.
+    const bodyRequests = new Map<string, ReturnType<typeof getStudyVersionBody>>();
+    const loadBody = (id: string) => {
+      let request = bodyRequests.get(id);
+      if (!request) {
+        request = getStudyVersionBody(id);
+        bodyRequests.set(id, request);
+      }
+      return request;
+    };
     const bodyOf = (k: StudyDocumentKind) => {
       const v = topic.documents.find((d) => d.kind === k)?.current;
-      return v ? getStudyVersionBody(v.id).catch(() => null) : Promise.resolve(null);
+      return v ? loadBody(v.id).catch(() => null) : Promise.resolve(null);
     };
-    // En el cuaderno, cada ejercicio lleva su solución plegada («Ver solución»).
+    // En el cuaderno, cada ejercicio lleva su soluci�n plegada (�Ver soluci�n�).
     const solucionesBody = document.kind === 'cuaderno' ? bodyOf('soluciones') : Promise.resolve(null);
-    Promise.all([getStudyVersionBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).then(payload=>({payload,failed:false})).catch(()=>({payload:null,failed:true})) : Promise.resolve({payload:null,failed:false})])
+    Promise.all([loadBody(version.id), bodyOf('manual'), bodyOf('errores'), solucionesBody, document.kind === 'eskema' ? getStudyAtlasPayload(version.id).then(payload=>({payload,failed:false})).catch(()=>({payload:null,failed:true})) : Promise.resolve({payload:null,failed:false})])
       .then(([value, manualMd, erroresMd, solucionesMd, atlasPayload]) => {
         if (cancelled) return;
         const context = buildStudentViewContext(topic.code, manualMd, erroresMd);
@@ -282,7 +289,7 @@ export default function StudyTopicReader({
         const parsed = document.kind === 'eskema' ? parseStudyAtlas(atlasPayload.payload, { topicId: topic.id, topicCode: topic.code }) : null;
         const valid=parsed&&parsed.atlas_version===version.version?parsed:null;
         setAtlas(valid);
-        if(document.kind==='eskema'&&!valid)setAtlasIssue(atlasPayload.failed?'No se ha podido cargar el contenido visual.':atlasPayload.payload===null?'Este documento no contiene un atlas visual.':'El atlas visual no corresponde a esta versión del documento.');
+        if(document.kind==='eskema'&&!valid)setAtlasIssue(atlasPayload.failed?'No se ha podido cargar el contenido visual.':atlasPayload.payload===null?'Este documento no contiene un atlas visual.':'El atlas visual no corresponde a esta versi�n del documento.');
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
@@ -308,7 +315,7 @@ export default function StudyTopicReader({
     };
   }, [version.id, topic.id, loadAttempt]);
 
-  // Glosario del tema (abreviaturas y términos), si lo tiene.
+  // Glosario del tema (abreviaturas y t�rminos), si lo tiene.
   useEffect(() => {
     let cancelled = false;
     setGlossary(null);
@@ -451,7 +458,7 @@ export default function StudyTopicReader({
           id: a.id,
           spans: a.kind === 'highlight' && matchesMarkFilter(a, markFilter) ? spans : [],
           className: `sr-hl-${a.color ?? 'yellow'}${a.note ? ' sr-has-note' : ''}`,
-          title: [MARK_CATEGORY[a.color ?? 'yellow']?.label, a.note].filter(Boolean).join(' · ') || undefined,
+          title: [MARK_CATEGORY[a.color ?? 'yellow']?.label, a.note].filter(Boolean).join(' � ') || undefined,
         };
       });
     applyMarks(root, requests);
@@ -468,7 +475,7 @@ export default function StudyTopicReader({
     }
   }, [documentAnnotations, body, version.id, markFilter]);
 
-  // Abrir en un subrayado (desde «Mis notas y subrayados») o en un resultado de búsqueda.
+  // Abrir en un subrayado (desde �Mis notas y subrayados�) o en un resultado de b�squeda.
   const jumpedRef = useRef(false);
   useEffect(() => {
     if (body === null || jumpedRef.current) return;
@@ -485,7 +492,7 @@ export default function StudyTopicReader({
     }
   }, [body, annotations, annotationId, find]);
 
-  // Text selection → floating toolbar.
+  // Text selection  floating toolbar.
   useEffect(() => {
     const onSelectionChange = () => {
       const root = articleRef.current;
@@ -520,7 +527,7 @@ export default function StudyTopicReader({
     };
   }, []);
 
-  // Teclado (escritorio): ← → cambia de documento, J/K salta de apartado, / busca, Esc cierra.
+  // Teclado (escritorio):   cambia de documento, J/K salta de apartado, / busca, Esc cierra.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (cardsOpen) return;
@@ -531,7 +538,7 @@ export default function StudyTopicReader({
         else if (selection) {
           window.getSelection()?.removeAllRanges();
           setSelection(null);
-        } else if (panel && !(panel === 'notes' && isWide())) setPanel(null);
+        } else if (panel) setPanel(null);
         else if (!typing) onClose();
         return;
       }
@@ -569,14 +576,14 @@ export default function StudyTopicReader({
     return () => window.removeEventListener('keydown', onKey);
   }, [openAnnotation, panel, selection, cardsOpen, documentIndex, topic, onNavigate, onClose]);
 
-  // Que la pestaña del documento abierto se vea en el móvil aunque la fila no quepa.
+  // Que la pesta�a del documento abierto se vea en el m�vil aunque la fila no quepa.
   useEffect(() => {
     tabsRef.current
       ?.querySelector<HTMLElement>('[aria-selected="true"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [document.id]);
 
-  /** Lleva al alumno a la aparición número `n` de `query` en el documento abierto. */
+  /** Lleva al alumno a la aparici�n n�mero `n` de `query` en el documento abierto. */
   const revealMatch = useCallback((query: string, n: number) => {
     const root = articleRef.current;
     if (!root) return;
@@ -605,7 +612,7 @@ export default function StudyTopicReader({
     window.setTimeout(() => block.classList.remove('sr-find-flash'), 1800);
   }, []);
 
-  // Búsqueda en los cinco documentos del tema.
+  // B�squeda en los cinco documentos del tema.
   useEffect(() => {
     const q = searchQuery.trim();
     if (q.length < 2) {
@@ -650,7 +657,7 @@ export default function StudyTopicReader({
   }, [searchQuery, topic]);
 
   const openHit = (hit: SearchHit) => {
-    if (!isWide() || panel !== 'notes') setPanel(isWide() ? 'notes' : null);
+    setPanel(null);
     if (hit.kind === document.kind) revealMatch(searchQuery.trim(), hit.n);
     else
       onNavigate({
@@ -700,12 +707,12 @@ export default function StudyTopicReader({
         return `<h2>${escape(DOCUMENT_KIND_LABEL[doc.kind])}</h2>${rows}`;
       })
       .join('');
-    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis subrayados · Tema ${topic.topicNumber}</title>
-<style>body{font:15px/1.55 Georgia,serif;color:#1e293b;max-width:46em;margin:2em auto;padding:0 1.5em}h1{font:800 1.5em/1.2 system-ui,sans-serif}h2{font:700 1.1em system-ui,sans-serif;margin-top:1.8em;border-bottom:1px solid #cbd5e1}ul{list-style:none;padding:0}li{margin:.8em 0;padding-left:.8em;border-left:4px solid #facc15}li.green{border-color:#4ade80}li.blue{border-color:#60a5fa}li.pink{border-color:#f87171}li.orange{border-color:#fb923c}li.purple{border-color:#a78bfa}li.note{border-color:#6366f1}h3{font:700 .95em system-ui,sans-serif;margin:1.2em 0 .2em;color:#334155}.cat{display:block;font:700 .7em system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#64748b}q{quotes:'«' '»'}li p{margin:.3em 0 0;color:#475569;font-family:system-ui,sans-serif;font-size:.92em}</style></head>
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis subrayados � Tema ${topic.topicNumber}</title>
+<style>body{font:15px/1.55 Georgia,serif;color:#1e293b;max-width:46em;margin:2em auto;padding:0 1.5em}h1{font:800 1.5em/1.2 system-ui,sans-serif}h2{font:700 1.1em system-ui,sans-serif;margin-top:1.8em;border-bottom:1px solid #cbd5e1}ul{list-style:none;padding:0}li{margin:.8em 0;padding-left:.8em;border-left:4px solid #facc15}li.green{border-color:#4ade80}li.blue{border-color:#60a5fa}li.pink{border-color:#f87171}li.orange{border-color:#fb923c}li.purple{border-color:#a78bfa}li.note{border-color:#6366f1}h3{font:700 .95em system-ui,sans-serif;margin:1.2em 0 .2em;color:#334155}.cat{display:block;font:700 .7em system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#64748b}q{quotes:'�' '�'}li p{margin:.3em 0 0;color:#475569;font-family:system-ui,sans-serif;font-size:.92em}</style></head>
 <body><h1>Tema ${topic.topicNumber}. ${escape(topic.title)}</h1><p>Mis marcas${
       markFilter.size ? ` (solo: ${escape(filterLabel)})` : ''
-    } · ${new Date().toLocaleDateString('es-ES')}</p>${
-      sections || '<p>Todavía no hay subrayados en este tema.</p>'
+    } � ${new Date().toLocaleDateString('es-ES')}</p>${
+      sections || '<p>Todav�a no hay subrayados en este tema.</p>'
     }</body></html>`;
     const win = window.open('', '_blank');
     if (!win) {
@@ -747,7 +754,7 @@ export default function StudyTopicReader({
         setOpenAnnotation({ id: created.id, rect, editingNote: true });
       }
     } catch {
-      showToast('No se ha podido guardar el subrayado. Inténtalo de nuevo.');
+      showToast('No se ha podido guardar el subrayado. Int�ntalo de nuevo.');
     } finally {
       setBusy(false);
     }
@@ -880,7 +887,7 @@ export default function StudyTopicReader({
       setProgress((current) => ({ ...current, [saved.documentId]: saved }));
       showToast(saved.completedAt ? 'Marcado como estudiado' : 'Marcado como pendiente');
     } catch {
-      setProgressSaveError('No se ha podido guardar el cambio. Tu estado anterior se conserva. Inténtalo de nuevo.');
+      setProgressSaveError('No se ha podido guardar el cambio. Tu estado anterior se conserva. Int�ntalo de nuevo.');
     } finally {
       completionLock.current = false;
       setSavingCompletion(false);
@@ -895,7 +902,7 @@ export default function StudyTopicReader({
   const selectionGlossary = selection ? lookupGlossary(glossary, selection.quote) : null;
   const notesCount = topicAnnotations.length;
 
-  /** Posición de lectura de una marca en el documento abierto (número del bloque). */
+  /** Posici�n de lectura de una marca en el documento abierto (n�mero del bloque). */
   const blockOrder = (a: StudyAnnotation) => {
     const id = a.versionId === version.id ? (a.spans[0]?.b ?? a.anchorBlock) : a.anchorBlock;
     const n = Number((id ?? '').replace(/^b/, ''));
@@ -903,7 +910,7 @@ export default function StudyTopicReader({
   };
 
   const toolbarStyle = (rect: DOMRect | null, width = 300): React.CSSProperties => {
-    // Sin posición (o en pantallas táctiles): abajo, lejos del menú Copiar del propio teléfono.
+    // Sin posici�n (o en pantallas t�ctiles): abajo, lejos del men� Copiar del propio tel�fono.
     if (!rect)
       return {
         left: '50%',
@@ -923,7 +930,7 @@ export default function StudyTopicReader({
   };
 
   const tocList = (
-    <nav aria-label="Índice del documento" className="space-y-0.5 text-sm">
+    <nav aria-label="Indice del documento" className="space-y-0.5 text-sm">
       {toc.length === 0 ? <p className="px-2 text-[color:var(--sr-muted)]">Sin apartados</p> : null}
       {toc.map((entry) => (
         <a
@@ -956,7 +963,7 @@ export default function StudyTopicReader({
       return next;
     });
 
-  // «Mis marcas» del tema: por documento y, dentro, por apartado, en el orden de lectura.
+  // �Mis marcas� del tema: por documento y, dentro, por apartado, en el orden de lectura.
   const markSections = topic.documents
     .map((doc) => {
       const items = topicAnnotations.filter(
@@ -989,7 +996,7 @@ export default function StudyTopicReader({
         {generalNoteOpen ? (
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[color:var(--sr-muted)]" htmlFor="sr-general-note">
-              Nota en «{toc.find((t) => t.id === activeHeading)?.text ?? DOCUMENT_KIND_LABEL[document.kind]}»
+              Nota en �{toc.find((t) => t.id === activeHeading)?.text ?? DOCUMENT_KIND_LABEL[document.kind]}�
             </label>
             <textarea
               id="sr-general-note"
@@ -998,7 +1005,7 @@ export default function StudyTopicReader({
               rows={4}
               maxLength={20000}
               className="w-full rounded-lg border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-2 text-sm text-[color:var(--sr-text)]"
-              placeholder="Escribe tu nota…"
+              placeholder="Escribe tu nota."
             />
             <div className="flex justify-end gap-2">
               <button
@@ -1026,7 +1033,7 @@ export default function StudyTopicReader({
             }}
             className="flex w-full items-center gap-2 text-sm font-bold text-[color:var(--sr-accent)]"
           >
-            <MessageSquarePlus size={16} aria-hidden="true" /> Añadir nota en este apartado
+            <MessageSquarePlus size={16} aria-hidden="true" /> A�adir nota en este apartado
           </button>
         )}
       </div>
@@ -1044,7 +1051,7 @@ export default function StudyTopicReader({
                   : 'border-[color:var(--sr-border)] text-[color:var(--sr-muted)]'
               }`}
             >
-              Todas · {notesCount}
+              Todas � {notesCount}
             </button>
             {[
               ...MARK_CATEGORIES.map((c) => ({
@@ -1083,13 +1090,13 @@ export default function StudyTopicReader({
                   ) : (
                     <StickyNote size={12} aria-hidden="true" />
                   )}
-                  {item.label} · {item.count}
+                  {item.label} � {item.count}
                 </button>
               ))}
           </div>
           {markFilter.size > 0 ? (
             <p className="text-[12px] text-[color:var(--sr-muted)]">
-              En el texto solo se pintan las marcas elegidas. Toca «Todas» para verlas otra vez.
+              En el texto solo se pintan las marcas elegidas. Toca �Todas� para verlas otra vez.
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-1">
@@ -1122,7 +1129,7 @@ export default function StudyTopicReader({
       ) : null}
       {notesCount === 0 ? (
         <p className="text-sm text-[color:var(--sr-muted)]">
-          Selecciona texto y elige qué es: clave, lo fallo, plazos y cifras, normas, ideas u otros. Aquí verás todo lo
+          Selecciona texto y elige qu� es: clave, lo fallo, plazos y cifras, normas, ideas u otros. Aqu� ver�s todo lo
           que marques en este tema, por apartados.
         </p>
       ) : notesCount > 0 && markSections.length === 0 ? (
@@ -1212,7 +1219,7 @@ export default function StudyTopicReader({
                                     </span>
                                     {a.quote && a.kind !== 'note' ? (
                                       <span className="line-clamp-3 text-[13px] leading-snug text-[color:var(--sr-text)]">
-                                        «{a.quote}»
+                                        �{a.quote}�
                                       </span>
                                     ) : null}
                                     {a.note ? (
@@ -1222,7 +1229,7 @@ export default function StudyTopicReader({
                                     ) : null}
                                     {orphanIds.has(a.id) && a.documentId === document.id ? (
                                       <span className="mt-1 block text-[11px] font-semibold text-amber-600">
-                                        De una versión anterior: este texto ya no está igual en la versión actual.
+                                        De una versi�n anterior: este texto ya no est� igual en la versi�n actual.
                                       </span>
                                     ) : null}
                                   </span>
@@ -1283,21 +1290,21 @@ export default function StudyTopicReader({
   const settingsPanel = (
     <div className="space-y-5 text-sm">
       <div>
-        <p className="mb-2 text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">Tamaño de letra</p>
+        <p className="mb-2 text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">Tama�o de letra</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Letra más pequeña"
+            aria-label="Letra m�s peque�a"
             disabled={prefs.size === 0}
             onClick={() => setPrefs({ ...prefs, size: Math.max(0, prefs.size - 1) })}
             className="h-10 w-10 rounded-xl border border-[color:var(--sr-border)] text-sm font-bold disabled:opacity-40"
           >
-            A−
+            A-
           </button>
           <span className="flex-1 text-center font-semibold">{FONT_SIZES[prefs.size]} px</span>
           <button
             type="button"
-            aria-label="Letra más grande"
+            aria-label="Letra m�s grande"
             disabled={prefs.size === FONT_SIZES.length - 1}
             onClick={() =>
               setPrefs({
@@ -1325,7 +1332,7 @@ export default function StudyTopicReader({
                 fontFamily: font === 'serif' ? 'Georgia, serif' : 'Inter, system-ui, sans-serif',
               }}
             >
-              {font === 'serif' ? 'Clásica' : 'Moderna'}
+              {font === 'serif' ? 'Cl�sica' : 'Moderna'}
             </button>
           ))}
         </div>
@@ -1393,7 +1400,7 @@ export default function StudyTopicReader({
       </label>
       {searchHits === null ? (
         <p className="text-sm text-[color:var(--sr-muted)]">
-          Escribe al menos dos letras. No distingue tildes ni mayúsculas.
+          Escribe al menos dos letras. No distingue tildes ni may�sculas.
         </p>
       ) : searchHits.length === 0 ? (
         <p className="text-sm text-[color:var(--sr-muted)]">Sin resultados en este tema.</p>
@@ -1404,7 +1411,7 @@ export default function StudyTopicReader({
           return (
             <section key={doc.id}>
               <h3 className="mb-1.5 text-xs font-black uppercase tracking-wide text-[color:var(--sr-muted)]">
-                {DOCUMENT_KIND_LABEL[doc.kind]} · {hits.length}
+                {DOCUMENT_KIND_LABEL[doc.kind]} � {hits.length}
                 {hits.length >= 30 ? '+' : ''}
               </h3>
               <ul className="space-y-1.5">
@@ -1439,7 +1446,7 @@ export default function StudyTopicReader({
     [document.kind, body],
   );
   const PANEL_TITLE = {
-    toc: 'Índice',
+    toc: 'Indice',
     notes: 'Mis marcas',
     glossary: 'Glosario del tema',
     settings: 'Ajustes de lectura',
@@ -1481,7 +1488,7 @@ export default function StudyTopicReader({
               Tema {topic.topicNumber}
               {remainingMinutes > 0 ? (
                 <span className="ml-2 hidden font-bold normal-case tracking-normal text-[color:var(--sr-muted)] sm:inline">
-                  · te quedan {formatMinutes(remainingMinutes)}
+                  � te quedan {formatMinutes(remainingMinutes)}
                 </span>
               ) : null}
             </p>
@@ -1501,13 +1508,13 @@ export default function StudyTopicReader({
               className="inline-flex h-10 min-w-[2.35rem] shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 px-1.5 text-white shadow-xs transition hover:bg-indigo-700 sm:min-w-[2.75rem] sm:flex-row sm:gap-1.5 sm:px-3"
             >
               <ClipboardList size={16} aria-hidden="true" />
-              <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">{practicePending ? "Preparando…" : "Test"}</span>
+              <span className="text-[10px] font-bold leading-none sm:text-xs sm:font-black">{practicePending ? "Preparando." : "Test"}</span>
             </button>
           ) : null}
           {(
             [
               ['search', 'Buscar', Search, 'Buscar en el tema (/)', ''],
-              ['toc', 'Índice', List, 'Mostrar u ocultar el índice', ''],
+              ['toc', 'Indice', List, 'Mostrar u ocultar el �ndice', ''],
               ['notes', 'Marcas', NotebookPen, 'Mis marcas: subrayados y notas', ''],
               ['settings', 'Letra', Type, 'Ajustes de lectura', ''],
             ] as const
@@ -1528,7 +1535,7 @@ export default function StudyTopicReader({
               }`}
             >
               <Icon size={17} aria-hidden="true" />
-              <span className="text-[9.5px] font-bold leading-none sm:hidden">{label}</span>
+              <span className="text-[11px] font-bold leading-none sm:hidden">{label}</span>
               {id === 'notes' ? <span className="hidden text-sm font-bold sm:inline">Mis marcas</span> : null}
               {id === 'notes' && notesCount > 0 ? (
                 <span className="absolute right-0.5 top-0.5 rounded-full bg-indigo-600 px-1.5 text-[10px] font-black text-white sm:static">
@@ -1582,7 +1589,7 @@ export default function StudyTopicReader({
                 type="button"
                 onClick={() => setPanel(panel === 'glossary' ? null : 'glossary')}
                 aria-pressed={panel === 'glossary'}
-                title="Abreviaturas y términos del tema"
+                title="Abreviaturas y t�rminos del tema"
                 className={`ml-1 inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[12.5px] font-bold transition-colors sm:px-3.5 sm:text-[13px] ${
                   panel === 'glossary'
                     ? 'border-[color:var(--sr-accent)] text-[color:var(--sr-accent)]'
@@ -1610,7 +1617,7 @@ export default function StudyTopicReader({
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        {/* Índice lateral (escritorio) */}
+        {/* Indice lateral (escritorio) */}
         <aside
           ref={tocColumnRef}
           className={`study-reader-chrome hidden shrink-0 overflow-y-auto border-r border-[color:var(--sr-border)] px-3 py-5 ${
@@ -1626,7 +1633,7 @@ export default function StudyTopicReader({
               type="button"
               onClick={toggleToc}
               className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[color:var(--sr-muted)] hover:bg-[color:var(--sr-surface)] hover:text-[color:var(--sr-accent)]"
-              title="Ocultar el índice"
+              title="Ocultar el �ndice"
             >
               <PanelLeftClose size={14} aria-hidden="true" />
               Ocultar
@@ -1637,7 +1644,7 @@ export default function StudyTopicReader({
         {tocHidden ? null : (
           <ColumnResizeHandle
             side="right"
-            label="Anchura del índice"
+            label="Anchura del �ndice"
             width={tocWidth}
             spec={TOC_COLUMN}
             columnRef={tocColumnRef}
@@ -1649,7 +1656,7 @@ export default function StudyTopicReader({
           <div className="study-column mx-auto w-full px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:px-12 2xl:px-16">
             {resumeBlock ? (
               <div className="study-reader-chrome mb-6 flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
-                <span>Lo dejaste a medias. ¿Sigues por donde ibas?</span>
+                <span>Lo dejaste a medias. �Sigues por donde ibas?</span>
                 <span className="flex shrink-0 gap-2">
                   <button type="button" className="font-bold" onClick={() => setResumeBlock(null)}>
                     No
@@ -1670,8 +1677,8 @@ export default function StudyTopicReader({
 
             <p className="study-reader-chrome text-xs font-semibold text-[color:var(--sr-muted)]">
               {DOCUMENT_KIND_LABEL[document.kind]}
-              {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
-              {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
+              {version.wordCount ? ` � ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
+              {version.versionDate ? ` � Actualizado el ${formatDate(version.versionDate)}` : ''}
             </p>
             <h1 className="mt-1 font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
               Tema {topic.topicNumber}. {topic.title}
@@ -1716,7 +1723,7 @@ export default function StudyTopicReader({
 
             {needsVersionReview && version.status === 'published' && (
               <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                Versión actualizada. Habías leído el {Math.round((priorProgress?.progress ?? 0) * 100)} % de una versión anterior. Tu historial se conserva; revisa el material actualizado.
+                Versi�n actualizada. Hab�as le�do el {Math.round((priorProgress?.progress ?? 0) * 100)} % de una versi�n anterior. Tu historial se conserva; revisa el material actualizado.
               </p>
             )}
             {loadError ? (
@@ -1751,7 +1758,7 @@ export default function StudyTopicReader({
                 {document.kind === 'eskema' && atlas ? (
                   <StudyAtlas atlas={atlas} status={version.status} inlineMaster practicePending={practicePending} onPracticeRule={onPracticeSection && version.status==='published' && atlas.curriculum_key==='gv_adm_c1_2026' && topic.documents.some(d=>d.kind==='manual'&&d.current?.status==='published'&&d.current.id===atlas.source.version_id&&d.id===atlas.source.document_id) ? rule=>onPracticeSection(topic,{anchor:rule.anchor,title:'Art. '+rule.article,versionId:atlas.source.version_id,version:atlas.source.version,limit:10,mode:'ready'}) : undefined} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onSelectSheet={id => articleRef.current?.querySelector(`[id="${id}"]`)?.scrollIntoView({block:'start', behavior:'smooth'})} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
                 ) : <>
-                  {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto · simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no está disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
+                  {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto � simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no est� disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
                   <MarkdownBody body={body} />
                 </>}
               </article>
@@ -1770,7 +1777,7 @@ export default function StudyTopicReader({
                   }`}
                 >
                   <BookOpenCheck size={18} aria-hidden="true" />
-                  {version.status !== 'published' ? 'Vista previa · sin guardado de progreso' : savingCompletion ? 'Guardando…' : isCompleted ? 'Estudiado · marcar como pendiente' : 'Marcar como estudiado'}
+                  {version.status !== 'published' ? 'Vista previa � sin guardado de progreso' : savingCompletion ? 'Guardando.' : isCompleted ? 'Estudiado � marcar como pendiente' : 'Marcar como estudiado'}
                 </button>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {nextDocument ? (
@@ -1838,7 +1845,7 @@ export default function StudyTopicReader({
           </div>
         </div>
 
-        {/* Panel lateral: índice (móvil), notas o ajustes */}
+        {/* Panel lateral: �ndice (m�vil), notas o ajustes */}
         {panel ? (
           <>
             <button
@@ -1904,14 +1911,14 @@ export default function StudyTopicReader({
         ) : null}
       </div>
 
-      {/* Barra de selección */}
+      {/* Barra de selecci�n */}
       {selection ? (
         <div
           className="study-reader-chrome fixed z-[70] flex max-w-[calc(100vw-16px)] flex-wrap items-center gap-0.5 rounded-2xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl"
           style={isTouch() ? toolbarStyle(null, TOOLBAR_WIDTH) : toolbarStyle(selection.rect, TOOLBAR_WIDTH)}
           onMouseDown={(e) => e.preventDefault()}
           role="toolbar"
-          aria-label="Subrayar selección"
+          aria-label="Subrayar selecci�n"
         >
           {selectionGlossary ? (
             <div className="w-full basis-full border-b border-slate-100 px-1.5 pb-1.5 text-[12.5px] leading-snug">
@@ -1923,7 +1930,7 @@ export default function StudyTopicReader({
                 {selectionGlossary.kind === 'abbr'
                   ? selectionGlossary.entry.meaning
                   : plainGlossaryText(selectionGlossary.entry.definition).slice(0, 220) +
-                    (plainGlossaryText(selectionGlossary.entry.definition).length > 220 ? '…' : '')}
+                    (plainGlossaryText(selectionGlossary.entry.definition).length > 220 ? '.' : '')}
               </span>{' '}
               <button
                 type="button"
@@ -1948,7 +1955,7 @@ export default function StudyTopicReader({
               disabled={busy}
               onClick={() => addHighlight(category.color, false)}
               className="flex w-[41px] flex-col items-center gap-0.5 rounded-lg py-0.5 hover:bg-slate-100 sm:w-[46px]"
-              aria-label={`Subrayar como «${category.label}»`}
+              aria-label={`Subrayar como �${category.label}�`}
               title={`${category.label}: ${category.hint}`}
             >
               <span className={`h-6 w-6 rounded-full ${category.swatch}`} aria-hidden="true" />
@@ -1961,8 +1968,8 @@ export default function StudyTopicReader({
             disabled={busy}
             onClick={() => addHighlight('yellow', true)}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-slate-100"
-            aria-label="Subrayar y añadir nota"
-            title="Añadir nota"
+            aria-label="Subrayar y a�adir nota"
+            title="A�adir nota"
           >
             <MessageSquarePlus size={17} aria-hidden="true" />
           </button>
@@ -1995,7 +2002,7 @@ export default function StudyTopicReader({
                 type="button"
                 onClick={() => patchAnnotation(openAnn.id, { color: category.color })}
                 className={`h-7 w-7 rounded-full ${category.swatch} ${openAnn.color === category.color ? 'ring-2 ring-slate-500 ring-offset-1' : ''}`}
-                aria-label={`Cambiar a «${category.label}»`}
+                aria-label={`Cambiar a �${category.label}�`}
                 title={category.label}
                 aria-pressed={openAnn.color === category.color}
               />
@@ -2021,7 +2028,7 @@ export default function StudyTopicReader({
           </div>
           <p className="mt-1 text-[11px] font-bold text-slate-500">
             {MARK_CATEGORY[openAnn.color ?? 'yellow'].label}
-            {openAnn.sectionTitle ? <span className="font-semibold"> · {openAnn.sectionTitle}</span> : null}
+            {openAnn.sectionTitle ? <span className="font-semibold"> � {openAnn.sectionTitle}</span> : null}
           </p>
           {openAnnotation.editingNote ? (
             <div className="mt-2 space-y-2">
@@ -2032,7 +2039,7 @@ export default function StudyTopicReader({
                 rows={4}
                 maxLength={20000}
                 className="w-full rounded-lg border border-slate-200 p-2 text-sm"
-                placeholder="Tu nota sobre este texto…"
+                placeholder="Tu nota sobre este texto."
                 aria-label="Nota"
               />
               <div className="flex justify-end gap-2">
@@ -2071,7 +2078,7 @@ export default function StudyTopicReader({
               {openAnn.note ? (
                 <span className="whitespace-pre-wrap">{openAnn.note}</span>
               ) : (
-                <span className="font-semibold text-indigo-600">+ Añadir nota</span>
+                <span className="font-semibold text-indigo-600">+ A�adir nota</span>
               )}
             </button>
           )}
@@ -2080,7 +2087,7 @@ export default function StudyTopicReader({
 
       {cardsOpen ? (
         <RepasoCards
-          title={`Tema ${topic.topicNumber} · ${repasoCards.length} reglas`}
+          title={`Tema ${topic.topicNumber} � ${repasoCards.length} reglas`}
           cards={repasoCards}
           onClose={() => setCardsOpen(false)}
         />

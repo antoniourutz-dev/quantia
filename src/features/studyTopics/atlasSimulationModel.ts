@@ -4,21 +4,21 @@ export type DayStep = {date:string; state:'counted'|'excluded'|'nominal'|'rolled
 const dayMs=86400000;
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 export function parseDate(value:string):Date {
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))throw new Error('Introduce una fecha válida (AAAA-MM-DD).');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))throw new Error('Introduce una fecha v�lida (AAAA-MM-DD).');
   const d=new Date(value+'T00:00:00Z');
-  if(!Number.isFinite(d.getTime())||iso(d)!==value||d.getUTCFullYear()<1900||d.getUTCFullYear()>2090)throw new Error('Fecha fuera del intervalo didáctico 1900–2090.');
+  if(!Number.isFinite(d.getTime())||iso(d)!==value||d.getUTCFullYear()<1900||d.getUTCFullYear()>2090)throw new Error('Fecha fuera del intervalo did�ctico 1900-2090.');
   return d;
 }
 const addDay=(d:Date,n=1)=>new Date(d.getTime()+n*dayMs);
 export function parseHolidays(raw:string):string[] {
   const values=raw.split(/[\s,;]+/).filter(Boolean);
-  if(values.length>100)throw new Error('Máximo de 100 festivos introducidos.');
+  if(values.length>100)throw new Error('M�ximo de 100 festivos introducidos.');
   values.forEach(parseDate);
   return [...new Set(values)];
 }
 export function computeDeadline(start:string,amount:number,unit:DeadlineUnit,holidays:string[]=[]){
   const limit=unit==='months'?24:unit==='years'?5:60;
-  if(!Number.isInteger(amount)||amount<1||amount>limit)throw new Error('Introduce una duración entera de 1 a '+limit+'.');
+  if(!Number.isInteger(amount)||amount<1||amount>limit)throw new Error('Introduce una duraci�n entera de 1 a '+limit+'.');
   const origin=parseDate(start), holidaySet=new Set(holidays.map(h=>iso(parseDate(h))));
   const unavailable=(d:Date)=>d.getUTCDay()===0||d.getUTCDay()===6||holidaySet.has(iso(d));
   const steps:DayStep[]=[];let nominal:Date;let clipped=false;
@@ -45,7 +45,7 @@ export type ProcedureMode='ordinary'|'pause'|'maxExtension'|'stepExtension'|'urg
 export function procedureExample(base:number,mode:ProcedureMode,delta:number){
   if(!Number.isInteger(base)||base<2||base>60||base%2!==0||!Number.isInteger(delta)||delta<0||delta>60)throw new Error('Usa un plazo par de 2 a 60 unidades y un ajuste entero de 0 a 60.');
   const cap=mode==='maxExtension'?base:mode==='stepExtension'?base/2:60;
-  if((mode==='maxExtension'||mode==='stepExtension')&&delta>cap)throw new Error('El ajuste supera el límite de este supuesto.');
+  if((mode==='maxExtension'||mode==='stepExtension')&&delta>cap)throw new Error('El ajuste supera el l�mite de este supuesto.');
   const active=mode==='urgent'?base/2:mode==='maxExtension'||mode==='stepExtension'?base+delta:base;
   const paused=mode==='pause'?delta:0;
   return {active,paused,total:active+paused,cap};

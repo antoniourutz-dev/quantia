@@ -10,13 +10,13 @@ const sampleQuestions: Question[] = [
     number: 1,
     text: 'Primera pregunta del examen',
     options: [
-      { id: 'a', text: 'Opción A1' },
-      { id: 'b', text: 'Opción B1' },
-      { id: 'c', text: 'Opción C1' },
-      { id: 'd', text: 'Opción D1' },
+      { id: 'a', text: 'Opci�n A1' },
+      { id: 'b', text: 'Opci�n B1' },
+      { id: 'c', text: 'Opci�n C1' },
+      { id: 'd', text: 'Opci�n D1' },
     ],
     correctAnswer: 'a',
-    explanation: 'Explicación detallada de la pregunta 1.',
+    explanation: 'Explicaci�n detallada de la pregunta 1.',
     syllabus: 'common',
     category: 'Ley 39/2015',
     questionScope: 'common',
@@ -26,13 +26,13 @@ const sampleQuestions: Question[] = [
     number: 2,
     text: 'Segunda pregunta del examen',
     options: [
-      { id: 'a', text: 'Opción A2' },
-      { id: 'b', text: 'Opción B2' },
-      { id: 'c', text: 'Opción C2' },
-      { id: 'd', text: 'Opción D2' },
+      { id: 'a', text: 'Opci�n A2' },
+      { id: 'b', text: 'Opci�n B2' },
+      { id: 'c', text: 'Opci�n C2' },
+      { id: 'd', text: 'Opci�n D2' },
     ],
     correctAnswer: 'b',
-    explanation: 'Explicación detallada de la pregunta 2.',
+    explanation: 'Explicaci�n detallada de la pregunta 2.',
     syllabus: 'common',
     category: 'Ley 40/2015',
     questionScope: 'common',
@@ -42,13 +42,13 @@ const sampleQuestions: Question[] = [
     number: 3,
     text: 'Tercera pregunta del examen',
     options: [
-      { id: 'a', text: 'Opción A3' },
-      { id: 'b', text: 'Opción B3' },
-      { id: 'c', text: 'Opción C3' },
-      { id: 'd', text: 'Opción D3' },
+      { id: 'a', text: 'Opci�n A3' },
+      { id: 'b', text: 'Opci�n B3' },
+      { id: 'c', text: 'Opci�n C3' },
+      { id: 'd', text: 'Opci�n D3' },
     ],
     correctAnswer: 'c',
-    explanation: 'Explicación detallada de la pregunta 3.',
+    explanation: 'Explicaci�n detallada de la pregunta 3.',
     syllabus: 'specific',
     category: 'Estatuto Marco',
     questionScope: 'specific',
@@ -82,7 +82,9 @@ describe('TestInterface', () => {
 
     // Answer Q2 correctly (Option B)
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Opción B2/i }));
+    await user.click(screen.getByRole('button', { name: /Opci�n B2/i }));
+    expect(screen.queryByRole('button', { name: /A�adir nota|Editar nota|Reportar errata/i })).toBeNull();
+    expect(screen.getByText('Selecciona texto para subrayar')).toBeInTheDocument();
     expect(progress).toHaveAttribute('aria-valuenow', '1');
     const nextButtons = screen.getAllByRole('button', { name: /Siguiente/i });
     await user.click(nextButtons[0]);
@@ -122,7 +124,7 @@ describe('TestInterface', () => {
     );
 
     expect(screen.getByText('0/3')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /Opci�n A1/i }));
     expect(screen.getByText('1/3')).toBeInTheDocument();
 
     // Clear answer using "Borrar respuesta" button
@@ -132,13 +134,13 @@ describe('TestInterface', () => {
     expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
 
     // Select again and unselect by clicking the same option in simulacro
-    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /Opci�n A1/i }));
     expect(screen.getByText('1/3')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /Opci�n A1/i }));
     expect(screen.getByText('0/3')).toBeInTheDocument();
   });
 
-  it('permite marcar bandera de duda y saltar a cualquier pregunta desde el mapa rápido', async () => {
+  it('permite marcar bandera de duda y saltar a cualquier pregunta desde el mapa r�pido', async () => {
     window.scrollTo = vi.fn();
     const user = userEvent.setup();
 
@@ -169,7 +171,7 @@ describe('TestInterface', () => {
     expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
   });
 
-  it('soporta atajos de teclado (A-D, 1-4, flechas, E para explicación) y respeta foco en inputs', () => {
+  it('soporta atajos de teclado (A-D, 1-4, flechas, E para explicaci�n) y respeta foco en inputs', () => {
     window.scrollTo = vi.fn();
 
     render(
@@ -190,32 +192,32 @@ describe('TestInterface', () => {
     fireEvent.keyDown(externalInput, { key: 'a' });
     fireEvent.keyDown(externalInput, { key: 'ArrowRight' });
     expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
-    expect(screen.queryByText('✓ Correcto')).not.toBeInTheDocument();
+    expect(screen.queryByText('� Correcto')).not.toBeInTheDocument();
 
     // Blur input and press 'a' to select Option A on Q1
     externalInput.blur();
     fireEvent.keyDown(window, { key: 'a' });
-    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    expect(screen.getByText('� Correcto')).toBeInTheDocument();
 
     // Press 'e' to toggle explanation open and close
-    expect(screen.queryByText('Explicación detallada de la pregunta 1.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Explicaci�n detallada de la pregunta 1.')).not.toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'e' });
-    expect(screen.getByText('Explicación detallada de la pregunta 1.')).toBeInTheDocument();
+    expect(screen.getByText('Explicaci�n detallada de la pregunta 1.')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'e' });
-    expect(screen.queryByText('Explicación detallada de la pregunta 1.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Explicaci�n detallada de la pregunta 1.')).not.toBeInTheDocument();
 
     // Press ArrowRight to advance to Q2, then '2' to select Option B on Q2
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: '2' });
-    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    expect(screen.getByText('� Correcto')).toBeInTheDocument();
 
     // Press ArrowLeft to return to Q1
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
   });
 
-  it('en Modo Análisis permite subrayado efímero en opciones y exige pulsar la letra A/B/C/D para responder', async () => {
+  it('en Modo An�lisis permite subrayado ef�mero en opciones y exige pulsar la letra A/B/C/D para responder', async () => {
     window.scrollTo = vi.fn();
     window.localStorage.clear();
     const user = userEvent.setup();
@@ -229,15 +231,15 @@ describe('TestInterface', () => {
       />,
     );
 
-    const analysisBtn = screen.getByRole('button', { name: /^Análisis$/i });
+    const analysisBtn = screen.getByRole('button', { name: /^An�lisis$/i });
     expect(analysisBtn).toHaveAttribute('aria-pressed', 'false');
     await user.click(analysisBtn);
     expect(analysisBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Modo Análisis:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Modo An�lisis:/i)).toBeInTheDocument();
 
     // Clicking the option text in Analysis mode must NOT answer the question
-    await user.click(screen.getByText('Opción A1'));
-    expect(screen.queryByText('✓ Correcto')).not.toBeInTheDocument();
+    await user.click(screen.getByText('Opci�n A1'));
+    expect(screen.queryByText('� Correcto')).not.toBeInTheDocument();
 
     // Select text inside Option A to apply an ephemeral draft highlight
     const highlightables = container.querySelectorAll('.highlightable-text');
@@ -259,19 +261,19 @@ describe('TestInterface', () => {
     } as unknown as Selection);
     fireEvent(document, new Event('selectionchange'));
 
-    await user.click(screen.getByRole('button', { name: 'Borrador · Amarillo' }));
+    await user.click(screen.getByRole('button', { name: 'Borrador � Amarillo' }));
     expect(screen.getByRole('button', { name: /Limpiar borrador/i })).toBeInTheDocument();
     // Ephemeral marks must never be written to quantia_study_state
     expect(window.localStorage.getItem('quantia_study_state')).toBeNull();
 
     // Clicking the letter button A answers the question and clears the ephemeral draft
-    await user.click(screen.getByRole('button', { name: /Responder opción A/i }));
-    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Responder opci�n A/i }));
+    expect(screen.getByText('� Correcto')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Limpiar borrador/i })).not.toBeInTheDocument();
     vi.restoreAllMocks();
   });
 
-  it('pide confirmación al pulsar Salir si hay preguntas respondidas y sale directo con 0 respuestas', async () => {
+  it('pide confirmaci�n al pulsar Salir si hay preguntas respondidas y sale directo con 0 respuestas', async () => {
     window.scrollTo = vi.fn();
     const onCancelZero = vi.fn();
     const user = userEvent.setup();
@@ -301,7 +303,7 @@ describe('TestInterface', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: /Opción A1/i }));
+    await user.click(screen.getByRole('button', { name: /Opci�n A1/i }));
     await user.click(screen.getByRole('button', { name: /^Salir$/i }));
     expect(onCancel).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -319,25 +321,25 @@ describe('TestInterface', () => {
     expect(onFinish).not.toHaveBeenCalled();
   });
 
-  it('permite consultar la explicación en Focus sin atajos, y mantiene legibles las opciones', async () => {
+  it('permite consultar la explicaci�n en Focus sin atajos, y mantiene legibles las opciones', async () => {
     window.scrollTo = vi.fn();
     const user = userEvent.setup();
     render(<TestInterface questions={sampleQuestions} mode="standard" onFinish={vi.fn()} onCancel={vi.fn()} />);
     await user.click(screen.getByRole('button', {name:/^Focus$/i}));
-    expect(screen.queryByRole('button', {name:'Ver explicación'})).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', {name:/Opción B1/i}));
-    expect(screen.getByText('✗ Incorrecto')).toBeInTheDocument();
-    expect(screen.getByRole('group', {name:/A\. Opción A1 · Respuesta correcta/i})).toBeInTheDocument();
-    const other = screen.getByRole('group', {name:/C\. Opción C1/i});
+    expect(screen.queryByRole('button', {name:'Ver explicaci�n'})).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:/Opci�n B1/i}));
+    expect(screen.getByText('? Incorrecto')).toBeInTheDocument();
+    expect(screen.getByRole('group', {name:/A\. Opci�n A1 � Respuesta correcta/i})).toBeInTheDocument();
+    const other = screen.getByRole('group', {name:/C\. Opci�n C1/i});
     expect(other.className).not.toContain('opacity-30');
-    const toggle = screen.getByRole('button', {name:'Ver explicación'});
+    const toggle = screen.getByRole('button', {name:'Ver explicaci�n'});
     expect(toggle).toHaveAttribute('aria-expanded','false');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded','true');
-    expect(screen.getByText('Explicación detallada de la pregunta 1.')).toBeVisible();
+    expect(screen.getByText('Explicaci�n detallada de la pregunta 1.')).toBeVisible();
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded','false');
-    expect(screen.queryByText('Explicación detallada de la pregunta 1.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Explicaci�n detallada de la pregunta 1.')).not.toBeInTheDocument();
   });
 
   it('no presenta una pregunta sin clave como un fallo evaluado', async () => {
@@ -345,20 +347,20 @@ describe('TestInterface', () => {
     const onFinish = vi.fn();
     const user = userEvent.setup();
     render(<TestInterface questions={[{...sampleQuestions[0],correctAnswer:null}]} mode="standard" onFinish={onFinish} onCancel={vi.fn()} />);
-    await user.click(screen.getByRole('button', {name:/Opción A1/i}));
+    await user.click(screen.getByRole('button', {name:/Opci�n A1/i}));
     expect(screen.getByText('Sin evaluar')).toBeInTheDocument();
-    expect(screen.queryByText('✗ Incorrecto')).not.toBeInTheDocument();
+    expect(screen.queryByText('? Incorrecto')).not.toBeInTheDocument();
     await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:0,answers:[]}));
   });
 
-  it('no muestra la corrección durante un simulacro', async () => {
+  it('no muestra la correcci�n durante un simulacro', async () => {
     window.scrollTo = vi.fn();
     const user = userEvent.setup();
     render(<TestInterface questions={sampleQuestions} mode="simulacro" onFinish={vi.fn()} onCancel={vi.fn()} />);
-    await user.click(screen.getByRole('button', {name:/Opción A1/i}));
-    expect(screen.queryByRole('button', {name:'Ver explicación'})).not.toBeInTheDocument();
-    expect(screen.queryByText('✓ Correcto')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:/Opci�n A1/i}));
+    expect(screen.queryByRole('button', {name:'Ver explicaci�n'})).not.toBeInTheDocument();
+    expect(screen.queryByText('� Correcto')).not.toBeInTheDocument();
   });
 
   it('mantiene el contador del simulacro en modo Focus y finaliza al agotarse el tiempo', () => {
@@ -383,7 +385,7 @@ describe('TestInterface', () => {
       });
       expect(screen.getByText('1:25')).toBeInTheDocument();
 
-      // Toggle Focus mode on and advance 5s — countdown must keep ticking and not reset
+      // Toggle Focus mode on and advance 5s - countdown must keep ticking and not reset
       fireEvent.click(screen.getByRole('button', { name: /Focus/i }));
       act(() => {
         vi.advanceTimersByTime(5000);

@@ -17,8 +17,8 @@ interface Props {
 }
 type Mode = 'study' | 'reconstruct' | 'questions';
 type SheetData = StudyAtlasData['sheets'][number];
-const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisión', concept_flow:'Arquitectura de la norma', insight:'Claves de examen', concept_map:'Mapa conceptual multinivel', timeline:'Cronograma jurídico', competency_map:'Diagrama de competencias' };
-const signal = (value: string) => /^solo\b/i.test(value) ? 'exception' : /^sí(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : 'neutral';
+const typeLabel = { hierarchy: 'Mapa de relaciones', table: 'Matriz de contraste', ordered_list: 'Secuencia de memoria', decision_tree:'Ruta de decisi�n', concept_flow:'Arquitectura de la norma', insight:'Claves de examen', concept_map:'Mapa conceptual multinivel', timeline:'Cronograma jur�dico', competency_map:'Diagrama de competencias' };
+const signal = (value: string) => /^solo\b/i.test(value) ? 'exception' : /^s�(?:,|$)/i.test(value) ? 'yes' : /^no(?:,|$| por )/i.test(value) ? 'no' : 'neutral';
 
 function MemoryText({value, id, masked}: {value:string; id:string; masked:boolean}) {
  const [stage,setStage]=useState<'hidden'|'attempt'|'reference'>('hidden');
@@ -26,7 +26,7 @@ function MemoryText({value, id, masked}: {value:string; id:string; masked:boolea
  if(!masked)return <span data-b={id}>{value}</span>;
  if(stage==='hidden')return <button type="button" className="esk-memory" aria-expanded={false} onClick={()=>setStage('attempt')}>Completar</button>;
  return <span className="esk-memory-editor">
-  {stage==='attempt'?<><textarea aria-label="Reconstruye el contenido" rows={2} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria…"/><button type="button" className="esk-control" onClick={()=>setStage('reference')}>{draft.trim()?'Comparar con referencia':'Consultar referencia'}</button></>:<><span className="esk-small">Referencia</span><span className="esk-memory-reference">{value}</span>{draft.trim()&&<span className="esk-memory-draft">Tu respuesta: {draft}</span>}</>}
+  {stage==='attempt'?<><textarea aria-label="Reconstruye el contenido" rows={2} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Escribe de memoria."/><button type="button" className="esk-control" onClick={()=>setStage('reference')}>{draft.trim()?'Comparar con referencia':'Consultar referencia'}</button></>:<><span className="esk-small">Referencia</span><span className="esk-memory-reference">{value}</span>{draft.trim()&&<span className="esk-memory-draft">Tu respuesta: {draft}</span>}</>}
   <button type="button" className="esk-control" onClick={()=>{setStage('hidden');setDraft('')}}>Volver a ocultar</button>
  </span>;
 }
@@ -50,12 +50,12 @@ function Decision({block,masked,interactiveFirst=false}:{block:Extract<AtlasBloc
  const current=block.nodes.find(n=>n.id===path[path.length-1])!;
  return <div className="esk-decision">
  <h3>{block.heading}</h3>
- <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>{interactiveFirst?'Simular decisión':'Explorar decisión'}</button></div>
- {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
+ <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>{interactiveFirst?'Simular decisi�n':'Explorar decisi�n'}</button></div>
+ {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jur�dica. Puedes volver a cualquier decisi�n anterior.</p>
  <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
  <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{masked&&!reveal&&!n.choices?'Resultado pendiente':n.label}</button>
- {i<path.length-1&&<span className="esk-edge-label">{n.choices?.find(c=>c.to===path[i+1])?.label} ↓</span>}</div>})}</div>
- {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true">→</span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jurídico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<><strong>{current.label}</strong><p>{current.detail}</p></>}</div>}
+ {i<path.length-1&&<span className="esk-edge-label">{n.choices?.find(c=>c.to===path[i+1])?.label} </span>}</div>})}</div>
+ {current.choices?<div className="esk-choices">{current.choices.map((c,i)=><button key={i} type="button" onClick={()=>{setPath(p=>[...p,c.to]);setReveal(false)}}>{c.label}<span aria-hidden="true"></span></button>)}</div>:<div className="esk-result"><div className="esk-kicker">Resultado jur�dico</div>{masked&&!reveal?<button type="button" className="esk-control" onClick={()=>setReveal(true)}>Comprobar resultado</button>:<><strong>{current.label}</strong><p>{current.detail}</p></>}</div>}
  {path.length>1&&<button type="button" className="esk-control mt-3" onClick={()=>{setPath([block.start]);setReveal(false)}}>Reiniciar ruta</button>}</>}
  </div>;
 }
@@ -64,13 +64,13 @@ function Matrix({block,id,masked}:{block:Extract<AtlasBlock,{type:'table'}>;id:s
   const columns=block.columns.map((_,i)=>i).filter(i=>selected===null||i===0||i===selected);
   const mark=(n:string)=>({'data-b':id+'-'+n});
   return <>
-    {block.columns.length>3&&<label className="esk-matrix-focus"><span>Enfocar comparación</span><select value={selected??''} onChange={e=>setSelected(e.target.value===''?null:Number(e.target.value))}><option value="">Todas las columnas</option>{block.columns.slice(1).map((c,i)=><option key={i+1} value={i+1}>{c}</option>)}</select></label>}
+    {block.columns.length>3&&<label className="esk-matrix-focus"><span>Enfocar comparaci�n</span><select value={selected??''} onChange={e=>setSelected(e.target.value===''?null:Number(e.target.value))}><option value="">Todas las columnas</option>{block.columns.slice(1).map((c,i)=><option key={i+1} value={i+1}>{c}</option>)}</select></label>}
     <div className="esk-matrix-wrap" role="region" aria-label="Tabla comparativa" tabIndex={0}>
       <table className="eskema-table"><thead><tr>{columns.map(i=><th key={i} scope="col" {...mark('head'+i)}>{block.columns[i]}</th>)}</tr></thead>
       <tbody>{block.rows.map((row,i)=><tr key={i}>{columns.map(j=>j===0?<th key={j} scope="row" {...mark('cell'+i+'-'+j)}>{row[j]}</th>:<td key={j}>{masked?<MemoryText id={id+'-cell'+i+'-'+j} value={row[j]} masked/>:<span data-b={id+'-cell'+i+'-'+j} className={'esk-signal esk-'+signal(row[j])}>{row[j]}</span>}</td>)}</tr>)}</tbody>
       </table>
     </div>
-    {!masked&&block.rows.some(r=>columns.some(j=>j>0&&signal(r[j])!=='neutral'))&&<div className="esk-legend"><span className="esk-yes">Sí / aplicable</span><span className="esk-no">No / no aplicable</span><span className="esk-exception">Solo en el supuesto indicado</span></div>}
+    {!masked&&block.rows.some(r=>columns.some(j=>j>0&&signal(r[j])!=='neutral'))&&<div className="esk-legend"><span className="esk-yes">S� / aplicable</span><span className="esk-no">No / no aplicable</span><span className="esk-exception">Solo en el supuesto indicado</span></div>}
   </>;
 }
 
@@ -91,7 +91,7 @@ function Block({block,id,masked,index,interactiveFirst=false}:{block:AtlasBlock;
   </section>;
 }
 
-const recallFilters:Record<RecallFilter,string>={all:'Todo',question:'Preguntas',enumeration:'Enumeraciones',article:'Artículos',contrast:'Contrastes'};
+const recallFilters:Record<RecallFilter,string>={all:'Todo',question:'Preguntas',enumeration:'Enumeraciones',article:'Art�culos',contrast:'Contrastes'};
 type PracticeRule = NonNullable<Props['onPracticeRule']>;
 function Recall({sheet,onPracticeRule,practicePending}:{sheet:SheetData;onPracticeRule?:PracticeRule;practicePending?:boolean}) {
  const tasks=useMemo(()=>buildRecallTasks(sheet),[sheet]);
@@ -121,24 +121,24 @@ function Recall({sheet,onPracticeRule,practicePending}:{sheet:SheetData;onPracti
  const hasText=draft.some(v=>Boolean(v?.trim()));
  const exactResult=task?.exactArticle&&hasText?articleMatches(draft[0]??'',task.exactArticle):null;
  return <section className="esk-block esk-questions">
-  <div className="esk-kicker">Recuperación activa · Ronda {round}</div>
-  <div className="esk-recall-summary"><strong>{Math.min(cursor,queue.length)} / {queue.length}</strong><span>Recordadas: {remembered} · Repasar: {review} · Solo consultadas: {skipped}</span></div>
+  <div className="esk-kicker">Recuperaci�n activa � Ronda {round}</div>
+  <div className="esk-recall-summary"><strong>{Math.min(cursor,queue.length)} / {queue.length}</strong><span>Recordadas: {remembered} � Repasar: {review} � Solo consultadas: {skipped}</span></div>
   <div className="esk-recall-progress" role="progressbar" aria-label="Actividades valoradas" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={Math.min(cursor,queue.length)}><div style={{width:(Math.min(cursor,queue.length)/Math.max(1,queue.length)*100)+'%'}}/></div>
   {available.length>2&&<div className="esk-recall-filters" aria-label="Tipo de entrenamiento">{available.map(k=><button type="button" className="esk-control" key={k} aria-pressed={filter===k} disabled={(!finished&&(cursor>0||revealed||hasText||attempted))||filter===k} onClick={()=>restart(recallQueue(tasks,k),k)}>{recallFilters[k]} ({recallQueue(tasks,k).length})</button>)}<p className="esk-small">Puedes elegir el tipo al comenzar o terminar la ronda.</p></div>}
-  {finished?<div className="esk-recall-done" role="status"><h3>Ronda terminada</h3><p>{remembered} recordadas por autoevaluación, {review} para repasar y {skipped} solo consultadas. No constituye una nota oficial ni acredita dominio.</p>
-   <div className="esk-rating">{missed.length>0&&<button type="button" onClick={()=>restart(missed)}>Repetir pendientes ({missed.length})</button>}<button type="button" onClick={()=>restart(recallQueue(tasks,filter))}>Repetir selección</button></div>
-   {missed.length>0&&onPracticeRule&&<div className="esk-recall-bridge"><h4>Consolidar con preguntas del banco</h4><p>Elige una referencia de la lámina. KUANTIA seleccionará preguntas de ese apartado listas para consolidar según su sistema habitual. No se transfieren las autoevaluaciones como fallos de test.</p><div className="esk-rating">{sheet.rules.map(rule=><button type="button" key={rule.anchor+'-'+rule.article} disabled={practicePending} onClick={()=>onPracticeRule(rule)}>Art. {rule.article}</button>)}</div></div>}
+  {finished?<div className="esk-recall-done" role="status"><h3>Ronda terminada</h3><p>{remembered} recordadas por autoevaluaci�n, {review} para repasar y {skipped} solo consultadas. No constituye una nota oficial ni acredita dominio.</p>
+   <div className="esk-rating">{missed.length>0&&<button type="button" onClick={()=>restart(missed)}>Repetir pendientes ({missed.length})</button>}<button type="button" onClick={()=>restart(recallQueue(tasks,filter))}>Repetir selecci�n</button></div>
+   {missed.length>0&&onPracticeRule&&<div className="esk-recall-bridge"><h4>Consolidar con preguntas del banco</h4><p>Elige una referencia de la l�mina. KUANTIA seleccionar� preguntas de ese apartado listas para consolidar seg�n su sistema habitual. No se transfieren las autoevaluaciones como fallos de test.</p><div className="esk-rating">{sheet.rules.map(rule=><button type="button" key={rule.anchor+'-'+rule.article} disabled={practicePending} onClick={()=>onPracticeRule(rule)}>Art. {rule.article}</button>)}</div></div>}
   </div>:<div className="esk-question">
-    <div className="esk-kicker">{recallFilters[task.kind]} · {cursor+1} de {queue.length}</div><h3>{task.prompt}</h3>
-    <p className="esk-small">{task.kind==='enumeration'?'Reconstruye todos los elementos. El orden es una ayuda visual; valora el contenido y el orden solo si es jurídicamente relevante.':'Responde sin consultar la lámina antes de comprobar.'}</p>
-    {task.kind==='enumeration'?<div className="esk-recall-slots">{task.reference.map((_,i)=><label key={i}><span>{String(i+1).padStart(2,'0')}</span><textarea rows={2} aria-label={'Elemento '+(i+1)} value={draft[i]??''} readOnly={revealed} onChange={e=>setAnswer(i,e.target.value)} placeholder="Recuerda el elemento…"/></label>)}</div>:<label className="esk-recall-input"><span>{task.exactArticle?'Artículo o apartado':'Tu respuesta (opcional si respondes oralmente)'}</span><textarea rows={task.exactArticle?1:3} value={draft[0]??''} readOnly={revealed} onChange={e=>setAnswer(0,e.target.value)} placeholder="Escribe de memoria…"/></label>}
-    {!revealed?<div className="esk-rating"><button type="button" className="esk-control esk-primary" disabled={!hasText} onClick={()=>{setAttempted(true);setRevealed(true)}}>Comprobar respuesta</button><button type="button" onClick={()=>{setAttempted(true);setRevealed(true)}}>He respondido mentalmente</button><button type="button" onClick={()=>{setAttempted(false);setRevealed(true)}}>No lo recuerdo · consultar</button></div>:<>
+    <div className="esk-kicker">{recallFilters[task.kind]} � {cursor+1} de {queue.length}</div><h3>{task.prompt}</h3>
+    <p className="esk-small">{task.kind==='enumeration'?'Reconstruye todos los elementos. El orden es una ayuda visual; valora el contenido y el orden solo si es jur�dicamente relevante.':'Responde sin consultar la l�mina antes de comprobar.'}</p>
+    {task.kind==='enumeration'?<div className="esk-recall-slots">{task.reference.map((_,i)=><label key={i}><span>{String(i+1).padStart(2,'0')}</span><textarea rows={2} aria-label={'Elemento '+(i+1)} value={draft[i]??''} readOnly={revealed} onChange={e=>setAnswer(i,e.target.value)} placeholder="Recuerda el elemento."/></label>)}</div>:<label className="esk-recall-input"><span>{task.exactArticle?'Art�culo o apartado':'Tu respuesta (opcional si respondes oralmente)'}</span><textarea rows={task.exactArticle?1:3} value={draft[0]??''} readOnly={revealed} onChange={e=>setAnswer(0,e.target.value)} placeholder="Escribe de memoria."/></label>}
+    {!revealed?<div className="esk-rating"><button type="button" className="esk-control esk-primary" disabled={!hasText} onClick={()=>{setAttempted(true);setRevealed(true)}}>Comprobar respuesta</button><button type="button" onClick={()=>{setAttempted(true);setRevealed(true)}}>He respondido mentalmente</button><button type="button" onClick={()=>{setAttempted(false);setRevealed(true)}}>No lo recuerdo � consultar</button></div>:<>
     <div className="esk-answer"><strong>Respuesta de referencia</strong>{task.reference.length>1?<ol>{task.reference.map((item,i)=><li key={i}>{item}</li>)}</ol>:<p>{task.reference[0]}</p>}</div>
     {attempted&&exactResult!==null&&<p role="status">{exactResult?'Referencia coincidente.':'La referencia escrita no coincide. Comprueba el apartado exacto.'}</p>}
-    {attempted?<><p className="esk-small">¿Recordaste todos los elementos esenciales sin ayuda?</p><div className="esk-rating"><button type="button" disabled={exactResult===false} onClick={()=>rate('remembered')}>Lo recordé</button><button type="button" onClick={()=>rate('review')}>Necesito repasar</button></div></>:<button type="button" className="esk-control" onClick={()=>rate('revealed')}>Continuar · solo consultada</button>}
+    {attempted?<><p className="esk-small">�Recordaste todos los elementos esenciales sin ayuda?</p><div className="esk-rating"><button type="button" disabled={exactResult===false} onClick={()=>rate('remembered')}>Lo record�</button><button type="button" onClick={()=>rate('review')}>Necesito repasar</button></div></>:<button type="button" className="esk-control" onClick={()=>rate('revealed')}>Continuar � solo consultada</button>}
     </>}
   </div>}
-  <p className="esk-small mt-3">Autoevaluación de esta ronda, sin persistencia. Los test del banco mantienen su propio historial.</p>
+  <p className="esk-small mt-3">Autoevaluaci�n de esta ronda, sin persistencia. Los test del banco mantienen su propio historial.</p>
  </section>;
 }
 
@@ -148,7 +148,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
   const interactiveFirst=sheet.id==='T30-ESK-001';
   return <section className="esk-sheet">
     <header className="esk-sheet-header">
-      <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
+      <div className="esk-kicker">L�mina {String(index+1).padStart(2,'0')} � Prioridad {sheet.priority}</div>
       <h2 id={sheet.id} data-b={sheet.id+'-title'}>{sheet.title}</h2>
       <p data-b={sheet.id+'-objective'}>{sheet.objective}</p>
       <div className="esk-modes" aria-label="Modo de estudio">
@@ -158,23 +158,21 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
       </div>
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
-      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
+      {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluaci�n, usa Practicar de memoria.</p>}
       {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i},displayIndex)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={displayIndex} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
     </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
-      <div className="esk-kicker">Fundamento normativo · manual</div>
-      <div>{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="esk-control" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} · Manual</button>)}</div>
+      <div className="esk-kicker">Fundamento normativo � manual</div>
+      <div>{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="esk-control" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} � Manual</button>)}</div>
     </footer>
   </section>;
 }
 
 export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false,onPracticeRule,practicePending}:Props) {
-  const [launch,setLaunch]=useState<{id:string;count:number}|null>(null);
   return <div className="eskema-atlas min-w-0">
-    <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
-    {onSelectSheet&&atlas.sheets.some(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation))&&<section className="esk-lab-launch" aria-label="Simuladores jurídicos"><div className="esk-kicker">Laboratorio jurídico</div><h2>Prueba la ley, no solo la leas</h2><p>Elige una actividad y modifica el supuesto para descubrir la consecuencia jurídica.</p><div className="esk-lab-links">{atlas.sheets.filter(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation)).map(s=><button type="button" key={s.id} onClick={()=>{setLaunch(prev=>({id:s.id,count:(prev?.count??0)+1}));onSelectSheet(s.id)}}><strong>{s.id==='T30-ESK-001'?'Simular el silencio':s.blocks.some(b=>b.type==='timeline'&&b.simulation==='deadline_calendar')?'Abrir calendario de plazos':'Comparar duración y urgencia'}</strong><span>Entrar en la actividad →</span></button>)}</div></section>}
-    {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
+    <p className="esk-atlas-meta">Atlas {atlas.atlas_version} � {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} � {status==='draft'?'Borrador para revisi�n':'Material de estudio'}</p>
+    {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versi�n del manual. Comprueba las referencias antes de estudiar.</p>}
     {atlas.master_map&&onSelectSheet&&!activeSheetId&&<MasterMap atlas={atlas} onSelect={onSelectSheet}/>}
-    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id+(launch?.id===sheet.id?'-'+launch.count:'')} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
+    {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
   </div>;
 }

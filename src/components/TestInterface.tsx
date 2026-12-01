@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Flag,
   Highlighter,
   LayoutGrid,
@@ -20,13 +19,7 @@ import { useAppLocale } from '../lib/locale';
 import type { StudyQuestionData } from '../lib/quantiaApi';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
-import QuestionNoteDrawer from './QuestionNoteDrawer';
-import QuestionErrataPanel from './QuestionErrataPanel';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
-import {
-  getUserErrataReportsForQuestions,
-  type QuestionErrataReport,
-} from '../lib/questionErrataApi';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
 import PracticalCaseContext from './PracticalCaseContext';
@@ -174,7 +167,6 @@ export default function TestInterface({
     notesMap,
     addHighlight,
     removeHighlight,
-    saveNote,
   } = useStudyAnnotations({
     questionIds: allQuestionIds,
     initialData: studyData,
@@ -182,35 +174,16 @@ export default function TestInterface({
     localOnly,
   });
 
-  const [noteDrawerOpen, setNoteDrawerOpen] = useState(false);
   const [ephemeralHighlights, setEphemeralHighlights] = useState<TextHighlight[]>([]);
   const [ephemeralOptionHighlights, setEphemeralOptionHighlights] = useState<
     Record<number, TextHighlight[]>
   >({});
-  const [errataReportsMap, setErrataReportsMap] = useState<
-    Record<string, QuestionErrataReport[]>
-  >({});
 
   useEffect(() => {
-    setNoteDrawerOpen(false);
     setEphemeralHighlights([]);
     setEphemeralOptionHighlights({});
   }, [currentIndex, currentQuestion?.id, isMistakeReview]);
 
-  useEffect(() => {
-    if (localOnly || allQuestionIds.length === 0) return;
-    let cancelled = false;
-    getUserErrataReportsForQuestions(allQuestionIds, activityUserId)
-      .then((reports) => {
-        if (!cancelled) setErrataReportsMap(reports);
-      })
-      .catch(() => {
-        // Ignore
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activityUserId, allQuestionIds, localOnly]);
   const questionTextSizeClass = isFocusMode
     ? focusTextSize === 'large'
       ? 'text-lg sm:text-xl'
@@ -752,7 +725,7 @@ export default function TestInterface({
       return isBasque ? 'Simulakroan erortzen zara' : 'Te cae en simulacro';
     }
     if (currentFriction.primaryTag === 'memory_fragile') {
-      return isBasque ? 'Oraindik ez duzu finkatu' : 'Todavía no la fijas';
+      return isBasque ? 'Oraindik ez duzu finkatu' : 'Todav�a no la fijas';
     }
     return isBasque ? 'Mistoa' : 'Mixta';
   }, [currentFriction, isBasque]);
@@ -760,7 +733,7 @@ export default function TestInterface({
   if (!currentQuestion) {
     return (
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-800">
-        {isBasque ? 'Ez dago galderarik kargatuta saio honetarako.' : 'No hay preguntas cargadas para esta sesión.'}
+        {isBasque ? 'Ez dago galderarik kargatuta saio honetarako.' : 'No hay preguntas cargadas para esta sesi�n.'}
       </div>
     );
   }
@@ -822,7 +795,7 @@ export default function TestInterface({
                   title={
                     isBasque
                       ? 'Analisi modua: azpimarratu aukerak zirriborro gisa eta sakatu A, B, C edo D erantzuteko'
-                      : 'Modo Análisis: subraya también las opciones en borrador y pulsa A, B, C o D para responder'
+                      : 'Modo An�lisis: subraya tambi�n las opciones en borrador y pulsa A, B, C o D para responder'
                   }
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all ${
                     closingSession
@@ -833,7 +806,7 @@ export default function TestInterface({
                   }`}
                 >
                   <Highlighter size={12} />
-                  {isBasque ? 'Analisia' : 'Análisis'}
+                  {isBasque ? 'Analisia' : 'An�lisis'}
                 </button>
                 {isMistakeReview ? (
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -998,8 +971,8 @@ export default function TestInterface({
                       </span>
                       <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-400">
                         {officialMetadata.sourceInstitution} {officialMetadata.sourceYear ?? ''}
-                        {officialMetadata.sourceThemeNumber ? ` · Tema ${officialMetadata.sourceThemeNumber}` : ''}
-                        {` · Pregunta ${officialMetadata.officialQuestionNumber}`}
+                        {officialMetadata.sourceThemeNumber ? ` � Tema ${officialMetadata.sourceThemeNumber}` : ''}
+                        {` � Pregunta ${officialMetadata.officialQuestionNumber}`}
                       </span>
                     </div>
                   ) : null}
@@ -1007,13 +980,13 @@ export default function TestInterface({
                     {isFocusMode
                       ? `${answeredCount} / ${activeQuestions.length}`
                       : currentIndex + 1}
-                    {' · '}
-                    {currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}
+                    {' � '}
+                    {currentQuestion.category || (isBasque ? 'Praktika' : 'Pr�ctica')}
                   </span>
                   {(currentQuestion.originLabel || officialMetadata) && <span className="block text-xs font-medium text-slate-500">{currentQuestion.originLabel ?? 'Externo'}</span>}
                   {officialMetadata ? (
                     <span className="mt-1 block truncate text-xs font-bold text-slate-500">
-                      {[officialMetadata.lawShortTitle, officialMetadata.articleLabels?.join(', ')].filter(Boolean).join(' · ')}
+                      {[officialMetadata.lawShortTitle, officialMetadata.articleLabels?.join(', ')].filter(Boolean).join(' � ')}
                     </span>
                   ) : null}
                 </div>
@@ -1028,8 +1001,8 @@ export default function TestInterface({
                       {currentQuestion.correctAnswer == null
                         ? (isBasque ? 'Ebaluatu gabe' : 'Sin evaluar')
                         : selectedAnswer === currentQuestion.correctAnswer
-                          ? isBasque ? '✓ Zuzena' : '✓ Correcto'
-                          : isBasque ? '✗ Okerra' : '✗ Incorrecto'}
+                          ? isBasque ? '� Zuzena' : '� Correcto'
+                          : isBasque ? '? Okerra' : '? Incorrecto'}
                     </span>
                   )}
                   {isSimulacro && selectedAnswer !== null && !isMistakeReview ? (
@@ -1125,8 +1098,8 @@ export default function TestInterface({
                 <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
                   <span>
                     {isBasque
-                      ? 'Zirriborro-azpimarrak · erantzutean ezabatuko dira'
-                      : 'Subrayado borrador · se borrará al responder'}
+                      ? 'Zirriborro-azpimarrak � erantzutean ezabatuko dira'
+                      : 'Subrayado borrador � se borrar� al responder'}
                   </span>
                   <button
                     type="button"
@@ -1137,7 +1110,7 @@ export default function TestInterface({
                   </button>
                 </div>
               ) : null}
-              {currentQuestion.auditIncident && <p className="mt-2 text-sm font-medium text-amber-800">{currentQuestion.auditSeverity === 'warning' ? (isBasque ? 'Erantzun balioztatua araudi-oharrarekin. Ikusi azalpena.' : 'Respuesta validada con advertencia normativa. Consulta la explicación.') : currentQuestion.auditSeverity === 'pending' ? (isBasque ? 'Dokumentazioaren zain: gordetako erantzuna ez dago balioztatuta. Ikusi azalpena.' : 'Pendiente de documentación: la letra registrada es orientativa y no está validada. Consulta la explicación.') : (isBasque ? 'Galdera gatazkatsua: bankuko erantzuna ez da zalantzarik gabekoa.' : 'Pregunta conflictiva: la clave registrada es operativa y puede no ser jurídicamente inequívoca. Consulta la explicación.')}</p>}
+              {currentQuestion.auditIncident && <p className="mt-2 text-sm font-medium text-amber-800">{currentQuestion.auditSeverity === 'warning' ? (isBasque ? 'Erantzun balioztatua araudi-oharrarekin. Ikusi azalpena.' : 'Respuesta validada con advertencia normativa. Consulta la explicaci�n.') : currentQuestion.auditSeverity === 'pending' ? (isBasque ? 'Dokumentazioaren zain: gordetako erantzuna ez dago balioztatuta. Ikusi azalpena.' : 'Pendiente de documentaci�n: la letra registrada es orientativa y no est� validada. Consulta la explicaci�n.') : (isBasque ? 'Galdera gatazkatsua: bankuko erantzuna ez da zalantzarik gabekoa.' : 'Pregunta conflictiva: la clave registrada es operativa y puede no ser jur�dicamente inequ�voca. Consulta la explicaci�n.')}</p>}
               {showNotes && !canActiveStudyCurrent ? (
                 <div className="mt-3">
                   {(() => {
@@ -1172,7 +1145,7 @@ export default function TestInterface({
 
             {currentQuestion.correctAnswer == null ? (
               <div className="mx-4 mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 sm:mx-0">
-                {isBasque ? 'Galdera honek ez du erantzun esleiturik. Erantzun dezakezu, baina ez da ebaluatuko eta ez da estatistiketan zenbatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluará ni contará en las estadísticas.'}
+                {isBasque ? 'Galdera honek ez du erantzun esleiturik. Erantzun dezakezu, baina ez da ebaluatuko eta ez da estatistiketan zenbatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluar� ni contar� en las estad�sticas.'}
               </div>
             ) : null}
 
@@ -1181,8 +1154,8 @@ export default function TestInterface({
                 <span className="inline-flex items-center gap-1.5">
                   <Highlighter size={13} className="shrink-0 text-amber-700" />
                   {isBasque
-                    ? 'Analisi modua: azpimarratu enuntziatua eta aukerak zirriborro gisa · Sakatu A, B, C edo D erantzuteko'
-                    : 'Modo Análisis: subraya enunciado y opciones en borrador · Pulsa A, B, C o D para responder'}
+                    ? 'Analisi modua: azpimarratu enuntziatua eta aukerak zirriborro gisa � Sakatu A, B, C edo D erantzuteko'
+                    : 'Modo An�lisis: subraya enunciado y opciones en borrador � Pulsa A, B, C o D para responder'}
                 </span>
                 {ephemeralHighlights.length > 0 ||
                 Object.values(ephemeralOptionHighlights).some((list) => list.length > 0) ? (
@@ -1265,7 +1238,7 @@ export default function TestInterface({
                           type="button"
                           onClick={() => handleAnswer(option.id)}
                           disabled={closingSession || waitingForCase}
-                          aria-label={`${isBasque ? 'Erantzun aukera' : 'Responder opción'} ${option.id.toUpperCase()}`}
+                          aria-label={`${isBasque ? 'Erantzun aukera' : 'Responder opci�n'} ${option.id.toUpperCase()}`}
                           className={letterBadgeClass}
                         >
                           {option.id.toUpperCase()}
@@ -1374,7 +1347,7 @@ export default function TestInterface({
                     <div
                       key={option.id}
                       role="group"
-                      aria-label={`${option.id.toUpperCase()}. ${option.text}${isLockedAnswered && currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' · Erantzun zuzena' : ' · Respuesta correcta') : isSelected ? (isBasque ? ' · Zure erantzun okerra' : ' · Tu respuesta incorrecta') : '' : ''}`}
+                      aria-label={`${option.id.toUpperCase()}. ${option.text}${isLockedAnswered && currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' � Erantzun zuzena' : ' � Respuesta correcta') : isSelected ? (isBasque ? ' � Zure erantzun okerra' : ' � Tu respuesta incorrecta') : '' : ''}`}
                       className={`${itemClass} select-text`}
                     >
                       {optionInner}
@@ -1406,7 +1379,7 @@ export default function TestInterface({
                   className="flex min-h-[44px] items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-800 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                 >
                   <Info size={16} aria-hidden="true" />
-                  {manualExplanationOpen ? (isBasque ? 'Ezkutatu' : 'Ocultar') : (isBasque ? 'Azalpena ikusi' : 'Ver explicación')}
+                  {manualExplanationOpen ? (isBasque ? 'Ezkutatu' : 'Ocultar') : (isBasque ? 'Azalpena ikusi' : 'Ver explicaci�n')}
                 </button>
                 <div id={explanationId} hidden={!manualExplanationOpen}>
                 {manualExplanationOpen ? (
@@ -1431,7 +1404,7 @@ export default function TestInterface({
                         })
                       }
                       readOnly={!canActiveStudyCurrent}
-                      emptyLabel={isBasque ? 'Ez dago azalpenik.' : 'Sin explicación disponible.'}
+                      emptyLabel={isBasque ? 'Ez dago azalpenik.' : 'Sin explicaci�n disponible.'}
                     />
                     {officialMetadata ? (
                       <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600">
@@ -1441,7 +1414,7 @@ export default function TestInterface({
                         <div className="mt-1 text-slate-900">{currentQuestion.correctAnswer?.toUpperCase() ?? 'Sin respuesta asignada'}</div>
                         <div className="mt-3 text-xs leading-relaxed text-slate-500">
                           Fuente: {officialMetadata.sourceTitle}
-                          {officialMetadata.licenseLabel ? ` · Licencia: ${officialMetadata.licenseLabel}` : ''}
+                          {officialMetadata.licenseLabel ? ` � Licencia: ${officialMetadata.licenseLabel}` : ''}
                         </div>
                       </div>
                     ) : null}
@@ -1453,48 +1426,13 @@ export default function TestInterface({
 
             {canActiveStudyCurrent ? (
               <div className="px-4 sm:px-0 pt-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setNoteDrawerOpen((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-black transition ${
-                        (notesMap[currentQuestion.id] ?? '').trim()
-                          ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <FileText size={14} />
-                      {(notesMap[currentQuestion.id] ?? '').trim()
-                        ? isBasque
-                          ? 'Oharra editatu'
-                          : 'Editar nota'
-                        : isBasque
-                          ? 'Oharra gehitu'
-                          : 'Añadir nota'}
-                    </button>
-                    {!localOnly && <QuestionErrataPanel
-                      key={currentQuestion.id}
-                      questionId={currentQuestion.id}
-                      curriculum={activityCurriculum ?? 'osakidetza_admin'}
-                      userId={activityUserId}
-                      existingReports={errataReportsMap[currentQuestion.id] ?? []}
-                      onSubmitted={(report) =>
-                        setErrataReportsMap((prev) => ({
-                          ...prev,
-                          [currentQuestion.id]: [report, ...(prev[currentQuestion.id] ?? [])],
-                        }))
-                      }
-                    />}
-                  </div>
-                  <span className="text-[11px] font-bold text-slate-400">
+                  <p className="text-xs font-medium text-slate-500">
                     {isBasque
                       ? 'Hautatu testua azpimarratzeko'
                       : 'Selecciona texto para subrayar'}
-                  </span>
-                </div>
+                  </p>
 
-                {(notesMap[currentQuestion.id] ?? '').trim() && !noteDrawerOpen ? (
+                {(notesMap[currentQuestion.id] ?? '').trim() ? (
                   <div className="mt-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 text-xs font-medium text-amber-950">
                     <span className="font-black text-amber-800">
                       {isBasque ? 'Zure oharra: ' : 'Tu nota: '}
@@ -1503,14 +1441,6 @@ export default function TestInterface({
                   </div>
                 ) : null}
 
-                <QuestionNoteDrawer
-                  open={noteDrawerOpen}
-                  questionId={currentQuestion.id}
-                  questionNumber={currentQuestion.number}
-                  note={notesMap[currentQuestion.id] ?? ''}
-                  onClose={() => setNoteDrawerOpen(false)}
-                  onSave={(note) => saveNote(currentQuestion.id, note)}
-                />
               </div>
             ) : null}
 
@@ -1526,7 +1456,7 @@ export default function TestInterface({
             className="flex min-w-[240px] items-center justify-center gap-3 rounded-2xl bg-slate-900 px-6 py-4 font-bold text-white shadow-lg shadow-slate-900/10 cursor-wait sm:min-w-[260px] sm:px-8"
           >
             <Loader2 size={20} className="animate-spin" />
-            {isBasque ? 'Saioa ixten...' : 'Cerrando sesión...'}
+            {isBasque ? 'Saioa ixten...' : 'Cerrando sesi�n...'}
           </button>
         </div>
       ) : (
@@ -1576,7 +1506,7 @@ export default function TestInterface({
                   }`}
                 >
                   <Highlighter size={13} />
-                  <span>{isBasque ? 'Analisia' : 'Análisis'}</span>
+                  <span>{isBasque ? 'Analisia' : 'An�lisis'}</span>
                 </button>
                 {!isMistakeReview ? (
                   <button
@@ -1603,7 +1533,7 @@ export default function TestInterface({
                 ) : null}
                 <div
                   role="group"
-                  aria-label={isBasque ? 'Testuaren tamaina' : 'Tamaño del texto'}
+                  aria-label={isBasque ? 'Testuaren tamaina' : 'Tama�o del texto'}
                   className="flex items-center rounded-xl border border-slate-200 bg-white/70 p-1"
                 >
                   {([
@@ -1659,7 +1589,7 @@ export default function TestInterface({
               {closingSession ? (
                 <>
                   <Loader2 size={20} className="animate-spin" />
-                  <span>{isBasque ? 'Saioa ixten...' : 'Cerrando sesión...'}</span>
+                  <span>{isBasque ? 'Saioa ixten...' : 'Cerrando sesi�n...'}</span>
                 </>
               ) : (
                 <>
@@ -1680,7 +1610,7 @@ export default function TestInterface({
             </button>
           </div>
 
-          {/* ÚNICA NAVEGACIÓN EN MÓVIL (flotante) */}
+          {/* UNICA NAVEGACION EN MOVIL (flotante) */}
           {!closingSession && (
             <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
               <div className="flex items-center gap-2 rounded-2xl bg-slate-900/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl ring-1 ring-white/10">
@@ -1729,12 +1659,12 @@ export default function TestInterface({
                 id="test-exit-confirm-title"
                 className="text-lg font-black tracking-tight text-slate-900"
               >
-                {isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?'}
+                {isBasque ? 'Testetik irten nahi duzu?' : '�Quieres salir del test?'}
               </h2>
               <p className="text-sm font-medium leading-relaxed text-slate-600">
                 {isBasque
                   ? `${answeredCount} ${answeredCount === 1 ? 'galdera erantzun duzu' : 'galdera erantzun dituzu'} (${activeQuestions.length}tik). Gorde gabe irteten bazara, saio hau ez da estatistiketan zenbatuko.`
-                  : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesión no contará en tus estadísticas.`}
+                  : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesi�n no contar� en tus estad�sticas.`}
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-1">
