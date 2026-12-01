@@ -62,7 +62,9 @@ describe('KU-ESQ-003 study interface',()=>{
   expect(screen.queryByText('Eficacia',{exact:true})).toBeNull();
   fireEvent.change(screen.getByRole('textbox',{name:'Elemento 1'}),{target:{value:'Eficacia'}});
   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
-  expect(screen.getByText('Eficacia',{exact:true})).toBeTruthy();
+  expect(screen.getByRole('textbox',{name:'Elemento 1'})).toHaveValue('Eficacia');
+  const reference=screen.getByText('Respuesta de referencia').parentElement!;
+  expect(within(reference).getByText('Eficacia',{exact:true})).toBeVisible();
  });
  it('does not count a direct consultation as remembered and reuses the practice bridge',()=>{
   const bridge=show('T01-ESK-003');
