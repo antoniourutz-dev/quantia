@@ -61,6 +61,7 @@ import {
   getStudyAtlasPayload,
   listStudyAnnotations,
   listStudyProgress,
+  requestedAtlasReviewId,
   saveStudyProgress,
   updateStudyAnnotation,
 } from './studyTopicsApi';
@@ -158,6 +159,8 @@ export default function StudyTopicReader({
 }: Props) {
   const document = topic.documents.find((doc) => doc.kind === kind) ?? topic.documents[0];
   const version = document.current!;
+  const reviewId = typeof window === 'undefined' ? null : requestedAtlasReviewId(window.location.search);
+  const isAtlasReview = document.kind === 'eskema' && reviewId === version.id && version.status === 'draft';
   const [prefs, setPrefs] = useReaderPrefs();
   const scrollRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
@@ -720,6 +723,7 @@ export default function StudyTopicReader({
 
   const addHighlight = async (color: AnnotationColor, withNote: boolean) => {
     if (!selection || busy) return;
+    if (isAtlasReview) { showToast('Vista de revisión: no se guardan anotaciones.'); return; }
     setBusy(true);
     try {
       const root = articleRef.current;
@@ -754,6 +758,7 @@ export default function StudyTopicReader({
   };
 
   const patchAnnotation = async (id: string, patch: Partial<Pick<StudyAnnotation, 'color' | 'note'>>) => {
+    if (isAtlasReview) { showToast('Vista de revisión: no se guardan anotaciones.'); return false; }
     try {
       const updated = await updateStudyAnnotation(id, patch);
       setAnnotations((current) => current.map((a) => (a.id === id ? updated : a)));
@@ -765,6 +770,7 @@ export default function StudyTopicReader({
   };
 
   const removeAnnotation = async (id: string) => {
+    if (isAtlasReview) { showToast('Vista de revisión: no se borran anotaciones.'); return; }
     try {
       await deleteStudyAnnotation(id);
       setAnnotations((current) => current.filter((a) => a.id !== id));
@@ -775,6 +781,7 @@ export default function StudyTopicReader({
   };
 
   const addGeneralNote = async () => {
+    if (isAtlasReview) { showToast('Vista de revisión: no se guardan anotaciones.'); return; }
     const text = noteDraft.trim();
     if (!text) return;
     const root = articleRef.current;
@@ -1714,6 +1721,11 @@ export default function StudyTopicReader({
               </button>
             ) : null}
 
+            {document.kind === 'eskema' && reviewId && (isAtlasReview ? (
+              <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Revisión explícita · atlas {version.version} · borrador. El progreso de lectura no se guarda.</p>
+            ) : (
+              <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">La versión de revisión solicitada no está disponible para esta sesión. Se muestra el material accesible actual ({version.version}).</p>
+            ))}
             {needsVersionReview && version.status === 'published' && (
               <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 Versión actualizada. Habías leído el {Math.round((priorProgress?.progress ?? 0) * 100)} % de una versión anterior. Tu historial se conserva; revisa el material actualizado.
