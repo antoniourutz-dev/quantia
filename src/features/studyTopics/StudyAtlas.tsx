@@ -163,7 +163,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
       {mode==='study'&&sheet.motor&&<AtlasMotorVisuals motor={sheet.motor}/>}
       {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
       {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i},displayIndex)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={displayIndex} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
-    </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
+    </div>:<Recall sheet={sheet} onPracticeRule={sheet.motor?.normative?undefined:onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
       <div className="esk-kicker">Fundamento normativo · manual</div>
       <div>{sheet.rules.map(rule=><button key={rule.anchor+'-'+rule.article} type="button" className="esk-control" disabled={!manualCurrent} onClick={()=>onManual(rule.anchor)}>Art. {rule.article} · Manual</button>)}</div>
