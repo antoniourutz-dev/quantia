@@ -58,6 +58,8 @@ export interface Option {
 export type QuestionOriginLabel = 'Kuantia' | 'Externo';
 
 export interface Question {
+  knowledgeFamilyKey?: string | null;
+  knowledgeLearningStage?: 'memorizar' | 'comprender' | 'aplicar' | null;
   studySectionKey?: string | null;
   studyLawReference?: string | null;
   originLabel?: QuestionOriginLabel;
