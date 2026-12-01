@@ -49,7 +49,13 @@ const mapVersion = (row: Row): StudyDocumentVersionMeta => ({
   sourcesNote: nullableText(row.sources_note),
 });
 
-export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
+/** Explicit reviewer link. Only versions already visible through Supabase RLS may be selected. */
+export const requestedAtlasReviewId = (search: string): string | null => {
+  const id = new URLSearchParams(search).get('eskemaReview');
+  return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : null;
+};
+
+export const mapTopicRows = (rows: Row[], reviewId: string | null = null): StudyTopicSummary[] =>
   rows
     .map((row) => {
       const allDocuments = (Array.isArray(row.study_documents) ? (row.study_documents as Row[]) : []).map(
@@ -62,7 +68,7 @@ export const mapTopicRows = (rows: Row[]): StudyTopicSummary[] =>
             kind: text(doc.kind) as StudyDocumentKind,
             title: text(doc.title),
             sortOrder: Number(doc.sort_order ?? 0),
-            current: pickCurrentVersion(versions),
+            current: (doc.kind === 'eskema' && reviewId ? versions.find(v => v.id === reviewId && v.status === 'draft') : undefined) ?? pickCurrentVersion(versions),
           };
         },
       );
@@ -102,7 +108,7 @@ export const listStudyTopics = async (curriculum: string): Promise<StudyTopicSum
     .in('status', ['published', 'draft'])
     .order('sort_order', { ascending: true });
   if (error) throw new Error(error.message);
-  return mapTopicRows((data ?? []) as Row[]);
+  return mapTopicRows((data ?? []) as Row[], typeof window === 'undefined' ? null : requestedAtlasReviewId(window.location.search));
 };
 
 const bodyCache = new Map<string, string>();

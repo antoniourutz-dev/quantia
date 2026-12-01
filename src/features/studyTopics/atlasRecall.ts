@@ -15,6 +15,10 @@ const matterHead=(s:string)=>/^(derecho o materia|principio rector|objeto)$/i.te
  * persisted identity. No legal inference, guessed references or semantic grading. */
 export function buildRecallTasks(sheet:AtlasSheet):RecallTask[]{
  const tasks:RecallTask[]=sheet.recall.map((item,i)=>({id:'q-'+i,kind:'question',prompt:item.question,reference:[item.answer]}));
+ // Documentary material is not a recall source. Dated regimes require editorially
+ // contextualized prompts; derived tasks might strip their legal qualifiers.
+ if(sheet.motor?.normative?.recall_policy==='study-only')return [];
+ if(sheet.motor?.normative?.recall_policy==='contextual')return tasks;
  const addList=(id:string,title:string,items:string[])=>{
   if(items.length<2||items.length>20||!distinct(items))return;
   tasks.push({id,kind:'enumeration',prompt:title,reference:[...items]});
