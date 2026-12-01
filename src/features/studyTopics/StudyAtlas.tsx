@@ -43,14 +43,14 @@ function DecisionMap({block}:{block:Extract<AtlasBlock,{type:'decision_tree'}>})
  };
  return <div className="esk-tree" aria-label={block.heading}>{renderNode(block.start)}</div>;
 }
-function Decision({block,masked}:{block:Extract<AtlasBlock,{type:'decision_tree'}>;masked:boolean}) {
+function Decision({block,masked,interactiveFirst=false}:{block:Extract<AtlasBlock,{type:'decision_tree'}>;masked:boolean;interactiveFirst?:boolean}) {
  const [path,setPath]=useState([block.start]);
- const [explore,setExplore]=useState(masked);
+ const [explore,setExplore]=useState(masked||interactiveFirst);
  const [reveal,setReveal]=useState(false);
  const current=block.nodes.find(n=>n.id===path[path.length-1])!;
  return <div className="esk-decision">
  <h3>{block.heading}</h3>
- <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>Explorar decisión</button></div>
+ <div className="esk-decision-tabs"><button type="button" className="esk-control" aria-pressed={!explore} disabled={masked} onClick={()=>setExplore(false)}>Mapa completo</button><button type="button" className="esk-control" aria-pressed={explore} onClick={()=>setExplore(true)}>Simular decisión</button></div>
  {!explore?<DecisionMap block={block}/>:<><p className="esk-small">Selecciona el supuesto y sigue la ruta jurídica. Puedes volver a cualquier decisión anterior.</p>
  <div className="esk-route">{path.map((id,i)=>{const n=block.nodes.find(x=>x.id===id)!;return <div key={id} className={'esk-route-node '+(i===path.length-1?'esk-current':'')}>
  <button type="button" disabled={i===path.length-1} onClick={()=>{setPath(p=>p.slice(0,i+1));setReveal(false)}}>{masked&&!reveal&&!n.choices?'Resultado pendiente':n.label}</button>
@@ -74,12 +74,12 @@ function Matrix({block,id,masked}:{block:Extract<AtlasBlock,{type:'table'}>;id:s
   </>;
 }
 
-function Block({block,id,masked,index}:{block:AtlasBlock;id:string;masked:boolean;index:number}) {
+function Block({block,id,masked,index,interactiveFirst=false}:{block:AtlasBlock;id:string;masked:boolean;index:number;interactiveFirst?:boolean}) {
   const mark=(n:string)=>({'data-b':id+'-'+n});
   const memory=(value:string,suffix:string)=><MemoryText key={id+'-'+suffix} id={id+'-'+suffix} value={value} masked={masked}/>;
-  return <section className="esk-block">
+  return <section className="esk-block" id={id}>
     <div className="esk-kicker"><span>{String(index+1).padStart(2,'0')}</span> {typeLabel[block.type]}</div>
-    {block.type==='concept_map' ? <ConceptMap block={block} masked={masked} id={id}/> : block.type==='timeline' ? <Timeline block={block} masked={masked} id={id}/> : block.type==='competency_map' ? <CompetencyMap block={block} masked={masked} id={id}/> : block.type==='decision_tree' ? <Decision block={block} masked={masked}/> : block.type==='concept_flow' ? <div className="esk-flow"><h3>{block.heading}</h3>{block.stages.map((stage,i)=><div key={i} className={'esk-stage esk-stage-'+stage.tone}><div className="esk-stage-label" {...mark('stage'+i)}>{stage.label}</div><div className="esk-stage-items">{stage.items.map((v,j)=><div key={j}>{memory(v,'stage'+i+'-'+j)}</div>)}</div></div>)}</div> : block.type==='insight' ? <div className="esk-insights"><h3>{block.heading}</h3>{block.items.map((item,i)=><div key={i} className={'esk-insight esk-insight-'+item.tone}><strong {...mark('insight'+i)}>{item.label}</strong><div>{memory(item.detail,'insight'+i+'-detail')}</div></div>)}</div> : block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
+    {block.type==='concept_map' ? <ConceptMap block={block} masked={masked} id={id}/> : block.type==='timeline' ? <Timeline block={block} masked={masked} id={id}/> : block.type==='competency_map' ? <CompetencyMap block={block} masked={masked} id={id}/> : block.type==='decision_tree' ? <Decision block={block} masked={masked} interactiveFirst={interactiveFirst}/> : block.type==='concept_flow' ? <div className="esk-flow"><h3>{block.heading}</h3>{block.stages.map((stage,i)=><div key={i} className={'esk-stage esk-stage-'+stage.tone}><div className="esk-stage-label" {...mark('stage'+i)}>{stage.label}</div><div className="esk-stage-items">{stage.items.map((v,j)=><div key={j}>{memory(v,'stage'+i+'-'+j)}</div>)}</div></div>)}</div> : block.type==='insight' ? <div className="esk-insights"><h3>{block.heading}</h3>{block.items.map((item,i)=><div key={i} className={'esk-insight esk-insight-'+item.tone}><strong {...mark('insight'+i)}>{item.label}</strong><div>{memory(item.detail,'insight'+i+'-detail')}</div></div>)}</div> : block.type==='hierarchy' ? <div className="esk-map" aria-label={block.root}>
       <div className="esk-root" {...mark('root')}>{block.root}</div>
       <div className="esk-branches" style={{'--esk-cols':Math.min(3,block.branches.length)} as React.CSSProperties}>
         {block.branches.map((branch,i)=><section key={i} className="esk-branch">
@@ -145,6 +145,7 @@ function Recall({sheet,onPracticeRule,practicePending}:{sheet:SheetData;onPracti
 function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePending}:{sheet:SheetData;onManual:(anchor:string)=>void;manualCurrent:boolean;index:number;onPracticeRule?:PracticeRule;practicePending?:boolean}) {
   const [mode,setMode]=useState<Mode>('study');
   const [attempt,setAttempt]=useState(0);
+  const interactiveFirst=sheet.id==='T30-ESK-001';
   return <section className="esk-sheet">
     <header className="esk-sheet-header">
       <div className="esk-kicker">Lámina {String(index+1).padStart(2,'0')} · Prioridad {sheet.priority}</div>
@@ -158,7 +159,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
     </header>
     {mode!=='questions'?<div className="esk-sheet-content">
       {mode==='reconstruct'&&<p className="esk-instruction">Reconstruye el contenido a partir de sus encabezados. Completa los huecos antes de consultar la referencia. Para una ronda con autoevaluación, usa Practicar de memoria.</p>}
-      {sheet.blocks.map((block,i)=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'}/>)}
+      {[...sheet.blocks.map((block,i)=>({block,i}))].sort((a,b)=>mode==='study'?Number(b.block.type==='timeline'&&Boolean(b.block.simulation))-Number(a.block.type==='timeline'&&Boolean(a.block.simulation)):0).map(({block,i})=><Block key={mode+'-'+attempt+'-'+i} block={block} id={sheet.id+'-b'+i} index={i} masked={mode==='reconstruct'} interactiveFirst={interactiveFirst}/>)}
     </div>:<Recall sheet={sheet} onPracticeRule={onPracticeRule} practicePending={practicePending}/>}
     <footer className="esk-sources">
       <div className="esk-kicker">Fundamento normativo · manual</div>
@@ -170,6 +171,7 @@ function Sheet({sheet,onManual,manualCurrent,index,onPracticeRule,practicePendin
 export default function StudyAtlas({atlas,onManual,manualCurrent,status,activeSheetId,onSelectSheet,inlineMaster=false,onPracticeRule,practicePending}:Props) {
   return <div className="eskema-atlas min-w-0">
     <p className="esk-atlas-meta">Atlas {atlas.atlas_version} · {atlas.coverage==='partial'?'Cobertura parcial':'Cobertura completa'} · {status==='draft'?'Borrador para revisión':'Material de estudio'}</p>
+    {onSelectSheet&&atlas.sheets.some(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation))&&<section className="esk-lab-launch" aria-label="Simuladores jurídicos"><div className="esk-kicker">Laboratorio jurídico</div><h2>Prueba la ley, no solo la leas</h2><p>Elige una actividad y modifica el supuesto para descubrir la consecuencia jurídica.</p><div className="esk-lab-links">{atlas.sheets.filter(s=>s.id==='T30-ESK-001'||s.blocks.some(b=>b.type==='timeline'&&b.simulation)).map(s=><button type="button" key={s.id} onClick={()=>onSelectSheet(s.id)}><strong>{s.id==='T30-ESK-001'?'Simular el silencio':s.blocks.some(b=>b.type==='timeline'&&b.simulation==='deadline_calendar')?'Abrir calendario de plazos':'Comparar duración y urgencia'}</strong><span>Entrar en la actividad →</span></button>)}</div></section>}
     {!manualCurrent&&<p role="status" className="esk-instruction">Este atlas se basa en otra versión del manual. Comprueba las referencias antes de estudiar.</p>}
     {atlas.master_map&&onSelectSheet&&!activeSheetId&&<MasterMap atlas={atlas} onSelect={onSelectSheet}/>}
     {(inlineMaster||!atlas.master_map||!onSelectSheet||activeSheetId)&&atlas.sheets.map((sheet,i)=>!activeSheetId||activeSheetId===sheet.id?<Sheet key={atlas.atlas_version+sheet.id} sheet={sheet} index={i} onManual={onManual} manualCurrent={manualCurrent} onPracticeRule={manualCurrent?onPracticeRule:undefined} practicePending={practicePending}/>:null)}
