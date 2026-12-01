@@ -317,19 +317,14 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await assertNoHorizontalOverflow(page, 'StatsDashboard');
     await assertWcagAA(page, 'StatsDashboard');
 
-    // 3. Temario (StudyTopicsLibrary)
-    await navLandmark.getByRole('button', { name: /^Temario$/i }).click();
+    // 3. Estudio / Temario (StudyTopicsLibrary)
+    await navLandmark.getByRole('button', { name: /^Estudio$/i }).click();
     await expect(page.getByText('Constitución Española de 1978')).toBeVisible();
     await assertNoHorizontalOverflow(page, 'StudyTopicsLibrary');
     await assertWcagAA(page, 'StudyTopicsLibrary');
 
     // 4. SettingsPanel
-    if (isMobile) {
-      await page.getByRole('button', { name: /Abrir menú/i }).click();
-      await page.getByRole('navigation', { name: /Navegación principal/i }).getByRole('button', { name: /^Ajustes$/i }).click();
-    } else {
-      await navLandmark.getByRole('button', { name: /^Ajustes$/i }).click();
-    }
+    await navLandmark.getByRole('button', { name: /^Ajustes$/i }).click();
     await expect(page.getByLabel(/Fecha de examen/i)).toBeVisible();
     await expect(page.getByLabel(/Repaso \(preguntas\/día\)/i)).toBeVisible();
     await expect(page.getByLabel(/Nuevas \(preguntas\/día\)/i)).toBeVisible();

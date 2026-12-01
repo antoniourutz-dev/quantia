@@ -879,18 +879,18 @@ export default function TestInterface({
                     onClick={() => setIsGridOpen((prev) => !prev)}
                     disabled={closingSession}
                     aria-expanded={isGridOpen}
-                    aria-label={isBasque ? 'Galderen mapa' : 'Mapa de preguntas'}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${
                       isGridOpen
                         ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                         : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
                     }`}
                   >
-                    <LayoutGrid size={13} />
+                    <LayoutGrid size={13} aria-hidden="true" />
+                    <span className="sr-only">{isBasque ? 'Galderen mapa' : 'Mapa de preguntas'} </span>
                     <span>{currentIndex + 1} / {activeQuestions.length}</span>
                     {flaggedCount > 0 ? (
                       <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
-                        <Flag size={10} className="fill-amber-500 text-amber-600" />
+                        <Flag size={10} className="fill-amber-500 text-amber-600" aria-hidden="true" />
                         {flaggedCount}
                       </span>
                     ) : null}
@@ -908,7 +908,7 @@ export default function TestInterface({
                   }}
                   disabled={closingSession}
                   className={`text-xs mx-1 font-bold transition-colors ${
-                    closingSession ? 'cursor-not-allowed text-rose-200' : 'text-rose-500 hover:text-rose-600'
+                    closingSession ? 'cursor-not-allowed text-rose-200' : 'text-rose-600 hover:text-rose-700'
                   }`}
                 >
                   {isBasque ? 'Irten' : 'Salir'}

@@ -49,7 +49,7 @@ export default function MobileTabBar({
               onClick={() => onChange(key)}
               aria-current={selected ? 'page' : undefined}
               className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition-all ${
-                selected ? 'text-indigo-600' : 'text-slate-400 hover:text-slate-600'
+                selected ? 'text-indigo-600' : 'text-slate-600 hover:text-slate-800'
               }`}
             >
               <Icon size={20} strokeWidth={selected ? 2.5 : 2} className={selected ? 'scale-110 mb-0.5' : 'mb-0.5'} />

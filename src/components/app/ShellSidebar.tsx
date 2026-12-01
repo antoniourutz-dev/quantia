@@ -233,7 +233,6 @@ export default function ShellSidebar({
             onClick={() => setCurriculumMenuOpen((prev) => !prev)}
             disabled={curriculumOptionsLoading}
             className="w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
-            aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
           >
@@ -244,6 +243,7 @@ export default function ShellSidebar({
               <div className="mt-0.5 text-[13px] font-bold leading-snug text-white line-clamp-2 break-words">
                 {activeCurriculumLabel}
               </div>
+              <span className="sr-only"> — {t('Cambiar oposición', 'Oposizioa aldatu')}</span>
             </div>
             {curriculumOptionsLoading ? (
               <Loader2 className="h-4 w-4 animate-spin text-slate-400 shrink-0" />
@@ -382,7 +382,7 @@ export default function ShellSidebar({
         >
           {hasManagementAccess ? (
             <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {t('Gestión', 'Kudeaketa')}
               </div>
               <div className="space-y-1">
@@ -415,7 +415,7 @@ export default function ShellSidebar({
           ) : (
             <>
               <div>
-                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                   {t('Preparación', 'Prestakuntza')}
                 </div>
                 <div className="space-y-1">
@@ -435,7 +435,7 @@ export default function ShellSidebar({
               </div>
 
               <div>
-                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                   {t('Seguimiento', 'Jarraipena')}
                 </div>
                 <div className="space-y-1">
@@ -480,7 +480,7 @@ export default function ShellSidebar({
                 <div className="min-w-0">
                   <div className="truncate text-xs font-semibold text-slate-200">{displayName}</div>
                   {userEmail && !/@(?:oposik|quantia)\.app$/i.test(userEmail.trim()) ? (
-                    <div className="truncate text-[10px] text-slate-500">{userEmail}</div>
+                    <div className="truncate text-[10px] text-slate-400">{userEmail}</div>
                   ) : null}
                 </div>
               </div>
