@@ -27,7 +27,8 @@ function Reveal({value,masked,id}:{value:string;masked:boolean;id:string}) {
 }
 export function Timeline({block,masked,id}:{block:Extract<AtlasBlock,{type:'timeline'}>;masked:boolean;id:string}) {
  return <div className="esk-advanced"><h3>{block.heading}</h3><p className="esk-small">{block.note}</p>
- <ol className="esk-time-track">{block.events.map((event,i)=><li key={i} className={'esk-time-event esk-time-'+event.tone}><div className="esk-time-pin" aria-hidden="true">{i+1}</div><div className="esk-time-card"><div className="esk-time-when"><Reveal value={event.when} masked={masked} id={id+'-when'+i}/></div><strong data-b={id+'-label'+i}>{event.label}</strong><p><Reveal value={event.detail} masked={masked} id={id+'-detail'+i}/></p></div></li>)}</ol>{!masked&&block.simulation==='deadline_calendar'&&<DeadlineCalendar/>}{!masked&&block.simulation==='procedure_comparison'&&<ProcedureTimeline/>}</div>;
+ {!masked&&block.simulation==='deadline_calendar'&&<DeadlineCalendar/>}{!masked&&block.simulation==='procedure_comparison'&&<ProcedureTimeline/>}
+ <ol className="esk-time-track">{block.events.map((event,i)=><li key={i} className={'esk-time-event esk-time-'+event.tone}><div className="esk-time-pin" aria-hidden="true">{i+1}</div><div className="esk-time-card"><div className="esk-time-when"><Reveal value={event.when} masked={masked} id={id+'-when'+i}/></div><strong data-b={id+'-label'+i}>{event.label}</strong><p><Reveal value={event.detail} masked={masked} id={id+'-detail'+i}/></p></div></li>)}</ol></div>;
 }
 export function CompetencyMap({block,masked,id}:{block:Extract<AtlasBlock,{type:'competency_map'}>;masked:boolean;id:string}) {
  const [selected,setSelected]=useState<string|null>(null);
