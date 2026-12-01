@@ -22,7 +22,7 @@ describe('GOLD T01',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
   expect(screen.getByText('Respuesta de referencia')).toBeVisible();
   fireEvent.click(screen.getByRole('button',{name:'Necesito repasar'}));
-  for(let i=0;i<2;i++){fireEvent.click(screen.getByRole('button',{name:'He respondido mentalmente'}));fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));fireEvent.click(screen.getByRole('button',{name:'Lo recordé'}))}
+  for(let i=0;i<2;i++){fireEvent.click(screen.getByRole('button',{name:'He respondido mentalmente'}));fireEvent.click(screen.getByRole('button',{name:'Lo recordé'}))}
   expect(screen.getByText('Ronda terminada')).toBeVisible();
   fireEvent.click(screen.getByRole('button',{name:'Repetir pendientes (1)'}));
   expect(screen.getByText(fixture.sheets[3].recall[0].question)).toBeVisible();
