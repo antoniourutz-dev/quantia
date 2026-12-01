@@ -62,12 +62,14 @@ describe('KU-ESQ-003 study interface',()=>{
   expect(screen.queryByText('Eficacia',{exact:true})).toBeNull();
   fireEvent.change(screen.getByRole('textbox',{name:'Elemento 1'}),{target:{value:'Eficacia'}});
   fireEvent.click(screen.getByRole('button',{name:'Comprobar respuesta'}));
-  expect(screen.getByText('Eficacia',{exact:true})).toBeTruthy();
+  expect(screen.getByRole('textbox',{name:'Elemento 1'})).toHaveValue('Eficacia');
+  const reference=screen.getByText('Respuesta de referencia').parentElement!;
+  expect(within(reference).getByText('Eficacia',{exact:true})).toBeVisible();
  });
  it('does not count a direct consultation as remembered and reuses the practice bridge',()=>{
   const bridge=show('T01-ESK-003');
   fireEvent.click(screen.getByRole('button',{name:'Practicar de memoria'}));
-  for(const _ of sheet('T01-ESK-003').recall){
+  for(let i=0;i<sheet('T01-ESK-003').recall.length;i++){
    fireEvent.click(screen.getByRole('button',{name:'No lo recuerdo · consultar'}));
    expect(screen.queryByRole('button',{name:'Lo recordé'})).toBeNull();
    fireEvent.click(screen.getByRole('button',{name:'Continuar · solo consultada'}));
