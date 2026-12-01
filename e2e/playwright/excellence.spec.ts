@@ -323,8 +323,11 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await assertNoHorizontalOverflow(page, 'StudyTopicsLibrary');
     await assertWcagAA(page, 'StudyTopicsLibrary');
 
-    // 4. SettingsPanel
-    await navLandmark.getByRole('button', { name: /^Ajustes$/i }).click();
+    // 4. SettingsPanel (in sidebar footer on desktop, bottom nav on mobile)
+    await (isMobile
+      ? navLandmark.getByRole('button', { name: /^Ajustes$/i })
+      : page.getByRole('complementary', { name: /Navegación principal/i }).getByRole('button', { name: /^Ajustes$/i })
+    ).click();
     await expect(page.getByLabel(/Fecha de examen/i)).toBeVisible();
     await expect(page.getByLabel(/Repaso \(preguntas\/día\)/i)).toBeVisible();
     await expect(page.getByLabel(/Nuevas \(preguntas\/día\)/i)).toBeVisible();
@@ -355,8 +358,8 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await assertNoHorizontalOverflow(page, 'TestInterface (Simulacro)');
     await assertWcagAA(page, 'TestInterface (Simulacro)');
 
-    // Answer Q1 and flag it
-    await page.getByRole('button', { name: /La libertad, la justicia/i }).click();
+    // Answer whichever mock question is shuffled first and flag it
+    await page.getByRole('button', { name: /La libertad, la justicia|Diez días hábiles/i }).first().click();
     await page.getByRole('button', { name: /^Duda$/i }).click();
 
     // Clicking Salir opens accessible exit-confirmation modal; Escape closes it
