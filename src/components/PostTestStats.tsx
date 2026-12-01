@@ -1205,34 +1205,6 @@ export default function PostTestStats({
                   <p className="text-xs font-medium text-slate-500">
                     {isBasque ? 'Hautatu testua azpimarratzeko' : 'Selecciona texto para subrayar'}
                   </p>
-                        {(notesMap[item.id] ?? '').trim()
-                          ? isBasque
-                            ? 'Oharra editatu'
-                            : 'Editar nota'
-                          : isBasque
-                            ? 'Oharra gehitu'
-                            : 'Añadir nota'}
-                      </button>
-                      {!localOnly && <QuestionErrataPanel
-                        key={item.id}
-                        questionId={item.id}
-                        curriculum={curriculum}
-                        userId={userId}
-                        existingReports={errataReportsMap[item.id] ?? []}
-                        onSubmitted={(report) =>
-                          setErrataReportsMap((prev) => ({
-                            ...prev,
-                            [item.id]: [report, ...(prev[item.id] ?? [])],
-                          }))
-                        }
-                      />}
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-400">
-                      {isBasque
-                        ? 'Hautatu testua azpimarratzeko'
-                        : 'Selecciona texto para subrayar'}
-                    </span>
-                  </div>
 
                   {(notesMap[item.id] ?? '').trim() ? (
                     <div className="mt-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 text-xs font-medium text-amber-950">
