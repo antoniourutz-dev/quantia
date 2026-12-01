@@ -1,0 +1,1682 @@
+{
+  "schema_version": "1.2.0",
+  "curriculum_key": "gv_adm_c1_2026",
+  "topic_code": "GV-ADM-C1-2026-T13",
+  "topic_id": "15d029ad-8190-4558-bfe6-2c98e3de7a9b",
+  "source": {
+    "document_id": "3ccb8b9c-728c-4548-b2cc-e471ccfba7f8",
+    "version_id": "1cca05bb-0619-495f-a173-c3cdff3cf825",
+    "version": "1.6",
+    "body_sha256": "69568e328d3d8c209b50e4936fd031ca3c509bb002eaa3551e75b7044d3a63c3",
+    "legal_url": "https://www.euskadi.eus/gobierno-vasco/-/primeros-auxilios/"
+  },
+  "atlas_version": "0.1",
+  "status": "draft",
+  "coverage": "partial",
+  "sheets": [
+    {
+      "id": "T13-ESK-001",
+      "title": "Actuación inicial: seguridad, respuesta y aviso",
+      "objective": "Reconstruir prioridades sin entrar en zona insegura ni retrasar atención urgente.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R001",
+          "article": "OSA 2022 pp.4–5; ERC-SVB/PA 2025; GV 2019"
+        },
+        {
+          "anchor": "T13-E01-R015",
+          "article": "Remisión T11 LPRL 20"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "PAS · organización didáctica, no cita literal",
+          "stages": [
+            {
+              "label": "Proteger",
+              "tone": "purpose",
+              "items": [
+                "Seguridad propia, víctima y testigos; no entrar en peligro",
+                "Si escena insegura, pedir ayuda desde lugar seguro"
+              ]
+            },
+            {
+              "label": "Avisar",
+              "tone": "principle",
+              "items": [
+                "Comprobar respuesta con voz y estímulo suave; si no responde, 112 pronto, altavoz",
+                "Lugar, suceso, número, peligros, estado y medidas; seguir instrucciones"
+              ]
+            },
+            {
+              "label": "Socorrer",
+              "tone": "limit",
+              "items": [
+                "Priorizar amenaza vital; valorar respiración y controlar hemorragia grave",
+                "Asignar tareas si hay testigos; reevaluar y acompañar"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "ABCDE · apoyo ERC-PA 2025",
+          "root": {
+            "id": "abc",
+            "label": "Valoración estructurada",
+            "detail": "No retrasar 112, RCP ni control sangrado grave para completar exploración.",
+            "children": [
+              {
+                "id": "a",
+                "label": "A · Vía aérea"
+              },
+              {
+                "id": "b",
+                "label": "B · Respiración"
+              },
+              {
+                "id": "c",
+                "label": "C · Circulación"
+              },
+              {
+                "id": "d",
+                "label": "D · Estado neurológico"
+              },
+              {
+                "id": "e",
+                "label": "E · Exposición, abrigo e intimidad"
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Límite y edición",
+          "items": [
+            {
+              "label": "NV13-01",
+              "detail": "Corte examen no acreditado. GV 2019 y OSA 2022 bibliografía; ERC 2025 actualización científica. No atribuir datos al cartel GV-RCP 2022 no cotejado.",
+              "tone": "exception"
+            },
+            {
+              "label": "T11",
+              "detail": "Organización empresarial, designación/formación/equipo de emergencias LPRL 20; aquí actuación inicial.",
+              "tone": "rule"
+            },
+            {
+              "label": "Emergencia real",
+              "detail": "112 y seguir operador; material de examen no sustituye entrenamiento práctico.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres prioridades PAS?",
+          "answer": "Proteger, avisar, socorrer; organización didáctica."
+        },
+        {
+          "question": "Caso: zona insegura. ¿Entrar para evaluar?",
+          "answer": "No; protegerse y avisar desde lugar seguro."
+        },
+        {
+          "question": "¿Qué información dar al 112?",
+          "answer": "Lugar, suceso, afectados, peligros, estado y medidas."
+        },
+        {
+          "question": "¿Completar ABCDE antes de RCP?",
+          "answer": "No; atender amenaza vital sin demora."
+        },
+        {
+          "question": "¿Qué significa ABCDE?",
+          "answer": "Vía aérea, respiración, circulación, estado neurológico, exposición."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-002",
+      "title": "Reconocer la parada: respuesta y respiración",
+      "objective": "Diferenciar respiración agónica y normal; ordenar aviso por edición sin retrasarlo en la práctica real.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R002",
+          "article": "OSA 2022 pp.2,4; ERC-SVB 2025; GV 2019"
+        },
+        {
+          "anchor": "T13-E01-R005",
+          "article": "PLS: OSA p.5; ERC-PA"
+        },
+        {
+          "anchor": "T13-E01-R014",
+          "article": "Comparación ediciones (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Adulto · reconocimiento actual, escena segura",
+          "start": "resp",
+          "nodes": [
+            {
+              "id": "resp",
+              "label": "¿Responde?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "vig"
+                },
+                {
+                  "label": "No",
+                  "to": "av"
+                }
+              ]
+            },
+            {
+              "id": "vig",
+              "label": "Valorar situación y pedir ayuda según signos",
+              "detail": "No iniciar RCP por esta sola situación."
+            },
+            {
+              "id": "av",
+              "label": "Activar 112 pronto y comprobar respiración",
+              "choices": [
+                {
+                  "label": "Normal",
+                  "to": "normal"
+                },
+                {
+                  "label": "Ausente, anormal o dudosa",
+                  "to": "rcp"
+                }
+              ]
+            },
+            {
+              "id": "normal",
+              "label": "Vigilar; valorar PLS solo si indicada",
+              "detail": "Disminución respuesta, no trauma y no necesita RCP; seguir 112."
+            },
+            {
+              "id": "rcp",
+              "label": "Iniciar RCP y pedir DEA",
+              "detail": "Jadeos no son respiración normal; seguir indicaciones 112."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Fuente",
+            "Orden documental"
+          ],
+          "rows": [
+            [
+              "OSA 2022",
+              "Respuesta, vía aérea, respiración (ver/oír/sentir ≤10 s); si anormal, 112/DEA y RCP"
+            ],
+            [
+              "GV 2019",
+              "Comprobar respiración; si no respira, 112/DEA/RCP"
+            ],
+            [
+              "ERC 2025",
+              "Si no responde, aviso ya; valorar respiración mientras espera; RCP si no normal"
+            ]
+          ]
+        },
+        {
+          "type": "concept_flow",
+          "heading": "Cadena supervivencia OSA p.2",
+          "stages": [
+            {
+              "label": "Reconocer y pedir ayuda",
+              "tone": "purpose",
+              "items": [
+                "Identificar riesgo/parada"
+              ]
+            },
+            {
+              "label": "RCP y desfibrilación precoces",
+              "tone": "principle",
+              "items": [
+                "Testigo inicia RCP; DEA tan pronto disponible"
+              ]
+            },
+            {
+              "label": "Soporte avanzado y cuidados",
+              "tone": "limit",
+              "items": [
+                "Intervención profesional y cuidados posteriores"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Cifras históricas OSA p.2",
+          "items": [
+            {
+              "label": "Contexto",
+              "detail": "En ritmo desfibrilable, 3–5 min y supervivencia 50–70%; descenso 10–12% por minuto según fuente. No pronóstico individual ni razón para esperar.",
+              "tone": "exception"
+            },
+            {
+              "label": "Real",
+              "detail": "No retrasar llamada por reproducir secuencia histórica; seguir 112.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: adulto no responde y jadea. ¿Respiración normal?",
+          "answer": "No; 112 y RCP, no PLS."
+        },
+        {
+          "question": "Según OSA 2022, ¿máximo para comprobar respiración?",
+          "answer": "10 segundos."
+        },
+        {
+          "question": "Según ERC 2025, ¿cuándo avisar si no responde?",
+          "answer": "Inmediatamente; valorar respiración mientras se espera."
+        },
+        {
+          "question": "Recupera cuatro eslabones OSA.",
+          "answer": "Reconocer/pedir ayuda, RCP precoz, desfibrilación precoz, soporte avanzado/cuidados."
+        },
+        {
+          "question": "¿Cifras supervivencia OSA valen para toda parada?",
+          "answer": "No; contexto ritmo desfibrilable, cifras históricas."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-003",
+      "title": "RCP adulta: técnica, ritmo y recuperación",
+      "objective": "Reconstruir parámetros de OSA/ERC y distinguir ventilación de compresión continua.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R003",
+          "article": "OSA 2022 pp.5–7; ERC-SVB 2025"
+        },
+        {
+          "anchor": "T13-E01-R014",
+          "article": "GV 2019 vs OSA/ERC (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Parámetro",
+            "Adulto según OSA/ERC"
+          ],
+          "rows": [
+            [
+              "Lugar",
+              "Centro pecho, mitad inferior esternón; talón mano, otra encima, brazos rectos"
+            ],
+            [
+              "Profundidad",
+              "5–6 cm"
+            ],
+            [
+              "Frecuencia",
+              "100–120/min"
+            ],
+            [
+              "Recuperación",
+              "Liberar presión totalmente sin perder contacto"
+            ],
+            [
+              "Interrupciones",
+              "Minimizar"
+            ],
+            [
+              "Formado, capaz y dispuesto a ventilar",
+              "30:2, cada ventilación 1 s, pausa dos ≤10 s según manual"
+            ],
+            [
+              "No formado/no puede/no quiere ventilar",
+              "Compresiones continuas"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Cuándo continuar o relevar",
+          "items": [
+            {
+              "label": "Continuar",
+              "detail": "Hasta ayuda profesional asume/indica detener, recuperación clara (respiración normal) o agotamiento; seguridad si nuevo peligro.",
+              "tone": "rule"
+            },
+            {
+              "label": "Relevo",
+              "detail": "Varios reanimadores: cada 2 min con mínima pausa, OSA p.6.",
+              "tone": "rule"
+            },
+            {
+              "label": "Edición",
+              "detail": "Cartel GV 2019 simplifica 100/min y 5 cm; no enseñar como límite actual único.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Ritmo y profundidad según OSA/ERC?",
+          "answer": "100–120/min y 5–6 cm."
+        },
+        {
+          "question": "¿Dónde se comprime?",
+          "answer": "Centro pecho, mitad inferior esternón."
+        },
+        {
+          "question": "¿Qué hacer tras cada compresión?",
+          "answer": "Liberar toda presión sin perder contacto."
+        },
+        {
+          "question": "Caso: no sabe ventilar. ¿Esperar?",
+          "answer": "No; compresiones continuas, seguir 112."
+        },
+        {
+          "question": "¿Relación adulto formado?",
+          "answer": "30:2."
+        },
+        {
+          "question": "¿Cuándo relevo OSA con varios?",
+          "answer": "Cada 2 minutos, mínima pausa."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-004",
+      "title": "DEA: la decisión del dispositivo y la continuidad de RCP",
+      "objective": "Explicar función y secuencia segura; no interpretar descarga no indicada como recuperación.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R004",
+          "article": "OSA pp.10–11; ERC-SVB 2025"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "concept_flow",
+          "heading": "DEA disponible",
+          "stages": [
+            {
+              "label": "Preparar",
+              "tone": "purpose",
+              "items": [
+                "Encender, seguir voz/imagen, parches pecho desnudo como indica"
+              ]
+            },
+            {
+              "label": "Analizar y descargar si indica",
+              "tone": "principle",
+              "items": [
+                "Nadie toca durante análisis o descarga; botón solo si semiautomático lo pide"
+              ]
+            },
+            {
+              "label": "Reanudar",
+              "tone": "limit",
+              "items": [
+                "Tras descarga o no indicada, RCP inmediata y seguir aparato/112"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "decision_tree",
+          "heading": "¿El DEA indica descarga?",
+          "start": "ind",
+          "nodes": [
+            {
+              "id": "ind",
+              "label": "¿Descarga indicada?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "si"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "si",
+              "label": "Seguir dispositivo, nadie toca",
+              "detail": "Reanudar RCP inmediatamente después."
+            },
+            {
+              "id": "no",
+              "label": "Reanudar RCP de inmediato",
+              "detail": "No equivale a recuperación; seguir instrucciones."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Prioridades",
+          "items": [
+            {
+              "label": "No retrasar RCP",
+              "detail": "Si otra persona, que busque DEA. Si solo, seguir 112; no demorar RCP por desplazarse a buscarlo.",
+              "tone": "rule"
+            },
+            {
+              "label": "Función",
+              "detail": "Analiza ritmo y descarga si desfibrilable; no todas las paradas requieren descarga.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Qué hace DEA?",
+          "answer": "Analiza ritmo y aplica/indica descarga si desfibrilable."
+        },
+        {
+          "question": "¿Tocar durante análisis?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: descarga no indicada. ¿Parar?",
+          "answer": "No; reanudar RCP de inmediato."
+        },
+        {
+          "question": "¿Quién busca DEA si hay testigos?",
+          "answer": "Otra persona, mientras se inicia/mantiene RCP."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-005",
+      "title": "PLS: cuándo sí, cuándo no y cuándo cambiar",
+      "objective": "Aplicar cuatro condiciones y reevaluación; evitar posicionamiento rutinario en trauma.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R005",
+          "article": "GV 2019; OSA p.5; ERC-PA 2025"
+        },
+        {
+          "anchor": "T13-E01-R002",
+          "article": "Reconocimiento parada"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Persona con disminución de respuesta",
+          "start": "b",
+          "nodes": [
+            {
+              "id": "b",
+              "label": "¿Respira normalmente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "tra"
+                },
+                {
+                  "label": "No o duda",
+                  "to": "rcp"
+                }
+              ]
+            },
+            {
+              "id": "rcp",
+              "label": "112 y RCP si no responde",
+              "detail": "No PLS."
+            },
+            {
+              "id": "tra",
+              "label": "¿Origen no traumático y no necesita RCP?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "pls"
+                },
+                {
+                  "label": "No",
+                  "to": "no"
+                }
+              ]
+            },
+            {
+              "id": "pls",
+              "label": "PLS y vigilancia",
+              "detail": "112, vigilar respiración regularmente; si pasa a anormal, boca arriba y RCP."
+            },
+            {
+              "id": "no",
+              "label": "No PLS rutinaria",
+              "detail": "Evitar mover innecesariamente; asegurar vía aérea, vigilar y seguir 112; RCP si indicada."
+            }
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Finalidad",
+          "items": [
+            {
+              "label": "Proteger vía aérea",
+              "detail": "Facilita respiración y reduce riesgo aspiración; no sustituye vigilancia.",
+              "tone": "rule"
+            },
+            {
+              "label": "Jadeos",
+              "detail": "No normales; no usar PLS en parada.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Cuatro condiciones PLS?",
+          "answer": "Disminución respuesta, respiración normal, no necesita RCP, origen no traumático."
+        },
+        {
+          "question": "Caso: en PLS deja de respirar normalmente. ¿Qué cambia?",
+          "answer": "Boca arriba, RCP y seguir 112."
+        },
+        {
+          "question": "Caso: traumatismo y respira normalmente. ¿PLS rutinaria?",
+          "answer": "No; evitar movilización innecesaria y seguir 112."
+        },
+        {
+          "question": "¿Se deja sola persona en PLS?",
+          "answer": "No; vigilar regularmente."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-006",
+      "title": "Atragantamiento adulto: tos eficaz, ineficaz, pérdida de respuesta",
+      "objective": "Resolver por estado y comprobar tras cada maniobra; sin barridos a ciegas.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R006",
+          "article": "OSA pp.8–9; ERC-PA 2025"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "decision_tree",
+          "heading": "Obstrucción de vía aérea adulta",
+          "start": "tos",
+          "nodes": [
+            {
+              "id": "tos",
+              "label": "¿Tos eficaz?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "ef"
+                },
+                {
+                  "label": "No",
+                  "to": "conc"
+                }
+              ]
+            },
+            {
+              "id": "ef",
+              "label": "Animar a toser y vigilar",
+              "detail": "No aplicar golpes de forma rutinaria si tos eficaz."
+            },
+            {
+              "id": "conc",
+              "label": "¿Consciente?",
+              "choices": [
+                {
+                  "label": "Sí",
+                  "to": "man"
+                },
+                {
+                  "label": "No",
+                  "to": "rcp"
+                }
+              ]
+            },
+            {
+              "id": "man",
+              "label": "Pedir ayuda; hasta 5 golpes entre omóplatos",
+              "detail": "Si persiste, hasta 5 abdominales; comprobar tras cada maniobra, alternar y cesar al resolver; 112 si persiste tras primera serie o antes si otro puede llamar."
+            },
+            {
+              "id": "rcp",
+              "label": "112 si no avisado y RCP",
+              "detail": "No barrido digital a ciegas."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Clave"
+          ],
+          "rows": [
+            [
+              "Tos eficaz",
+              "Puede toser eficazmente, hablar/respirar; vigilancia"
+            ],
+            [
+              "Tos ineficaz",
+              "Débil o ausente, dificultad para hablar/respirar"
+            ],
+            [
+              "Embarazo avanzado o abdomen no rodeable",
+              "Adaptar maniobra según 112"
+            ],
+            [
+              "Tras compresiones abdominales/torácicas",
+              "Valoración sanitaria aun si se resuelve"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Seguridad",
+          "items": [
+            {
+              "label": "Objeto",
+              "detail": "Solo retirar si claramente visible; nunca barrido a ciegas.",
+              "tone": "trap"
+            },
+            {
+              "label": "Hasta cinco",
+              "detail": "No ejecutar cinco obligatoriamente si se resuelve antes.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: tos eficaz. ¿Golpes?",
+          "answer": "No rutinariamente; animar a toser y vigilar."
+        },
+        {
+          "question": "¿Secuencia consciente tos ineficaz?",
+          "answer": "Hasta 5 golpes, si persiste hasta 5 abdominales, alternar, comprobar tras cada maniobra; pedir ayuda y 112."
+        },
+        {
+          "question": "Caso: se resuelve tras segundo golpe. ¿Completar cinco?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: pierde respuesta. ¿Qué hacer?",
+          "answer": "112 si no avisado y RCP."
+        },
+        {
+          "question": "¿Barrido a ciegas?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-007",
+      "title": "Pediatría: comparar edad, formación y edición",
+      "objective": "Distinguir RCP pediátrica y adulta; recordar versión sin mezclar algoritmos históricos.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R007",
+          "article": "OSA 2022 pp.13–19; ERC-PLS 2025"
+        },
+        {
+          "anchor": "T13-E01-R014",
+          "article": "Ediciones (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Parámetro",
+            "OSA 2022",
+            "ERC pediatría 2025 según manual"
+          ],
+          "rows": [
+            [
+              "Ventilaciones iniciales",
+              "5",
+              "5 si se pueden realizar"
+            ],
+            [
+              "Relación",
+              "15:2 formación pediátrica",
+              "15:2 formación específica; 30:2 sin ella; compresiones si no puede ventilar"
+            ],
+            [
+              "Profundidad",
+              "Al menos 1/3 tórax; aprox. 4 cm lactante, 5 niño",
+              "Al menos 1/3, máximo 6 cm a cualquier edad; adolescente referencia adulta 5–6"
+            ],
+            [
+              "Frecuencia",
+              "100–120/min",
+              "100–120/min"
+            ],
+            [
+              "Lactante técnica RCP",
+              "Dos dedos un reanimador; dos pulgares rodeando con varios",
+              "Dos pulgares rodeando incluso un reanimador"
+            ],
+            [
+              "Niño",
+              "Una/dos manos según tamaño",
+              "Una/dos manos según calidad"
+            ],
+            [
+              "Aviso si solo",
+              "1 min RCP antes de llamar; colapso brusco presenciado, inmediato",
+              "Aviso temprano con altavoz; si solo sin teléfono, 1 min antes de ir a pedir ayuda"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Límites",
+          "items": [
+            {
+              "label": "En emergencia",
+              "detail": "112 pronto y seguir instrucciones; no retrasar por estudiar orden histórico.",
+              "tone": "rule"
+            },
+            {
+              "label": "Formación",
+              "detail": "Si desconoce pediatría, OSA admite secuencia adulta conocida. ERC 2025: cinco iniciales si puede, 30:2 sin formación pediátrica; compresiones si no puede ventilar.",
+              "tone": "rule"
+            },
+            {
+              "label": "NV13-01",
+              "detail": "Bibliografía OSA y actualización ERC diferenciadas; no soporte avanzado.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Ventilaciones iniciales pediátricas?",
+          "answer": "5 si se pueden realizar."
+        },
+        {
+          "question": "Según ERC 2025, ¿15:2 para quién?",
+          "answer": "Formación específica pediátrica; si no, 30:2."
+        },
+        {
+          "question": "Según ERC 2025, ¿técnica lactante incluso solo?",
+          "answer": "Dos pulgares rodeando tórax."
+        },
+        {
+          "question": "Según OSA 2022, ¿excepción al minuto si solo?",
+          "answer": "Colapso brusco presenciado: pedir ayuda de inmediato."
+        },
+        {
+          "question": "Según ERC 2025, ¿cuándo aplica minuto antes de ir a pedir ayuda?",
+          "answer": "Solo y sin teléfono."
+        },
+        {
+          "question": "¿Profundidad pediátrica ERC 2025?",
+          "answer": "Al menos un tercio tórax, sin superar 6 cm."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-008",
+      "title": "Atragantamiento pediátrico: lactante frente a niño",
+      "objective": "Distinguir edad, estado y técnica; no confundir compresiones de desobstrucción con RCP.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R008",
+          "article": "OSA pp.20–21; ERC-PLS 2025"
+        },
+        {
+          "anchor": "T13-E01-R007",
+          "article": "SVB pediátrico"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Estado",
+            "Lactante menor de 1 año",
+            "Niño desde 1 año"
+          ],
+          "rows": [
+            [
+              "Tos eficaz",
+              "Animar a toser y vigilar",
+              "Animar a toser y vigilar"
+            ],
+            [
+              "Consciente, tos ineficaz",
+              "Pedir ayuda/112 precoz; hasta 5 golpes, si persiste hasta 5 torácicas; alternar",
+              "Pedir ayuda/112 precoz; hasta 5 golpes, si persiste hasta 5 abdominales; alternar"
+            ],
+            [
+              "Pierde respuesta",
+              "112 si no avisado, abrir vía aérea, 5 ventilaciones si puede y RCP pediátrica",
+              "Igual"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "No extrapolar",
+          "items": [
+            {
+              "label": "Lactante",
+              "detail": "Nunca compresiones abdominales; ERC 2025 desobstrucción con dos pulgares rodeando y presión más brusca que RCP, según manual.",
+              "tone": "rule"
+            },
+            {
+              "label": "Comprobar",
+              "detail": "Tras cada golpe o compresión; cesar si se resuelve; no barrido a ciegas.",
+              "tone": "rule"
+            },
+            {
+              "label": "GV-RCP 2022",
+              "detail": "No atribuir técnica a cartel cuyo contenido no se verificó.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: lactante consciente con tos ineficaz tras golpes. ¿Abdominales?",
+          "answer": "No; hasta 5 torácicas, alternar y comprobar."
+        },
+        {
+          "question": "Caso: niño de 4 años consciente con tos ineficaz tras golpes. ¿Qué tipo?",
+          "answer": "Hasta 5 abdominales si persiste."
+        },
+        {
+          "question": "¿Hasta cinco significa completar si se resuelve?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: pierde respuesta. ¿Qué prioridad?",
+          "answer": "112 si no avisado, abrir vía aérea, cinco ventilaciones si puede y RCP."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-009",
+      "title": "Infarto, ictus y convulsiones: signos de alarma",
+      "objective": "Reconocer patrones sin diagnosticar y elegir ayuda inicial.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R009",
+          "article": "GV 2019; ERC-PA 2025 (FAST y apoyo síncope)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Signos según cartel",
+            "Actuación"
+          ],
+          "rows": [
+            [
+              "Infarto sospechado",
+              "Presión pecho, irradiación brazo izquierdo/estómago/cuello, palidez/sudor",
+              "112, evitar esfuerzos, reposo posición cómoda"
+            ],
+            [
+              "Ictus sospechado",
+              "Asimetría facial, pérdida fuerza, dificultad habla/marcha",
+              "112, acompañar"
+            ],
+            [
+              "Convulsiones",
+              "Movimientos repetitivos y desconexión",
+              "112, retirar objetos, no sujetar ni introducir nada boca; reevaluar tras cesar"
+            ]
+          ]
+        },
+        {
+          "type": "concept_map",
+          "heading": "FAST · reconocimiento de ictus",
+          "root": {
+            "id": "fast",
+            "label": "Avisar pronto",
+            "children": [
+              {
+                "id": "f",
+                "label": "Cara · asimetría"
+              },
+              {
+                "id": "a",
+                "label": "Brazo · pérdida fuerza"
+              },
+              {
+                "id": "s",
+                "label": "Habla · dificultad"
+              },
+              {
+                "id": "t",
+                "label": "Tiempo · aviso urgente"
+              }
+            ]
+          }
+        },
+        {
+          "type": "insight",
+          "heading": "Pérdida transitoria de respuesta",
+          "items": [
+            {
+              "label": "No asumir desmayo",
+              "detail": "Seguridad, respuesta, 112 si no responde, respiración; RCP si anormal. PLS solo si indicada.",
+              "tone": "rule"
+            },
+            {
+              "label": "Recuperación",
+              "detail": "Reposo, no incorporar brusco; ayuda ante signos alarma, lesión o recuperación incompleta; nada oral si no alerta y traga.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "¿Tres signos orientativos ictus?",
+          "answer": "Asimetría facial, pérdida fuerza, dificultad habla (o marcha)."
+        },
+        {
+          "question": "Caso: presión torácica con sudoración. ¿Prioridad?",
+          "answer": "112, reposo cómodo, evitar esfuerzos."
+        },
+        {
+          "question": "¿Introducir objeto boca durante convulsión?",
+          "answer": "No."
+        },
+        {
+          "question": "¿PLS automática tras convulsión?",
+          "answer": "No; comprobar respuesta, respiración normal, origen no traumático y no necesita RCP."
+        },
+        {
+          "question": "¿FAST?",
+          "answer": "Cara, brazo, habla, tiempo."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-010",
+      "title": "Heridas y hemorragias: distinguir gravedad",
+      "objective": "Elegir actuación básica por gravedad; separar sangrado nasal de hemorragia vital.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R010",
+          "article": "GV 2019; ERC-PA 2025; NHS (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Prioridad",
+            "Evitar"
+          ],
+          "rows": [
+            [
+              "Herida leve",
+              "Agua y jabón según GV; cubrir limpio",
+              "Cremas, algodón/celulosa según cartel"
+            ],
+            [
+              "Hemorragia grave",
+              "112 y presión directa firme; si objeto clavado, alrededor",
+              "Lavar/elevar antes de controlar; extraer objeto"
+            ],
+            [
+              "Hemorragia nasal",
+              "Sentado, cabeza delante, presión parte blanda 10 min GV; NHS 10–15",
+              "Cabeza atrás, introducir materiales; atención si persiste, 112 si grave"
+            ],
+            [
+              "Sospecha shock",
+              "112, controlar causa si seguro, reposo tolerado, abrigo y vigilar",
+              "Comida/bebida, movimientos o elevar piernas automáticamente"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo ERC-PA 2025",
+          "items": [
+            {
+              "label": "Sangrado vital extremidad no controlado",
+              "detail": "Torniquete comercial si disponible y se sabe utilizar, siguiendo 112; no esperar tiempo fijo ni aflojar/retirar; formación práctica necesaria.",
+              "tone": "rule"
+            },
+            {
+              "label": "Signos de deterioro",
+              "detail": "Sangrado abundante, pérdida rápida, palidez/piel fría sudorosa, debilidad o alteración respuesta; avisar.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: sangrado abundante. ¿Lavar primero?",
+          "answer": "No; 112 y presión directa firme."
+        },
+        {
+          "question": "Caso: objeto clavado. ¿Extraer?",
+          "answer": "No; presión alrededor y ayuda urgente."
+        },
+        {
+          "question": "Según GV, ¿posición y duración presión nasal?",
+          "answer": "Sentado cabeza delante, parte blanda 10 min."
+        },
+        {
+          "question": "¿Comida o bebida ante sospecha shock?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Esperar 10 min para controlar hemorragia vital?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-011",
+      "title": "Quemaduras, esguinces y fracturas",
+      "objective": "Relacionar lesión y conducta; distinguir recomendaciones complementarias de cartel.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R010",
+          "article": "GV 2019; ERC-PA/NHS apoyo"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Lesión",
+            "Qué hacer",
+            "No hacer"
+          ],
+          "rows": [
+            [
+              "Quemadura térmica",
+              "Seguridad, apartar fuente, agua corriente fresca; orientación NHS del manual 20 min si posible, evitar hipotermia; cubrir limpio holgado",
+              "Hielo, cremas por iniciativa propia, romper ampollas, arrancar ropa adherida"
+            ],
+            [
+              "Esguince",
+              "Sujetar posición cómoda y frío según GV",
+              "Vendaje compresivo según cartel"
+            ],
+            [
+              "Fractura",
+              "Inmovilizar posición cómoda, frío; sangrado abierto presión alrededor sin presionar hueso",
+              "Recolocar, movilizar innecesariamente"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Gravedad",
+          "items": [
+            {
+              "label": "Quemadura grave",
+              "detail": "Extensa/profunda, eléctrica/química o inhalación: valoración urgente; 112 ante gravedad. No generalizar tiempo/neutralización química.",
+              "tone": "rule"
+            },
+            {
+              "label": "Fuente",
+              "detail": "20 min orientación complementaria NHS, no cifra GV.",
+              "tone": "exception"
+            },
+            {
+              "label": "Ropa/joyas",
+              "detail": "Retirar próximas no adheridas si posible, no arrancar adheridas.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: ropa adherida a quemadura. ¿Arrancar?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Hielo directo?",
+          "answer": "No."
+        },
+        {
+          "question": "¿20 minutos pertenece al cartel GV?",
+          "answer": "No; orientación NHS recogida en manual."
+        },
+        {
+          "question": "Caso: fractura con hueso expuesto y sangrado. ¿Presionar hueso?",
+          "answer": "No; presión alrededor, inmovilizar y solicitar ayuda."
+        },
+        {
+          "question": "¿Recolocar fractura?",
+          "answer": "No."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-012",
+      "title": "Escenas peligrosas: electricidad, agua, tráfico y gases",
+      "objective": "Decidir cuándo no entrar y separar rescate especializado de ayuda básica.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R011",
+          "article": "GV 2019; ERC-PA 2025; apoyo MedlinePlus/UMH"
+        },
+        {
+          "anchor": "T13-E01-R001",
+          "article": "Seguridad/112"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Escena",
+            "Proteger primero",
+            "Después"
+          ],
+          "rows": [
+            [
+              "Electricidad",
+              "Cortar solo si seguro; no tocar hasta confirmar seguridad; alta tensión/cable caído no acercarse",
+              "112, personal competente; tras seguridad, respuesta/respiración, RCP si indicada"
+            ],
+            [
+              "Ahogamiento",
+              "No entrar sin formación; pedir ayuda, ofrecer flotación desde seguro",
+              "En tierra, 112 y RCP si no responde/no normal; cinco ventilaciones iniciales si sabe, si no compresiones y 112"
+            ],
+            [
+              "Tráfico",
+              "Detenerse seguro, visibilidad/señalizar sin exponerse; referencias históricas triángulos no acreditan norma actual",
+              "112; no mover salvo necesidad vital/peligro y si seguro, seguir operador"
+            ],
+            [
+              "Gases",
+              "Salir; no accionar interruptor/aparato/teléfono en fuga; cerrar/ventilar solo seguro",
+              "112 desde fuera; esperar especialistas, no entrar a rescatar"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Regla común",
+          "items": [
+            {
+              "label": "Seguridad",
+              "detail": "No sacrificar seguridad del interviniente por maniobra; rescate técnico fuera alcance.",
+              "tone": "rule"
+            },
+            {
+              "label": "PLS",
+              "detail": "Solo si condiciones de lámina 05; no automática tras accidente.",
+              "tone": "trap"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: cable alta tensión caído. ¿Acercarse para aislar?",
+          "answer": "No; alejarse y 112."
+        },
+        {
+          "question": "Caso: fuga de gas. ¿Llamar desde interior?",
+          "answer": "No; salir y llamar desde fuera."
+        },
+        {
+          "question": "Caso: ahogamiento sin formación rescate. ¿Entrar?",
+          "answer": "No; pedir ayuda y flotación desde seguro."
+        },
+        {
+          "question": "Caso: cartel GV 2019 menciona triángulos. ¿Norma tráfico actual garantizada?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Mover herido de tráfico por rutina?",
+          "answer": "No, solo necesidad vital/peligro y seguridad."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-013",
+      "title": "Alergia, hipoglucemia, frío y calor",
+      "objective": "Reconocer alarma, capacidad de tragar y necesidad de aviso.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R012",
+          "article": "GV 2019; ERC-PA 2025; NHS apoyo"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Signos",
+            "Actuación inicial"
+          ],
+          "rows": [
+            [
+              "Anafilaxia sospechada",
+              "Hinchazón, dificultad respiratoria, mareo o pérdida respuesta",
+              "112 inmediato; posición tolerada, no caminar; ayudar con autoinyector prescrito según formación/112"
+            ],
+            [
+              "Hipoglucemia sospechada",
+              "Alteración conducta, sudor/palidez, pérdida respuesta",
+              "Azúcar rápido solo despierto y traga seguro; si no mejora o pierde respuesta, 112; nada por boca si no traga"
+            ],
+            [
+              "Congelación",
+              "Dolor a insensibilidad, cambios piel",
+              "Abrigar, proteger de nueva congelación, atención; no frotar/calor directo/romper ampollas"
+            ],
+            [
+              "Insolación",
+              "Cefalea, conducta alterada, taquicardia, piel caliente",
+              "Sombra y enfriamiento; confusión, convulsión o pérdida respuesta: 112 y enfriamiento activo; nada oral si no alerta"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo técnico no farmacología",
+          "items": [
+            {
+              "label": "Anafilaxia",
+              "detail": "No sustituir autoinyector prescrito por antihistamínico ni demorar 112; segunda dosis si persiste a 5 min según ERC, disponible y siguiendo plan/112.",
+              "tone": "rule"
+            },
+            {
+              "label": "Hipoglucemia adulto",
+              "detail": "ERC apoyo 15–20 g glucosa/dextrosa oral si despierto y traga; reevaluar a 15 min según manual; pedir ayuda si no mejora.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reevaluar",
+              "detail": "Si no responde, comprobar respiración; RCP si anormal, PLS solo si condiciones.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: dificultad respiratoria e hinchazón lengua. ¿Prioridad?",
+          "answer": "112 inmediato; ayuda con autoinyector prescrito según formación/operador."
+        },
+        {
+          "question": "Caso: sospecha hipoglucemia y no puede tragar. ¿Zumo?",
+          "answer": "No, 112 y valorar respuesta/respiración."
+        },
+        {
+          "question": "¿Frotar congelación?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: calor con confusión. ¿Esperar en sombra sin avisar?",
+          "answer": "No; 112 y enfriamiento activo."
+        },
+        {
+          "question": "¿Ayuda oral requiere qué?",
+          "answer": "Estar despierto y poder tragar con seguridad."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-014",
+      "title": "Apoyos del cartel: ojo, picaduras, mordeduras e intoxicación",
+      "objective": "Diferenciar irrigación, protección sin presión y consulta toxicológica inmediata.",
+      "priority": "B",
+      "rules": [
+        {
+          "anchor": "T13-E01-R013",
+          "article": "GV 2019; NHS e INTCF (apoyo)"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Situación",
+            "Actuación",
+            "Evitar"
+          ],
+          "rows": [
+            [
+              "Ojo químico",
+              "Irrigar inmediatamente con agua limpia, ayuda urgente; continuar irrigación",
+              "Retrasar por buscar envase, rascar"
+            ],
+            [
+              "Objeto clavado ojo",
+              "Proteger sin presión y ayuda urgente",
+              "Extraer/presionar"
+            ],
+            [
+              "Picadura insecto",
+              "Leve: lavar, retirar aguijón, frío local; grave R012",
+              "Demorar 112 si anafilaxia"
+            ],
+            [
+              "Picadura mar",
+              "Lavar y acudir puesto socorro según GV",
+              "Inventar tratamiento específico sin identificar"
+            ],
+            [
+              "Mordedura",
+              "Limpiar/cubrir, médico y documentación animal según GV",
+              "Demorar atención si grave"
+            ],
+            [
+              "Intoxicación",
+              "Consultar toxicología/emergencias inmediatamente; 112 si alteración importante, dificultad respiratoria o deterioro; conservar envase si disponible sin demora",
+              "Vómito provocado, alimentos/bebidas por iniciativa propia"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Apoyo",
+          "items": [
+            {
+              "label": "Alcohol",
+              "detail": "Valorar respuesta/respiración, abrigar, no abandonar; progenitores si menor sin retrasar ayuda.",
+              "tone": "rule"
+            },
+            {
+              "label": "Derivados petróleo",
+              "detail": "Retirar fuente/ropa contaminada solo si seguro.",
+              "tone": "rule"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Caso: químico en ojo. ¿Buscar envase antes de irrigar?",
+          "answer": "No, irrigar de inmediato y ayuda urgente."
+        },
+        {
+          "question": "Caso: objeto clavado ojo. ¿Extraer?",
+          "answer": "No."
+        },
+        {
+          "question": "Caso: intoxicación sin síntomas. ¿Esperar?",
+          "answer": "No; consultar toxicología/emergencias de inmediato."
+        },
+        {
+          "question": "¿Provocar vómito?",
+          "answer": "No."
+        },
+        {
+          "question": "¿Picadura grave con dificultad respirar?",
+          "answer": "112, actuación anafilaxia."
+        }
+      ]
+    },
+    {
+      "id": "T13-ESK-015",
+      "title": "Comparar fuentes y transferir decisiones",
+      "objective": "Identificar bibliografía, edición y conducta actual sin mezclar instrucciones de examen y emergencia.",
+      "priority": "A",
+      "rules": [
+        {
+          "anchor": "T13-E01-R014",
+          "article": "GV 2019 / OSA 2022 / ERC 2025; GV-RCP no verificado"
+        },
+        {
+          "anchor": "T13-E01-R015",
+          "article": "Remisión T11"
+        },
+        {
+          "anchor": "T13-E01-R001",
+          "article": "Actuación inicial"
+        },
+        {
+          "anchor": "T13-E01-R002",
+          "article": "Parada"
+        },
+        {
+          "anchor": "T13-E01-R003",
+          "article": "RCP"
+        },
+        {
+          "anchor": "T13-E01-R005",
+          "article": "PLS"
+        },
+        {
+          "anchor": "T13-E01-R006",
+          "article": "Atragantamiento"
+        },
+        {
+          "anchor": "T13-E01-R007",
+          "article": "Pediatría"
+        },
+        {
+          "anchor": "T13-E01-R008",
+          "article": "Atragantamiento pediátrico"
+        },
+        {
+          "anchor": "T13-E01-R010",
+          "article": "Hemorragias"
+        },
+        {
+          "anchor": "T13-E01-R011",
+          "article": "Peligro"
+        },
+        {
+          "anchor": "T13-E01-R012",
+          "article": "Hipoglucemia"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Dato",
+            "GV 2019",
+            "OSA 2022 / ERC 2025"
+          ],
+          "rows": [
+            [
+              "Frecuencia adulto",
+              "100/min",
+              "100–120/min"
+            ],
+            [
+              "Profundidad adulto",
+              "5 cm",
+              "5–6 cm"
+            ],
+            [
+              "Relación adulto",
+              "30:2 si se sabe",
+              "30:2 si formado/capaz/dispuesto; si no, continuas"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Variante ficticia",
+            "Decisión a justificar"
+          ],
+          "rows": [
+            [
+              "No responde y jadea",
+              "112/RCP; no PLS"
+            ],
+            [
+              "No responde, respiración normal, no trauma",
+              "112, PLS si no necesita RCP, vigilancia"
+            ],
+            [
+              "DEA no indica descarga",
+              "RCP inmediata"
+            ],
+            [
+              "Tos eficaz vs ineficaz",
+              "Animar y vigilar vs escalada según edad/estado"
+            ],
+            [
+              "Sangrado grave y escena insegura",
+              "No entrar; 112 desde seguro; controlar si seguro"
+            ],
+            [
+              "Hipoglucemia y pérdida respuesta",
+              "Nada por boca; 112, valorar respiración"
+            ]
+          ]
+        },
+        {
+          "type": "insight",
+          "heading": "Tres pruebas de aprendizaje",
+          "items": [
+            {
+              "label": "Explicar",
+              "detail": "Por qué respiración agónica no se considera normal y DEA no indicado no significa detener RCP.",
+              "tone": "rule"
+            },
+            {
+              "label": "Reconstruir",
+              "detail": "Sin mirar, cadena supervivencia, prioridades PAS, parámetros adulto, condiciones PLS y contrastes pediatría.",
+              "tone": "rule"
+            },
+            {
+              "label": "Transferir",
+              "detail": "Cambiar edad, respuesta, respiración o seguridad; justificar nueva decisión y fuente.",
+              "tone": "rule"
+            },
+            {
+              "label": "Límite",
+              "detail": "Emergencia real: 112 y seguir indicaciones. No entrenamiento clínico; NV13-01 abierta y cartel GV-RCP 2022 no verificado.",
+              "tone": "exception"
+            }
+          ]
+        }
+      ],
+      "recall": [
+        {
+          "question": "Según GV 2019, ¿cifras adulto?",
+          "answer": "100/min y 5 cm, cartel simplificado."
+        },
+        {
+          "question": "Según OSA/ERC, ¿cifras adulto?",
+          "answer": "100–120/min y 5–6 cm."
+        },
+        {
+          "question": "¿Puede atribuirlas a GV-RCP 2022?",
+          "answer": "No; contenido no cotejado."
+        },
+        {
+          "question": "Caso: cambia respiración normal a jadeos en persona no responde. ¿Qué cambia?",
+          "answer": "RCP, 112; no PLS."
+        },
+        {
+          "question": "Caso: adulto se atraganta y luego pierde respuesta. ¿Seguir golpes?",
+          "answer": "No; 112 y RCP."
+        },
+        {
+          "question": "¿Organización empresarial emergencia dónde se estudia?",
+          "answer": "T11 LPRL 20."
+        }
+      ]
+    }
+  ],
+  "master_map": {
+    "heading": "Tema 13 · Primeros auxilios: reconocer, avisar y actuar con seguridad",
+    "branches": [
+      {
+        "id": "inicio",
+        "label": "Prioridades iniciales",
+        "summary": "Seguridad, respuesta, 112 y respiración.",
+        "sheet_ids": [
+          "T13-ESK-001",
+          "T13-ESK-002"
+        ]
+      },
+      {
+        "id": "adulto",
+        "label": "SVB adulto",
+        "summary": "RCP, DEA, PLS y atragantamiento.",
+        "sheet_ids": [
+          "T13-ESK-003",
+          "T13-ESK-004",
+          "T13-ESK-005",
+          "T13-ESK-006"
+        ]
+      },
+      {
+        "id": "ped",
+        "label": "Pediatría",
+        "summary": "Edad, formación, estado y edición.",
+        "sheet_ids": [
+          "T13-ESK-007",
+          "T13-ESK-008"
+        ]
+      },
+      {
+        "id": "urg",
+        "label": "Otras urgencias",
+        "summary": "Signos, lesiones, peligros y apoyo.",
+        "sheet_ids": [
+          "T13-ESK-009",
+          "T13-ESK-010",
+          "T13-ESK-011",
+          "T13-ESK-012",
+          "T13-ESK-013",
+          "T13-ESK-014"
+        ]
+      },
+      {
+        "id": "trans",
+        "label": "Ediciones y transferencia",
+        "summary": "Fuentes explícitas y cambio de condiciones.",
+        "sheet_ids": [
+          "T13-ESK-015"
+        ]
+      }
+    ]
+  }
+}
