@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import StudyTopicReader from './StudyTopicReader';
-import { getStudyVersionBody } from './studyTopicsApi';
+import { getStudyVersionBody, listStudyAnnotations, listStudyProgress, saveStudyProgress } from './studyTopicsApi';
+import { progressDraftKey, readProgressDraft, writeProgressDraft } from './progressDraft';
 import type { StudyTopicSummary } from './types';
 
 vi.mock('./studyTopicsApi', () => ({
@@ -25,6 +26,10 @@ const topic: StudyTopicSummary = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getStudyVersionBody).mockReset().mockResolvedValue('## Un apartado\n\nTexto del manual de prueba.');
+  vi.mocked(listStudyAnnotations).mockReset().mockResolvedValue([]);
+  vi.mocked(listStudyProgress).mockReset().mockResolvedValue([]);
+  vi.mocked(saveStudyProgress).mockReset().mockResolvedValue({ documentId: 'manual-1', versionId: 'version-1', progress: 0.4, lastBlock: 'b3', completedAt: null, updatedAt: '2026-12-01' });
   window.localStorage.clear();
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query.includes('min-width'), media: query, onchange: null,
@@ -62,5 +67,56 @@ describe('reader on a wide desktop', () => {
     render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
     await screen.findByText('Texto del manual de prueba.');
     expect(getStudyVersionBody).toHaveBeenCalledExactlyOnceWith('version-1');
+  });
+
+  it('shows metadata loading errors and retries without reloading the manual', async () => {
+    vi.mocked(listStudyAnnotations).mockRejectedValueOnce(new Error('Offline'));
+    vi.mocked(listStudyProgress).mockRejectedValueOnce(new Error('Offline'));
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await screen.findByText('Texto del manual de prueba.');
+    await screen.findByText('No se ha podido recuperar el progreso.');
+    expect(screen.getByRole('button', { name: 'Marcar como estudiado' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Mis marcas: subrayados y notas' }));
+    expect(screen.queryByText(/Selecciona texto y elige qué es/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar sincronización' }));
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso al día'));
+    expect(getStudyVersionBody).toHaveBeenCalledExactlyOnceWith('version-1');
+    expect(screen.getByRole('button', { name: 'Marcar como estudiado' })).toBeEnabled();
+  });
+
+  it('keeps a failed completion locally and confirms it only after a successful retry', async () => {
+    vi.mocked(saveStudyProgress).mockRejectedValueOnce(new Error('Offline'));
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso al día'));
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como estudiado' }));
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso sin sincronizar'));
+    const key = progressDraftKey('test-user', 'manual-1', 'version-1');
+    expect(readProgressDraft(key)).toMatchObject({ progress: 1, completed: true });
+    vi.mocked(saveStudyProgress).mockResolvedValueOnce({ documentId: 'manual-1', versionId: 'version-1', progress: 1, lastBlock: null, completedAt: '2026-12-01', updatedAt: '2026-12-01' });
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar guardado' }));
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso guardado'));
+    expect(readProgressDraft(key)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Estudiado · marcar como pendiente' })).toBeEnabled();
+  });
+
+  it('restores a pending draft and retries when the connection returns', async () => {
+    const key = progressDraftKey('test-user', 'manual-1', 'version-1');
+    writeProgressDraft(key, { progress: 0.4, lastBlock: 'b3' });
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso pendiente de sincronizar'));
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso guardado'));
+    expect(saveStudyProgress).toHaveBeenCalledWith('test-user', expect.objectContaining({ progress: 0.4, lastBlock: 'b3' }));
+    expect(readProgressDraft(key)).toBeNull();
+  });
+
+  it('retries a failed document load without navigating to the same location', async () => {
+    vi.mocked(getStudyVersionBody).mockRejectedValueOnce(new Error('Offline'));
+    const navigate = vi.fn();
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={navigate} onClose={vi.fn()} />);
+    await screen.findByText(/No se ha podido cargar el documento/);
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar', exact: true }));
+    await screen.findByText('Texto del manual de prueba.');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

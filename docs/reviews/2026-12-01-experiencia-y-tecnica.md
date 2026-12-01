@@ -59,4 +59,17 @@ P1: siguiente incremento prioritario. P2: mejora de producto. P3: mantenimiento 
 
 Las pruebas relevantes del test y de los simuladores se ejecutaron después de los cambios; se adaptó la comprobación que antes exigía el laboratorio. Se añadió una regresión para apertura del lector en escritorio ancho, cierre con Escape y eliminación de la petición duplicada. La compilación y esas comprobaciones se ejecutan también en una construcción previa con las dependencias del archivo de bloqueo antes de publicar.
 
-La siguiente actuación recomendada es resolver los estados parciales de Estadísticas y el foco de los diálogos. Después, simplificar tarjetas y cabeceras sobre los recorridos actuales, con medición y comprobación en móvil. No se recomienda reconstruir la aplicación ni añadir más módulos para resolver estos problemas.
+## Segundo incremento: fiabilidad y navegación
+
+Las prioridades P1 anteriores ya tienen estas correcciones:
+
+- Estadísticas distingue valores ausentes de ceros reales. Conserva los indicadores válidos durante una carga parcial y evita juicios de rendimiento y proyecciones sin datos. Un error inicial se presenta como un fallo recuperable, sin confundirlo con una cuenta sin historial.
+- La recomendación usa el número de preguntas del plan ejecutable. Si no hay un lote positivo, ofrece volver a la selección de test y no inicia una sesión de cero preguntas.
+- El lector informa de carga, cambios pendientes, guardado en curso, confirmación y fallo de sincronización. Las marcas que no se han podido cargar no se presentan como una colección vacía.
+- El progreso pendiente se conserva por usuario, documento y versión cuando el almacenamiento del navegador está disponible. Se recupera al abrir el lector y se reintenta al volver la conexión. Los guardados del mismo documento se serializan y una respuesta antigua no elimina un borrador posterior.
+- El lector, sus paneles móviles y los diálogos de tarjetas y subrayados reciben el foco al abrirse, contienen Tab cuando corresponde y devuelven el foco al control de origen. Se conserva la navegación normal de los paneles de escritorio.
+- Reintentar un documento fallido realiza una nueva carga sin navegar a la misma ubicación.
+
+Se mantienen el contenido académico, las fórmulas de aprendizaje y la estructura de datos del servidor. Las comprobaciones incluyen fallos de red, recuperación de borradores, cierre con Escape, Tab y Shift+Tab, recomendaciones vacías y porcentajes reales de cero.
+
+La siguiente actuación recomendada es simplificar tarjetas, cabeceras y filtros sobre los recorridos actuales, con comprobación en móvil. No se recomienda reconstruir la aplicación ni añadir más módulos para resolver estos problemas.

@@ -16,8 +16,8 @@ import {
 interface NetScoreSimulatorCardProps {
   penaltyRule: PenaltyRuleId;
   onChangePenaltyRule?: (rule: PenaltyRuleId) => void;
-  readinessPct: number;
-  observedAccuracyPct: number;
+  readinessPct: number | null;
+  observedAccuracyPct: number | null;
   topicInsights: TopicInsightItem[];
   lawBreakdown: PracticeLawPerformance[];
   singleScope: boolean;
@@ -104,7 +104,7 @@ export default function NetScoreSimulatorCard({
 
   const baseAccuracyPct = Math.min(
     100,
-    Math.max(0, observedAccuracyPct > 0 ? observedAccuracyPct : readinessPct),
+    Math.max(0, observedAccuracyPct ?? readinessPct ?? 0),
   );
   const effectiveAccuracyPct = accuracyOverride ?? baseAccuracyPct;
 
@@ -388,7 +388,7 @@ export default function NetScoreSimulatorCard({
               <input
                 id="net-score-accuracy-slider"
                 type="range"
-                min={25}
+                min={0}
                 max={100}
                 step={1}
                 value={effectiveAccuracyPct}

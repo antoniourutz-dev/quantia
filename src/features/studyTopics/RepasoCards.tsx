@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { Check, RotateCcw, X } from 'lucide-react';
 import MarkdownBody from './MarkdownBody';
 
@@ -30,6 +31,8 @@ interface Props {
 
 /** Repaso activo: el alumno ve el nombre de la regla, intenta recordarla y luego la comprueba. */
 export default function RepasoCards({ title, cards, onClose }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const [deck, setDeck] = useState<RepasoCard[]>(cards);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -60,6 +63,7 @@ export default function RepasoCards({ title, cards, onClose }: Props) {
         event.stopPropagation();
         onClose();
       } else if (!finished && (event.key === ' ' || event.key === 'Enter')) {
+        if (event.target instanceof HTMLElement && event.target.closest('button, a, input, select, textarea, [contenteditable="true"]')) return;
         event.preventDefault();
         setFlipped((f) => !f);
       } else if (!finished && flipped && event.key === '1') answer(true);
@@ -73,6 +77,8 @@ export default function RepasoCards({ title, cards, onClose }: Props) {
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="study-reader-chrome fixed inset-0 z-[75] flex flex-col bg-[color:var(--sr-bg)]"
       role="dialog"
       aria-modal="true"

@@ -1945,6 +1945,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
                 }}
+                onChoosePractice={() => setCurrentView('test-selection')}
                 onStartRecommended={() => {
                   trackEffect({
                     surface: 'stats',

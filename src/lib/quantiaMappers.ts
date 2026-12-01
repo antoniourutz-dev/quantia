@@ -13,6 +13,9 @@ import { parseSyllabusType, toOptionKey, toQuestionOriginLabel } from './questio
 import { readQuestionAuditPresentation } from './questionAuditPresentation';
 
 const OPTION_KEYS = ['a', 'b', 'c', 'd'] as const;
+const hasRateValue = (value: unknown) =>
+  (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) &&
+  Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 1;
 
 export const readText = (value: unknown) => {
   if (value === null || value === undefined) return null;
@@ -339,6 +342,7 @@ export const mapLearningDashboardV2 = (
     seenQuestions: readNumber(value.seen_questions),
     coverageRate: readNumber(value.coverage_rate),
     observedAccuracyRate: readNumber(value.observed_accuracy_rate),
+    observedAccuracyAvailable: hasRateValue(value.observed_accuracy_rate),
     observedAccuracyN: readNumber(value.observed_accuracy_n),
     observedAccuracyCiLow: toNullableNumber(value.observed_accuracy_ci_low),
     observedAccuracyCiHigh: toNullableNumber(value.observed_accuracy_ci_high),
@@ -350,6 +354,7 @@ export const mapLearningDashboardV2 = (
       'low',
     unseenPriorRate: readNumber(value.unseen_prior_rate, 0.25),
     examReadinessRate: readNumber(value.exam_readiness_rate, 0.25),
+    examReadinessAvailable: hasRateValue(value.exam_readiness_rate),
     examReadinessCiLow: toNullableNumber(value.exam_readiness_ci_low),
     examReadinessCiHigh: toNullableNumber(value.exam_readiness_ci_high),
     examReadinessConfidenceFlag:

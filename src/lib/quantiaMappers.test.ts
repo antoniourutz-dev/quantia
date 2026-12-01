@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapLearningDashboard, mapPracticeMode, mapQuestion, readNumber, readText } from './quantiaMappers';
+import { mapLearningDashboard, mapLearningDashboardV2, mapPracticeMode, mapQuestion, readNumber, readText } from './quantiaMappers';
 
 describe('readText', () => {
   it('trims and returns null for empty', () => {
@@ -11,6 +11,17 @@ describe('readText', () => {
 });
 
 describe('readNumber', () => {
+  it('distinguishes an absent performance rate from a real zero in dashboard data', () => {
+    const absent = mapLearningDashboardV2({ observed_accuracy_n: 40 });
+    expect(absent?.observedAccuracyAvailable).toBe(false);
+    expect(absent?.examReadinessAvailable).toBe(false);
+    const zero = mapLearningDashboardV2({ observed_accuracy_n: 40, observed_accuracy_rate: 0, exam_readiness_rate: 0 });
+    expect(zero?.observedAccuracyAvailable).toBe(true);
+    expect(zero?.examReadinessAvailable).toBe(true);
+    for (const invalid of ['', null, 'invalid', -1, 2]) {
+      expect(mapLearningDashboardV2({ exam_readiness_rate: invalid })?.examReadinessAvailable).toBe(false);
+    }
+  });
   it('parses finite numbers and uses fallback for invalid/empty/nullish values while preserving 0', () => {
     expect(readNumber('42', 0)).toBe(42);
     expect(readNumber('nope', 7)).toBe(7);

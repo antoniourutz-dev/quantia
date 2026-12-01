@@ -90,6 +90,7 @@ interface StatsDashboardProps {
   onPracticeBlock?: (start: number, end: number, scope: SyllabusType) => void;
   onPracticeReviewMistakes?: () => void;
   onPracticeMixed?: () => void;
+  onChoosePractice?: () => void;
   onPracticeLaw?: (lawReference: string) => void;
 }
 
@@ -165,6 +166,7 @@ export default function StatsDashboard({
   onPracticeBlock,
   onPracticeReviewMistakes,
   onPracticeMixed,
+  onChoosePractice,
   onPracticeLaw,
 }: StatsDashboardProps) {
   const locale = useAppLocale();
@@ -228,13 +230,20 @@ export default function StatsDashboard({
   );
   const c1Observed = isC1TopicCurriculum(curriculum);
   const hasObservedAccuracy = c1Observed
-    ? Boolean(learningV2 && learningV2.observedAccuracyN > 0)
-    : historyQuestionCount > 0 || Boolean(learningV2 && learningV2.observedAccuracyN > 0);
+    ? Boolean(learningV2 && learningV2.observedAccuracyAvailable !== false && learningV2.observedAccuracyN > 0)
+    : historyQuestionCount > 0 || Boolean(learningV2 && learningV2.observedAccuracyAvailable !== false && learningV2.observedAccuracyN > 0);
   const observedAccuracy = Math.round(
     c1Observed && learningV2
       ? learningV2.observedAccuracyRate * 100
       : historyAccuracy ?? (learningV2?.observedAccuracyRate ?? 0) * 100,
   );
+  const hasReadiness = Boolean(learningV2 && learningV2.examReadinessAvailable !== false && learningV2.observedAccuracyN > 0 &&
+    Number.isFinite(learningV2.examReadinessRate));
+  const canSummarizeReadiness = hasReadiness && hasObservedAccuracy && !hydrating && !telemetryError;
+  const missingPerformanceLabel = hydrating
+    ? t('Actualizando tus datos', 'Zure datuak eguneratzen')
+    : telemetryError ? t('Datos parciales', 'Datu partzialak')
+    : t('Preparación todavía no disponible', 'Prestaketa oraindik ez dago eskuragarri');
 
   const weeklyQuestions = useMemo(() => {
     const now = new Date();
@@ -274,7 +283,7 @@ export default function StatsDashboard({
     return Math.max(0, Math.round((exam.getTime() - todayStart.getTime()) / 86_400_000));
   }, [bundle?.practiceState.learningDashboard?.examDate, examTarget?.examDate]);
 
-  const readinessStateLabel = buildVisibleStatusLabel({
+  const readinessStateLabel = canSummarizeReadiness ? buildVisibleStatusLabel({
     locale,
     readiness,
     backlogOverdueCount: learningV2?.backlogOverdueCount ?? 0,
@@ -286,10 +295,11 @@ export default function StatsDashboard({
     observedAccuracy,
     pressureGapPct:
       pressureV2?.pressureGapRaw == null ? null : Math.round(pressureV2.pressureGapRaw * 100),
-  });
+  }) : missingPerformanceLabel;
 
   const coverage = Math.round((learningV2?.coverageRate ?? 0) * 100);
-  const recommendedCount = learningV2?.recommendedTodayCount ?? 0;
+  const recommendedCount = Math.max(0, Math.floor(executablePlan?.questionCount ?? learningV2?.recommendedTodayCount ?? 0));
+  const hasRecommendation = Number.isFinite(recommendedCount) && recommendedCount > 0;
   const recommendedPracticeMode =
     executablePlan?.mode ?? learningV2?.recommendedMode ?? 'standard';
   const coachSeedKey = executablePlan?.primaryAction ?? learningV2?.recommendedMode ?? 'standard';
@@ -684,7 +694,18 @@ export default function StatsDashboard({
     );
   }
 
-  if (!hydrating && !hasAnyPracticeData) {
+  if (!hasAnyPracticeData && telemetryError) {
+    return <section className="rounded-2xl border border-amber-200 bg-white p-6 space-y-4" aria-labelledby="stats-load-error">
+      <h2 id="stats-load-error" className="text-xl font-bold text-slate-900">{t('Tus estadísticas no están disponibles', 'Zure estatistikak ez daude eskuragarri')}</h2>
+      <p role="alert" className="text-sm text-slate-600">{t('No hemos podido recuperar tus datos. Reintenta la carga para consultar tu progreso.', 'Ezin izan ditugu zure datuak berreskuratu. Saiatu berriro zure aurrerapena kontsultatzeko.')}</p>
+      <div className="flex flex-wrap gap-3">
+        {onRetryTelemetry && <button type="button" className="min-h-[44px] rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white" onClick={onRetryTelemetry}>{t('Reintentar', 'Berriro saiatu')}</button>}
+        {onChoosePractice && <button type="button" className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700" onClick={onChoosePractice}>{t('Elegir práctica', 'Aukeratu praktika')}</button>}
+      </div>
+    </section>;
+  }
+
+  if (!hydrating && !hasAnyPracticeData && !telemetryError) {
     const startAction = onStartRecommended ?? onPracticeMixed;
     return (
       <section
@@ -698,8 +719,8 @@ export default function StatsDashboard({
           >
             <span>
               {t(
-                'No se pudo cargar toda la telemetría detallada. Mostrando datos disponibles.',
-                'Ezin izan da telemetria zehatz guztia kargatu. Eskuragarri dauden datuak erakusten.',
+                'No se pudieron cargar todas las estadísticas. Conservamos los datos disponibles; las estimaciones incompletas no se muestran.',
+                'Ezin izan dira estatistika guztiak kargatu. Eskuragarri dauden datuak mantentzen ditugu; osatu gabeko estimazioak ez dira erakusten.',
               )}
             </span>
             {onRetryTelemetry ? (
@@ -790,8 +811,8 @@ export default function StatsDashboard({
         >
           <span>
             {t(
-              'No se pudo cargar toda la telemetría detallada. Mostrando datos disponibles.',
-              'Ezin izan da telemetria zehatz guztia kargatu. Eskuragarri dauden datuak erakusten.',
+              'No se pudieron cargar todas las estadísticas. Conservamos los datos disponibles; las estimaciones incompletas no se muestran.',
+              'Ezin izan dira estatistika guztiak kargatu. Eskuragarri dauden datuak mantentzen ditugu; osatu gabeko estimazioak ez dira erakusten.',
             )}
           </span>
           {onRetryTelemetry ? (
@@ -891,7 +912,7 @@ export default function StatsDashboard({
                 <span
                   className={`px-3 py-1 rounded-full border text-xs font-black ${confidenceClass(readinessConfidence)}`}
                 >
-                  {t('Confianza', 'Konfiantza')}: {formatConfidence(readinessConfidence)}
+                  {hasReadiness ? `${t('Confianza', 'Konfiantza')}: ${formatConfidence(readinessConfidence)}` : t('Sin estimación', 'Estimaziorik ez')}
                 </span>
                 <span className="px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5">
                   <Flame size={13} className="text-amber-400" />
@@ -913,13 +934,13 @@ export default function StatsDashboard({
                 </h2>
                 <div className="mt-1 flex items-baseline gap-3">
                   <span className="text-4xl sm:text-5xl font-black tracking-tight tabular-nums">
-                    {readiness}%
+                    {hasReadiness ? `${readiness}%` : '—'}
                   </span>
                   <span className="text-xs font-bold text-indigo-200/80">
                     {t('Acierto observado', 'Ikusitako doitasuna')}: {hasObservedAccuracy ? `${observedAccuracy}%` : t('Sin datos', 'Daturik ez')}
                   </span>
                 </div>
-                {readinessCiLow != null && readinessCiHigh != null ? (
+                {hasReadiness && readinessCiLow != null && readinessCiHigh != null ? (
                   <p className="mt-1 text-xs font-medium text-slate-300">
                     {t('Banda estimada realista', 'Banda errealista')}:{' '}
                     <strong className="text-white">
@@ -947,14 +968,14 @@ export default function StatsDashboard({
                     {t('Por repasar', 'Errepasatzeko')}
                   </div>
                   <div className="text-lg font-black tabular-nums">
-                    {learningV2?.backlogOverdueCount ?? 0}
+                    {learningV2?.backlogOverdueCount ?? '—'}
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Readiness Gauge with Confidence Band (CI band above base bar so ciLow is always visible) */}
-            <div className="space-y-1.5">
+            {hasReadiness && <div className="space-y-1.5">
               <div
                 role="progressbar"
                 aria-label={t('Preparación estimada', 'Estimaziozko prestaketa')}
@@ -979,8 +1000,9 @@ export default function StatsDashboard({
               </div>
             </div>
 
+            }
             {/* 5-State Memory DNA Bar */}
-            <div className="pt-4 border-t border-white/10 space-y-2.5">
+            {learningV2 || statsTelemetry?.memorySummary ? <div className="pt-4 border-t border-white/10 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold uppercase tracking-[0.18em] text-indigo-200/80">
                   {t('Estado de memoria del banco', 'Bankuaren memoria-egoera')} (
@@ -1033,7 +1055,9 @@ export default function StatsDashboard({
                   </div>
                 ))}
               </div>
-            </div>
+            </div> : <p className="border-t border-white/10 pt-4 text-sm text-slate-300">
+              {t('El estado de memoria todavía no está disponible.', 'Memoriaren egoera oraindik ez dago eskuragarri.')}
+            </p>}
           </div>
         </div>
 
@@ -1045,28 +1069,27 @@ export default function StatsDashboard({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-indigo-700">
                   <Swords size={14} />
-                  {t('Hoy te conviene', 'Gaur komeni zaizuna')}
+                  {hasRecommendation ? t('Hoy te conviene', 'Gaur komeni zaizuna') : t('Tu próxima sesión', 'Zure hurrengo saioa')}
                 </h2>
                 <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
-                  {recommendedModeLabel} · {recommendedCount} {t('preg.', 'gal.')}
+                  {hasRecommendation ? `${recommendedModeLabel} · ${recommendedCount} ${t('preg.', 'gal.')}` : t('Selección manual', 'Eskuzko hautaketa')}
                 </span>
               </div>
               <p className="text-sm font-bold text-slate-700 leading-relaxed">
-                {actionSummary ||
+                {!hasRecommendation ? t('No hay una sesión recomendada disponible. Puedes elegir qué practicar desde la pantalla de test.', 'Ez dago gomendatutako saiorik eskuragarri. Testen pantailan aukera dezakezu zer landu.') : actionSummary ||
                   t(
                     'Sigue sumando sesiones cortas y constantes para consolidar tu base.',
                     'Jarraitu saio labur eta jarraituak egiten zure oinarria sendotzeko.',
                   )}
               </p>
             </div>
-            <button
+            {(hasRecommendation ? onStartRecommended : onChoosePractice) && <button
               type="button"
-              onClick={onStartRecommended}
-              disabled={!onStartRecommended}
+              onClick={hasRecommendation ? onStartRecommended : onChoosePractice}
               className="min-h-[44px] w-full rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm sm:text-base font-black text-white shadow-lg shadow-indigo-200 transition-all hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
-              {actionCopy.cta ?? t('Practicar por aquí', 'Hemendik praktikatu')}
-            </button>
+              {hasRecommendation ? actionCopy.cta ?? t('Practicar por aquí', 'Hemendik praktikatu') : t('Elegir práctica', 'Aukeratu praktika')}
+            </button>}
           </div>
 
           {!singleScope && !lawCurriculum && syllabusSummaries.length > 0 ? (
@@ -1200,18 +1223,21 @@ export default function StatsDashboard({
       </div>
 
       {/* SIMULADOR DE NOTA NETA + PRIORIZADOR ROI */}
-      <NetScoreSimulatorCard
+      {hasReadiness || hasObservedAccuracy ? <NetScoreSimulatorCard
         penaltyRule={penaltyRule}
         onChangePenaltyRule={onChangePenaltyRule}
-        readinessPct={readiness}
-        observedAccuracyPct={observedAccuracy}
+        readinessPct={hasReadiness ? readiness : null}
+        observedAccuracyPct={hasObservedAccuracy ? observedAccuracy : null}
         topicInsights={topicInsights}
         lawBreakdown={lawBreakdown}
         singleScope={singleScope}
         lawCurriculum={lawCurriculum}
         onPracticeTopic={onPracticeTopic}
         onPracticeLaw={onPracticeLaw}
-      />
+      /> : <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <h2 className="font-bold text-slate-900">{t('Simulador de nota neta', 'Nota garbiaren simulatzailea')}</h2>
+        <p className="mt-2">{t('Estará disponible cuando se carguen tus datos de rendimiento. No calculamos una nota a partir de datos ausentes.', 'Zure errendimendu-datuak kargatzean egongo da eskuragarri. Ez dugu notarik kalkulatzen daturik gabe.')}</p>
+      </section>}
 
         </>
       ) : null}

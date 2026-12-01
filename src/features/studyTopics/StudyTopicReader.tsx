@@ -79,6 +79,8 @@ import {
 import { useReaderPrefs, FONT_SIZES } from './readerPrefs';
 import { ColumnResizeHandle, SIDE_PANEL_COLUMN, TOC_COLUMN, useColumnWidth } from './resizableColumn';
 import './studyReader.css';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { clearProgressDraft, progressDraftKey, readProgressDraft, writeProgressDraft } from './progressDraft';
 
 export interface ReaderLocation {
   code: string;
@@ -160,6 +162,8 @@ export default function StudyTopicReader({
   const version = document.current!;
   const [prefs, setPrefs] = useReaderPrefs();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+  const annotationDialogRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
   const tocColumnRef = useRef<HTMLElement>(null);
   const panelColumnRef = useRef<HTMLElement>(null);
@@ -169,6 +173,11 @@ export default function StudyTopicReader({
   const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
   const [atlasIssue,setAtlasIssue]=useState<string|null>(null);
   const [loadAttempt,setLoadAttempt]=useState(0);
+  const [metadataAttempt, setMetadataAttempt] = useState(0);
+  const [annotationsLoading, setAnnotationsLoading] = useState(true);
+  const [annotationsLoadError, setAnnotationsLoadError] = useState(false);
+  const [progressLoadError, setProgressLoadError] = useState(false);
+  const [progressSync, setProgressSync] = useState<'loading' | 'ready' | 'pending' | 'saving' | 'saved' | 'error'>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
@@ -204,6 +213,17 @@ export default function StudyTopicReader({
   const [openAnnotation, setOpenAnnotation] = useState<OpenAnnotation>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [generalNoteOpen, setGeneralNoteOpen] = useState(false);
+  const [desktop, setDesktop] = useState(isDesktop);
+  useEffect(() => {
+    const media = window.matchMedia?.('(min-width: 1024px)');
+    if (!media) return;
+    const update = () => setDesktop(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useDialogFocus(readerRef);
+  useDialogFocus(panelColumnRef, panel !== null, !desktop);
+  useDialogFocus(annotationDialogRef, openAnnotation !== null);
   const [readRatio, setReadRatio] = useState(0);
   const [resumeBlock, setResumeBlock] = useState<string | null>(null);
   const [orphanIds, setOrphanIds] = useState<Set<string>>(new Set());
@@ -229,6 +249,18 @@ export default function StudyTopicReader({
   const maxRatioRef = useRef(0);
   const lastBlockRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
+  const pendingCompletionRef = useRef<boolean | undefined>(undefined);
+  const progressReadyRef = useRef<string | null>(null);
+  const metadataContextRef = useRef<string | null>(null);
+  const progressRequestsRef = useRef(new Map<string, Promise<StudyProgress>>());
+  const draftKey = progressDraftKey(userId, document.id, version.id);
+  const currentDraftKeyRef = useRef(draftKey);
+  currentDraftKeyRef.current = draftKey;
+  const persistDraft = useCallback(() => {
+    if (version.status !== 'published') return;
+    writeProgressDraft(draftKey, { progress: pendingCompletionRef.current ? 1 : maxRatioRef.current, lastBlock: lastBlockRef.current,
+      ...(pendingCompletionRef.current === undefined ? {} : { completed: pendingCompletionRef.current }) });
+  }, [draftKey, version.status]);
 
   const topicIndex = topics.findIndex((t) => t.id === topic.id);
   const documentIndex = topic.documents.findIndex((d) => d.id === document.id);
@@ -260,9 +292,6 @@ export default function StudyTopicReader({
     setProgressSaveError(null);
     setSelection(null);
     setOpenAnnotation(null);
-    maxRatioRef.current = 0;
-    lastBlockRef.current = null;
-    dirtyRef.current = false;
     // Los códigos internos (R001, E01, PLAZO) se traducen para el alumno con el manual y los errores del tema.
     const bodyRequests = new Map<string, ReturnType<typeof getStudyVersionBody>>();
     const loadBody = (id: string) => {
@@ -293,10 +322,30 @@ export default function StudyTopicReader({
         setBody(view);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
+    return () => { cancelled = true; };
+  }, [version.id, topic.id, loadAttempt]);
+
+  // Loading failures are distinct from an empty collection. Retry metadata independently.
+  useEffect(() => {
+    let cancelled = false;
+    if (metadataContextRef.current !== draftKey) {
+      metadataContextRef.current = draftKey;
+      maxRatioRef.current = 0;
+      lastBlockRef.current = null;
+      dirtyRef.current = false;
+      pendingCompletionRef.current = undefined;
+      setAnnotations([]);
+    }
+    progressReadyRef.current = null;
+    setProgressSync('loading');
+    setAnnotationsLoading(true);
+    setAnnotationsLoadError(false);
+    setProgressLoadError(false);
     const ids = topic.documents.map((d) => d.id);
     listStudyAnnotations(ids)
-      .then((rows) => !cancelled && setAnnotations(rows))
-      .catch(() => undefined);
+      .then((rows) => { if (!cancelled) setAnnotations(rows); })
+      .catch(() => { if (!cancelled) setAnnotationsLoadError(true); })
+      .finally(() => { if (!cancelled) setAnnotationsLoading(false); });
     listStudyProgress(ids)
       .then((rows) => {
         if (cancelled) return;
@@ -305,15 +354,26 @@ export default function StudyTopicReader({
         setProgress(map);
         const mine = map[document.id];
         if (mine && mine.versionId === version.id) {
-          maxRatioRef.current = mine.progress;
+          maxRatioRef.current = Math.max(maxRatioRef.current, mine.progress);
           if (!anchor && mine.lastBlock && mine.progress > 0.03 && !mine.completedAt) setResumeBlock(mine.lastBlock);
         }
+        const draft = readProgressDraft(draftKey);
+        if (draft) {
+          const draftIsAhead = draft.progress >= (mine?.versionId === version.id ? mine.progress : 0);
+          maxRatioRef.current = Math.max(maxRatioRef.current, draft.progress);
+          if (draftIsAhead) lastBlockRef.current = draft.lastBlock;
+          pendingCompletionRef.current = draft.completed;
+          dirtyRef.current = true;
+          if (!anchor && draftIsAhead && draft.lastBlock) setResumeBlock(draft.lastBlock);
+        }
+        progressReadyRef.current = draftKey;
+        setProgressSync(dirtyRef.current ? 'pending' : 'ready');
       })
-      .catch(() => undefined);
+      .catch(() => { if (!cancelled) { setProgressLoadError(true); setProgressSync('error'); } });
     return () => {
       cancelled = true;
     };
-  }, [version.id, topic.id, loadAttempt]);
+  }, [draftKey, topic.id, metadataAttempt]);
 
   // Glosario del tema (abreviaturas y términos), si lo tiene.
   useEffect(() => {
@@ -332,23 +392,44 @@ export default function StudyTopicReader({
   // Save reading progress (debounced and on leave).
   const flushProgress = useCallback(
     async (completed?: boolean) => {
+      const active = progressRequestsRef.current.get(draftKey);
+      if (active) {
+        try { await active; } catch { /* The draft remains available for retry. */ }
+        if (completed === undefined || currentDraftKeyRef.current !== draftKey) return undefined;
+      }
+      if (progressReadyRef.current !== draftKey || currentDraftKeyRef.current !== draftKey) return undefined;
       if (version.status !== 'published' || (!dirtyRef.current && completed === undefined)) return undefined;
+      if (completed !== undefined) pendingCompletionRef.current = completed;
+      const snapshot = { progress: pendingCompletionRef.current ? 1 : maxRatioRef.current,
+        lastBlock: lastBlockRef.current,
+        ...(pendingCompletionRef.current === undefined ? {} : { completed: pendingCompletionRef.current }) };
+      writeProgressDraft(draftKey, snapshot);
       dirtyRef.current = false;
+      setProgressSync('saving');
+      const request = saveStudyProgress(userId, { documentId: document.id, versionId: version.id, ...snapshot });
+      progressRequestsRef.current.set(draftKey, request);
       try {
-        return await saveStudyProgress(userId, {
-          documentId: document.id,
-          versionId: version.id,
-          progress: completed ? 1 : maxRatioRef.current,
-          lastBlock: lastBlockRef.current,
-          completed,
-        });
+        const saved = await request;
+        clearProgressDraft(draftKey, snapshot);
+        if (currentDraftKeyRef.current === draftKey) {
+          if (saved) setProgress(current => ({ ...current, [saved.documentId]: saved }));
+          setProgressSaveError(null);
+          if (!dirtyRef.current) pendingCompletionRef.current = undefined;
+          setProgressSync(dirtyRef.current ? 'pending' : 'saved');
+        }
+        return saved;
       } catch (error) {
-        dirtyRef.current = true;
+        if (currentDraftKeyRef.current === draftKey) {
+          dirtyRef.current = true;
+          setProgressSync('error');
+        }
         if (completed !== undefined) throw error;
         return undefined;
+      } finally {
+        progressRequestsRef.current.delete(draftKey);
       }
     },
-    [document.id, version.id, version.status, userId],
+    [document.id, version.id, version.status, userId, draftKey],
   );
   useEffect(() => {
     const timer = window.setInterval(() => void flushProgress(), 4000);
@@ -357,6 +438,21 @@ export default function StudyTopicReader({
       void flushProgress();
     };
   }, [flushProgress]);
+  useEffect(() => {
+    const retry = () => { void flushProgress(); };
+    const beforeLeave = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current && !progressRequestsRef.current.has(draftKey)) return;
+      persistDraft();
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('online', retry);
+    window.addEventListener('beforeunload', beforeLeave);
+    return () => {
+      window.removeEventListener('online', retry);
+      window.removeEventListener('beforeunload', beforeLeave);
+    };
+  }, [flushProgress, persistDraft, draftKey]);
 
   // After the body renders: table of contents, deep link, heading observer.
   useLayoutEffect(() => {
@@ -402,12 +498,14 @@ export default function StudyTopicReader({
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        let changed = false;
         const max = container.scrollHeight - container.clientHeight;
         const ratio = max > 0 ? Math.min(1, container.scrollTop / max) : 1;
         setReadRatio(ratio);
         if (ratio > maxRatioRef.current + 0.005) {
           maxRatioRef.current = ratio;
           dirtyRef.current = true;
+          changed = true;
         }
         const top = container.getBoundingClientRect().top + 90;
         const blocks = articleRef.current?.querySelectorAll<HTMLElement>(`[${BLOCK_ATTR}]`) ?? [];
@@ -417,9 +515,14 @@ export default function StudyTopicReader({
             if (id && id !== lastBlockRef.current) {
               lastBlockRef.current = id;
               dirtyRef.current = true;
+              changed = true;
             }
             break;
           }
+        }
+        if (changed) {
+          persistDraft();
+          setProgressSync(state => state === 'saving' || state === 'error' ? state : 'pending');
         }
         setSelection(null);
         setOpenAnnotation((current) => (current && !current.editingNote ? null : current));
@@ -430,7 +533,7 @@ export default function StudyTopicReader({
       cancelAnimationFrame(frame);
       container.removeEventListener('scroll', onScroll);
     };
-  }, [body]);
+  }, [body, persistDraft]);
 
   const documentAnnotations = useMemo(
     () => annotations.filter((a) => a.documentId === document.id),
@@ -532,7 +635,7 @@ export default function StudyTopicReader({
     const onKey = (event: KeyboardEvent) => {
       if (cardsOpen) return;
       const target = event.target as HTMLElement | null;
-      const typing = Boolean(target?.closest('input, textarea, select, [contenteditable="true"]'));
+      const typing = target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
       if (event.key === 'Escape') {
         if (openAnnotation) setOpenAnnotation(null);
         else if (selection) {
@@ -1127,7 +1230,9 @@ export default function StudyTopicReader({
           </div>
         </div>
       ) : null}
-      {notesCount === 0 ? (
+      {annotationsLoading ? <p role="status" className="text-sm text-[color:var(--sr-muted)]">Cargando tus marcas…</p> : annotationsLoadError ? (
+        <p className="text-sm text-[color:var(--sr-muted)]">No se han podido cargar tus marcas. Puedes reintentarlo desde la barra del lector.</p>
+      ) : notesCount === 0 ? (
         <p className="text-sm text-[color:var(--sr-muted)]">
           Selecciona texto y elige qué es: clave, lo fallo, plazos y cifras, normas, ideas u otros. Aquí verás todo lo
           que marques en este tema, por apartados.
@@ -1456,6 +1561,8 @@ export default function StudyTopicReader({
   return (
     <div
       className="study-reader fixed inset-0 z-[60] flex flex-col"
+      ref={readerRef}
+      tabIndex={-1}
       data-theme={prefs.theme}
       data-font={prefs.font}
       data-width={prefs.width}
@@ -1608,6 +1715,19 @@ export default function StudyTopicReader({
             aria-hidden="true"
           />
         </div>
+        <div className="study-reader-chrome flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[color:var(--sr-border)] px-4 py-1 text-xs text-[color:var(--sr-muted)]">
+          <span role="status" aria-live="polite" data-testid="study-progress-sync">
+            {version.status !== 'published' ? 'Vista previa: sin guardado de progreso' : {
+              loading: 'Comprobando progreso…', ready: 'Progreso al día', pending: 'Progreso pendiente de sincronizar',
+              saving: 'Guardando progreso…', saved: 'Progreso guardado', error: 'Progreso sin sincronizar',
+            }[progressSync]}
+          </span>
+          {progressSync === 'error' && !progressLoadError && <button type="button" className="font-bold text-[color:var(--sr-accent)] underline" onClick={() => void flushProgress()}>Reintentar guardado</button>}
+          {(progressLoadError || annotationsLoadError) && <>
+            <span role="alert">{progressLoadError ? 'No se ha podido recuperar el progreso.' : 'No se han podido cargar tus marcas.'}</span>
+            <button type="button" className="font-bold text-[color:var(--sr-accent)] underline" onClick={() => setMetadataAttempt(value => value + 1)}>Reintentar sincronización</button>
+          </>}
+        </div>
         <div className="h-0.5 w-full bg-transparent" aria-hidden="true">
           <div
             className="h-full bg-indigo-500 transition-[width] duration-150"
@@ -1732,13 +1852,7 @@ export default function StudyTopicReader({
                 <button
                   type="button"
                   className="ml-2 font-bold underline"
-                  onClick={() =>
-                    onNavigate({
-                      code: topic.code,
-                      kind: document.kind,
-                      anchor,
-                    })
-                  }
+                  onClick={() => setLoadAttempt(value => value + 1)}
                 >
                   Reintentar
                 </button>
@@ -1770,7 +1884,7 @@ export default function StudyTopicReader({
                 <button
                   type="button"
                   onClick={toggleCompleted}
-                  disabled={savingCompletion || version.status !== 'published'}
+                  disabled={savingCompletion || version.status !== 'published' || progressSync === 'loading' || progressLoadError}
                   aria-busy={savingCompletion}
                   className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-black transition-colors disabled:opacity-60 ${
                     isCompleted ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-600 text-white hover:bg-indigo-700'
@@ -1866,6 +1980,7 @@ export default function StudyTopicReader({
             )}
             <aside
               ref={panelColumnRef}
+              tabIndex={-1}
               style={panelWidth === null ? undefined : ({ '--sr-panel-w': `${panelWidth}px` } as React.CSSProperties)}
               className={`study-reader-chrome fixed z-40 flex flex-col border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] shadow-2xl lg:static lg:z-auto lg:shrink-0 lg:border-l lg:shadow-none ${
                 panelWidth === null ? 'lg:w-[340px] 2xl:w-[380px]' : 'lg:w-[var(--sr-panel-w)]'
@@ -1990,6 +2105,8 @@ export default function StudyTopicReader({
       {/* Detalle de un subrayado */}
       {openAnnotation && openAnn ? (
         <div
+          ref={annotationDialogRef}
+          tabIndex={-1}
           className="study-reader-chrome fixed z-[70] w-[300px] max-w-[calc(100vw-24px)] rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-xl"
           style={isTouch() ? toolbarStyle(null) : toolbarStyle(openAnnotation.rect)}
           role="dialog"

@@ -381,7 +381,7 @@ describe('StatsDashboard', () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/No se pudo cargar toda la telemetría/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/No se pudieron cargar todas las estadísticas/i);
     await user.click(screen.getByRole('button', { name: /Reintentar/i }));
     expect(onRetryTelemetry).toHaveBeenCalledTimes(1);
   });
@@ -556,6 +556,50 @@ describe('StatsDashboard', () => {
     expect(within(simulator).getByText('Ley 39/2015')).toBeInTheDocument();
     await user.click(within(simulator).getByRole('button', { name: 'Practicar' }));
     expect(onPracticeLaw).toHaveBeenCalledWith('Ley 39/2015');
+  });
+});
+
+describe('partial statistics and executable recommendations', () => {
+  it('keeps missing performance separate from zero and offers manual practice instead of an empty session', async () => {
+    const bundle = buildBundle();
+    bundle.practiceState.learningDashboardV2 = null;
+    bundle.statsTelemetry = null;
+    const onStart = vi.fn(); const onChoose = vi.fn(); const user = userEvent.setup();
+    render(<StatsDashboard results={results} bundle={bundle} curriculum="gv_adm_c1_2026" telemetryError="Timeout" onStartRecommended={onStart} onChoosePractice={onChoose} />);
+    expect(screen.getByText('Datos parciales')).toBeInTheDocument();
+    expect(screen.getByText('Sin estimación')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar', { name: 'Preparación estimada' })).toBeNull();
+    expect(screen.queryByText(/0 preg\./)).toBeNull();
+    expect(screen.queryByText('Estás fallando más')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Simulador de nota neta y priorizador ROI/i })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Elegir práctica' }));
+    expect(onChoose).toHaveBeenCalledOnce(); expect(onStart).not.toHaveBeenCalled();
+  });
+  it('preserves a real zero in the percentage and in the simulator', () => {
+    const bundle = buildBundle();
+    bundle.practiceState.learningDashboardV2!.examReadinessRate = 0;
+    bundle.practiceState.learningDashboardV2!.observedAccuracyRate = 0;
+    render(<StatsDashboard results={[]} bundle={bundle} curriculum="gv_adm_c1_2026" />);
+    expect(screen.getByRole('progressbar', { name: 'Preparación estimada' })).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByLabelText('Acierto estimado')).toHaveValue('0');
+  });
+  it('uses the size of the executable plan instead of showing a zero-length recommendation', async () => {
+    const bundle = buildBundle(); bundle.practiceState.learningDashboardV2!.recommendedTodayCount = 0;
+    const onStart = vi.fn(); const user = userEvent.setup();
+    render(<StatsDashboard results={results} bundle={bundle} curriculum="osakidetza_admin" onStartRecommended={onStart}
+      executablePlan={{ source: 'coach', mode: 'review', primaryAction: 'review', questionCount: 7, syllabus: null, tone: 'build', confidence: 0.8, reasons: [] }} />);
+    expect(screen.getByText(/7 preg\./)).toBeInTheDocument();
+    const card = screen.getByRole('heading', { name: 'Hoy te conviene' }).parentElement!.parentElement!.parentElement!;
+    await user.click(within(card).getByRole('button'));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+  it('does not present a failed initial load as a first day without history', async () => {
+    const retry = vi.fn(); const user = userEvent.setup();
+    render(<StatsDashboard results={[]} bundle={null} curriculum="osakidetza_admin" telemetryError="Timeout" onRetryTelemetry={retry} />);
+    expect(screen.getByRole('heading', { name: 'Tus estadísticas no están disponibles' })).toBeInTheDocument();
+    expect(screen.queryByText(/Completa tu primer test/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(retry).toHaveBeenCalledOnce();
   });
 });
 

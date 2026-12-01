@@ -306,6 +306,7 @@ export interface PracticeLearningDashboardV2 {
   seenQuestions: number;
   coverageRate: number;
   observedAccuracyRate: number;
+  observedAccuracyAvailable?: boolean;
   observedAccuracyN: number;
   observedAccuracyCiLow: number | null;
   observedAccuracyCiHigh: number | null;
@@ -315,6 +316,7 @@ export interface PracticeLearningDashboardV2 {
   retentionSeenConfidenceFlag: PracticeConfidenceFlag;
   unseenPriorRate: number;
   examReadinessRate: number;
+  examReadinessAvailable?: boolean;
   examReadinessCiLow: number | null;
   examReadinessCiHigh: number | null;
   examReadinessConfidenceFlag: PracticeConfidenceFlag;
