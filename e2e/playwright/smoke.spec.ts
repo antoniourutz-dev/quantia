@@ -214,7 +214,12 @@ const MOCK_ACTIVITY_ROWS = [
 ];
 
 const gold = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.6.json', import.meta.url), 'utf8'));
-const setupMockQuantia = async (page: Page, atlasMode = false) => {
+const motorGold = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T09_ESKEMA_MOTOR_v0.2.json', import.meta.url), 'utf8'));
+const PILOT_VERSION_ID = 'fde2b5fd-18ac-4cdf-b2fc-3cdbdf18cf56';
+const setupMockQuantia = async (page: Page, atlasMode = false, motorMode = false, canReview = true) => {
+  const fixture = motorMode ? motorGold : gold;
+  const oldFixture = motorMode ? {...motorGold,atlas_version:'0.1',sheets:motorGold.sheets.map((s:Record<string,unknown>)=>{const copy={...s};delete copy.motor;return copy;})} : gold;
+  const atlasVersions = motorMode ? [{id:'atlas-pw-version',version:'0.1',status:'published',word_count:600},...(canReview?[{id:PILOT_VERSION_ID,version:'0.2',status:'draft',word_count:600}]:[])] : [{id:'atlas-pw-version',version:gold.atlas_version,status:'published',word_count:600}];
   const futureExp = Math.floor(Date.now() / 1000) + 3600;
   const fakeHeader = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const fakePayload = Buffer.from(
@@ -425,11 +430,11 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
           body: '',
         });
       }
-      return json(atlasMode ? [{...MOCK_STUDY_TOPICS[0],id:gold.topic_id,code:gold.topic_code,study_documents:[{id:gold.source.document_id,kind:'manual',title:'Manual',sort_order:1,study_document_versions:[{id:gold.source.version_id,version:gold.source.version,status:'published',word_count:340}]},{id:'atlas-pw-document',kind:'eskema',title:'Esquemas',sort_order:2,study_document_versions:[{id:'atlas-pw-version',version:gold.atlas_version,status:'published',word_count:600}]}]},MOCK_STUDY_TOPICS[1]] : MOCK_STUDY_TOPICS);
+      return json(atlasMode ? [{...MOCK_STUDY_TOPICS[0],id:fixture.topic_id,code:fixture.topic_code,topic_number:motorMode?9:1,title:motorMode?'Empleo público vasco':MOCK_STUDY_TOPICS[0].title,study_documents:[{id:fixture.source.document_id,kind:'manual',title:'Manual',sort_order:1,study_document_versions:[{id:fixture.source.version_id,version:fixture.source.version,status:'published',word_count:340}]},{id:'atlas-pw-document',kind:'eskema',title:'Esquemas',sort_order:2,study_document_versions:atlasVersions}]},MOCK_STUDY_TOPICS[1]] : MOCK_STUDY_TOPICS);
     }
 
     if (pathname.endsWith('/rest/v1/study_document_versions')) {
-      if(atlasMode){if(url.searchParams.get('select')==='body_json')return json({body_json:gold});if(url.searchParams.get('id')==='eq.atlas-pw-version')return json({body_md:gold.sheets.map((s:{id:string;title:string;objective:string})=>`## <a id="${s.id}"></a>${s.title}\n\n${s.objective}`).join('\n\n')});return json({body_md:'## <a id="T01-E01-R010"></a>Garantía general del capítulo II\n\nArt. 53.1: garantía general.'});}
+      if(atlasMode){const review=url.searchParams.get('id')==='eq.'+PILOT_VERSION_ID;if(review&&!canReview)return json(null,406);const selected=review?fixture:oldFixture;if(url.searchParams.get('select')==='body_json')return json({body_json:selected});if(url.searchParams.get('id')==='eq.atlas-pw-version'||review)return json({body_md:selected.sheets.map((s:{id:string;title:string;objective:string})=>`## <a id="${s.id}"></a>${s.title}\n\n${s.objective}`).join('\n\n')});return json({body_md:'## <a id="T01-E01-R010"></a>Garantía general del capítulo II\n\nArt. 53.1: garantía general.'});}
       return json({
         body_md: '# Tema 1 · Constitución Española\n\n## Valores superiores\n\nEl artículo 1.1 establece la libertad, la justicia, la igualdad y el pluralismo político.',
       });
@@ -595,9 +600,48 @@ test('Temario displays Esquemas only for available material and opens GOLD', asy
   const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T01-ESK-001')});
   await expect(sheet.getByRole('heading',{name:/Garantías constitucionales/})).toBeVisible();
   await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
-  await sheet.getByRole('button',{name:'Comprobar respuesta'}).click();
+  await sheet.getByRole('button',{name:'He respondido mentalmente'}).click();
   await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
   await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
   await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
+});
+
+test('Motor 2 real T09 fixture opens inside Temario reader, checks modes and clocks', async ({page},testInfo)=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await setupMockQuantia(page,true,true);
+ await page.goto('/?eskemaReview='+PILOT_VERSION_ID+'#temario/9/eskema');
+ await expect(page.getByText('Revisión explícita · atlas 0.2 · borrador. El progreso de lectura no se guarda.')).toBeVisible();
+ await expect(page.locator('.eskema-atlas')).toBeVisible();
+ const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T09-ESK-009')});
+ const chart=sheet.getByRole('region',{name:'Semanas de nacimiento y adopción · comparación por redacción'});
+ await chart.scrollIntoViewIfNeeded();
+ await expect(chart).toBeVisible();
+ for(const n of [19,20,32,34])await expect(chart.getByText(n+' semanas',{exact:true})).toBeVisible();
+ await expect(sheet.getByLabel('Contexto normativo')).toContainText('NV09-01');
+ await page.screenshot({path:testInfo.outputPath('motor2-comparison.png')});
+ await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
+ await expect(chart).toHaveCount(0);
+ await expect(sheet.getByLabel('Contexto normativo')).not.toContainText('20/34 semanas');
+ await expect(sheet.getByText('Respuesta de referencia')).toHaveCount(0);
+ await sheet.getByRole('button',{name:'He respondido mentalmente'}).click();
+ await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
+ await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
+ const clocks=page.getByRole('region',{name:'Tres relojes jurídicos independientes'});
+ await clocks.scrollIntoViewIfNeeded();
+ await expect(clocks).toBeVisible();
+ await expect(clocks.getByText(/Comisión o cese si continuada/)).toBeVisible();
+ await expect(clocks.getByText(/Cumplimiento de la sanción/)).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('motor2-clocks.png')});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(2);
+ expect(errors).toEqual([]);
+});
+
+test('Motor review link does not select hidden draft or change default published version',async ({page})=>{
+ await setupMockQuantia(page,true,true,false);
+ await page.goto('/?eskemaReview='+PILOT_VERSION_ID+'#temario/9/eskema');
+ await expect(page.getByText(/La versión de revisión solicitada no está disponible/)).toBeVisible();
+ await expect(page.locator('.eskema-atlas')).toBeVisible();
+ await expect(page.getByRole('region',{name:'Tres relojes jurídicos independientes'})).toHaveCount(0);
+ await expect(page.getByText(/Atlas 0.1 ·/)).toBeVisible();
 });
