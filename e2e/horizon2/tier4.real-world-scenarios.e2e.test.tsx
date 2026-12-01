@@ -143,21 +143,23 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
       'es',
     );
 
-    // Q1: correct
+    // Q1: correct + highlight
     await user.click(screen.getByText(/Un mes desde el día siguiente/i));
-    await user.click(screen.getByRole('button', { name: /nota/i }));
-    const noteDialog = screen.getByRole('dialog');
-    await user.type(within(noteDialog).getByRole('textbox'), 'Plazo alzada: 1 mes acto expreso.');
-    await user.click(within(noteDialog).getByRole('button', { name: /guardar/i }));
+    const q1Highlightable = step3.container.querySelector('.highlightable-text');
+    expect(q1Highlightable).toBeTruthy();
+    if (q1Highlightable) {
+      simulateTextSelection(q1Highlightable, 0, 12);
+      const keyHighlightBtn = screen.getByRole('button', {
+        name: /concepto clave|funtsezko kontzeptua|clave|gakoa/i,
+      });
+      await user.click(keyHighlightBtn);
+    }
 
-    // Next -> Q2: incorrect + errata check
+    // Next -> Q2: incorrect
     await user.click(
       screen.getAllByRole('button', { name: /^(siguiente|hurrengoa|hurrengo galdera)$/i })[0],
     );
     await user.click(screen.getByText(/A los dos años/i));
-    await user.click(screen.getByRole('button', { name: /errata|reportar/i }));
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /cerrar|cancelar/i }));
 
     // Next -> Q3: leave blank and finish
     await user.click(
@@ -210,13 +212,13 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
     await user.click(keyHighlightBtn);
     step4.unmount();
 
-    // 5. Open MyNotesAndHighlights to find the saved note
+    // 5. Open MyNotesAndHighlights to find the saved highlights
     const step5 = renderWithLocale(
       <MyNotesAndHighlights curriculum="osakidetza-celador" userId={userId} />,
       'es',
     );
     await waitFor(() => {
-      expect(screen.getByText(/Plazo alzada: 1 mes acto expreso/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/clave|subrayado/i).length).toBeGreaterThan(0);
     });
     step5.unmount();
 

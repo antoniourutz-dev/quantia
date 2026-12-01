@@ -100,7 +100,6 @@ export default function PostTestStats({
   syncingSession = false,
   homeVariant = 'dashboard',
   penaltyRule = DEFAULT_PENALTY_RULE,
-  userId = null,
 }: PostTestStatsProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';

@@ -67,7 +67,7 @@ describe('KU-ESQ-003 study interface',()=>{
  it('does not count a direct consultation as remembered and reuses the practice bridge',()=>{
   const bridge=show('T01-ESK-003');
   fireEvent.click(screen.getByRole('button',{name:'Practicar de memoria'}));
-  for(const _ of sheet('T01-ESK-003').recall){
+  for (let i = 0; i < sheet('T01-ESK-003').recall.length; i += 1) {
    fireEvent.click(screen.getByRole('button',{name:'No lo recuerdo · consultar'}));
    expect(screen.queryByRole('button',{name:'Lo recordé'})).toBeNull();
    fireEvent.click(screen.getByRole('button',{name:'Continuar · solo consultada'}));

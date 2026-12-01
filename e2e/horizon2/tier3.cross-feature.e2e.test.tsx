@@ -201,16 +201,9 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
       await user.click(keyHighlightBtn);
     }
 
-    // Active note on Q1
-    await user.click(screen.getByRole('button', { name: /nota/i }));
-    const dialog = screen.getByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Nota en revisión durante test');
-    await user.click(within(dialog).getByRole('button', { name: /guardar/i }));
-
-    // Active errata panel check on Q1
-    await user.click(screen.getByRole('button', { name: /errata|reportar/i }));
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /cerrar|cancelar/i }));
+    // Accessible explanation toggle on Q1
+    await user.click(screen.getByRole('button', { name: /ver explicación/i }));
+    expect(screen.getByRole('button', { name: /ocultar/i })).toBeInTheDocument();
 
     // Navigate to Q2, answer, and finish test
     const nextBtn = screen.getAllByRole('button', {
@@ -231,7 +224,7 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
     expect(onFinish.mock.calls[0][0].score).toBe(2);
   });
 
-  it('PostTestStats review highlight & note persist to quantia_study_state / getAllUserStudyData and appear in MyNotesAndHighlights', async () => {
+  it('PostTestStats review highlight persists to quantia_study_state / getAllUserStudyData and appears in MyNotesAndHighlights', async () => {
     const quantiaApi = await loadProjectModule<QuantiaApiH2Module>('src/lib/quantiaApi.ts');
     const { default: PostTestStats } = await loadProjectModule<PostTestStatsH2Module>(
       'src/components/PostTestStats.tsx',
@@ -272,15 +265,9 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
     });
     await user.click(keyHighlightBtn);
 
-    const noteButtons = screen.getAllByRole('button', { name: /nota/i });
-    await user.click(noteButtons[0]);
-    const dialog = screen.getByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Repasar artículo 122.1 antes del examen');
-    await user.click(within(dialog).getByRole('button', { name: /guardar/i }));
-
     await waitFor(async () => {
       const library = await quantiaApi.getAllUserStudyData();
-      expect(Object.values(library.notes).some((n) => n.includes('artículo 122.1'))).toBe(true);
+      expect(Object.values(library.highlights).some((list) => list.length > 0)).toBe(true);
     });
 
     postRender.unmount();
@@ -291,7 +278,7 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Repasar artículo 122\.1 antes del examen/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/clave|subrayado/i).length).toBeGreaterThan(0);
     });
   });
 

@@ -82,7 +82,7 @@ export default function EditorialExplanation({
     return <div className="text-sm font-bold text-slate-500">{resolvedEmptyLabel}</div>;
   }
 
-  const sections = parseExplanationSections(source, locale);
+  const sections = parseExplanationSections(source);
 
   return (
     <div className="space-y-3">

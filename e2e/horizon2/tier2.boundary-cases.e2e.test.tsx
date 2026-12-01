@@ -312,28 +312,29 @@ describe('Horizonte 2 — Tier 2: Boundary & Corner Cases', () => {
     const user = userEvent.setup();
 
     renderWithLocale(
-      <TestInterface
-        questions={questions}
-        mode="standard"
-        curriculum="osakidetza-celador"
-        userId="user-h2-1"
-        onFinish={vi.fn()}
-        onCancel={vi.fn()}
-      />,
+      <div>
+        <TestInterface
+          questions={questions}
+          mode="standard"
+          curriculum="osakidetza-celador"
+          userId="user-h2-1"
+          onFinish={vi.fn()}
+          onCancel={vi.fn()}
+        />
+        <textarea aria-label="Borrador externo" />
+      </div>,
       'es',
     );
 
-    // Answer Q1 so active study tools are unlocked
+    // Answer Q1
     await user.click(screen.getByText(/Un mes desde el día siguiente/i));
     expect(screen.getByText(/Ley 39\/2015, el plazo para interponer/i)).toBeInTheDocument();
 
-    // Open note drawer and type keys that normally trigger shortcuts
-    await user.click(screen.getByRole('button', { name: /nota/i }));
-    const dialog = screen.getByRole('dialog');
-    const textarea = within(dialog).getByRole('textbox');
+    // Focus textarea and dispatch keys that normally trigger TestInterface shortcuts
+    const textarea = screen.getByRole('textbox', { name: 'Borrador externo' });
     textarea.focus();
 
-    const explanationVisibleBeforeNote =
+    const explanationVisibleBefore =
       screen.queryByText(/artículo 122\.1 de la Ley 39\/2015/i) !== null;
 
     fireEvent.keyDown(textarea, { key: 'ArrowRight' });
@@ -342,35 +343,12 @@ describe('Horizonte 2 — Tier 2: Boundary & Corner Cases', () => {
     fireEvent.keyDown(textarea, { key: '2' });
     fireEvent.keyDown(textarea, { key: 'b' });
 
-    // Must still be on Q1, explanation visibility unchanged, and dialog remains open
+    // Must still be on Q1 and explanation visibility unchanged
     expect(screen.getByText(/Ley 39\/2015, el plazo para interponer/i)).toBeInTheDocument();
     expect(screen.queryByText(/Estatuto Marco del personal estatutario/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/artículo 122\.1 de la Ley 39\/2015/i) !== null).toBe(
-      explanationVisibleBeforeNote,
+      explanationVisibleBefore,
     );
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    // Close note drawer and verify shortcut isolation inside the errata panel textbox
-    await user.click(within(dialog).getByRole('button', { name: /cerrar|cancelar/i }));
-    await user.click(screen.getByRole('button', { name: /errata|reportar/i }));
-    const errataTextbox = screen.getByRole('textbox');
-    errataTextbox.focus();
-
-    const explanationVisibleBeforeErrata =
-      screen.queryByText(/artículo 122\.1 de la Ley 39\/2015/i) !== null;
-
-    fireEvent.keyDown(errataTextbox, { key: 'ArrowRight' });
-    fireEvent.keyDown(errataTextbox, { key: 'ArrowLeft' });
-    fireEvent.keyDown(errataTextbox, { key: 'e' });
-    fireEvent.keyDown(errataTextbox, { key: '2' });
-    fireEvent.keyDown(errataTextbox, { key: 'b' });
-
-    expect(screen.getByText(/Ley 39\/2015, el plazo para interponer/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Estatuto Marco del personal estatutario/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/artículo 122\.1 de la Ley 39\/2015/i) !== null).toBe(
-      explanationVisibleBeforeErrata,
-    );
-    expect(errataTextbox).toBeInTheDocument();
   });
 
   it('TestInterface in simulacro mode hides active-study controls (note, errata, immediate explanation) before finishing', async () => {

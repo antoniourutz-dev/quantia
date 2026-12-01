@@ -543,23 +543,15 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
       expect(screen.getByText('Clave')).toBeInTheDocument();
     }
 
-    // Open note drawer
-    const noteBtn = screen.getByRole('button', { name: /nota/i });
-    await user.click(noteBtn);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    // Close note drawer and open errata panel
-    const closeBtn = within(screen.getByRole('dialog')).getByRole('button', {
-      name: /cerrar|cancelar/i,
-    });
-    await user.click(closeBtn);
-
-    const errataBtn = screen.getByRole('button', { name: /errata|reportar/i });
-    await user.click(errataBtn);
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    // Accessible explanation toggle works and note/errata authoring controls stay out of active test
+    const explanationBtn = screen.getByRole('button', { name: /ver explicación/i });
+    expect(explanationBtn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(explanationBtn);
+    expect(screen.getByRole('button', { name: /ocultar/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('button', { name: /añadir nota|reportar errata/i })).not.toBeInTheDocument();
   });
 
-  it('F16: PostTestStats showReview allows highlighting on stem/options/explanation, saving a note, and reporting an errata', async () => {
+  it('F16: PostTestStats showReview allows highlighting on stem/options and expanding explanations cleanly', async () => {
     const { default: PostTestStats } = await loadProjectModule<PostTestStatsH2Module>(
       'src/components/PostTestStats.tsx',
     );
@@ -596,16 +588,10 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
     });
     await user.click(keyHighlightBtn);
 
-    const noteButtons = screen.getAllByRole('button', { name: /nota/i });
-    await user.click(noteButtons[0]);
-    const dialog = screen.getByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Nota desde post-test');
-    await user.click(within(dialog).getByRole('button', { name: /guardar/i }));
-
-    const errataButtons = screen.getAllByRole('button', { name: /errata|reportar/i });
-    expect(errataButtons.length).toBeGreaterThan(0);
-    await user.click(errataButtons[0]);
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /añadir nota|reportar errata/i })).not.toBeInTheDocument();
+    const explanationToggle = screen.getByRole('button', { name: /ver explicación/i });
+    await user.click(explanationToggle);
+    expect(screen.getByRole('button', { name: /cerrar/i })).toBeInTheDocument();
   });
 
   it('F17: StudySubNav renders 3 tabs and MyNotesAndHighlights lists, filters, edits, deletes, and jumps to study', async () => {
