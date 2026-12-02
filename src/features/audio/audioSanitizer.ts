@@ -43,9 +43,17 @@ async function streamHash(ff:FFmpeg,input:string,output:string) {
   return hash.toLowerCase();
 }
 async function probe(ff:FFmpeg,input:string,output:string):Promise<Probe>{
-  const code=await ff.ffprobe(['-v','error','-show_format','-show_streams','-show_chapters','-of','json','-o',output,input],30_000);
-  if(code!==0)throw new Error('No se pudo inspeccionar el archivo de audio.');
-  return JSON.parse(await readText(ff,output)) as Probe;
+  // core 0.12.10 may return -1 even when ffprobe successfully writes its report (#817).
+  // A fresh, complete report is mandatory; neither a timeout nor invalid JSON is accepted.
+  const code=await ff.ffprobe(['-v','error','-show_format','-show_streams','-show_chapters','-of','json',input,'-o',output],30_000);
+  if(code!==0&&code!==-1)throw new Error('No se pudo inspeccionar el archivo de audio (código '+code+').');
+  try {
+    const report=JSON.parse(await readText(ff,output)) as Probe;
+    if(!report||typeof report.format?.format_name!=='string'||!Number.isFinite(Number(report.format.duration))||Number(report.format.duration)<=0||!Array.isArray(report.streams)||!report.streams.length||!Array.isArray(report.chapters))throw new Error('Informe incompleto');
+    return report;
+  }catch{
+    throw new Error('El motor no produjo un informe de audio válido (código '+code+'). No se subirá el archivo.');
+  }
 }
 export async function sanitizeAudio(original:File,progress:(stage:string)=>void=()=>{}):Promise<SanitizedAudio>{
   const extension=audioExtension(original.name);
