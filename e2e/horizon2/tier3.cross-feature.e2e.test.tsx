@@ -282,7 +282,7 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
     });
   });
 
-  it('StudySubNav switches cleanly across study-bank, study, and study-notes tabs', async () => {
+  it('StudySubNav switches across available study-bank and study-notes tabs', async () => {
     const { default: StudySubNav } = await loadProjectModule<StudySubNavModule>(
       'src/components/StudySubNav.tsx',
     );
@@ -303,7 +303,8 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
     );
 
     const tabs = screen.getAllByRole('button');
-    expect(tabs.length).toBeGreaterThanOrEqual(3);
+    expect(tabs.length).toBe(2);
+    expect(screen.queryByRole('button',{name:'Estudio guiado'})).not.toBeInTheDocument();
 
     for (const tab of tabs) {
       await user.click(tab);
@@ -319,6 +320,6 @@ describe('Horizonte 2 — Tier 3: Cross-Feature Combinations', () => {
       );
     }
 
-    expect(new Set(visited)).toEqual(new Set(['study-bank', 'study', 'study-notes']));
+    expect(new Set(visited)).toEqual(new Set(['study-bank', 'study-notes']));
   });
 });
