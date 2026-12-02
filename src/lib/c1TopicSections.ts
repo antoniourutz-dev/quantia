@@ -148,6 +148,25 @@ const reviewedNumeric:Record<number,Record<string,[string,string?]>>={
   7:{'1':['Administración electrónica'], '2':['Acceso electrónico de la ciudadanía'], '3':['Sede electrónica y portal de internet'], '4':['Identificación y firma electrónica'], '5':['Archivo electrónico'], '6':['Expediente administrativo']},
   9:{'1':['Clases de personal empleado público'], '2':['Derechos del personal'], '3':['Código ético y de conducta'], '4':['Régimen disciplinario']}
 };
+// Editorial assignments reviewed against question stems and cited law.
+// Existing exact manual anchors take precedence; preserve original IDs.
+const reviewedManualGroups:Record<number,Record<string,string>> = {
+  3:Object.fromEntries([
+    ...[5801,7433,8123].map(id=>[String(id),'E01'] as const),
+    ...[5789,5790,5792,7434,7435,7447,7448,7454,7462,8124,8125,8126,8251].map(id=>[String(id),'E02'] as const),
+    ...[5793,7436,7437,7449,7450,7451,8127,8128].map(id=>[String(id),'E03'] as const),
+    ...[5794,5795,5796,7438,7452,7453,8249,8250,8256,8261].map(id=>[String(id),'E04'] as const),
+    ...[5791,7439,7440,7455,8252].map(id=>[String(id),'E05'] as const),
+    ...[5797,5798,5807,7441,7442,7443,7444,7456,7457,7458,7459,8253,8260,8263].map(id=>[String(id),'E06'] as const),
+    ...[5799,5802,5803,7446,7460,7461,7930,8254,8255,8257,8258,8259,8262].map(id=>[String(id),'E07'] as const),
+    ...[5800,5804,5805,5806].map(id=>[String(id),'E08'] as const),
+  ]),
+  5:Object.fromEntries([
+    ...[5828,5829,5830,5831,5832,5833,5834,5835,5842,5843,8034,8035,8036,8037,8290,8292,8295,8301].map(id=>[String(id),'E01'] as const),
+    ...[5836,5837,5838,5839,5846,7576,7577,7973,7974,8038,8039,8040,8041,8286,8287,8294,8298].map(id=>[String(id),'E02'] as const),
+    ...[5840,5841,5844,5845,5847,7975,7976,7977,7978,7979,7980,7981,8042,8043,8044,8045,8046,8288,8289,8291,8293,8296,8297,8299,8300].map(id=>[String(id),'E03'] as const),
+  ]),
+};
 export function groupC1TopicStudySections(topicNumber:number,questions:Question[]):StudySection[]{
   const groups=new Map<string,StudySection>();
   const seen=new Set<string>();
@@ -159,7 +178,7 @@ export function groupC1TopicStudySections(topicNumber:number,questions:Question[
     const key=q.studySectionKey?.trim()??'';
     const major=/^\d+(?:\.\d+)*$/.test(key)?key.split('.')[0]:null;
     const named=major?numeric?.[major]:undefined;
-    const exact=catalog?.a[key];
+    const exact=catalog?.a[key]??reviewedManualGroups[topicNumber]?.[q.id];
     let section:Omit<StudySection,'questions'>|undefined;
     if(named&&major){
       const mergeWithManual=topicNumber===6||topicNumber===7||topicNumber===9;
