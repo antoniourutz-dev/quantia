@@ -100,15 +100,18 @@ export function useDashboardBundleLoader(params: {
     homeLcpNodeMarkedRef.current = false;
     setHomeHeroFinalModel(null);
 
-    setDataLoading(true);
-    setDashboardSecondaryHydrating(false);
+    const hadSameCurriculumBundle = bundleCurriculumRef.current === curriculum;
+    if (!hadSameCurriculumBundle) {
+      setDataLoading(true);
+    }
+    setDashboardSecondaryHydrating(true);
     setDataError(null);
     try {
       const primaryBundle = await loadDashboardPrimaryBundle(curriculum);
       if (dashboardLoadCycleRef.current !== loadCycle) return;
 
       bundleCurriculumRef.current = curriculum;
-      setBundle(primaryBundle);
+      setBundle((prev) => (hadSameCurriculumBundle && prev ? prev : primaryBundle));
       setDataLoading(false);
       setDashboardSecondaryHydrating(true);
       markHomePrimaryReady(trace);
@@ -122,12 +125,18 @@ export function useDashboardBundleLoader(params: {
         }
       };
 
+      let resolveRecentSessions: (sessions: DashboardBundle['practiceState']['recentSessions'] | null) => void = () => undefined;
+      const recentSessionsPromise = new Promise<DashboardBundle['practiceState']['recentSessions'] | null>((resolve) => {
+        resolveRecentSessions = resolve;
+      });
+
       schedule(() => {
         void getRecentSessionsForHome(curriculum)
           .then((recentSessions) => {
+            resolveRecentSessions(recentSessions);
             if (dashboardLoadCycleRef.current !== loadCycle) return;
             setBundle((prev) => {
-              if (!prev) return prev;
+              if (!prev || bundleCurriculumRef.current !== curriculum) return prev;
               return {
                 ...prev,
                 practiceState: {
@@ -138,7 +147,7 @@ export function useDashboardBundleLoader(params: {
             });
           })
           .catch(() => {
-            void 0;
+            resolveRecentSessions(null);
           });
       }, 400);
       schedule(() => {
@@ -149,11 +158,16 @@ export function useDashboardBundleLoader(params: {
             });
             if (dashboardLoadCycleRef.current !== loadCycle) return;
 
+            const resolvedRecentSessions = isStatsActive ? await recentSessionsPromise : null;
+            if (dashboardLoadCycleRef.current !== loadCycle) return;
+
             setBundle((prev) => {
               const recentSessions =
-                prev?.practiceState.recentSessions?.length
-                  ? prev.practiceState.recentSessions
-                  : nextBundle.practiceState.recentSessions;
+                resolvedRecentSessions?.length
+                  ? resolvedRecentSessions
+                  : prev?.practiceState.recentSessions?.length
+                    ? prev.practiceState.recentSessions
+                    : nextBundle.practiceState.recentSessions;
               return {
                 ...nextBundle,
                 practiceState: {
@@ -212,6 +226,7 @@ export function useDashboardBundleLoader(params: {
       }, 1200);
     } catch (error) {
       if (dashboardLoadCycleRef.current !== loadCycle) return;
+      hydratedCurriculumRef.current = null;
       setDashboardSecondaryHydrating(false);
       setDataError(
         error instanceof Error ? error.message : t('No se ha podido cargar el panel.', 'Ezin izan da panela kargatu.'),
@@ -221,7 +236,7 @@ export function useDashboardBundleLoader(params: {
         setDataLoading(false);
       }
     }
-  }, [curriculum, restrictedCurriculum, session, t]);
+  }, [cancelAllPendingIdle, curriculum, restrictedCurriculum, scheduleTrackedIdle, session, t]);
 
   const refreshDashboardSilently = useCallback(async () => {
     if (!session) return;
@@ -233,6 +248,7 @@ export function useDashboardBundleLoader(params: {
     hydratedCurriculumRef.current = curriculum;
     silentHydrationInFlightRef.current = curriculum;
     setDashboardSecondaryHydrating(true);
+    setDataError(null);
 
     const hadSameCurriculumBundle = bundleCurriculumRef.current === curriculum;
     if (bundleCurriculumRef.current !== null && !hadSameCurriculumBundle) {
@@ -271,6 +287,7 @@ export function useDashboardBundleLoader(params: {
       if (dashboardLoadCycleRef.current !== loadCycle) return;
 
       bundleCurriculumRef.current = curriculum;
+      setDataError(null);
       setBundle((prev) => {
         const recentSessions =
           resolvedRecentSessions?.length
@@ -312,18 +329,36 @@ export function useDashboardBundleLoader(params: {
           });
         })();
       }, 2500);
-    } catch {
+    } catch (error) {
       if (dashboardLoadCycleRef.current === loadCycle) {
         hydratedCurriculumRef.current = null;
         setDashboardSecondaryHydrating(false);
+        if (currentViewRef.current === 'stats') {
+          const message =
+            error instanceof Error
+              ? error.message
+              : t(
+                  'No se ha podido cargar la telemetría detallada.',
+                  'Ezin izan da telemetria zehatza kargatu.',
+                );
+          setDataError(message);
+          setBundle((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  hydrationStatus: 'error',
+                  telemetryError: message,
+                }
+              : prev,
+          );
+        }
       }
-      void 0;
     } finally {
       if (dashboardLoadCycleRef.current === loadCycle) {
         silentHydrationInFlightRef.current = null;
       }
     }
-  }, [cancelAllPendingIdle, curriculum, restrictedCurriculum, scheduleTrackedIdle, session]);
+  }, [cancelAllPendingIdle, curriculum, restrictedCurriculum, scheduleTrackedIdle, session, t]);
 
   const resetBundleForCurriculumChange = useCallback(() => {
     cancelAllPendingIdle();
@@ -367,8 +402,15 @@ export function useDashboardBundleLoader(params: {
       void refreshDashboard();
       return;
     }
-    if (!hasManagementAccess && currentView === 'stats') {
-      void refreshDashboard();
+    if (currentView === 'stats') {
+      if (silentHydrationInFlightRef.current === curriculum) {
+        return;
+      }
+      if (bundleCurriculumRef.current === curriculum) {
+        void refreshDashboardSilently();
+      } else {
+        void refreshDashboard();
+      }
       return;
     }
     if (!hasManagementAccess) {

@@ -618,17 +618,21 @@ export const getMyAccountIdentity = async (): Promise<AccountIdentity> => {
   throw new Error('No se ha podido cargar la identidad de la cuenta.');
 };
 
+const normalizeRpcCurriculum = (curriculum: string) =>
+  isC1TopicCurriculum(curriculum) ? 'gv_adm_c1_2026' : curriculum;
+
 export const getMyPracticeState = async (
   curriculum = DEFAULT_CURRICULUM,
   options?: { includeRecentSessions?: boolean },
 ): Promise<CloudPracticeState> => {
   const includeRecentSessions = options?.includeRecentSessions ?? true;
+  const rpcCurriculum = normalizeRpcCurriculum(curriculum);
   const [recentSessions, learningDashboardResponse, examTargetResponse, pressureDashboardResponse] =
     await Promise.all([
       includeRecentSessions ? getPracticeSessions(curriculum) : Promise.resolve([]),
-      supabase.schema('app').rpc('get_readiness_dashboard', { p_curriculum: curriculum }).maybeSingle(),
-      supabase.schema('app').rpc('get_my_exam_target', { p_curriculum: curriculum }).maybeSingle(),
-      supabase.schema('app').rpc('get_pressure_dashboard', { p_curriculum: curriculum }).maybeSingle(),
+      supabase.schema('app').rpc('get_readiness_dashboard', { p_curriculum: rpcCurriculum }).maybeSingle(),
+      supabase.schema('app').rpc('get_my_exam_target', { p_curriculum: rpcCurriculum }).maybeSingle(),
+      supabase.schema('app').rpc('get_pressure_dashboard', { p_curriculum: rpcCurriculum }).maybeSingle(),
     ]);
 
   const { data: learningDashboardData, error: learningDashboardError } = learningDashboardResponse;
@@ -670,7 +674,7 @@ export const getMyPracticeState = async (
 export const getMyLearningDashboardV2 = async (curriculum = DEFAULT_CURRICULUM) => {
   const { data, error } = await supabase
     .schema('app')
-    .rpc('get_readiness_dashboard_v2', { p_curriculum: curriculum })
+    .rpc('get_readiness_dashboard_v2', { p_curriculum: normalizeRpcCurriculum(curriculum) })
     .maybeSingle();
 
   if (error) {
@@ -684,7 +688,7 @@ export const getMyLearningDashboardV2 = async (curriculum = DEFAULT_CURRICULUM) 
 export const getMyPressureDashboardV2 = async (curriculum = DEFAULT_CURRICULUM) => {
   const { data, error } = await supabase
     .schema('app')
-    .rpc('get_pressure_dashboard_v2', { p_curriculum: curriculum })
+    .rpc('get_pressure_dashboard_v2', { p_curriculum: normalizeRpcCurriculum(curriculum) })
     .maybeSingle();
 
   if (error) {
@@ -1409,7 +1413,7 @@ export const hydrateDashboardBundle = async (
     getMyLearningDashboardV2(curriculum).catch(() => null),
     getMyPressureDashboardV2(curriculum).catch(() => null),
     getPracticeCatalogSummary(curriculum).catch(async () => ({
-      totalQuestions: await getQuestionCountFromTables(curriculum),
+      totalQuestions: await getQuestionCountFromTables(curriculum).catch(() => 0),
     })),
     getWeakCategorySummary(curriculum, 20).catch(() => []),
     getQuestionBlockStatsWithTelemetry(curriculum).catch((err: unknown) => {
@@ -1432,7 +1436,7 @@ export const hydrateDashboardBundle = async (
   const skipSharedCommonOverride = options?.skipSharedCommonOverride ?? false;
   const sharedCommonOverride = skipSharedCommonOverride
     ? null
-    : await computeSharedCommonOverride(curriculum, questionBlocks);
+    : await computeSharedCommonOverride(curriculum, questionBlocks).catch(() => null);
 
   const dashboardReportedQuestions = Math.max(
     primaryBundle.practiceState.learningDashboard?.totalQuestions ?? 0,

@@ -193,11 +193,11 @@ const queryQuestionBankRowsForTarget = async (
     : null;
 
   const originContext = isOriginManagedCurriculum(target.curriculum) ? await getQuestionOriginContext() : null;
-  const buildBaseQuery = () => {
+  const buildBaseQuery = (curriculumColumn: 'curriculum' | 'curriculum_key') => {
     let query = supabase
       .from('preguntas')
       .select(QUESTION_BANK_LIST_SELECT)
-      .in('curriculum', target.candidates);
+      .in(curriculumColumn, target.candidates);
     if (originContext) query = query.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
     const activeExamSourceKey = getActiveExamSourceKey(target.curriculum);
     if (activeExamSourceKey) {
@@ -233,15 +233,23 @@ const queryQuestionBankRowsForTarget = async (
   };
 
   const pageSize = 1000;
-  const rawRows: Array<Record<string, unknown>> = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await buildBaseQuery().range(from, from + pageSize - 1);
-    if (error) {
-      throw new Error(mapPracticeCloudError(error));
+  const fetchByColumn = async (curriculumColumn: 'curriculum' | 'curriculum_key') => {
+    const collected: Array<Record<string, unknown>> = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await buildBaseQuery(curriculumColumn).range(from, from + pageSize - 1);
+      if (error) {
+        throw new Error(mapPracticeCloudError(error));
+      }
+      const page = (data ?? []) as Array<Record<string, unknown>>;
+      collected.push(...page);
+      if (page.length < pageSize) break;
     }
-    const page = (data ?? []) as Array<Record<string, unknown>>;
-    rawRows.push(...page);
-    if (page.length < pageSize) break;
+    return collected;
+  };
+
+  let rawRows = await fetchByColumn('curriculum');
+  if (rawRows.length === 0) {
+    rawRows = await fetchByColumn('curriculum_key').catch(() => []);
   }
 
   const practicalIds = originContext ? await loadC1PracticalQuestionIds() : null;

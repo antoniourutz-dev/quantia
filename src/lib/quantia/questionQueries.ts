@@ -338,7 +338,7 @@ export const getQuestionCountFromTables = async (
             .from(source.table)
             .select('id', { count: 'exact', head: true })
             .in(field, target.candidates);
-          if (!error && typeof count === 'number') {
+          if (!error && typeof count === 'number' && count > 0) {
             return count;
           }
           if (error && isMissingColumnError(error)) continue;
