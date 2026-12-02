@@ -1,0 +1,3 @@
+.kuantia-audio-dialog::backdrop { background: rgb(15 23 42 / .56); backdrop-filter: blur(2px); }
+body:has([data-audio-dock]) [data-app-scroll-container] { padding-bottom: max(11rem, calc(11rem + env(safe-area-inset-bottom))); }
+@media (min-width:1024px) { body:has([data-audio-dock]) [data-app-scroll-container] { padding-bottom: 8rem; } }
