@@ -353,11 +353,37 @@ const reviewedStandalone:Record<number,Record<string,[string,number[]]>>={
     'rp-personnel':['Responsabilidad de autoridades y personal',[8152,8153]]
   }
 };
+// Explicit editorial keys for future questions. They identify a study
+// concept, not a document heading or an arbitrary ordinal from another theme.
+export function c1EditorialSectionChoices(topicNumber:number){
+  const catalog=manuals[topicNumber];
+  const numeric=reviewedNumeric[topicNumber];
+  const choices:Omit<StudySection,'questions'>[]=[];
+  if(topicNumber===1||topicNumber===2){
+    for(const [major,[title,anchor]] of Object.entries(numeric??{})){
+      choices.push({id:'concept:'+major,title,manualAnchor:anchor,manualVersion:anchor?catalog?.v:undefined});
+    }
+  }else if(catalog){
+    for(const [id,[title,anchor]] of Object.entries(catalog.g)){
+      choices.push({id,title,manualAnchor:anchor,manualVersion:catalog.v});
+    }
+  }else{
+    for(const [id,[title]] of Object.entries(reviewedStandalone[topicNumber]??{}))choices.push({id,title});
+  }
+  return choices.map(choice=>({...choice,key:'T'+String(topicNumber).padStart(2,'0')+'-G-'+choice.id}));
+}
+export function validateC1EditorialAssignment(topicNumber:number,key:unknown,reference:unknown):string|null{
+  if(!Number.isInteger(topicNumber)||topicNumber<1||topicNumber>34)return 'Tema oficial inválido.';
+  if(typeof reference!=='string'||!reference.trim())return 'Falta referencia normativa o bibliográfica.';
+  if(typeof key!=='string'||!c1EditorialSectionChoices(topicNumber).some(s=>s.key===key.trim()))return 'El apartado debe ser una clave temática válida del tema.';
+  return null;
+}
 export function groupC1TopicStudySections(topicNumber:number,questions:Question[]):StudySection[]{
   const groups=new Map<string,StudySection>();
   const seen=new Set<string>();
   const catalog=manuals[topicNumber];
   const numeric=reviewedNumeric[topicNumber];
+  const explicitChoices=new Map(c1EditorialSectionChoices(topicNumber).map(({key,...choice})=>[key,choice] as const));
   const legacy=new Map(groupC1TopicQuestions(topicNumber,questions).flatMap(g=>g.questions.map(q=>[q.id,g] as const)));
   for(const q of questions){
     if(seen.has(q.id))continue;seen.add(q.id);
@@ -366,7 +392,9 @@ export function groupC1TopicStudySections(topicNumber:number,questions:Question[
     const named=major?numeric?.[major]:undefined;
     const exact=catalog?.a[key]??reviewedManualGroups[topicNumber]?.[q.id];
     let section:Omit<StudySection,'questions'>|undefined;
-    if(named&&major){
+    if(explicitChoices.has(key)){
+      section=explicitChoices.get(key);
+    }else if(named&&major){
       const mergeWithManual=topicNumber===6||topicNumber===7||topicNumber===9;
       const e='E'+major.padStart(2,'0');
       const manualGroup=mergeWithManual?catalog?.g[e]:undefined;
