@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {groupC1TopicQuestions} from './c1TopicSections';
+import {groupC1TopicQuestions,groupC1TopicStudySections,c1EditorialSectionChoices} from './c1TopicSections';
 import type {Question} from '../types';
 const q=(id:string,ref:string,key:string|null=null):Question=>({id,number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific',studyLawReference:ref,studySectionKey:key});
 describe('C1 study sections',()=>{
@@ -29,4 +29,20 @@ describe('C1 study sections',()=>{
   expect(groups.map(g=>[g.id,g.questions.length])).toEqual([['ce-territory-access',1],['ce-territory-control',1],['unclassified',2]]);
  });
 
+});
+
+describe('Constitution learning units',()=>{
+ it('distinguishes substantive rights instead of grouping all 96 in one unit',()=>{
+  const questions=[q('a','CE 14','2.1'),q('b','CE 17.2','2.4'),q('c','CE 20.1','2.7'),q('d','CE 24.1','2.11'),q('e','CE 27.1','2.14'),q('f','CE 43.1','3.2')];
+  const groups=groupC1TopicStudySections(1,questions);
+  expect(groups.map(g=>g.id)).toEqual(['ce-02-equality','ce-03-personal','ce-04-expression','ce-05-participation','ce-06-education','ce-08-social']);
+  expect(groups.map(g=>g.manualAnchor)).toEqual(['T01-E01-R003','T01-E01-R004','T01-E01-R005','T01-E01-R006','T01-E01-R007','T01-E01-R009']);
+  expect(groups.flatMap(g=>g.questions.map(q=>q.id))).toEqual(questions.map(q=>q.id));
+ });
+ it('offers the same current classification when adding a question',()=>{
+  const choices=c1EditorialSectionChoices(1);
+  expect(choices.length).toBe(12);
+  const choice=choices.find(c=>c.id==='ce-06-education')!;
+  expect(groupC1TopicStudySections(1,[q('new','CE 27.1',choice.key)])[0].id).toBe(choice.id);
+ });
 });
