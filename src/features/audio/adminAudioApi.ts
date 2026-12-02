@@ -1,0 +1,23 @@
+import { supabase } from '../../lib/supabaseClient';
+import type { AdminAudioEpisode, AdminAudioTopic } from './adminAudioModel';
+
+export async function loadAdminAudio(){
+  const [topics,episodes]=await Promise.all([
+    supabase.from('study_topics').select('id,curriculum_key,topic_number,title,status').order('curriculum_key').order('topic_number'),
+    supabase.from('study_audio_episodes').select('id,title,episode_number,version,object_path,duration_seconds,size_bytes,status,study_audio_topic_links(topic_id)').order('episode_number').order('version',{ascending:false}),
+  ]);
+  if(topics.error)throw topics.error;if(episodes.error)throw episodes.error;
+  return {topics:(topics.data??[]) as AdminAudioTopic[],episodes:(episodes.data??[]) as AdminAudioEpisode[]};
+}
+export async function registerAudioDraft(args:{topicId:string;title:string;number:number;version:number;path:string;duration:number;size:number}){
+  const {data,error}=await supabase.rpc('admin_register_audio_draft',{p_topic:args.topicId,p_title:args.title,p_number:args.number,p_version:args.version,p_path:args.path,p_duration:args.duration,p_size:args.size});
+  if(error)throw error;
+  return String(data);
+}
+export async function uploadAdminAudio(path:string,file:File,mime:string){
+  const {error}=await supabase.storage.from('kuantia-audio').upload(path,file,{contentType:mime,upsert:false,cacheControl:'3600'});
+  if(error)throw error;
+}
+export async function setAdminAudioStatus(id:string,status:AdminAudioEpisode['status']){
+  const {error}=await supabase.rpc('admin_set_audio_status',{p_episode:id,p_status:status});if(error)throw error;
+}

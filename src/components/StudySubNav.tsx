@@ -1,8 +1,9 @@
-import { BookOpen, Compass, Highlighter, Library } from 'lucide-react';
+import { BookOpen, Compass, Headphones, Highlighter, Library } from 'lucide-react';
 import { useStudyTopicsAvailable } from '../features/studyTopics/availability';
+import { useAudioNavigation } from '../features/audio/AudioProvider';
 import { useAppLocale } from '../lib/locale';
 
-export type StudySubView = 'study-bank' | 'study' | 'study-notes' | 'study-topics';
+export type StudySubView = 'study-bank' | 'study' | 'study-notes' | 'study-topics' | 'study-audio';
 export type StudySubNavTab = StudySubView;
 
 export interface StudySubNavProps {
@@ -33,6 +34,7 @@ export default function StudySubNav({
   };
 
   const hasStudyTopics = useStudyTopicsAvailable();
+  const audioEnabled = useAudioNavigation();
   const allTabs: Array<{ id: StudySubView; label: string; Icon: typeof BookOpen }> = [
     {
       id: 'study-topics',
@@ -50,9 +52,9 @@ export default function StudySubNav({
       Icon: Compass,
     },
     {
-      id: 'study-notes',
-      label: t('Mis notas y subrayados', 'Nire oharrak eta azpimarrak'),
-      Icon: Highlighter,
+      id: audioEnabled ? 'study-audio' : 'study-notes',
+      label: audioEnabled ? 'Kuantia Audio' : t('Mis notas y subrayados', 'Nire oharrak eta azpimarrak'),
+      Icon: audioEnabled ? Headphones : Highlighter,
     },
   ];
 

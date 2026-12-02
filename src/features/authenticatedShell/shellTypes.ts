@@ -7,6 +7,7 @@ export type ShellView =
   | 'study-bank'
   | 'study-notes'
   | 'study-topics'
+  | 'study-audio'
   | 'study-active'
   | 'test-selection'
   | 'test-active'
@@ -17,6 +18,7 @@ export type ShellView =
   | 'admin-dashboard'
   | 'admin-students'
   | 'admin-catalogs'
+  | 'admin-audio'
   | 'admin-quality'
   | 'telemetry';
 

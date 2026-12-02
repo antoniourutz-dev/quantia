@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AudioProvider } from '../../features/audio/AudioProvider';
+import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
@@ -141,6 +141,7 @@ const AdminQuestions = lazy(loadAdminQuestions);
 const AdminDashboard = lazy(loadAdminDashboard);
 const AdminStudents = lazy(loadAdminStudents);
 const AdminCatalogs = lazy(loadAdminCatalogs);
+const AdminAudio = lazy(() => import('../admin/AdminAudio'));
 const AdminQuality = lazy(loadAdminQuality);
 
 type NavigatorWithConnection = Navigator & {
@@ -328,7 +329,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         currentView === 'admin-questions' ||
         currentView === 'admin-dashboard' ||
         currentView === 'admin-students' ||
-        currentView === 'admin-catalogs' ||
+        currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
         currentView === 'admin-quality'
       ) {
         setCurrentView('test-selection');
@@ -345,7 +346,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       setCurrentView('admin-dashboard');
     }
     if (hasManagementAccess && currentView === 'admin-questions' && !canManageQuestions) setCurrentView('admin-dashboard');
-    if (hasManagementAccess && currentView === 'admin-catalogs' && !canManageCatalogs) setCurrentView('admin-dashboard');
+    if (hasManagementAccess && (currentView === 'admin-catalogs' || currentView === 'admin-audio') && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-students' && !canManageUsers) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-quality' && !canManageQuality) setCurrentView('admin-dashboard');
   }, [
@@ -1120,13 +1121,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'admin-dashboard' ||
     currentView === 'admin-students' ||
     currentView === 'admin-questions' ||
-    currentView === 'admin-catalogs' ||
+    currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
     currentView === 'admin-quality';
   const isStudyView =
     currentView === 'study' ||
     currentView === 'study-bank' ||
     currentView === 'study-notes' ||
-    currentView === 'study-topics';
+    currentView === 'study-topics' || currentView === 'study-audio';
   const studyHomeView: View = hasStudyTopics ? 'study-topics' : 'study-bank';
   const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
@@ -1206,7 +1207,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
-      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={currentView === 'study-topics'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
+      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
           href="#main-content"
@@ -1671,6 +1672,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </Suspense>
           ) : null}
 
+          {currentView === 'study-audio' ? (
+            <div className="space-y-5">
+              <StudySubNav activeView="study-audio" onSelectView={setCurrentView} />
+              <AudioLibraryPage />
+            </div>
+          ) : null}
+
           {currentView === 'study-notes' ? (
             <Suspense fallback={screenLoader}>
               <MyNotesAndHighlights
@@ -1716,6 +1724,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   onOpenCatalogs={() => {
                     if (canManageCatalogs) setCurrentView('admin-catalogs');
                   }}
+                  onOpenAudio={() => { if (canManageCatalogs) setCurrentView('admin-audio'); }}
                   onOpenQuality={() => {
                     if (canManageQuality) setCurrentView('admin-quality');
                   }}
@@ -1759,6 +1768,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 <AdminCatalogs onClose={() => setCurrentView('admin-dashboard')} />
               </Suspense>
             ) : null
+          ) : null}
+
+          {currentView === 'admin-audio' && canManageCatalogs ? (
+            <Suspense fallback={screenLoader}><AdminAudio onClose={() => setCurrentView('admin-dashboard')} /></Suspense>
           ) : null}
 
           {currentView === 'admin-quality' ? (
