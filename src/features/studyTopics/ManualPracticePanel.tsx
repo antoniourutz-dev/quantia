@@ -39,8 +39,9 @@ export default function ManualPracticePanel({topic,versionId,version,toc,activeH
    return()=>{alive=false;};
  },[topic.id,topic.topicNumber,topic.title,versionId,userId,retry,open]);
  const sections=useMemo(()=>groupC1TopicStudySections(topic.topicNumber,questions??[]).flatMap(g=>g.manualVersion===version&&g.manualAnchor&&g.id!=='unclassified'?[{id:g.id,text:g.title,anchor:g.manualAnchor,questions:g.questions}]:[]),[topic.topicNumber,version,questions]);
- const activeIndex=toc.findIndex(t=>t.id===activeHeading);
- const activeGroup=activeIndex<0?undefined:[...sections].filter(s=>{const index=toc.findIndex(t=>t.id===s.anchor);return index>=0&&index<=activeIndex;}).sort((a,b)=>toc.findIndex(t=>t.id===b.anchor)-toc.findIndex(t=>t.id===a.anchor))[0];
+ const heading=toc.find(t=>t.id===activeHeading);
+ const sectionCode=heading?.id.match(/-E(\d+)-/)?.[1];
+ const activeGroup=sections.find(s=>s.anchor===activeHeading)|| (sectionCode?sections.find(s=>s.id==='E'+sectionCode):undefined);
  const assessed=useMemo(()=>{const now=Date.now();return activity?sections.map(s=>({...s,mastery:summarizeC1Concept(s.questions,activity,now)})):[];},[sections,activity]);
  const recommended=recommendC1Concept(assessed);
  const choice=sections.find(t=>t.id===selected)||activeGroup;
