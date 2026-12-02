@@ -13,7 +13,7 @@ test('local sanitizer removes real audio tags and preserves audio under producti
  const name = readdirSync('dist/assets').find(f=>/^audioSanitizer-.*\.js$/.test(f));
  expect(name).toBeTruthy();
  const policy = JSON.parse(readFileSync('vercel.json','utf8')).headers[0].headers.find((h:{key:string})=>h.key==='Content-Security-Policy').value;
- await page.route('**/sanitizer-test', route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local test</title>',headers:{'Content-Security-Policy':policy}}));
+ await page.route('**/sanitizer-test', route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local test</title><div id="root"></div>',headers:{'Content-Security-Policy':policy}}));
  await page.goto('/sanitizer-test');
  for(const fixture of fixtures){
    const result=await page.evaluate(async ({name,fixture})=>{
