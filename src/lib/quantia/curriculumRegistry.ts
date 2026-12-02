@@ -250,6 +250,16 @@ export const CURRICULUM_ALIAS_GROUPS = [
       'técnico/a superior administración y gestión',
     ],
   },
+  {
+    key: 'gv-adm-c1-2026',
+    label: 'Administrativo C1 Gobierno Vasco',
+    aliases: [
+      'gv_adm_c1_2026',
+      'gv-adm-c1-2026',
+      'gv_administrativo_c1_2026',
+      'gv-administrativo-c1-2026',
+    ],
+  },
 ] as const;
 
 const CURRICULUM_SHARED_QUESTION_SOURCES: Record<

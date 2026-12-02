@@ -1409,7 +1409,7 @@ export const hydrateDashboardBundle = async (
     getMyLearningDashboardV2(curriculum).catch(() => null),
     getMyPressureDashboardV2(curriculum).catch(() => null),
     getPracticeCatalogSummary(curriculum).catch(async () => ({
-      totalQuestions: await getQuestionCountFromTables(curriculum),
+      totalQuestions: await getQuestionCountFromTables(curriculum).catch(() => 0),
     })),
     getWeakCategorySummary(curriculum, 20).catch(() => []),
     getQuestionBlockStatsWithTelemetry(curriculum).catch((err: unknown) => {
@@ -1432,7 +1432,7 @@ export const hydrateDashboardBundle = async (
   const skipSharedCommonOverride = options?.skipSharedCommonOverride ?? false;
   const sharedCommonOverride = skipSharedCommonOverride
     ? null
-    : await computeSharedCommonOverride(curriculum, questionBlocks);
+    : await computeSharedCommonOverride(curriculum, questionBlocks).catch(() => null);
 
   const dashboardReportedQuestions = Math.max(
     primaryBundle.practiceState.learningDashboard?.totalQuestions ?? 0,

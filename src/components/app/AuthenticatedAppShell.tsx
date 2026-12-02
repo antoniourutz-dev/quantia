@@ -251,11 +251,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   useEffect(() => {
     let active = true;
     initialManagerLandingAppliedRef.current = false;
-    if (assignedKeys !== undefined) {
-      setManagementPermissions({});
-      setIsManagementOwner(false);
-      return;
-    }
     setManagementPermissions(null);
     setIsManagementOwner(false);
     void getQuantiaManagementPermissions()
@@ -271,7 +266,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return () => {
       active = false;
     };
-  }, [assignedKeys, session.user.id]);
+  }, [session.user.id]);
 
   const hasManagementAccess = Object.values(managementPermissions ?? {}).some(Boolean);
   const canManageQuestions = managementPermissions?.['questions.manage'] === true;
@@ -1940,7 +1935,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'stats' && !(dataLoading && !bundle) ? (
-            <AppErrorBoundary key={curriculum} onBack={() => setCurrentView('dashboard')}>
+            <AppErrorBoundary
+              key={curriculum}
+              onBack={() => setCurrentView(hasManagementAccess ? 'admin-dashboard' : 'test-selection')}
+            >
             <Suspense fallback={screenLoader}>
               <StatsDashboard
                 key={curriculum}
@@ -1951,7 +1949,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onChangePenaltyRule={handleChangePenaltyRule}
                 coachPlan={coachPlan}
                 executablePlan={coachExecutablePlan}
-                hydrating={dashboardSecondaryHydrating}
+                hydrating={dashboardSecondaryHydrating || dataLoading || (!bundle && !dataError)}
                 telemetryError={bundle?.telemetryError ?? dataError}
                 onRetryTelemetry={() => {
                   invalidateCloudStatsCaches(curriculum);
