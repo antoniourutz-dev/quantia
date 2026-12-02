@@ -6,7 +6,15 @@ create policy audio_admin_read on public.study_audio_episodes for select to auth
 create policy audio_admin_links_read on public.study_audio_topic_links for select to authenticated using ((select public.has_quantia_permission('catalogs.manage')));
 create policy audio_admin_draft_insert on public.study_audio_episodes for insert to authenticated with check ((select public.has_quantia_permission('catalogs.manage')) and status='draft');
 create policy audio_admin_status_update on public.study_audio_episodes for update to authenticated using ((select public.has_quantia_permission('catalogs.manage'))) with check ((select public.has_quantia_permission('catalogs.manage')));
-create policy audio_admin_links_insert on public.study_audio_topic_links for insert to authenticated with check ((select public.has_quantia_permission('catalogs.manage')) and exists(select 1 from public.study_topics t where t.id=study_audio_topic_links.topic_id) and exists(select 1 from public.study_audio_episodes a where a.id=study_audio_topic_links.episode_id and a.status='draft'));
+create policy audio_admin_links_insert on public.study_audio_topic_links for insert to authenticated with check ((select public.has_quantia_permission('catalogs.manage')) and exists(select 1 from public.study_topics t where t.id=study_audio_topic_links.topic_id));
+-- Avoid a circular RLS policy (episodes -> links -> episodes). Validate the draft in a separate trigger instead.
+create function public.guard_audio_link_insert() returns trigger language plpgsql security invoker set search_path='' as $
+begin
+ if not exists(select 1 from public.study_audio_episodes a where a.id=new.episode_id and a.status='draft') then raise exception 'Solo se pueden asociar episodios en borrador'; end if;
+ return new;
+end $;
+create trigger guard_audio_link_insert before insert on public.study_audio_topic_links for each row execute function public.guard_audio_link_insert();
+revoke all on function public.guard_audio_link_insert() from public,anon;
 create policy audio_admin_bucket_read on storage.buckets for select to authenticated using (id='kuantia-audio' and (select public.has_quantia_permission('catalogs.manage')));
 create policy audio_admin_storage_read on storage.objects for select to authenticated using (bucket_id='kuantia-audio' and (select public.has_quantia_permission('catalogs.manage')));
 create policy audio_admin_storage_insert on storage.objects for insert to authenticated with check (
