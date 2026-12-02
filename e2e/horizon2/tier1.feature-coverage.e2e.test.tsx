@@ -594,7 +594,7 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
     expect(screen.getByRole('button', { name: /cerrar/i })).toBeInTheDocument();
   });
 
-  it('F17: StudySubNav renders 3 tabs and MyNotesAndHighlights lists, filters, edits, deletes, and jumps to study', async () => {
+  it('F17: StudySubNav renders available tabs and MyNotesAndHighlights lists, filters, edits, deletes, and jumps to study', async () => {
     const { default: StudySubNav } = await loadProjectModule<StudySubNavModule>(
       'src/components/StudySubNav.tsx',
     );
@@ -611,7 +611,8 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
     );
 
     const navButtons = screen.getAllByRole('button');
-    expect(navButtons.length).toBeGreaterThanOrEqual(3);
+    expect(navButtons.length).toBe(2);
+    expect(screen.queryByRole('button',{name:'Estudio guiado'})).not.toBeInTheDocument();
     const notesTab = screen.getByRole('button', { name: /mis notas|notas y subrayados/i });
     await user.click(notesTab);
     expect(onSelectView).toHaveBeenCalledWith('study-notes');

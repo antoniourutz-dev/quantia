@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabaseClient';
 import type { AdminAudioEpisode, AdminAudioTopic } from './adminAudioModel';
+import type { SanitizedAudio } from './audioSanitizer';
 
 export async function loadAdminAudio(){
   const [topics,episodes]=await Promise.all([
@@ -14,8 +15,10 @@ export async function registerAudioDraft(args:{topicId:string;title:string;numbe
   if(error)throw error;
   return String(data);
 }
-export async function uploadAdminAudio(path:string,file:File,mime:string){
-  const {error}=await supabase.storage.from('kuantia-audio').upload(path,file,{contentType:mime,upsert:false,cacheControl:'3600'});
+export async function uploadAdminAudio(path:string,clean:SanitizedAudio){
+  const { isVerifiedAudio } = await import('./audioSanitizer');
+  if(!isVerifiedAudio(clean))throw new Error('El archivo no ha superado la limpieza y verificación.');
+  const {error}=await supabase.storage.from('kuantia-audio').upload(path,clean.file,{contentType:clean.mime,upsert:false,cacheControl:'3600'});
   if(error)throw error;
 }
 export async function setAdminAudioStatus(id:string,status:AdminAudioEpisode['status']){

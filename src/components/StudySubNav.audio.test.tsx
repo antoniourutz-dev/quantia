@@ -13,6 +13,8 @@ describe('Study navigation with Kuantia Audio', () => {
     const audio = screen.getByRole('button', { name: 'Kuantia Audio' });
     expect(audio).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('button', { name: 'Mis notas y subrayados' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Estudio guiado' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(3);
     fireEvent.click(audio);
     expect(select).toHaveBeenCalledWith('study-audio');
     fireEvent.click(screen.getByRole('button', { name: 'Temario' }));

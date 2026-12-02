@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
+  worker: { format: 'es' },
   test: {
     globals: true,
     environment: 'jsdom',
@@ -67,6 +69,8 @@ export default defineConfig({
         // Keep initial PWA precache lean: heavy on-demand & admin chunks are cached on first use via runtimeCaching.
         globIgnores: [
           'assets/Admin*.js',
+          'assets/audioSanitizer*.js',
+          'assets/ffmpeg-core*.js',
           'assets/TelemetryDebugPanel*.js',
           'assets/vendor-charts*.js',
           'assets/vendor-markdown*.js',
