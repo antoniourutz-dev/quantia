@@ -151,6 +151,37 @@ const reviewedNumeric:Record<number,Record<string,[string,string?]>>={
 // Editorial assignments reviewed against question stems and cited law.
 // Existing exact manual anchors take precedence; preserve original IDs.
 const reviewedManualGroups:Record<number,Record<string,string>> = {
+  6:Object.fromEntries([
+    ...[7242,7243,7244,7247,8015].map(id=>[String(id),'E01'] as const),
+    ...[7245,7246,7248,7249,7250,7251,7252,7253,7254,8002,8003,8004,8016,8018,8019,8020,8021,8022,8023,8083,8084,8085].map(id=>[String(id),'E02'] as const),
+    ...[7255,7256,7257,7259,7260,8005,8086].map(id=>[String(id),'E03'] as const),
+    ...[7261,7262,8006,8007,8024,8025,8087,8088].map(id=>[String(id),'E04'] as const),
+    ...[8008,8009,8010,8011,8026,8027,8028,8089,8090,8091].map(id=>[String(id),'E05'] as const),
+    ...[8012,8013,8014,8017,8029,8030,8031,8032,8033,8092,8093,8094,8095,8096,8097,8098].map(id=>[String(id),'E06'] as const),
+  ]),
+  24:Object.fromEntries([
+    ...[7374].map(id=>[String(id),'E01'] as const),
+    ...[8170,8178].map(id=>[String(id),'E02'] as const),
+    ...[8179,8180].map(id=>[String(id),'E03'] as const),
+    ...[8168].map(id=>[String(id),'E04'] as const),
+    ...[8169].map(id=>[String(id),'E05'] as const),
+  ]),
+  25:Object.fromEntries([
+    ...[8171].map(id=>[String(id),'E02'] as const),
+    ...[8172].map(id=>[String(id),'E04'] as const),
+    ...[8173,8174].map(id=>[String(id),'E10'] as const),
+    ...[8175].map(id=>[String(id),'E11'] as const),
+  ]),
+  26:Object.fromEntries([
+    ...[8176].map(id=>[String(id),'E03'] as const),
+    ...[8177].map(id=>[String(id),'E06'] as const),
+  ]),
+  27:Object.fromEntries([
+    ...[8230,8231].map(id=>[String(id),'E04'] as const),
+  ]),
+  29:Object.fromEntries([
+    ...[8154,8155,8156,8157,8232,8233].map(id=>[String(id),'E02'] as const),
+  ]),
   4:Object.fromEntries([
     ...[5808,5809,5820,5821,7463,7464,7470,7471,7492,7493,7508,7520,7523,7555,7572,7573,7574,8267,8276,8278,8285].map(id=>[String(id),'E01'] as const),
     ...[5810,5827,7476,7494,7509,7516,7565].map(id=>[String(id),'E02'] as const),
@@ -160,6 +191,14 @@ const reviewedManualGroups:Record<number,Record<string,string>> = {
     ...[5816,5824,7466,7473,7502,7524,7525,7526,7527,7528,7529,7530,7531,7532,7533,7534,7535,7539,7556,8107,8277,8279,8284].map(id=>[String(id),'E06'] as const),
   ]),
   3:Object.fromEntries([
+    ...[8880].map(id=>[String(id),'E01'] as const),
+    ...[8878,8879,8881,8882,8883].map(id=>[String(id),'E02'] as const),
+    ...[8884,8885,8886,8887].map(id=>[String(id),'E03'] as const),
+    ...[8888,8889,8890,8891,8892].map(id=>[String(id),'E04'] as const),
+    ...[8893,8894,8895].map(id=>[String(id),'E05'] as const),
+    ...[8896,8897,8898,8899].map(id=>[String(id),'E06'] as const),
+    ...[8900,8902,8903,8904,8905].map(id=>[String(id),'E07'] as const),
+    ...[8901].map(id=>[String(id),'E08'] as const),
     ...[5801,7433,8123].map(id=>[String(id),'E01'] as const),
     ...[5789,5790,5792,7434,7435,7447,7448,7454,7462,8124,8125,8126,8251].map(id=>[String(id),'E02'] as const),
     ...[5793,7436,7437,7449,7450,7451,8127,8128].map(id=>[String(id),'E03'] as const),
@@ -174,6 +213,16 @@ const reviewedManualGroups:Record<number,Record<string,string>> = {
     ...[5836,5837,5838,5839,5846,7576,7577,7973,7974,8038,8039,8040,8041,8286,8287,8294,8298].map(id=>[String(id),'E02'] as const),
     ...[5840,5841,5844,5845,5847,7975,7976,7977,7978,7979,7980,7981,8042,8043,8044,8045,8046,8288,8289,8291,8293,8296,8297,8299,8300].map(id=>[String(id),'E03'] as const),
   ]),
+};
+const reviewedStandalone:Record<number,Record<string,[string,number[]]>>={
+  34:{
+    'rp-requirements':['Presupuestos del derecho a indemnización',[8148,8149]],
+    'rp-compensation':['Indemnización y modalidades de reparación',[8150]],
+    'rp-initiation':['Iniciación del procedimiento',[7844,7847]],
+    'rp-instruction':['Informes y dictámenes',[7845,7846]],
+    'rp-resolution':['Resolución y silencio administrativo',[7848,7849,7850,8151]],
+    'rp-personnel':['Responsabilidad de autoridades y personal',[8152,8153]]
+  }
 };
 export function groupC1TopicStudySections(topicNumber:number,questions:Question[]):StudySection[]{
   const groups=new Map<string,StudySection>();
@@ -202,6 +251,10 @@ export function groupC1TopicStudySections(topicNumber:number,questions:Question[
       if(prior&&prior.id!=='unclassified'&&!prior.id.startsWith('editorial:')){
         section={id:prior.id,title:prior.title};
       }
+    }
+    if(!section){
+      const standalone=Object.entries(reviewedStandalone[topicNumber]??{}).find(([,entry])=>entry[1].includes(Number(q.id)));
+      if(standalone)section={id:standalone[0],title:standalone[1][0]};
     }
     const meta=section??{id:'unclassified',title:'Preguntas adicionales'};
     const group=groups.get(meta.id)??{...meta,questions:[]};
