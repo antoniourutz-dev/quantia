@@ -151,6 +151,38 @@ const reviewedNumeric:Record<number,Record<string,[string,string?]>>={
 // Editorial assignments reviewed against question stems and cited law.
 // Existing exact manual anchors take precedence; preserve original IDs.
 const reviewedManualGroups:Record<number,Record<string,string>> = {
+  7:Object.fromEntries([
+    ...[7266,8108,8109,8110,8130,8131,8132].map(id=>[String(id),'E01'] as const),
+    ...[7265,7270,7271,7272,7273,7274,7275,7276,7277,7278,7279,8111,8112,8113,8114,8133].map(id=>[String(id),'E02'] as const),
+    ...[7267,8115,8116,8117,8134,8135].map(id=>[String(id),'E03'] as const),
+    ...[7263,8118,8119,8120,8129,8136,8137].map(id=>[String(id),'E04'] as const),
+    ...[7264,8121,8138,8139].map(id=>[String(id),'E05'] as const),
+    ...[7269,8122,8140,8141].map(id=>[String(id),'E06'] as const),
+  ]),
+  8:Object.fromEntries([
+    ...[7280].map(id=>[String(id),'E01'] as const),
+    ...[8166,8226,8227].map(id=>[String(id),'E02'] as const),
+  ]),
+  10:Object.fromEntries([
+    ...[7281,7282,7283].map(id=>[String(id),'E02'] as const),
+    ...[7268,7284,7286].map(id=>[String(id),'E03'] as const),
+    ...[7288,7289,7290,7291,7292,7293,7294,7295,8164,8165].map(id=>[String(id),'E04'] as const),
+    ...[7287].map(id=>[String(id),'E05'] as const),
+  ]),
+  17:Object.fromEntries([
+    ...[8228].map(id=>[String(id),'E01'] as const),
+    ...[8229].map(id=>[String(id),'E02'] as const),
+  ]),
+  23:Object.fromEntries([
+    ...[7369,7370,7371,7372,7373,8167].map(id=>[String(id),'E01'] as const),
+    ...[8059,8060,8061,8062,8063,8064].map(id=>[String(id),'E02'] as const),
+  ]),
+  28:Object.fromEntries([
+    ...[7285,7296,7341,7376,7379,7384,7391,7392,7402].map(id=>[String(id),'E01'] as const),
+    ...[7375,7378,7380,7381,7382,7383,7385,7386,7387,7388,7389,7390,7393,7394,7397,7398,7399,7400,7403].map(id=>[String(id),'E02'] as const),
+    ...[7395,7401].map(id=>[String(id),'E03'] as const),
+    ...[7377,7396,7404].map(id=>[String(id),'E04'] as const),
+  ]),
   6:Object.fromEntries([
     ...[7242,7243,7244,7247,8015].map(id=>[String(id),'E01'] as const),
     ...[7245,7246,7248,7249,7250,7251,7252,7253,7254,8002,8003,8004,8016,8018,8019,8020,8021,8022,8023,8083,8084,8085].map(id=>[String(id),'E02'] as const),
