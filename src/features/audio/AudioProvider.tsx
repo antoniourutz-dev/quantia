@@ -8,6 +8,7 @@ type PlayerContext = {
   episodes: Episode[];
   active: Episode | null;
   openLibrary: (topicId?: string) => void;
+  pageContent: ReactNode;
 };
 const Context = createContext<PlayerContext | null>(null);
 const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -21,8 +22,8 @@ const getLocal = (uid: string, id: string): AudioProgress | undefined => {
   } catch { return undefined; }
 };
 
-export function AudioProvider({ children, userId, curriculum, catalogEnabled, showDock, mobileNav }: {
-  children: ReactNode; userId: string; curriculum: string; catalogEnabled: boolean; showDock: boolean; mobileNav: boolean;
+export function AudioProvider({ children, userId, curriculum, catalogEnabled, showDock, mobileNav, pageActive = false }: {
+  children: ReactNode; userId: string; curriculum: string; catalogEnabled: boolean; showDock: boolean; mobileNav: boolean; pageActive?: boolean;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -52,6 +53,7 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
   const [filter,setFilter] = useState<string | null>(null);
   const [autoplay,setAutoplay] = useState(true);
   const [reload,setReload] = useState(0);
+  useEffect(() => { if (pageActive) { setFilter(null); setLibraryOpen(false); } },[pageActive]);
 
   const flush = useCallback((p: AudioProgress) => {
     pendingWrites.current.set(p.episode_id,p);
@@ -240,7 +242,30 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
     </div>
   ):null;
 
-  return <Context.Provider value={{episodes,active,openLibrary}}>
+  const libraryContent = (
+      <div className="space-y-4 p-4 sm:p-5">
+        {active&&<section aria-label="En reproducción" className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-xs font-black uppercase tracking-wide text-indigo-700">En reproducción · Tema {active.topicNumber}</p><h3 className="my-2 text-lg font-bold">{active.title}</h3>{transport}</section>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">Biblioteca de episodios</h3>{filter&&<button type="button" className="text-sm font-bold text-indigo-700 underline" onClick={()=>setFilter(null)}>Ver todos los temas</button>}</div>
+        {catalogLoading&&<p role="status" className="text-sm text-slate-500">Cargando audios…</p>}
+        {catalogError&&<p role="alert" className="text-sm text-rose-700">No se pudo cargar el catálogo. <button type="button" className="font-bold underline" onClick={()=>setReload(n=>n+1)}>Reintentar</button></p>}
+        {!catalogLoading&&!catalogError&&!visible.length&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay episodios disponibles para esta selección.</p>}
+        {Array.from(new Map(visible.map(ep=>[ep.topicId,ep])).values()).map(topic => <section key={topic.topicId} aria-label={"Tema "+topic.topicNumber} className="space-y-2"><h4 className="text-sm font-bold text-slate-700">Tema {topic.topicNumber} · {topic.topicTitle}</h4><ul className="space-y-2">{visible.filter(ep=>ep.topicId===topic.topicId).map(ep=>{
+          const p=progress[ep.id];const current=active?.id===ep.id;const percent=p?.completed?100:Math.round((p?.position_seconds??0)/ep.duration_seconds*100);
+          return <li key={ep.id+':'+ep.topicId} className={'rounded-2xl border p-3 '+(current?'border-indigo-300 bg-indigo-50/40':'border-slate-200')}>
+            <button type="button" onClick={()=>current?toggle():void start(ep)} className="flex w-full items-center gap-3 text-left" aria-label={(current&&playing?'Pausar ':'Escuchar ')+ep.title}>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">{current&&playing?<Pause size={20}/>:<Play size={20}/>}</span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-slate-500">Tema {ep.topicNumber} · Episodio {ep.episode_number} · {audioTime(ep.duration_seconds)}</span><span className="block text-sm font-bold">{ep.title}</span><span className="text-xs text-slate-500">{p?.completed?'Finalizado':percent>0?'Continuar en '+audioTime(p.position_seconds):'Sin empezar'}</span></span>
+            </button>
+            {percent>0&&<div className="mt-2 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-600" style={{width:Math.min(100,percent)+'%'}}/></div>}
+          </li>;
+        })}</ul></section>)}
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-600"><input type="checkbox" checked={autoplay} onChange={e=>setAutoplay(e.target.checked)} className="accent-indigo-600"/> Reproducir automáticamente el siguiente episodio</label>
+        <p className="text-xs leading-relaxed text-slate-500">Material de apoyo generado mediante IA. La escucha no sustituye al estudio del temario ni acredita el dominio de la materia.</p>
+      </div>
+  );
+  const pageContent = <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 sm:p-5"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Headphones size={25} aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-lg font-black">Tu biblioteca de audio</h2><p className="text-sm text-slate-500">{episodes.length} episodios · {Math.round(episodes.reduce((sum,ep)=>sum+ep.duration_seconds,0)/60)} min · Escucha y refuerza el temario</p></div></div>{libraryContent}</section>;
+
+  return <Context.Provider value={{episodes,active,openLibrary,pageContent}}>
     {children}
     <audio ref={audio} preload="metadata"
       onLoadedMetadata={()=>{const el=audio.current;if(!el||!episodeRef.current)return;ready.current=true;const d=Number.isFinite(el.duration)?el.duration:episodeRef.current.duration_seconds;setDuration(d);el.currentTime=boundPosition(resumeAt.current,d);setPosition(el.currentTime);}}
@@ -252,7 +277,7 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
       onEnded={()=>{record(true,true);setPlaying(false);setLoading(false);if(autoplay)neighbor(1);}}
       onError={()=>{if(episodeRef.current){setError('El audio no está disponible o el acceso ha caducado.');setPlaying(false);setLoading(false);}}}
     />
-    {active && showDock && <aside data-audio-dock="true" aria-label="Reproductor de Kuantia Audio" className={'fixed inset-x-3 z-[45] mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-3 shadow-xl lg:bottom-4 lg:left-auto lg:right-5 lg:w-[420px] '+(mobileNav?'bottom-[calc(58px+env(safe-area-inset-bottom))]':'bottom-[calc(12px+env(safe-area-inset-bottom))]')}>
+    {active && showDock && !pageActive && <aside data-audio-dock="true" aria-label="Reproductor de Kuantia Audio" className={'fixed inset-x-3 z-[45] mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-3 shadow-xl lg:bottom-4 lg:left-auto lg:right-5 lg:w-[420px] '+(mobileNav?'bottom-[calc(58px+env(safe-area-inset-bottom))]':'bottom-[calc(12px+env(safe-area-inset-bottom))]')}>
       <div className="flex items-center gap-2">
         <Headphones size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
         <button type="button" onClick={()=>openLibrary(active.topicId)} className="min-w-0 flex-1 text-left"><span className="block truncate text-xs font-bold uppercase tracking-wide text-indigo-700">Kuantia Audio · Tema {active.topicNumber}</span><span className="block truncate text-sm font-bold text-slate-900">{active.title}</span></button>
@@ -268,38 +293,18 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
         <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Headphones size={23}/></span><div><h2 id="kuantia-audio-heading" className="text-lg font-black">Kuantia Audio</h2><p className="text-xs text-slate-500">Escucha y refuerza el temario</p></div></div>
         {control('Cerrar biblioteca',()=>setLibraryOpen(false),X)}
       </div>
-      <div className="space-y-4 p-5">
-        {active&&<section aria-label="En reproducción" className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-xs font-black uppercase tracking-wide text-indigo-700">En reproducción · Tema {active.topicNumber}</p><h3 className="my-2 text-lg font-bold">{active.title}</h3>{transport}</section>}
-        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">Biblioteca de episodios</h3>{filter&&<button type="button" className="text-sm font-bold text-indigo-700 underline" onClick={()=>setFilter(null)}>Ver todos los temas</button>}</div>
-        {catalogLoading&&<p role="status" className="text-sm text-slate-500">Cargando audios…</p>}
-        {catalogError&&<p role="alert" className="text-sm text-rose-700">No se pudo cargar el catálogo. <button type="button" className="font-bold underline" onClick={()=>setReload(n=>n+1)}>Reintentar</button></p>}
-        {!catalogLoading&&!catalogError&&!visible.length&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay episodios disponibles para esta selección.</p>}
-        <ul className="space-y-2">{visible.map(ep=>{
-          const p=progress[ep.id];const current=active?.id===ep.id;const percent=p?.completed?100:Math.round((p?.position_seconds??0)/ep.duration_seconds*100);
-          return <li key={ep.id+':'+ep.topicId} className={'rounded-2xl border p-3 '+(current?'border-indigo-300 bg-indigo-50/40':'border-slate-200')}>
-            <button type="button" onClick={()=>current?toggle():void start(ep)} className="flex w-full items-center gap-3 text-left" aria-label={(current&&playing?'Pausar ':'Escuchar ')+ep.title}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">{current&&playing?<Pause size={20}/>:<Play size={20}/>}</span>
-              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-slate-500">Tema {ep.topicNumber} · Episodio {ep.episode_number} · {audioTime(ep.duration_seconds)}</span><span className="block text-sm font-bold">{ep.title}</span><span className="text-xs text-slate-500">{p?.completed?'Finalizado':percent>0?'Continuar en '+audioTime(p.position_seconds):'Sin empezar'}</span></span>
-            </button>
-            {percent>0&&<div className="mt-2 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-600" style={{width:Math.min(100,percent)+'%'}}/></div>}
-          </li>;
-        })}</ul>
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-600"><input type="checkbox" checked={autoplay} onChange={e=>setAutoplay(e.target.checked)} className="accent-indigo-600"/> Reproducir automáticamente el siguiente episodio</label>
-        <p className="text-xs leading-relaxed text-slate-500">Material de apoyo generado mediante IA. La escucha no sustituye al estudio del temario ni acredita el dominio de la materia.</p>
-      </div>
+      {libraryOpen && !pageActive ? libraryContent : null}
     </dialog>
   </Context.Provider>;
 }
 
-export function AudioStudyEntry(){
+export function useAudioNavigation() {
+  return useContext(Context) !== null;
+}
+
+export function AudioLibraryPage() {
   const ctx=useContext(Context);
-  if(!ctx?.episodes.length)return null;
-  const total=ctx.episodes.reduce((sum,ep)=>sum+ep.duration_seconds,0);
-  return <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
-    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Headphones size={25}/></span>
-    <div className="min-w-0 flex-1"><h2 className="font-black text-slate-900">Kuantia Audio</h2><p className="text-sm text-slate-500">{ctx.episodes.length} episodios · {Math.round(total/60)} min de estudio</p></div>
-    <button type="button" onClick={()=>ctx.openLibrary()} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">Abrir biblioteca</button>
-  </section>;
+  return <>{ctx?.pageContent ?? null}</>;
 }
 
 export function AudioTopicButton({topicId,compact=false}:{topicId:string;compact?:boolean}){

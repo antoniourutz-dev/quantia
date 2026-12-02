@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AudioStudyEntry, AudioTopicButton } from '../audio/AudioProvider';
+import { AudioTopicButton } from '../audio/AudioProvider';
 import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'lucide-react';
 import type { ReaderLocation } from './StudyTopicReader';
 import type { ManualPracticeSelection } from './manualPracticeBridge';
@@ -274,7 +274,6 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
 
   return (
     <div className="space-y-4">
-      <AudioStudyEntry />
       {/* Resumen y «seguir por aquí» en una sola franja */}
       <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

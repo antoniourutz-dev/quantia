@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AudioProvider } from '../../features/audio/AudioProvider';
+import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
@@ -1126,7 +1126,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'study' ||
     currentView === 'study-bank' ||
     currentView === 'study-notes' ||
-    currentView === 'study-topics';
+    currentView === 'study-topics' || currentView === 'study-audio';
   const studyHomeView: View = hasStudyTopics ? 'study-topics' : 'study-bank';
   const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
@@ -1206,7 +1206,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
-      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={currentView === 'study-topics'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
+      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
           href="#main-content"
@@ -1669,6 +1669,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 />
               </div>
             </Suspense>
+          ) : null}
+
+          {currentView === 'study-audio' ? (
+            <div className="space-y-5">
+              <StudySubNav activeView="study-audio" onSelectView={setCurrentView} />
+              <AudioLibraryPage />
+            </div>
           ) : null}
 
           {currentView === 'study-notes' ? (
