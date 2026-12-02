@@ -1,5 +1,6 @@
 import type { Question } from '../../types';
-export type ManualPracticeSelection = {anchor:string;title:string;versionId:string;version:string;limit:number;mode?:'all'|'ready'};
+import { groupC1TopicStudySections } from '../../lib/c1TopicSections';
+export type ManualPracticeSelection = {anchor:string;title:string;versionId:string;version:string;limit:number;mode?:'all'|'ready';groupId?:string};
 type Rule={anchor:string;from:number;to:number;sub?:number};
 const rule=(n:number,from:number,to=from,sub?:number):Rule=>({anchor:'T01-E01-R'+String(n).padStart(3,'0'),from,to,sub});
 const ceRules:Rule[]=[
@@ -38,3 +39,11 @@ export const constitutionManualLinks:Record<string,string>={
  'ce-personal':'T01-E01-R004','ce-expression':'T01-E01-R005','ce-participation':'T01-E01-R006',
  'ce-social':'T01-E01-R007','ce-duties':'T01-E01-R008','ce-principles':'T01-E01-R009','ce-suspension':'T01-E01-R014'
 };
+
+// Group practice is intentionally separate from an exact legal rule/anchor.
+// A group may span several headings; only use it for an explicit group choice.
+export function questionsForManualPractice(topicNumber:number,selection:ManualPracticeSelection,questions:Question[]):Question[]{
+ if(!selection.groupId)return questionsForManualSection(topicNumber,selection.version,selection.anchor,questions);
+ const group=groupC1TopicStudySections(topicNumber,questions).find(g=>g.id===selection.groupId&&g.id!=='unclassified'&&g.manualVersion===selection.version&&g.manualAnchor===selection.anchor);
+ return group?.questions.filter(q=>q.correctAnswer!==null)??[];
+}
