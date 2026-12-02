@@ -87,17 +87,19 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
   const groups=groupC1TopicStudySections(t.topic_number,t.questions);
   const named=groups.filter(g=>g.id!=='unclassified');
   const residual=groups.find(g=>g.id==='unclassified')?.questions.length??0;
-  const chosen=named.filter(g=>selected.includes(g.id)).flatMap(g=>g.questions);
+  const chosen=groups.filter(g=>selected.includes(g.id)).flatMap(g=>g.questions);
   const topicMastery=activity?summarizeC1Concept(t.questions,activity,now):null;
   const assessed=activity?named.map(g=>({...g,mastery:summarizeC1Concept(g.questions,activity,now)})):[];
   const recommended=recommendC1Concept(assessed);
-  const selectedGroups=named.filter(g=>selected.includes(g.id));
+  const selectedGroups=groups.filter(g=>selected.includes(g.id));
   const selectedManual=selectedGroups.length===1?selectedGroups[0]:undefined;
   const anchor=selectedManual?.manualVersion===manuals[t.id]?selectedManual?.manualAnchor:undefined;
   const available=mode==='sections'?chosen.length:mode==='reinforce'?(recommended?.mastery.ready??0):t.questions.length;
   const actionLabel=mode==='reinforce'&&recommended?label+' · '+recommended.title:mode==='sections'?label+' · '+(selectedGroups.length===1?selectedGroups[0].title:'Apartados seleccionados'):label;
   const canStart=available>0&&!missionBusy;
-  return <section className="mx-auto max-w-4xl space-y-5">
+  const namedSelected=named.filter(g=>selected.includes(g.id)).length;
+  const allNamedSelected=named.length>0&&namedSelected===named.length;
+  return <section className="mx-auto max-w-4xl space-y-4">
     <button type="button" onClick={()=>{setOpen(null);setSelected([]);setMissionError(false);}} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-700"><ArrowLeft size={17} aria-hidden="true"/>Todos los temas</button>
     <header className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -110,23 +112,30 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
       <div><h4 className="text-base font-bold text-slate-950">1. ¿Qué quieres practicar?</h4></div>
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Contenido del test</legend>
-        {([{id:'all',name:'Todo el tema',description:'Todas las materias',icon:BookOpen,disabled:!t.questions.length},{id:'sections',name:'Por apartados',description:'Elige materias concretas',icon:Play,disabled:!named.length},{id:'reinforce',name:'Refuerzo',description:'Según tu progreso',icon:Target,disabled:!recommended}] as const).map(item=><label key={item.id} className={'flex min-h-20 cursor-pointer items-start gap-2 rounded-lg border p-3 '+(mode===item.id?'border-indigo-500 bg-indigo-50':'border-slate-200')+(item.disabled?' opacity-50':'')}><input type="radio" name="c1-content-mode" className="mt-1 accent-indigo-600" checked={mode===item.id} disabled={item.disabled||missionBusy} onChange={()=>{setMode(item.id);setMissionError(false);}}/><span><span className="block text-sm font-semibold text-slate-900">{item.name}</span><span className="mt-1 block text-xs text-slate-600">{item.description}</span></span></label>)}
+        {([{id:'all',name:'Todo el tema',description:'Todas las materias',icon:BookOpen,disabled:!t.questions.length},{id:'sections',name:'Por apartados',description:'Elige materias concretas',icon:Play,disabled:!groups.length},{id:'reinforce',name:'Refuerzo',description:'Según tu progreso',icon:Target,disabled:!recommended}] as const).map(item=><label key={item.id} className={'flex min-h-16 cursor-pointer items-start gap-2 rounded-xl border p-3 '+(mode===item.id?'border-indigo-500 bg-indigo-50':'border-slate-200')+(item.disabled?' opacity-50':'')}><input type="radio" name="c1-content-mode" className="mt-1 accent-indigo-600" checked={mode===item.id} disabled={item.disabled||missionBusy} onChange={()=>{setMode(item.id);setMissionError(false);}}/><span><span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><item.icon size={16} aria-hidden="true"/>{item.name}</span><span className="mt-1 block text-xs text-slate-600">{item.description}</span></span></label>)}
       </fieldset>
-      {mode==='sections'&&<div className="space-y-2">
-        <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold text-slate-800">Selecciona los apartados</p><button type="button" className="min-h-10 text-xs font-semibold text-indigo-700" onClick={()=>setSelected(selected.length===named.length?[]:named.map(g=>g.id))}>{selected.length===named.length?'Quitar selección':'Seleccionar todos'}</button></div>
-        <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">{named.map(g=>{
-          const checked=selected.includes(g.id);
-          const mastery=assessed.find(a=>a.id===g.id)?.mastery;
-          return <label key={g.id} className={'flex min-h-14 cursor-pointer items-center gap-3 px-3 py-3 '+(checked?'bg-indigo-50/70':'hover:bg-slate-50')}>
-            <input type="checkbox" className="size-4 shrink-0 accent-indigo-600" checked={checked} onChange={e=>setSelected(prev=>e.target.checked?[...prev,g.id]:prev.filter(id=>id!==g.id))}/>
-            <span className="min-w-0 flex-1 text-sm font-medium text-slate-900">{g.title}</span><span className="shrink-0 text-xs tabular-nums text-slate-600">{g.questions.length} preg.</span>{mastery&&<span className="w-9 shrink-0 text-right text-xs font-semibold tabular-nums text-slate-700" title="Preguntas consolidadas">{mastery.percent}%</span>}
-          </label>;
-        })}</div>
-        {residual>0&&<p className="text-xs text-slate-600">{residual} preguntas adicionales se pueden practicar en «Todo el tema».</p>}
-        {anchor&&<button type="button" onClick={()=>openStudyRoute({topicNumber:t.topic_number,kind:'manual',anchor,annotationId:null})} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-indigo-700"><BookOpen size={16} aria-hidden="true"/>Consultar en el manual</button>}
+      {mode==='sections'&&<div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-sm font-bold text-slate-900">Apartados de estudio</p><p className="mt-0.5 text-xs text-slate-600">{namedSelected} de {named.length} apartados · {chosen.length} preguntas seleccionadas</p></div>
+          {named.length>0&&<button type="button" className="min-h-10 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50" onClick={()=>setSelected(previous=>allNamedSelected?previous.filter(id=>id==='unclassified'):[...named.map(g=>g.id),...previous.filter(id=>id==='unclassified')])}>{allNamedSelected?'Quitar selección':'Seleccionar apartados'+(residual?' clasificados':'')}</button>}
+        </div>
+        <div className="overflow-hidden rounded-xl border border-slate-200">
+          <div className="grid grid-cols-[minmax(0,1fr)_65px_64px] items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600"><span>Contenido</span><span className="text-right">Preguntas</span><span className="text-right">Dominio</span></div>
+          <div className="divide-y divide-slate-100">{named.map(g=>{
+            const checked=selected.includes(g.id);
+            const mastery=assessed.find(a=>a.id===g.id)?.mastery;
+            return <label key={g.id} className={'grid min-h-12 cursor-pointer grid-cols-[minmax(0,1fr)_65px_64px] items-center gap-2 px-3 py-2.5 '+(checked?'bg-indigo-50/70':'hover:bg-slate-50')}>
+              <span className="flex min-w-0 items-center gap-2.5"><input type="checkbox" className="size-4 shrink-0 accent-indigo-600" checked={checked} onChange={e=>setSelected(prev=>e.target.checked?[...prev,g.id]:prev.filter(id=>id!==g.id))}/><span className="min-w-0 text-sm font-medium leading-snug text-slate-900">{g.title}</span></span>
+              <span className="text-right text-sm tabular-nums text-slate-600">{g.questions.length}</span>
+              <span className="text-right text-xs font-semibold tabular-nums text-slate-700" title="Preguntas consolidadas">{mastery?.percent!=null?mastery.percent+'%':'—'}</span>
+            </label>;
+          })}</div>
+          {residual>0&&<label className="flex min-h-12 cursor-pointer items-center gap-2.5 border-t border-slate-200 bg-slate-50 px-3 py-2.5"><input type="checkbox" className="size-4 shrink-0 accent-indigo-600" checked={selected.includes('unclassified')} onChange={e=>setSelected(prev=>e.target.checked?[...prev,'unclassified']:prev.filter(id=>id!=='unclassified'))}/><span className="flex-1 text-xs text-slate-700">Preguntas pendientes de asignación temática</span><span className="text-xs tabular-nums text-slate-700">{residual}</span></label>}
+        </div>
+        {anchor&&<button type="button" onClick={()=>openStudyRoute({topicNumber:t.topic_number,kind:'manual',anchor,annotationId:null})} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"><BookOpen size={16} aria-hidden="true"/>Leer desde el apartado en el manual</button>}
       </div>}
       {mode==='reinforce'&&recommended&&<p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700"><strong>{recommended.title}</strong> · {recommended.mastery.ready} preguntas disponibles para reforzar.</p>}
-      {!named.length&&t.questions.length>0&&<p className="text-xs text-slate-600">Puedes practicar el tema completo. La práctica por apartados aún no está disponible.</p>}
+      {!named.length&&t.questions.length>0&&<p className="text-xs text-slate-600">La clasificación temática está pendiente. Las preguntas siguen disponibles para practicar.</p>}
       <div className="border-t border-slate-100 pt-4"><h4 className="text-base font-bold text-slate-950">2. Configura la sesión</h4>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-semibold text-slate-700"><span className="block">Número de preguntas</span><select value={size} onChange={e=>setSize(Number(e.target.value))} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900">{[10,20,30,0].map(n=><option key={n} value={n}>{n||'Todas'}</option>)}</select></label>
@@ -135,8 +144,8 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
       </div>
       {missionError&&<p role="alert" className="text-sm text-rose-700">No se ha podido preparar el refuerzo. Puedes practicar el tema o la selección.</p>}
       {historyError&&<p role="status" className="text-xs text-slate-600">No se ha podido cargar el progreso. La práctica general sigue disponible.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <span className="text-sm text-slate-600">{mode==='sections'&&!selected.length?'Selecciona al menos un apartado':countFor(available)+' preguntas en esta sesión'}</span>
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-slate-200 bg-white py-3">
+        <span className="text-sm text-slate-600">{mode==='sections'&&!chosen.length?'Selecciona al menos un apartado':countFor(available)+' preguntas en esta sesión'}</span>
         <button type="button" disabled={!canStart} onClick={()=>{if(mode==='reinforce'&&recommended)void launchReady(actionLabel,recommended.questions);else launch(actionLabel,mode==='sections'?chosen:t.questions,size);}} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50 sm:w-auto"><Play size={16} aria-hidden="true"/>{missionBusy?'Preparando…':'Comenzar test'}</button>
       </div>
       {mode==='sections'&&chosen.length>0&&activity&&summarizeC1Concept(chosen,activity,now).ready>0&&<button type="button" disabled={missionBusy} onClick={()=>void launchReady(actionLabel,chosen)} className="min-h-10 text-sm font-semibold text-emerald-800 disabled:opacity-50">Consolidar selección</button>}
