@@ -151,6 +151,74 @@ const reviewedNumeric:Record<number,Record<string,[string,string?]>>={
 // Editorial assignments reviewed against question stems and cited law.
 // Existing exact manual anchors take precedence; preserve original IDs.
 const reviewedManualGroups:Record<number,Record<string,string>> = {
+  11:Object.fromEntries([
+    ...[8181].map(id=>[String(id),'E02'] as const),
+    ...[8182].map(id=>[String(id),'E03'] as const),
+    ...[8183].map(id=>[String(id),'E05'] as const),
+    ...[8184].map(id=>[String(id),'E06'] as const),
+    ...[8185].map(id=>[String(id),'E07'] as const),
+  ]),
+  12:Object.fromEntries([
+    ...[8186].map(id=>[String(id),'T12-E01-R001'] as const),
+    ...[8187].map(id=>[String(id),'T12-E01-R004'] as const),
+    ...[8188].map(id=>[String(id),'T12-E01-R007'] as const),
+    ...[8189].map(id=>[String(id),'T12-E01-R010'] as const),
+    ...[8190].map(id=>[String(id),'T12-E01-R013'] as const),
+  ]),
+  13:Object.fromEntries([
+    ...[8191].map(id=>[String(id),'T13-E01-R002'] as const),
+    ...[8192].map(id=>[String(id),'T13-E01-R003'] as const),
+    ...[8193].map(id=>[String(id),'T13-E01-R004'] as const),
+    ...[8194].map(id=>[String(id),'T13-E01-R005'] as const),
+    ...[8195].map(id=>[String(id),'T13-E01-R006'] as const),
+  ]),
+  14:Object.fromEntries([
+    ...[7313].map(id=>[String(id),'E01'] as const),
+    ...[7299,7300,7301,7314,7316,7317,7318,7319,7320].map(id=>[String(id),'E02'] as const),
+    ...[7297,7298,7302,7303,7304,7305,7306,7307,7308,7309,7310,7315,7321,7322,7323,7324,7325,7326,7327,7328,7329,7330,7331,7332,8160,8161,8162,8163].map(id=>[String(id),'E03'] as const),
+    ...[7311,7312].map(id=>[String(id),'E04'] as const),
+  ]),
+  15:Object.fromEntries([
+    ...[7931].map(id=>[String(id),'E01'] as const),
+    ...[7937,7938,7939,7940].map(id=>[String(id),'E03'] as const),
+    ...[7932].map(id=>[String(id),'E07'] as const),
+    ...[7934].map(id=>[String(id),'E08'] as const),
+    ...[7933].map(id=>[String(id),'E09'] as const),
+    ...[7936].map(id=>[String(id),'E10'] as const),
+    ...[7935].map(id=>[String(id),'E11'] as const),
+  ]),
+  16:Object.fromEntries([
+    ...[7942].map(id=>[String(id),'E01'] as const),
+    ...[7951,7953].map(id=>[String(id),'E02'] as const),
+    ...[7941].map(id=>[String(id),'E03'] as const),
+    ...[7944,7952].map(id=>[String(id),'E04'] as const),
+    ...[7946,7947,7948,7949,7950].map(id=>[String(id),'E05'] as const),
+    ...[7943,7945,7954].map(id=>[String(id),'E06'] as const),
+  ]),
+  18:Object.fromEntries([
+    ...[7955,7956,7957,7958,7959,7960].map(id=>[String(id),'E02'] as const),
+    ...[7961,7962,7963,7964,7965,7966,7967,7968,7969,7970,7971,7972].map(id=>[String(id),'E03'] as const),
+  ]),
+  19:Object.fromEntries([
+    ...[8047,8048,8050,8051,8053,8054,8056,8057].map(id=>[String(id),'E01'] as const),
+    ...[7333,7334,8055].map(id=>[String(id),'E03'] as const),
+    ...[8049,8052,8058].map(id=>[String(id),'E04'] as const),
+  ]),
+  20:Object.fromEntries([
+    ...[7336,7337,7339,7342].map(id=>[String(id),'E01'] as const),
+    ...[7335,7338,7340,7985,7986,7987,7990].map(id=>[String(id),'E02'] as const),
+    ...[7989].map(id=>[String(id),'E03'] as const),
+    ...[7991].map(id=>[String(id),'E04'] as const),
+  ]),
+  21:Object.fromEntries([
+    ...[7348,7349,7351,7354,7358,7359,8000].map(id=>[String(id),'E01'] as const),
+    ...[7350,7360,7361,7997].map(id=>[String(id),'E02'] as const),
+    ...[7343,7344,7345,7346,7347,7352,7353,7356,7357,7998,7999].map(id=>[String(id),'E06'] as const),
+  ]),
+  22:Object.fromEntries([
+    ...[7363,7365,7367].map(id=>[String(id),'E03'] as const),
+    ...[7362,7364,7368,7983,7984].map(id=>[String(id),'E04'] as const),
+  ]),
   7:Object.fromEntries([
     ...[7266,8108,8109,8110,8130,8131,8132].map(id=>[String(id),'E01'] as const),
     ...[7265,7270,7271,7272,7273,7274,7275,7276,7277,7278,7279,8111,8112,8113,8114,8133].map(id=>[String(id),'E02'] as const),
