@@ -8,7 +8,8 @@ import C1ConceptStatus from '../../components/C1ConceptStatus';
 import type { Question } from '../../types';
 import type { StudyTopicSummary } from './types';
 import type { TocEntry } from './markdown';
-import { questionsForManualSection,type ManualPracticeSelection } from './manualPracticeBridge';
+import type { ManualPracticeSelection } from './manualPracticeBridge';
+import { groupC1TopicStudySections } from '../../lib/c1TopicSections';
 export default function ManualPracticePanel({topic,versionId,version,toc,activeHeading,userId,pending,onPractice,manualRead}:{topic:StudyTopicSummary;versionId:string;version:string;toc:TocEntry[];activeHeading:string|null;userId:string;pending:boolean;onPractice:(selection:ManualPracticeSelection)=>void;manualRead:number}){
  const [questions,setQuestions]=useState<Question[]|null>(null);
  const [activity,setActivity]=useState<ScoredActivity[]|null>(null);
@@ -37,15 +38,18 @@ export default function ManualPracticePanel({topic,versionId,version,toc,activeH
    void import('../../lib/c1TrainingProgressApi').then(api=>api.loadC1ConceptActivity(userId)).then(rows=>{if(alive)setActivity(rows);},()=>{if(alive)setHistoryError(true);});
    return()=>{alive=false;};
  },[topic.id,topic.topicNumber,topic.title,versionId,userId,retry,open]);
- const sections=useMemo(()=>toc.map(t=>({...t,questions:questionsForManualSection(topic.topicNumber,version,t.id,questions??[])})).filter(t=>t.questions.length>0),[toc,topic.topicNumber,version,questions]);
+ const sections=useMemo(()=>groupC1TopicStudySections(topic.topicNumber,questions??[]).flatMap(g=>g.manualVersion===version&&g.manualAnchor&&g.id!=='unclassified'?[{id:g.id,text:g.title,anchor:g.manualAnchor,questions:g.questions}]:[]),[topic.topicNumber,version,questions]);
+ const activeIndex=toc.findIndex(t=>t.id===activeHeading);
+ const activeGroup=activeIndex<0?undefined:[...sections].filter(s=>{const index=toc.findIndex(t=>t.id===s.anchor);return index>=0&&index<=activeIndex;}).sort((a,b)=>toc.findIndex(t=>t.id===b.anchor)-toc.findIndex(t=>t.id===a.anchor))[0];
  const assessed=useMemo(()=>{const now=Date.now();return activity?sections.map(s=>({...s,mastery:summarizeC1Concept(s.questions,activity,now)})):[];},[sections,activity]);
  const recommended=recommendC1Concept(assessed);
- const choice=sections.find(t=>t.id===selected)||sections.find(t=>t.id===activeHeading);
+ const choice=sections.find(t=>t.id===selected)||activeGroup;
  const close=()=>{setOpen(false);toggleRef.current?.focus();};
  const mastery=assessed.find(s=>s.id===choice?.id)?.mastery;
  const linked=new Set(sections.flatMap(s=>s.questions.map(q=>q.id))).size;
- const launch=(mode:'all'|'ready')=>{if(choice&&!pending){setOpen(false);onPractice({anchor:choice.id,title:choice.text,versionId,version,limit,mode});}};
- const count=choice?limit?Math.min(limit,mastery?.ready||choice.questions.length):mastery?.ready||choice.questions.length:0;
+ const launch=(mode:'all'|'ready')=>{if(choice&&!pending){setOpen(false);onPractice({anchor:choice.anchor,title:choice.text,versionId,version,limit,mode,groupId:choice.id});}};
+ const count=choice?limit?Math.min(limit,choice.questions.length):choice.questions.length:0;
+ const readyCount=mastery?limit?Math.min(limit,mastery.ready):mastery.ready:0;
  const read=Math.round(100*Math.max(0,Math.min(1,manualRead)));
  const host=rootRef.current?.closest('[data-manual-practice-host]');
  const popup=open?<div ref={popupRef} id={panelId} data-testid="manual-practice-popover" className="absolute right-2 top-full z-30 mt-1 w-[calc(100%-1rem)] max-w-md max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-3 shadow-xl sm:right-5" onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}}}>
@@ -56,13 +60,13 @@ export default function ManualPracticePanel({topic,versionId,version,toc,activeH
        <label className="block text-xs font-semibold">Apartado del manual<select value={selected} onChange={e=>setSelected(e.target.value)} className="mt-1 block w-full rounded-lg border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-2 text-sm"><option value="">Seguir el apartado en lectura</option>{sections.map(s=><option key={s.id} value={s.id}>{s.text} · {s.questions.length} preguntas</option>)}</select></label>
        {choice?<p className="text-sm font-semibold">{choice.text}</p>:<p className="text-xs">Elige un apartado con preguntas vinculadas.</p>}
        {historyError?<p role="alert" className="text-xs">Progreso no disponible. <button type="button" onClick={()=>setRetry(n=>n+1)} className="underline">Reintentar</button></p>:mastery?<C1ConceptStatus mastery={mastery}/>:null}
-       {choice&&<div className="flex flex-wrap items-center gap-2"><label className="text-xs">Preguntas <select value={limit} onChange={e=>setLimit(Number(e.target.value))} className="rounded-lg border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-2">{[5,10,15,0].map(n=><option key={n} value={n}>{n||'Todas'}</option>)}</select></label><button type="button" disabled={pending} onClick={()=>launch(mastery?.ready?'ready':'all')} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Practicar ({count})</button>{mastery?.ready? <button type="button" disabled={pending} onClick={()=>launch('all')} className="rounded-lg border border-[color:var(--sr-border)] px-3 py-2 text-xs font-bold">Sin filtro</button>:null}</div>}
-       {mastery&&!mastery.ready&&<p className="text-xs">No hay repaso pendiente listo ahora. Puedes practicar sin filtro.</p>}
+       {choice&&<div className="flex flex-wrap items-center gap-2"><label className="text-xs">Preguntas <select value={limit} onChange={e=>setLimit(Number(e.target.value))} className="rounded-lg border border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] p-2">{[5,10,15,0].map(n=><option key={n} value={n}>{n||'Todas'}</option>)}</select></label><button type="button" disabled={pending} onClick={()=>launch('all')} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Practicar ({count})</button>{mastery?.ready? <button type="button" disabled={pending} onClick={()=>launch('ready')} className="rounded-lg border border-[color:var(--sr-border)] px-3 py-2 text-xs font-bold">Reforzar ({readyCount})</button>:null}</div>}
+       {mastery&&!mastery.ready&&<p className="text-xs">No hay repaso pendiente listo ahora. Puedes practicar el apartado completo.</p>}
        <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)} className="text-xs font-bold underline">{expanded?'Ocultar mapa de conceptos':'Ver mapa de conceptos'}</button>
        {expanded&&<div className="space-y-2">
          {recommended&&<button type="button" onClick={()=>setSelected(recommended.id)} className="w-full rounded-lg border border-indigo-300 p-2 text-left text-xs font-bold">Prioridad: {recommended.text}</button>}
          {sections.map(s=>{const row=assessed.find(a=>a.id===s.id);return <button type="button" key={s.id} onClick={()=>setSelected(s.id)} className="block w-full space-y-1 rounded-lg border border-[color:var(--sr-border)] p-2 text-left text-xs"><span className="font-semibold">{s.text}</span>{row?<C1ConceptStatus mastery={row.mastery} compact/>:<span>{s.questions.length} preguntas vinculadas</span>}</button>;})}
-         <p className="text-xs">{linked} de {new Set(questions.map(q=>q.id)).size} preguntas vinculadas. Los apartados pueden compartir preguntas.</p>
+         <p className="text-xs">{linked} de {new Set(questions.map(q=>q.id)).size} preguntas vinculadas. Los apartados coinciden con el selector de test.</p>
          <p className="text-xs text-[color:var(--sr-muted)]">Consolidación: dos aciertos separados en el tiempo. No mide dominio jurídico completo.</p>
        </div>}
      </>}
