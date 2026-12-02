@@ -45,7 +45,7 @@ import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../featur
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
 import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
 import type { StudyTopicSummary } from '../../features/studyTopics/types';
-import { questionsForManualSection,type ManualPracticeSelection } from '../../features/studyTopics/manualPracticeBridge';
+import { questionsForManualPractice,type ManualPracticeSelection } from '../../features/studyTopics/manualPracticeBridge';
 import MobileTabBar from '../MobileTabBar';
 import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
@@ -981,7 +981,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         if(section){
           const version=studyTopic.documents.find(d=>d.kind==='manual')?.current;
           if(!version||version.status!=='published'||version.id!==section.versionId||version.version!==section.version)throw Error('La versión del manual ha cambiado.');
-          questions=questionsForManualSection(topic.topic_number,section.version,section.anchor,questions);
+          questions=questionsForManualPractice(topic.topic_number,section,questions);
           label += ' · '+section.title;
         }
       } else {
