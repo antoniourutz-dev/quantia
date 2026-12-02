@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, ChevronRight, Play, Target } from 'lucide-react';
+import { shortStudyTopicTitle } from '../lib/studyTopicTitles';
 import { orderTopicQuestions } from '../lib/challenge';
 import { c1TopicLabel, loadC1Topics, type C1Topic } from '../lib/c1TopicPractice';
 import { groupC1TopicStudySections } from '../lib/c1TopicSections';
@@ -11,7 +12,7 @@ import { openStudyRoute } from '../features/studyTopics/route';
 import type { Question, TopicPracticeContext } from '../types';
 
 type Topic = C1Topic & { questions: Question[] };
-const shortTitles = ['Constitución','Organización territorial del Estado','Unión Europea','Instituciones de Euskadi','Instituciones comunes, forales y locales','Igualdad','Administración electrónica','Normalización del euskera','Empleado público','Protección de datos','Prevención de riesgos laborales','Pantallas de visualización','Primeros auxilios','Gobierno abierto','Presupuesto de gastos','Presupuesto de ingresos','Estructura del empleo público','Acceso, provisión y situaciones administrativas','Archivos de oficina','Registros electrónicos','Documentos y expedientes','Legalización y firma electrónica','Derechos de la ciudadanía','Atención al público','Comunicación escrita','Comunicación oral','Bibliotecas','Fuentes del Derecho administrativo','Órganos administrativos','Acto administrativo','Procedimiento: principios e interesados','Fases del procedimiento','Revisión de actos','Responsabilidad administrativa'];
+
 type Props = { userId: string | null; randomize: boolean; onRandomizeChange: (value: boolean) => void; onStart: (questions: Question[], title: string, topic: TopicPracticeContext) => void };
 export default function C1TopicPractice({userId,randomize,onRandomizeChange,onStart}:Props) {
   const [topics,setTopics]=useState<Topic[]|null>(null);
@@ -53,7 +54,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
   };
   const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const activeTopic=topics.find(t=>t.id===open);
-  const titleFor=(t:Topic)=>shortTitles[t.topic_number-1]??t.title;
+  const titleFor=(t:Topic)=>shortStudyTopicTitle('gv_adm_c1_2026',t.topic_number,t.title);
   const now=Date.now();
   const countFor=(count:number)=>size?Math.min(size,count):count;
   const showTopic=(id:string)=>{setOpen(id);setSelected([]);setMode('all');setMissionError(false);};

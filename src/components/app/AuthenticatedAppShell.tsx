@@ -1652,7 +1652,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onSelectGeneralLawArticleGroup={generalLawState.selectGeneralLawArticleGroup}
                 onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
                 onStartOfficialPractice={handleStartOfficialPractice}
-                onOpenGuidedStudy={() => setCurrentView('study')}
                 onOpenNotesLibrary={() => setCurrentView('study-notes')}
                 onNavigateStudyTab={(tab) => setCurrentView(tab)}
               />

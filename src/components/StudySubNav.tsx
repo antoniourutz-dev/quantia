@@ -1,4 +1,4 @@
-import { BookOpen, Compass, Headphones, Highlighter, Library } from 'lucide-react';
+import { BookOpen, Headphones, Highlighter, Library } from 'lucide-react';
 import { useStudyTopicsAvailable } from '../features/studyTopics/availability';
 import { useAudioNavigation } from '../features/audio/AudioProvider';
 import { useAppLocale } from '../lib/locale';
@@ -45,11 +45,6 @@ export default function StudySubNav({
       id: 'study-bank',
       label: t('Banco de preguntas', 'Galdera-bankua'),
       Icon: BookOpen,
-    },
-    {
-      id: 'study',
-      label: t('Estudio guiado', 'Ikasketa gidatua'),
-      Icon: Compass,
     },
     {
       id: audioEnabled ? 'study-audio' : 'study-notes',
