@@ -87,9 +87,11 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
     ready.current = false;
     episodeRef.current = null;
     expiresAt.current = 0;
-    audio.current?.pause();
-    audio.current?.removeAttribute('src');
-    audio.current?.load();
+    if (audio.current?.getAttribute('src')) {
+      audio.current.pause();
+      audio.current.removeAttribute('src');
+      audio.current.load();
+    }
     setActive(null);setPlaying(false);setLoading(false);setPosition(0);setError('');
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
   },[record]);
@@ -243,7 +245,7 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
     <audio ref={audio} preload="metadata"
       onLoadedMetadata={()=>{const el=audio.current;if(!el||!episodeRef.current)return;ready.current=true;const d=Number.isFinite(el.duration)?el.duration:episodeRef.current.duration_seconds;setDuration(d);el.currentTime=boundPosition(resumeAt.current,d);setPosition(el.currentTime);}}
       onPlaying={()=>{setPlaying(true);setLoading(false);setError('');}}
-      onWaiting={()=>{if(episodeRef.current)setLoading(true);}}
+      onWaiting={()=>{if(episodeRef.current&&!audio.current?.paused)setLoading(true);}}
       onPause={()=>{setPlaying(false);setLoading(false);record(true);}}
       onTimeUpdate={()=>{const el=audio.current;if(!el||!ready.current)return;setPosition(el.currentTime);const now=Date.now();if(now-lastSave.current>15000)record(true);else if(now-lastLocal.current>3000){lastLocal.current=now;record(false);}}}
       onSeeked={()=>record(true,false)}
@@ -303,6 +305,6 @@ export function AudioStudyEntry(){
 export function AudioTopicButton({topicId,compact=false}:{topicId:string;compact?:boolean}){
   const ctx=useContext(Context);
   const count=ctx?.episodes.filter(ep=>ep.topicId===topicId).length??0;
-  if(!ctx||(!count&&!ctx.active))return null;
+  if(!ctx||(!count&&(!compact||!ctx.active)))return null;
   return <button type="button" onClick={()=>ctx.openLibrary(count?topicId:ctx.active?.topicId)} aria-label={count?'Escuchar audios del tema':'Abrir reproductor de audio'} title="Kuantia Audio" className={compact?'inline-flex h-10 shrink-0 flex-col items-center justify-center rounded-xl px-2 text-[color:var(--sr-accent)] hover:bg-[color:var(--sr-surface)]':'inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-700 hover:bg-indigo-100'}><Headphones size={compact?16:13} aria-hidden="true"/><span className={compact?'text-[10px] font-bold':'text-xs'}>{compact?'Audio':count?'Audios · '+count:'Audio'}</span></button>;
 }
