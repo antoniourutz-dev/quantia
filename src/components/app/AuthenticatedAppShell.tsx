@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { AudioProvider } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
 import { orderTopicQuestions } from '../../lib/challenge';
@@ -1205,6 +1206,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
+      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={currentView === 'study-topics'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
           href="#main-content"
@@ -2036,6 +2038,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           />
         ) : null}
       </div>
+      </AudioProvider>
     </LocaleProvider>
   );
 }

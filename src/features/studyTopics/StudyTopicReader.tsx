@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AudioTopicButton } from '../audio/AudioProvider';
 import {
   ArrowLeft,
   BookA,
@@ -1604,6 +1605,7 @@ export default function StudyTopicReader({
               {topic.title}
             </p>
           </div>
+          <AudioTopicButton topicId={topic.id} compact />
           {onPracticeTopic ? (
             <button
               type="button"
