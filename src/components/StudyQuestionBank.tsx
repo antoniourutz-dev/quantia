@@ -311,6 +311,7 @@ export default function StudyQuestionBank({
           <p className="mt-1 text-sm text-slate-600">
             {t('Filtra por temario o tema y abre una pregunta para consultar su respuesta y explicación.', 'Iragazi gai-zerrendaren edo gaiaren arabera, eta ireki galdera bat erantzuna eta azalpena ikusteko.')}
           </p>
+          {onOpenNotesLibrary && <button type="button" onClick={onOpenNotesLibrary} className="mt-2 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-indigo-700">{t('Consultar mis notas', 'Nire oharrak kontsultatu')}</button>}
         </div>
 
         {onNavigateStudyTab || onOpenNotesLibrary ? (
