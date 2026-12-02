@@ -353,13 +353,30 @@ const reviewedStandalone:Record<number,Record<string,[string,number[]]>>={
     'rp-personnel':['Responsabilidad de autoridades y personal',[8152,8153]]
   }
 };
+// Topic 1: the source subkeys were checked against cited articles and manual v1.5.
+const constitutionUnits: {id:string;title:string;manualAnchor:string;keys:string[]}[]=[
+ {id:'ce-01-foundations',title:'Fundamentos, dignidad y nacionalidad',manualAnchor:'T01-E01-R001',keys:['1.1','1.2','1.3','1.4']},
+ {id:'ce-02-equality',title:'Igualdad y no discriminación · art. 14',manualAnchor:'T01-E01-R003',keys:['2.1']},
+ {id:'ce-03-personal',title:'Vida, libertad, intimidad y circulación · arts. 15–19',manualAnchor:'T01-E01-R004',keys:['2.2','2.3','2.4','2.5','2.6']},
+ {id:'ce-04-expression',title:'Expresión, reunión y asociación · arts. 20–22',manualAnchor:'T01-E01-R005',keys:['2.7','2.8','2.9']},
+ {id:'ce-05-participation',title:'Participación, tutela judicial y legalidad sancionadora · arts. 23–26',manualAnchor:'T01-E01-R006',keys:['2.10','2.11','2.12','2.13']},
+ {id:'ce-06-education',title:'Educación, libertad sindical, huelga y petición · arts. 27–29',manualAnchor:'T01-E01-R007',keys:['2.14','2.15','2.16']},
+ {id:'ce-07-other',title:'Otros derechos y distinción entre derechos y principios',manualAnchor:'T01-E01-R008',keys:['3.1','3.3']},
+ {id:'ce-08-social',title:'Principios rectores de la política social y económica · arts. 39–52',manualAnchor:'T01-E01-R009',keys:['3.2']},
+ {id:'ce-09-guarantees',title:'Garantías constitucionales y Defensor del Pueblo',manualAnchor:'T01-E01-R010',keys:['4.1','4.2','4.3','4.4','4.5','4.6','4.7']},
+ {id:'ce-10-suspension',title:'Suspensión de derechos y estados excepcionales',manualAnchor:'T01-E01-R014',keys:['5.1','5.2','5.3','5.4']},
+ {id:'ce-11-duties',title:'Deberes de la ciudadanía',manualAnchor:'T01-E02-R017',keys:['6.1','6.2','6.3','6.4']},
+ {id:'ce-12-administration',title:'Principios constitucionales de la actuación administrativa',manualAnchor:'T01-E03-R022',keys:['7.1','7.2','7.3','7.4','7.5','7.6','7.7']}
+];
 // Explicit editorial keys for future questions. They identify a study
 // concept, not a document heading or an arbitrary ordinal from another theme.
 export function c1EditorialSectionChoices(topicNumber:number){
   const catalog=manuals[topicNumber];
   const numeric=reviewedNumeric[topicNumber];
   const choices:Omit<StudySection,'questions'>[]=[];
-  if(topicNumber===1||topicNumber===2){
+  if(topicNumber===1){
+    for(const {id,title,manualAnchor} of constitutionUnits)choices.push({id,title,manualAnchor,manualVersion:catalog?.v});
+  }else if(topicNumber===2){
     for(const [major,[title,anchor]] of Object.entries(numeric??{})){
       choices.push({id:'concept:'+major,title,manualAnchor:anchor,manualVersion:anchor?catalog?.v:undefined});
     }
@@ -392,8 +409,11 @@ export function groupC1TopicStudySections(topicNumber:number,questions:Question[
     const named=major?numeric?.[major]:undefined;
     const exact=catalog?.a[key]??reviewedManualGroups[topicNumber]?.[q.id];
     let section:Omit<StudySection,'questions'>|undefined;
+    const constitutionUnit=topicNumber===1?constitutionUnits.find(u=>u.keys.includes(key)):undefined;
     if(explicitChoices.has(key)){
       section=explicitChoices.get(key);
+    }else if(constitutionUnit){
+      section={id:constitutionUnit.id,title:constitutionUnit.title,manualAnchor:constitutionUnit.manualAnchor,manualVersion:catalog?.v};
     }else if(named&&major){
       const mergeWithManual=topicNumber===6||topicNumber===7||topicNumber===9;
       const e='E'+major.padStart(2,'0');
