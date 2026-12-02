@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Headphones, Play, Pause, SkipBack, SkipForward, X, RotateCcw, RotateCw, ListMusic, Loader2 } from 'lucide-react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Headphones, Play, Pause, SkipBack, SkipForward, X, RotateCcw, RotateCw, ListMusic, Loader2, Search, ChevronRight, ArrowLeft } from 'lucide-react';
 import { audioTime, boundPosition, mergeAudioProgress, resumePosition, type AudioProgress, type Episode } from './audioModel';
 import { getAudioUrl, listAudioEpisodes, listAudioProgress, saveAudioProgress } from './audioApi';
+import { groupAudioTopics, filterAudioTopics, latestUnfinishedAudio, audioPage, type ListenFilter } from './audioLibraryModel';
 import './audio.css';
 
 type PlayerContext = {
@@ -51,9 +52,13 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
   const [rate,setRate] = useState(1);
   const [libraryOpen,setLibraryOpen] = useState(false);
   const [filter,setFilter] = useState<string | null>(null);
+  const [search,setSearch] = useState('');
+  const [listenFilter,setListenFilter] = useState<ListenFilter>('all');
+  const [topicPage,setTopicPage] = useState(1);
+  const [episodePage,setEpisodePage] = useState(1);
   const [autoplay,setAutoplay] = useState(true);
   const [reload,setReload] = useState(0);
-  useEffect(() => { if (pageActive) { setFilter(null); setLibraryOpen(false); } },[pageActive]);
+  useEffect(() => { if (pageActive) { setFilter(null); setSearch(''); setListenFilter('all'); setTopicPage(1); setEpisodePage(1); setLibraryOpen(false); } },[pageActive]);
 
   const flush = useCallback((p: AudioProgress) => {
     pendingWrites.current.set(p.episode_id,p);
@@ -100,7 +105,7 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
 
   useEffect(() => {
     stop();
-    setEpisodes([]);setLibraryOpen(false);setCatalogError(false);setFilter(null);
+    setEpisodes([]);setLibraryOpen(false);setCatalogError(false);setFilter(null);setSearch('');setListenFilter('all');setTopicPage(1);setEpisodePage(1);
   },[curriculum,stop]);
 
   useEffect(() => {
@@ -111,8 +116,9 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
     void Promise.all([listAudioEpisodes(curriculum), listAudioProgress(userId).catch(() => [])]).then(([catalog,remote]) => {
       if(cancelled)return;
       const map = {...progressRef.current};
+      const remoteById=new Map(remote.map(p=>[p.episode_id,p]));
       for (const ep of catalog) {
-        const p = mergeAudioProgress(mergeAudioProgress(map[ep.id],getLocal(userId,ep.id)),remote.find(r=>r.episode_id===ep.id));
+        const p = mergeAudioProgress(mergeAudioProgress(map[ep.id],getLocal(userId,ep.id)),remoteById.get(ep.id));
         if(p)map[ep.id]=p;
       }
       progressRef.current=map;setProgress(map);setEpisodes(catalog);
@@ -221,8 +227,17 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
     return () => { for(const action of Object.keys(handlers) as MediaSessionAction[]){try{navigator.mediaSession.setActionHandler(action,null);}catch{/* unsupported */}} };
   });
 
-  function openLibrary(topicId?:string) {setFilter(topicId??null);setLibraryOpen(true);}
-  const visible=filter?episodes.filter(e=>e.topicId===filter):episodes;
+  function selectTopic(topicId:string|null) {setFilter(topicId);setEpisodePage(1);}
+  function openLibrary(topicId?:string) {selectTopic(topicId??null);setSearch('');setListenFilter('all');setTopicPage(1);setLibraryOpen(true);}
+  const topics=useMemo(()=>groupAudioTopics(episodes,progress),[episodes,progress]);
+  const filteredTopics=useMemo(()=>filterAudioTopics(topics,search,listenFilter,progress),[topics,search,listenFilter,progress]);
+  const recent=useMemo(()=>latestUnfinishedAudio(episodes,progress),[episodes,progress]);
+  const chosen=filter?filteredTopics.find(t=>t.id===filter):undefined;
+  const topicSlice=audioPage(filteredTopics,topicPage,12);
+  const episodeSlice=audioPage(chosen?.matches??[],episodePage,12);
+  const uniqueEpisodes=useMemo(()=>Array.from(new Map(episodes.map(e=>[e.id,e])).values()),[episodes]);
+  const completedCount=uniqueEpisodes.filter(e=>progress[e.id]?.completed).length;
+  const pagination=(current:number,total:number,changePage:(page:number)=>void,label:string)=>total>1?<nav aria-label={label} className="flex items-center justify-between gap-2 pt-2 text-sm"><button type="button" disabled={current<=1} onClick={()=>changePage(current-1)} className="rounded-lg border border-slate-200 px-3 py-2 font-semibold disabled:opacity-40">Anterior</button><span className="tabular-nums text-slate-500">{current} de {total}</span><button type="button" disabled={current>=total} onClick={()=>changePage(current+1)} className="rounded-lg border border-slate-200 px-3 py-2 font-semibold disabled:opacity-40">Siguiente</button></nav>:null;
   const control = (label:string,action:()=>void,Icon:typeof Play,disabled=false) =>
     <button type="button" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-indigo-50 disabled:opacity-30" aria-label={label} title={label} disabled={disabled} onClick={action}><Icon size={20} aria-hidden="true"/></button>;
   const transport = active ? (
@@ -245,11 +260,21 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
   const libraryContent = (
       <div className="space-y-4 p-4 sm:p-5">
         {active&&<section aria-label="En reproducción" className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-xs font-black uppercase tracking-wide text-indigo-700">En reproducción · Tema {active.topicNumber}</p><h3 className="my-2 text-lg font-bold">{active.title}</h3>{transport}</section>}
-        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">Biblioteca de episodios</h3>{filter&&<button type="button" className="text-sm font-bold text-indigo-700 underline" onClick={()=>setFilter(null)}>Ver todos los temas</button>}</div>
+        {!active&&recent&&<section aria-label="Continuar última escucha" className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase text-indigo-700">Continuar escucha · Tema {recent.topicNumber}</p><h3 className="mt-1 font-bold">{recent.title}</h3><p className="text-xs text-slate-500">Desde {audioTime(progress[recent.id]?.position_seconds??0)} de {audioTime(recent.duration_seconds)}</p></div><button type="button" onClick={()=>void start(recent)} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white"><Play size={16}/> Continuar</button></section>}
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">{filter?'Episodios del tema':'Explorar por temas'}</h3>{filter&&<button type="button" className="inline-flex items-center gap-1 text-sm font-bold text-indigo-700" onClick={()=>selectTopic(null)}><ArrowLeft size={15}/> Todos los temas</button>}</div>
+        <div className="space-y-2"><label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5"><Search size={17} className="shrink-0 text-slate-400" aria-hidden="true"/><input aria-label="Buscar temas o episodios" value={search} onChange={e=>{setSearch(e.target.value);setTopicPage(1);setEpisodePage(1);}} placeholder="Buscar por número, tema o episodio…" className="w-full min-w-0 bg-transparent text-sm outline-none"/>{search&&<button type="button" aria-label="Borrar búsqueda" onClick={()=>{setSearch('');setTopicPage(1);setEpisodePage(1);}}><X size={15}/></button>}</label>
+        <div role="group" aria-label="Filtrar por progreso" className="flex flex-wrap gap-1.5">{([['all','Todos'],['started','En curso'],['unstarted','Sin empezar'],['completed','Escuchados']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={listenFilter===id} onClick={()=>{setListenFilter(id);setTopicPage(1);setEpisodePage(1);}} className={'rounded-lg px-3 py-2 text-xs font-bold '+(listenFilter===id?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200')}>{label}</button>)}</div></div>
         {catalogLoading&&<p role="status" className="text-sm text-slate-500">Cargando audios…</p>}
         {catalogError&&<p role="alert" className="text-sm text-rose-700">No se pudo cargar el catálogo. <button type="button" className="font-bold underline" onClick={()=>setReload(n=>n+1)}>Reintentar</button></p>}
-        {!catalogLoading&&!catalogError&&!visible.length&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay episodios disponibles para esta selección.</p>}
-        {Array.from(new Map(visible.map(ep=>[ep.topicId,ep])).values()).map(topic => <section key={topic.topicId} aria-label={"Tema "+topic.topicNumber} className="space-y-2"><h4 className="text-sm font-bold text-slate-700">Tema {topic.topicNumber} · {topic.topicTitle}</h4><ul className="space-y-2">{visible.filter(ep=>ep.topicId===topic.topicId).map(ep=>{
+        {!catalogLoading&&!catalogError&&!filteredTopics.length&&<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{episodes.length?'No hay resultados con estos filtros.':'Todavía no hay episodios disponibles para esta oposición.'}</p>}
+        {!filter&&filteredTopics.length>0&&<>
+          <p className="text-xs font-semibold text-slate-500">{filteredTopics.length} temas disponibles</p>
+          <div className="grid gap-2 sm:grid-cols-2">{topicSlice.items.map(topic=><button type="button" key={topic.id} onClick={()=>selectTopic(topic.id)} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/40"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-black text-indigo-700">{String(topic.number).padStart(2,'0')}</span><span className="min-w-0 flex-1"><span className="block text-xs font-bold uppercase tracking-wide text-slate-500">Tema {topic.number}</span><span className="mt-0.5 block text-sm font-bold leading-snug text-slate-900">{topic.title}</span><span className="mt-1 block text-xs text-slate-500">{topic.episodes.length} audios · {Math.ceil(topic.totalSeconds/60)} min · {topic.completed}/{topic.episodes.length} escuchados</span><span className="mt-2 block h-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-indigo-500" style={{width:topic.percent+'%'}}/></span></span><ChevronRight size={17} className="shrink-0 text-slate-400 group-hover:text-indigo-600" aria-hidden="true"/></button>)}</div>
+          {pagination(topicSlice.page,topicSlice.pages,setTopicPage,'Páginas de temas')}
+        </>}
+        {filter&&chosen&&<section aria-label={'Tema '+chosen.number} className="space-y-3">
+          <div className="rounded-xl bg-slate-50 p-3"><h4 className="font-bold text-slate-900">Tema {chosen.number} · {chosen.title}</h4><p className="mt-1 text-xs text-slate-500">{chosen.episodes.length} episodios · {Math.ceil(chosen.totalSeconds/60)} min · {chosen.completed} escuchados</p></div>
+          <ul className="space-y-2">{episodeSlice.items.map(ep=>{
           const p=progress[ep.id];const current=active?.id===ep.id;const percent=p?.completed?100:Math.round((p?.position_seconds??0)/ep.duration_seconds*100);
           return <li key={ep.id+':'+ep.topicId} className={'rounded-2xl border p-3 '+(current?'border-indigo-300 bg-indigo-50/40':'border-slate-200')}>
             <button type="button" onClick={()=>current?toggle():void start(ep)} className="flex w-full items-center gap-3 text-left" aria-label={(current&&playing?'Pausar ':'Escuchar ')+ep.title}>
@@ -258,12 +283,15 @@ export function AudioProvider({ children, userId, curriculum, catalogEnabled, sh
             </button>
             {percent>0&&<div className="mt-2 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-600" style={{width:Math.min(100,percent)+'%'}}/></div>}
           </li>;
-        })}</ul></section>)}
+          })}</ul>
+          {pagination(episodeSlice.page,episodeSlice.pages,setEpisodePage,'Páginas de episodios')}
+        </section>}
+        {filter&&!chosen&&!catalogLoading&&!catalogError&&<div className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">No hay episodios de este tema que coincidan. <button type="button" onClick={()=>{setSearch('');setListenFilter('all');setEpisodePage(1);}} className="font-bold text-indigo-700">Restablecer filtros</button></div>}
         <label className="flex items-center gap-2 text-sm font-medium text-slate-600"><input type="checkbox" checked={autoplay} onChange={e=>setAutoplay(e.target.checked)} className="accent-indigo-600"/> Reproducir automáticamente el siguiente episodio</label>
         <p className="text-xs leading-relaxed text-slate-500">Material de apoyo generado mediante IA. La escucha no sustituye al estudio del temario ni acredita el dominio de la materia.</p>
       </div>
   );
-  const pageContent = <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 sm:p-5"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Headphones size={25} aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-lg font-black">Tu biblioteca de audio</h2><p className="text-sm text-slate-500">{episodes.length} episodios · {Math.round(episodes.reduce((sum,ep)=>sum+ep.duration_seconds,0)/60)} min · Escucha y refuerza el temario</p></div></div>{libraryContent}</section>;
+  const pageContent = <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 sm:p-5"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Headphones size={25} aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-lg font-black">Tu biblioteca de audio</h2><p className="text-sm text-slate-500">{topics.length} temas · {uniqueEpisodes.length} episodios · {Math.round(uniqueEpisodes.reduce((sum,ep)=>sum+ep.duration_seconds,0)/60)} min · {completedCount} escuchados</p></div></div>{libraryContent}</section>;
 
   return <Context.Provider value={{episodes,active,openLibrary,pageContent}}>
     {children}
