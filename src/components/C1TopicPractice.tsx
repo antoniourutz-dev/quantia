@@ -73,7 +73,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
             <button type="button" aria-label={c1TopicLabel(t)+' · Preparar test'} disabled={!t.questions.length&&!manuals[t.id]} onClick={()=>showTopic(t.id)} className="grid min-h-16 w-full grid-cols-[minmax(0,1fr)_70px_18px] items-center gap-3 px-3 py-3 text-left hover:bg-indigo-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600 disabled:opacity-60 sm:grid-cols-[minmax(0,1fr)_112px_100px_24px] sm:px-4">
               <span className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-xs font-semibold tabular-nums text-slate-500">{String(t.topic_number).padStart(2,'0')}</span><span className="min-w-0"><span className="block text-sm font-semibold text-slate-900">{titleFor(t)}</span><span className="mt-0.5 block text-xs text-slate-600 sm:hidden">{t.questions.length} preguntas</span></span></span>
               <span className="hidden text-right text-sm tabular-nums text-slate-700 sm:block">{t.questions.length}</span>
-              <span className="text-right"><span className="text-sm font-semibold tabular-nums text-slate-800">{mastery?mastery.percent+'%':'—'}</span><span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><span className="block h-full rounded-full bg-emerald-500" style={{width:(mastery?.percent??0)+'%'}}/></span></span>
+              <span className="text-right"><span className="text-sm font-semibold tabular-nums text-slate-800">{mastery?.percent!=null?mastery.percent+'%':'—'}</span><span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><span className="block h-full rounded-full bg-emerald-500" style={{width:(mastery?.percent??0)+'%'}}/></span></span>
               <ChevronRight className="text-slate-400" size={18} aria-hidden="true"/>
             </button>
           </li>;
@@ -100,7 +100,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
   const namedSelected=named.filter(g=>selected.includes(g.id)).length;
   const allNamedSelected=named.length>0&&namedSelected===named.length;
   return <section className="mx-auto max-w-4xl space-y-4">
-    <button type="button" onClick={()=>{setOpen(null);setSelected([]);setMissionError(false);}} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-700"><ArrowLeft size={17} aria-hidden="true"/>Todos los temas</button>
+    <button type="button" disabled={missionBusy} onClick={()=>{setOpen(null);setSelected([]);setMissionError(false);}} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-700"><ArrowLeft size={17} aria-hidden="true"/>Todos los temas</button>
     <header className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">Tema {String(t.topic_number).padStart(2,'0')}</p><h3 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{titleFor(t)}</h3><p className="mt-1 text-sm text-slate-600">{t.questions.length} preguntas disponibles{topicMastery?' · '+topicMastery.mastered+' consolidadas':''}</p></div>
@@ -112,7 +112,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
       <div><h4 className="text-base font-bold text-slate-950">1. ¿Qué quieres practicar?</h4></div>
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Contenido del test</legend>
-        {([{id:'all',name:'Todo el tema',description:'Todas las materias',icon:BookOpen,disabled:!t.questions.length},{id:'sections',name:'Por apartados',description:'Elige materias concretas',icon:Play,disabled:!groups.length},{id:'reinforce',name:'Refuerzo',description:'Según tu progreso',icon:Target,disabled:!recommended}] as const).map(item=><label key={item.id} className={'flex min-h-16 cursor-pointer items-start gap-2 rounded-xl border p-3 '+(mode===item.id?'border-indigo-500 bg-indigo-50':'border-slate-200')+(item.disabled?' opacity-50':'')}><input type="radio" name="c1-content-mode" className="mt-1 accent-indigo-600" checked={mode===item.id} disabled={item.disabled||missionBusy} onChange={()=>{setMode(item.id);setMissionError(false);}}/><span><span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><item.icon size={16} aria-hidden="true"/>{item.name}</span><span className="mt-1 block text-xs text-slate-600">{item.description}</span></span></label>)}
+        {([{id:'all',name:'Todo el tema',description:'Cualquier apartado del tema',icon:BookOpen,disabled:!t.questions.length},{id:'sections',name:'Por apartados',description:'Elige los contenidos que necesitas',icon:Play,disabled:!groups.length},{id:'reinforce',name:'Repaso guiado',description:'Pendientes y nuevas según tu progreso',icon:Target,disabled:!recommended||!userId}] as const).map(item=><label key={item.id} className={'flex min-h-16 cursor-pointer items-start gap-2 rounded-xl border p-3 '+(mode===item.id?'border-indigo-500 bg-indigo-50':'border-slate-200')+(item.disabled?' opacity-50':'')}><input type="radio" name="c1-content-mode" className="mt-1 accent-indigo-600" checked={mode===item.id} disabled={item.disabled||missionBusy} onChange={()=>{setMode(item.id);setMissionError(false);}}/><span><span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><item.icon size={16} aria-hidden="true"/>{item.name}</span><span className="mt-1 block text-xs text-slate-600">{item.description}</span></span></label>)}
       </fieldset>
       {mode==='sections'&&<div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,11 +120,11 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
           {named.length>0&&<button type="button" className="min-h-10 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50" onClick={()=>setSelected(previous=>allNamedSelected?previous.filter(id=>id==='unclassified'):[...named.map(g=>g.id),...previous.filter(id=>id==='unclassified')])}>{allNamedSelected?'Quitar selección':'Seleccionar apartados'+(residual?' clasificados':'')}</button>}
         </div>
         <div className="overflow-hidden rounded-xl border border-slate-200">
-          <div className="grid grid-cols-[minmax(0,1fr)_65px_64px] items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600"><span>Contenido</span><span className="text-right">Preguntas</span><span className="text-right">Dominio</span></div>
+          <div className="grid grid-cols-[minmax(0,1fr)_65px_86px] items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600"><span>Contenido</span><span className="text-right">Preguntas</span><span className="text-right">Consolidadas</span></div>
           <div className="divide-y divide-slate-100">{named.map(g=>{
             const checked=selected.includes(g.id);
             const mastery=assessed.find(a=>a.id===g.id)?.mastery;
-            return <label key={g.id} className={'grid min-h-12 cursor-pointer grid-cols-[minmax(0,1fr)_65px_64px] items-center gap-2 px-3 py-2.5 '+(checked?'bg-indigo-50/70':'hover:bg-slate-50')}>
+            return <label key={g.id} className={'grid min-h-12 cursor-pointer grid-cols-[minmax(0,1fr)_65px_86px] items-center gap-2 px-3 py-2.5 '+(checked?'bg-indigo-50/70':'hover:bg-slate-50')}>
               <span className="flex min-w-0 items-center gap-2.5"><input type="checkbox" className="size-4 shrink-0 accent-indigo-600" checked={checked} onChange={e=>setSelected(prev=>e.target.checked?[...prev,g.id]:prev.filter(id=>id!==g.id))}/><span className="min-w-0 text-sm font-medium leading-snug text-slate-900">{g.title}</span></span>
               <span className="text-right text-sm tabular-nums text-slate-600">{g.questions.length}</span>
               <span className="text-right text-xs font-semibold tabular-nums text-slate-700" title="Preguntas consolidadas">{mastery?.percent!=null?mastery.percent+'%':'—'}</span>
@@ -134,7 +134,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
         </div>
         {anchor&&<button type="button" onClick={()=>openStudyRoute({topicNumber:t.topic_number,kind:'manual',anchor,annotationId:null})} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"><BookOpen size={16} aria-hidden="true"/>Leer desde el apartado en el manual</button>}
       </div>}
-      {mode==='reinforce'&&recommended&&<p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700"><strong>{recommended.title}</strong> · {recommended.mastery.ready} preguntas disponibles para reforzar.</p>}
+      {mode==='reinforce'&&recommended&&<p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700"><strong>{recommended.title}</strong> · {recommended.mastery.ready} preguntas listas para practicar. El repaso prioriza errores y preguntas por confirmar, e incorpora preguntas nuevas.</p>}
       {!named.length&&t.questions.length>0&&<p className="text-xs text-slate-600">La clasificación temática está pendiente. Las preguntas siguen disponibles para practicar.</p>}
       <div className="border-t border-slate-100 pt-4"><h4 className="text-base font-bold text-slate-950">2. Configura la sesión</h4>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -148,7 +148,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
         <span className="text-sm text-slate-600">{mode==='sections'&&!chosen.length?'Selecciona al menos un apartado':countFor(available)+' preguntas en esta sesión'}</span>
         <button type="button" disabled={!canStart} onClick={()=>{if(mode==='reinforce'&&recommended)void launchReady(actionLabel,recommended.questions);else launch(actionLabel,mode==='sections'?chosen:t.questions,size);}} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50 sm:w-auto"><Play size={16} aria-hidden="true"/>{missionBusy?'Preparando…':'Comenzar test'}</button>
       </div>
-      {mode==='sections'&&chosen.length>0&&activity&&summarizeC1Concept(chosen,activity,now).ready>0&&<button type="button" disabled={missionBusy} onClick={()=>void launchReady(actionLabel,chosen)} className="min-h-10 text-sm font-semibold text-emerald-800 disabled:opacity-50">Consolidar selección</button>}
+      {mode==='sections'&&chosen.length>0&&activity&&summarizeC1Concept(chosen,activity,now).ready>0&&<button type="button" disabled={missionBusy} onClick={()=>void launchReady(actionLabel,chosen)} className="min-h-10 text-sm font-semibold text-emerald-800 disabled:opacity-50">Repaso guiado de la selección</button>}
     </div>
   </section>;
 }
