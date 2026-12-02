@@ -11,7 +11,8 @@ type LinkRow = {
 export async function listAudioEpisodes(curriculum: string): Promise<Episode[]> {
   const { data, error } = await supabase.from('study_audio_topic_links')
     .select('topic_id,study_topics!inner(id,topic_number,title,curriculum_key),study_audio_episodes!inner(id,title,object_path,duration_seconds,version,episode_number)')
-    .in('study_topics.curriculum_key', curriculumKeyCandidates(curriculum));
+    .in('study_topics.curriculum_key', curriculumKeyCandidates(curriculum))
+    .eq('study_audio_episodes.status', 'published');
   if (error) throw error;
   return ((data ?? []) as unknown as LinkRow[]).map(row => ({
     ...row.study_audio_episodes,

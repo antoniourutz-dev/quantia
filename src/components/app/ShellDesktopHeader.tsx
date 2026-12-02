@@ -37,7 +37,7 @@ export default function ShellDesktopHeader({
     currentView === 'admin-dashboard' ||
     currentView === 'admin-students' ||
     currentView === 'admin-questions' ||
-    currentView === 'admin-catalogs' ||
+    currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
     currentView === 'admin-quality' ||
     currentView === 'telemetry'
   ) {

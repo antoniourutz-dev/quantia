@@ -20,6 +20,7 @@ export default function AdminDashboard({
   onOpenStudents,
   onOpenQuestions,
   onOpenCatalogs,
+  onOpenAudio,
   onOpenQuality,
   canManageQuestions = false,
   canManageCatalogs = false,
@@ -32,6 +33,7 @@ export default function AdminDashboard({
   onOpenStudents: () => void;
   onOpenQuestions: () => void;
   onOpenCatalogs: () => void;
+  onOpenAudio?: () => void;
   onOpenQuality: () => void;
   canManageQuestions?: boolean;
   canManageCatalogs?: boolean;
@@ -161,6 +163,7 @@ export default function AdminDashboard({
             <Database size={16} />
             {t('Catálogos', 'Katalogoak')}
           </button> : null}
+          {canManageCatalogs && onOpenAudio ? <button type="button" onClick={onOpenAudio} className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-indigo-700 hover:bg-indigo-50 transition-all">Kuantia Audio</button> : null}
           {canManageQuality ? <button type="button" onClick={onOpenQuality}
             className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-slate-700 hover:bg-slate-50 transition-all">
             {t('Calidad', 'Kalitatea')}
