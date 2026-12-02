@@ -18,6 +18,7 @@ export type ShellView =
   | 'admin-dashboard'
   | 'admin-students'
   | 'admin-catalogs'
+  | 'admin-audio'
   | 'admin-quality'
   | 'telemetry';
 

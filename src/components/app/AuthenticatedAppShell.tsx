@@ -141,6 +141,7 @@ const AdminQuestions = lazy(loadAdminQuestions);
 const AdminDashboard = lazy(loadAdminDashboard);
 const AdminStudents = lazy(loadAdminStudents);
 const AdminCatalogs = lazy(loadAdminCatalogs);
+const AdminAudio = lazy(() => import('../admin/AdminAudio'));
 const AdminQuality = lazy(loadAdminQuality);
 
 type NavigatorWithConnection = Navigator & {
@@ -328,7 +329,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         currentView === 'admin-questions' ||
         currentView === 'admin-dashboard' ||
         currentView === 'admin-students' ||
-        currentView === 'admin-catalogs' ||
+        currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
         currentView === 'admin-quality'
       ) {
         setCurrentView('test-selection');
@@ -345,7 +346,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       setCurrentView('admin-dashboard');
     }
     if (hasManagementAccess && currentView === 'admin-questions' && !canManageQuestions) setCurrentView('admin-dashboard');
-    if (hasManagementAccess && currentView === 'admin-catalogs' && !canManageCatalogs) setCurrentView('admin-dashboard');
+    if (hasManagementAccess && (currentView === 'admin-catalogs' || currentView === 'admin-audio') && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-students' && !canManageUsers) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-quality' && !canManageQuality) setCurrentView('admin-dashboard');
   }, [
@@ -1120,7 +1121,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'admin-dashboard' ||
     currentView === 'admin-students' ||
     currentView === 'admin-questions' ||
-    currentView === 'admin-catalogs' ||
+    currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
     currentView === 'admin-quality';
   const isStudyView =
     currentView === 'study' ||
@@ -1723,6 +1724,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   onOpenCatalogs={() => {
                     if (canManageCatalogs) setCurrentView('admin-catalogs');
                   }}
+                  onOpenAudio={() => { if (canManageCatalogs) setCurrentView('admin-audio'); }}
                   onOpenQuality={() => {
                     if (canManageQuality) setCurrentView('admin-quality');
                   }}
@@ -1766,6 +1768,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 <AdminCatalogs onClose={() => setCurrentView('admin-dashboard')} />
               </Suspense>
             ) : null
+          ) : null}
+
+          {currentView === 'admin-audio' && canManageCatalogs ? (
+            <Suspense fallback={screenLoader}><AdminAudio onClose={() => setCurrentView('admin-dashboard')} /></Suspense>
           ) : null}
 
           {currentView === 'admin-quality' ? (
