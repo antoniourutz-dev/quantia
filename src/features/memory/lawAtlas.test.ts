@@ -8,6 +8,7 @@ describe('atlas de legislación C1',()=>{
     expect(laws.length).toBeGreaterThan(50);
     expect(new Set(laws.map(l=>l.id)).size).toBe(laws.length);
     expect(new Set(laws.map(l=>l.scene)).size).toBe(laws.length);
+    expect(new Set(laws.map(l=>l.icon)).size).toBe(laws.length);
     for(const l of laws){
       expect(jurisdictions).toContain(l.jurisdiction);
       expect(['www.boe.es','www.euskadi.eus','eur-lex.europa.eu']).toContain(new URL(l.url).hostname);

@@ -439,7 +439,7 @@ export const laws: readonly AtlasLaw[] = [
     ]
   },
   {
-    "id": "REUNION",
+    "id": "PETICION",
     "name": "LO 4/2001",
     "title": "Derecho de petición",
     "jurisdiction": "Estado",
@@ -703,9 +703,9 @@ export const laws: readonly AtlasLaw[] = [
     "name": "Ley 16/2023",
     "title": "Autoridad Vasca de Protección de Datos",
     "jurisdiction": "Euskadi",
-    "scene": "Escudo de la autoridad de datos",
-    "icon": "🛡️",
-    "description": "Un escudo azul vigila el tratamiento de datos en Euskadi.",
+    "scene": "Vigilante de la autoridad de datos",
+    "icon": "🕵️",
+    "description": "Un vigilante de datos comprueba el tratamiento de datos en Euskadi.",
     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-900",
     "primaryTopics": [],
     "supportTopics": [
@@ -801,7 +801,7 @@ export const laws: readonly AtlasLaw[] = [
     "title": "Comisión Vasca de Acceso a la Información Pública",
     "jurisdiction": "Euskadi",
     "scene": "Tres sillas de reclamaciones",
-    "icon": "🪑",
+    "icon": "🧾",
     "description": "Tres sillas frente a un expediente de reclamación de acceso.",
     "url": "https://www.euskadi.eus/bopv2/datos/2016/09/1603956a.pdf",
     "primaryTopics": [],
@@ -920,11 +920,11 @@ export const laws: readonly AtlasLaw[] = [
   {
     "id": "D60_25",
     "name": "Decreto 60/2025",
-    "title": "Modificación del régimen de tesorería (referencia del manual a la disposición final primera)",
+    "title": "Importes unitarios por tipo de gasto correspondientes a expedientes sujetos a fiscalización previa",
     "jurisdiction": "Euskadi",
-    "scene": "Llave de reforma de tesorería",
-    "icon": "🗝️",
-    "description": "Una llave modifica el cajón de fondos anticipados.",
+    "scene": "Barrera de fiscalización previa",
+    "icon": "🚧",
+    "description": "Una barrera de control detiene los expedientes que superan los importes fijados; su disposición final modifica el régimen de tesorería.",
     "url": "https://www.euskadi.eus/bopv2/datos/2025/03/2501339a.pdf",
     "primaryTopics": [],
     "supportTopics": [
@@ -1150,11 +1150,11 @@ export const laws: readonly AtlasLaw[] = [
   {
     "id": "D59",
     "name": "Decreto 59/2024",
-    "title": "Organización y funcionamiento del Sistema de Archivo de la Administración Pública de la Comunidad Autónoma de Euskadi",
+    "title": "Composición, organización y funcionamiento de la Comisión de Valoración, Selección y Acceso a los Documentos de la Comunidad Autónoma del País Vasco (COVASADE)",
     "jurisdiction": "Euskadi",
-    "scene": "Red de depósitos conectados",
-    "icon": "🗄️",
-    "description": "Depósitos de archivo unidos por un circuito de transferencias.",
+    "scene": "Mesa de selección documental COVASADE",
+    "icon": "📦",
+    "description": "Una comisión decide qué cajas de documentos deben conservarse, seleccionarse o consultarse.",
     "url": "https://www.euskadi.eus/bopv2/datos/2024/05/2402414a.pdf",
     "primaryTopics": [
       19
@@ -1164,17 +1164,17 @@ export const laws: readonly AtlasLaw[] = [
   {
     "id": "D174",
     "name": "Decreto 174/2003",
-    "title": "Organización y funcionamiento del Sistema de Archivo de la Administración Pública de la CAE (antecedente)",
+    "title": "Organización y funcionamiento del Sistema de Archivo de la Administración Pública de la Comunidad Autónoma de Euskadi",
     "jurisdiction": "Euskadi",
-    "scene": "Estantería de reglamentos antiguos",
+    "scene": "Estantería de reglamentos del archivo",
     "icon": "🗞️",
-    "description": "Una estantería antigua recuerda el antecedente reglamentario.",
+    "description": "Una estantería representa las reglas organizativas del sistema de archivo que el manual contrasta con las normas posteriores.",
     "url": "https://www.euskadi.eus/bopv2/datos/2003/08/0304751a.shtml",
     "primaryTopics": [],
     "supportTopics": [
       19
     ],
-    "caution": "Antecedente del manual: revisar derogación y compatibilidad; no memorizar como norma vigente autónoma."
+    "caution": "Derogación parcial de la sección 2.ª (arts. 14–18) por el Decreto 59/2024. El manual consulta los arts. 19–23; comprobar su compatibilidad con el marco posterior y el corte aplicable."
   },
   {
     "id": "D54",
@@ -1182,7 +1182,7 @@ export const laws: readonly AtlasLaw[] = [
     "title": "Consejo de Archivos y Patrimonio Documental de la CAPV",
     "jurisdiction": "Euskadi",
     "scene": "Mesa del consejo de archivos",
-    "icon": "📚",
+    "icon": "🗣️",
     "description": "Una mesa de especialistas rodea documentos patrimoniales.",
     "url": "https://www.euskadi.eus/bopv2/datos/2024/05/2402238a.shtml",
     "primaryTopics": [],
@@ -1240,7 +1240,7 @@ export const laws: readonly AtlasLaw[] = [
     "title": "Norma Técnica de Interoperabilidad de Digitalización de Documentos (Resolución de 19/7/2011)",
     "jurisdiction": "Estado",
     "scene": "Escáner de documentos",
-    "icon": "🖨️",
+    "icon": "📠",
     "description": "Un escáner transforma papel en una imagen electrónica.",
     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-13168",
     "primaryTopics": [],
@@ -1387,9 +1387,9 @@ export const laws: readonly AtlasLaw[] = [
     "name": "Ley 15/2022",
     "title": "Integral para la igualdad de trato y la no discriminación",
     "jurisdiction": "Estado",
-    "scene": "Puertas de trato igual",
-    "icon": "🤝",
-    "description": "Dos personas reciben el mismo trato en un servicio público.",
+    "scene": "Abrazo de trato igual",
+    "icon": "🫂",
+    "description": "Dos personas se dan un abrazo a la entrada de un servicio público, símbolo de igualdad de trato.",
     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-11589",
     "primaryTopics": [],
     "supportTopics": [
@@ -1520,7 +1520,7 @@ export const laws: readonly AtlasLaw[] = [
     "title": "Reguladora de la Jurisdicción Contencioso-administrativa",
     "jurisdiction": "Estado",
     "scene": "Juzgado contencioso",
-    "icon": "⚖️",
+    "icon": "🧑‍⚖️",
     "description": "Un juzgado revisa la legalidad de actos y disposiciones administrativas.",
     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-16718",
     "primaryTopics": [],
@@ -1565,11 +1565,11 @@ export const laws: readonly AtlasLaw[] = [
   {
     "id": "D73",
     "name": "Decreto 73/2011",
-    "title": "Reglamento de organización y funcionamiento de la Comisión Jurídica Asesora de Euskadi",
+    "title": "Modificación del límite mínimo de cuantía en los asuntos sobre responsabilidad patrimonial que deban ser dictaminados por la Comisión Jurídica Asesora de Euskadi",
     "jurisdiction": "Euskadi",
-    "scene": "Reloj de dictámenes jurídicos",
-    "icon": "⏰",
-    "description": "Un reloj marca la tramitación de dictámenes de la comisión.",
+    "scene": "Regla de cuantía del dictamen",
+    "icon": "📏",
+    "description": "Una regla mide si la cuantía de una reclamación patrimonial alcanza el umbral del dictamen.",
     "url": "https://www.euskadi.eus/bopv2/datos/2011/04/1102288a.shtml",
     "primaryTopics": [],
     "supportTopics": [
