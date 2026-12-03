@@ -4,17 +4,37 @@ import C1PersonalCoach from './C1PersonalCoach';
 import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
 import type {GoldCoachPlan} from '../lib/goldCoachPlan';
 import type {Question} from '../types';
-const {normal,pilot}=vi.hoisted(()=>({normal:vi.fn(),pilot:vi.fn()}));
+const {normal,pilot,access}=vi.hoisted(()=>({normal:vi.fn(),pilot:vi.fn(),access:vi.fn()}));
 vi.mock('../lib/c1TrainingProgressApi',()=>({loadC1PersonalCoach:normal}));
-vi.mock('../lib/goldCoachApi',()=>({loadGoldPersonalCoach:pilot}));
+vi.mock('../lib/goldCoachApi',()=>({loadGoldPersonalCoach:pilot,checkGoldPilotAccess:access}));
 vi.mock('../lib/practicalCases',()=>({startCaseQuestions:vi.fn()}));
 const q=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
 const ordinary:CoachTodayPlan={kind:'practice',title:'Entrenador habitual',description:'Sesión habitual',theory:[q('1')],case:null,caseQuestionCount:0,study:null,todayCount:0,budget:20,estimatedMinutes:1,practicalUnavailable:false};
 const gold:GoldCoachPlan={...ordinary,title:'Aprendizaje dirigido',theory:[q('2')],gold:{eligible:2,families:2,reasons:{repair:1,confirm:0,discover:0,retention:0},manual:{topicNumber:11,anchor:'T11-E01-R001',versionId:'v1'}}};
 afterEach(()=>{cleanup();vi.resetAllMocks();sessionStorage.clear();});
-function setup(){normal.mockResolvedValue(ordinary);pilot.mockResolvedValue(gold);const start=vi.fn(),study=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={vi.fn()} disabled={false} examNear={false} onStart={start} onStudy={study}/>);return {start,study};}
+function setup(allowed=true){access.mockResolvedValue(allowed);normal.mockResolvedValue(ordinary);pilot.mockResolvedValue(gold);const start=vi.fn(),study=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={vi.fn()} disabled={false} examNear={false} onStart={start} onStudy={study}/>);return {start,study};}
 async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'}));}
-describe('GL-04 existing coach flow',()=>{
+describe('FF-04 protected coach flow',()=>{
+ it('hides the experimental switch and ignores stale local preference without server authorization',async()=>{
+  sessionStorage.setItem('kuantia.gold-learning.pilot:test-user','1');
+  setup(false);await screen.findByText('Entrenador habitual');
+  await waitFor(()=>expect(access).toHaveBeenCalledWith('test-user'));
+  expect(screen.queryByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeNull();
+  expect(pilot).not.toHaveBeenCalled();
+ });
+ it('does not launch a previously loaded plan after revocation',async()=>{
+  const {start}=setup();await screen.findByText('Entrenador habitual');await toggle();
+  await screen.findByText('Aprendizaje dirigido');
+  pilot.mockRejectedValue(Error('Acceso GOLD-LEARNING no autorizado.'));
+  fireEvent.click(screen.getByRole('button',{name:'Empezar'}));
+  await screen.findByRole('alert');expect(start).not.toHaveBeenCalled();
+ });
+ it('refreshes access on focus and removes the pilot switch when revoked',async()=>{
+  setup();await screen.findByText('Entrenador habitual');await toggle();await screen.findByText('Aprendizaje dirigido');
+  access.mockResolvedValue(false);fireEvent(window,new Event('focus'));
+  await waitFor(()=>expect(screen.queryByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeNull());
+  await screen.findByText('Entrenador habitual');
+ });
  it('defaults to normal, switches explicitly, and launches existing test callback',async()=>{
   const {start}=setup();await screen.findByText('Entrenador habitual');expect(pilot).not.toHaveBeenCalled();
   await toggle();await screen.findByText('Aprendizaje dirigido');

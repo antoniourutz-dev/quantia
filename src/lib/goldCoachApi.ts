@@ -1,20 +1,29 @@
-// GL-04: uses the same authenticated session, question origin and reader APIs
-// as the current C1 coach. No new endpoint, grants, or persistent statistics.
+// FF-04: read only the server-authorized GOLD pool. Never fall back to the
+// ordinary question bank, including when authorization or a page fails.
 import {getSafeSupabaseSession,supabase} from './supabaseClient';
 import {loadC1ConceptActivity} from './c1TrainingProgressApi';
-import {getQuestionSnapshotFromTables} from './quantia/questionQueries';
 import {loadC1PracticalQuestionIds} from './c1QuestionKind';
 import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginPreference';
 import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {mapQuestion} from './quantiaMappers';
-import {GOLD_CURRICULUM,GOLD_OPPOSITION,goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import type {Question} from '../types';
+import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+
+export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
+ if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)return false;
+ const {data,error}=await supabase.from('gold_pilot_access_v1').select('enabled').single();
+ if(error)throw error;
+ return data?.enabled===true&&(await getSafeSupabaseSession())?.user.id===userId;
+}
+async function assertGoldPilotAccess(userId:string){
+ if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
+}
 
 export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set()):Promise<GoldCoachPlan>{
- if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)throw Error('Sesión de estudio no válida.');
+ await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
- const [questions,activity,catalog,practicalIds]=await Promise.all([
-   getQuestionSnapshotFromTables({curriculum:GOLD_CURRICULUM,maxQuestions:5000,questionScope:'all',contentKind:'theory'}),
+ const [activity,catalog,practicalIds]=await Promise.all([
    loadC1ConceptActivity(userId),listStudyTopics(GOLD_CURRICULUM),loadC1PracticalQuestionIds(),
  ]);
  const manuals=new Map<string,GoldManual>();
@@ -24,37 +33,29 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
      manuals.set(t.id,{topicId:t.id,topicNumber:t.topicNumber,versionId:version.id});
    }
  }
- const authorized=new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q]));
- const metadata:GoldEligible[]=[];
+ const questions:Question[]=[],metadata:GoldEligible[]=[];
+ const seen=new Set<string>();
  if(manuals.size){
-   // Private intake and assessment material are never read from the browser.
-   // The current allowlisted staged releases were audited to have zero linked
-   // assessment rows. A live server-side assessment gate is required before rollout.
    let expected:number|null=null,read=0;
    for(let offset=0;;offset+=500){
-     const {data,error,count}=await supabase.from('preguntas').select('*',{count:'exact'})
-       .eq('curriculum_key',GOLD_CURRICULUM).eq('opposition_id',GOLD_OPPOSITION)
-       .eq('audit_status','approved').is('private_owner_user_id',null)
-       .in('question_origin',allowedQuestionOrigins(origin.preference))
-       .in('study_topic_id',[...manuals.keys()]).order('id').range(offset,offset+499);
+     const {data,error,count}=await supabase.from('gold_training_questions_v1').select('*',{count:'exact'})
+       .in('question_origin',allowedQuestionOrigins(origin.preference)).order('id',{ascending:true}).range(offset,offset+499);
      if(error)throw error;
      if(count===null||(expected!==null&&count!==expected))throw Error('El banco ha cambiado durante la lectura.');
      expected=count;
      const page=data??[];read+=page.length;
      for(const row of page){
+       const id=String(row.id??'');
+       if(seen.has(id))throw Error('Lectura inconsistente del banco experimental.');
+       seen.add(id);
        const manual=manuals.get(String(row.study_topic_id));
        if(!manual)continue;
        const item=goldEligibleRow(row,manual,practicalIds);
-       if(!item)continue;
-       const snapshot=authorized.get(item.id);
-       const fresh=mapQuestion(row);
-       // Never launch a question whose visible answer or alternatives changed
-       // between the authorized snapshot and the metadata read.
-       if(!snapshot||!fresh||fresh.correctAnswer!==snapshot.correctAnswer||fresh.text!==snapshot.text||
-         JSON.stringify(fresh.options)!==JSON.stringify(snapshot.options))continue;
-       metadata.push(item);
+       const question=mapQuestion(row);
+       if(!item||!question||question.id!==item.id||question.correctAnswer===null)continue;
+       metadata.push(item);questions.push(question);
      }
-     if(page.length<500)break;
+     if(read===expected||page.length<500)break;
    }
    if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
@@ -67,10 +68,13 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
    }catch{
      if(plan.gold.intervention)plan=goldPracticeFallback(plan);
      plan.gold.manual=null;
-   } // no unverified link or mandatory study route
+   }
  }
  const finalOrigin=await getQuestionOriginContext();
  if((await getSafeSupabaseSession())?.user.id!==userId||finalOrigin.userId!==userId||finalOrigin.preference!==origin.preference)
    throw Error('El contexto de estudio ha cambiado.');
+ // A revoked grant or global shutdown must reject the entire in-flight plan,
+ // even if earlier pages were successfully authorized.
+ await assertGoldPilotAccess(userId);
  return plan;
 }
