@@ -1,3 +1,4 @@
+import FeatureFlagsAdminCenter from './FeatureFlagsAdminCenter';
 import LearningRecord from './LearningRecord';
 import StudentProgress from './StudentProgress';
 import StudentOppositions from './StudentOppositions';
@@ -327,6 +328,8 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
           </div>
         ) : null}
       </div>
+
+      {isOwner && <FeatureFlagsAdminCenter users={items} usersLoading={loading} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_520px] gap-6 items-start">
         <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
