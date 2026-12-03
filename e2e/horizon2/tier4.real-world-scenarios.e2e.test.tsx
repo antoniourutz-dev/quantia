@@ -26,6 +26,7 @@ import {
   buildSampleTestResults,
   renderWithLocale,
   resetE2EEnvironment,
+  mockErrataEndpoint,
   simulateTextSelection,
 } from './helpers/fixtures';
 
@@ -389,6 +390,7 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
     });
     s5.unmount();
 
+    mockErrataEndpoint();
     const onSubmittedErrata = vi.fn();
     const s6 = renderWithLocale(
       <QuestionErrataPanel
@@ -404,6 +406,7 @@ describe('Horizonte 2 — Tier 4: Real-World Opositor Workflows', () => {
     await user.click(screen.getByRole('button', { name: /bidali|jakinarazi/i }));
     await waitFor(() => {
       expect(onSubmittedErrata).toHaveBeenCalledTimes(1);
+      expect(onSubmittedErrata).toHaveBeenCalledWith(expect.objectContaining({ source: 'cloud', questionId: 'q-h2-1' }));
     });
     s6.unmount();
 

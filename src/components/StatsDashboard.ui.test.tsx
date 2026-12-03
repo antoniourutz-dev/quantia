@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+import C1PersonalCoach from './C1PersonalCoach';
+import { buildC1TodayPlan } from '../lib/c1PersonalCoach';
+import { loadC1PersonalCoach } from '../lib/c1TrainingProgressApi';
+import type { Question } from '../types';
 import StatsDashboard from './StatsDashboard';
 import { LocaleProvider } from '../lib/locale';
 import type { DashboardBundle } from '../lib/quantiaApi';
@@ -603,3 +607,43 @@ describe('partial statistics and executable recommendations', () => {
   });
 });
 
+
+
+vi.mock('../lib/c1TrainingProgressApi', () => ({ loadC1PersonalCoach: vi.fn() }));
+
+describe('C1 daily session', () => {
+  it.each([false, true])('shows and launches the same session from both surfaces (review=%s)', async (review) => {
+    const question: Question = { id: 'q1', number: 1, text: 'Pregunta', options: [], correctAnswer: 'a',
+      explanation: '', syllabus: 'specific', category: null, questionScope: 'specific' };
+    const plan = buildC1TodayPlan({
+      questions: [question], minutes: 20, cases: [],
+      concepts: [{ id: 'a', topicNumber: 1, title: 'Garantías', studyAnchor: 'anchor', questions: [question] }],
+      activity: review ? [{ questionId: 'q1', sessionId: 's1', isCorrect: false,
+        answeredAt: new Date(Date.now() - 86400000).toISOString() }] : [],
+    });
+    vi.mocked(loadC1PersonalCoach).mockResolvedValue(plan);
+    const start = vi.fn(), study = vi.fn(), genericStart = vi.fn();
+    const coach = <C1PersonalCoach userId="fixture" minutes={20} onMinutes={vi.fn()} disabled={false}
+      examNear={false} onStart={start} onStudy={study} />;
+    const view = render(coach);
+    const title = review ? 'Tema 1 · Garantías' : 'Estudia y practica';
+    await screen.findByRole('heading', { name: title });
+    const summary = screen.getByText(review ? /te toca repasar/ : /Aún no has practicado/).textContent!;
+    await userEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+    view.unmount();
+    render(<StatsDashboard results={review ? results : []} bundle={review ? buildBundle() : null}
+      curriculum="gv_adm_c1_2026" recommendation={coach} onStartRecommended={genericStart} />);
+    await screen.findByRole('heading', { name: title });
+    expect(screen.getByText(summary)).toBeInTheDocument();
+    expect(screen.queryByText('Hoy te conviene')).toBeNull();
+    expect(screen.queryByText('Empezar mi primer test')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+    if (review) {
+      expect(summary).toContain('~1 min');
+      expect(start.mock.calls).toEqual(Array(2).fill([[question], 'Coach · ' + title]));
+    } else {
+      expect(study.mock.calls).toEqual(Array(2).fill([1, 'anchor']));
+    }
+    expect(genericStart).not.toHaveBeenCalled();
+  });
+});

@@ -1205,6 +1205,22 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     </div>
   );
 
+  const c1Recommendation = isC1TopicCurriculum(curriculum) && locale === 'es' ? (
+    <C1PersonalCoach
+      key={session.user.id + ':' + curriculum + ':' + questionOriginPreference}
+      userId={session.user.id}
+      minutes={dailyDuration ?? 20}
+      onMinutes={setDailyDuration}
+      disabled={syncingSession}
+      examNear={examStrategy.daysRemaining !== null && examStrategy.daysRemaining >= 0 && examStrategy.daysRemaining <= 7}
+      onStart={(questions, title) => handleStartChallenge(questions, title, undefined, 'coach')}
+      onStudy={(topicNumber, anchor) => {
+        openStudyRoute({ topicNumber, kind: 'manual', anchor, annotationId: null });
+        setCurrentView('study-topics');
+      }}
+    />
+  ) : null;
+
   return (
     <LocaleProvider locale={locale}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
@@ -1458,7 +1474,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
                   (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
 
-                if(isC1TopicCurriculum(curriculum)&&locale==='es')return <C1PersonalCoach key={session.user.id+':'+curriculum+':'+questionOriginPreference} userId={session.user.id} minutes={dailyDuration??20} onMinutes={setDailyDuration} disabled={syncingSession} examNear={examStrategy.daysRemaining!==null&&examStrategy.daysRemaining>=0&&examStrategy.daysRemaining<=7} onStart={(questions,title)=>handleStartChallenge(questions,title,undefined,'coach')} onStudy={(topicNumber,anchor)=>{openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');}}/>;
+                if (c1Recommendation) return c1Recommendation;
                 return (
                   <TodayPlanStrip
                     streakDays={gamification.streak}
@@ -1963,6 +1979,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             >
             <Suspense fallback={screenLoader}>
               <StatsDashboard
+                recommendation={c1Recommendation}
                 key={curriculum}
                 results={statsResults}
                 bundle={bundle}

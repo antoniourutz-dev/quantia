@@ -22,6 +22,22 @@ export function resetE2EEnvironment(): void {
   window.scrollTo = vi.fn();
 }
 
+export function mockErrataEndpoint(): void {
+  const reports: Record<string, unknown>[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const request = new Request(input, init);
+    if (new URL(request.url).pathname !== '/rest/v1/question_errata_reports') {
+      return new Response(null, { status: 404 });
+    }
+    if (request.method === 'POST') {
+      const row = { ...await request.json(), id: 'test-report', created_at: new Date().toISOString() };
+      reports.push(row);
+      return Response.json(row, { status: 201 });
+    }
+    return Response.json(reports);
+  });
+}
+
 export function renderWithLocale(
   ui: ReactElement,
   locale: AppLocale = 'es',
