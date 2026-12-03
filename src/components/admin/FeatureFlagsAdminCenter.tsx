@@ -44,10 +44,11 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
    void loadFeatureAdmin(featureKey,targetId,page).then(data=>{
      if(!active)return;
      // A changed target must never be treated as the current selection.
+     if(selected==='self'&&targetId&&data.actorId!==targetId){setSelected('');setLoaded(null);return;}
      if(data.targetUserId!==targetId){setFailedKey(readKey);setError('Lectura no coincidente.');return;}
      setLoaded({key:readKey,data});
    },()=>{
-     if(active){setLoaded(null);setFailedKey(readKey);setError(t('No se ha podido cargar la configuración experimental.','Ezin izan da konfigurazio esperimentala kargatu.'));}
+     if(active){setFailedKey(readKey);setError(t('No se ha podido cargar la configuración experimental.','Ezin izan da konfigurazio esperimentala kargatu.'));}
    });
    return()=>{active=false;};
  },[featureKey,targetId,page,revision,readKey]);
