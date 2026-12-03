@@ -5,6 +5,7 @@ import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
 import InlineManualPractice from './InlineManualPractice';
 import {
   ArrowLeft,
+  ArrowUpRight,
   BookA,
   BookOpenCheck,
   Check,
@@ -83,6 +84,7 @@ import {
 import { useReaderPrefs, FONT_SIZES } from './readerPrefs';
 import { ColumnResizeHandle, SIDE_PANEL_COLUMN, TOC_COLUMN, useColumnWidth } from './resizableColumn';
 import './studyReader.css';
+import './studyEditorial.css';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { clearProgressDraft, progressDraftKey, readProgressDraft, writeProgressDraft } from './progressDraft';
 
@@ -1054,9 +1056,10 @@ export default function StudyTopicReader({
   const mainHeadings = toc.filter(entry => entry.level === 2);
   const numberedHeadings = mainHeadings.filter(entry => /^\s*\d+[.)]\s/.test(entry.text));
   const outline = numberedHeadings.length ? numberedHeadings : mainHeadings;
-  const outlineLinks = (entries: TocEntry[]) => <ul className="grid gap-x-4 sm:grid-cols-2">{entries.map(entry =>
-    <li key={entry.id}><a href={`#${entry.id}`} onClick={event => { event.preventDefault(); jumpToHeading(entry.id); }}
-      className="flex min-h-11 items-center py-1 text-sm font-medium text-[color:var(--sr-accent)] hover:underline">{entry.text}</a></li>
+  const outlineLinks = (entries: TocEntry[]) => <ul className="q-reader-outline-list">{entries.map(entry =>
+    <li key={entry.id}><a href={`#${entry.id}`} onClick={event => { event.preventDefault(); jumpToHeading(entry.id); }}>
+      <span>{entry.text}</span><ArrowUpRight size={14} aria-hidden="true" />
+    </a></li>
   )}</ul>;
 
   const tocList = (
@@ -1587,7 +1590,7 @@ export default function StudyTopicReader({
 
   return (
     <div
-      className="study-reader fixed inset-0 z-[60] flex flex-col"
+      className={`study-reader fixed inset-0 z-[60] flex flex-col${compact ? ' q-reader-editorial' : ''}`}
       ref={readerRef}
       tabIndex={-1}
       data-theme={prefs.theme}
@@ -1823,23 +1826,36 @@ export default function StudyTopicReader({
               </div>
             ) : null}
 
-            <p className="study-reader-chrome text-xs font-semibold text-[color:var(--sr-muted)]">
-              {DOCUMENT_KIND_LABEL[document.kind]}
-              {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
-              {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
-            </p>
-            <h1 className="mt-1 break-words font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
-              {readerTitle}
-            </h1>
-            {compact && <section aria-label="Qué entra en el examen" className="study-reader-chrome mt-4 rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] px-3 py-2.5 sm:px-4">
-              <h2 className="text-sm font-bold">Qué entra en el examen</h2>
+            {compact ? <div className="q-reader-cover">
+              <p className="q-study-kicker"><BookOpenCheck size={14} aria-hidden="true" /> Administrativo C1 · Gobierno Vasco</p>
+              <h1>{readerTitle}</h1>
+              <p className="q-reader-cover-meta">
+                <span>{DOCUMENT_KIND_LABEL[document.kind]}</span>
+                {version.wordCount ? <span>{formatMinutes(readingMinutes(version.wordCount))} de estudio</span> : null}
+                {version.versionDate ? <span>Actualizado el {formatDate(version.versionDate)}</span> : null}
+              </p>
+            </div> : <>
+              <p className="study-reader-chrome text-xs font-semibold text-[color:var(--sr-muted)]">
+                {DOCUMENT_KIND_LABEL[document.kind]}
+                {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
+                {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
+              </p>
+              <h1 className="mt-1 break-words font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
+                {readerTitle}
+              </h1>
+            </>}
+            {compact && <section aria-label="Qué entra en el examen" className="study-reader-chrome q-reader-overview">
+              <div className="q-reader-overview-head">
+                <h2>Qué entra en el examen</h2>
+                {document.kind === 'manual' && outline.length > 0 && <span>{outline.length} apartados</span>}
+              </div>
               {document.kind === 'manual' && outline.length > 0 && <>
                 <nav aria-label="Apartados principales">{outlineLinks(outline.slice(0, 4))}
                   {outline.length > 4 && <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Ver todos los apartados</summary>{outlineLinks(outline.slice(4))}</details>}
                 </nav>
               </>}
               <details className="border-t border-[color:var(--sr-border)]">
-                <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Enunciado oficial completo</summary>
+                <summary className="q-reader-official">Enunciado oficial completo</summary>
                 <p className="pb-2 text-sm leading-relaxed">{topic.title}</p>
               </details>
             </section>}

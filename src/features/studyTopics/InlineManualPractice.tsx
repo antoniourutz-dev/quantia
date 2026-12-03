@@ -81,7 +81,7 @@ export default function InlineManualPractice({ articleRef, body, topic, versionI
   return slots.map(({ anchor, host }) => {
     const selections = byAnchor.get(anchor);
     return selections?.length ? createPortal(
-      <div className="study-reader-chrome my-4 flex flex-wrap gap-2 rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] p-2.5">
+      <div className="study-reader-chrome q-inline-practice my-4 flex flex-wrap gap-2 rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] p-2.5">
         {selections.map(selection => <button key={selection.groupId} type="button" disabled={pending}
           aria-label={`Practicar este apartado: ${selection.title}`} onClick={() => onPractice(selection)}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-[color:var(--sr-accent)] hover:underline disabled:opacity-50">

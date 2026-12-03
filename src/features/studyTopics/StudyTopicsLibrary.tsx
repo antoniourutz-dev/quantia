@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
-import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpen, Check, ClipboardList, Clock3, Loader2, RotateCcw, Search } from 'lucide-react';
+import './studyEditorial.css';
 import type { ReaderLocation } from './StudyTopicReader';
 import type { ManualPracticeSelection } from './manualPracticeBridge';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
@@ -276,10 +277,34 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     .sort((a, b) => (states[a.id]?.completedAt ?? '').localeCompare(states[b.id]?.completedAt ?? ''))
     .slice(0, 3);
 
+  const nextTopic = lastTopic && resumeAt ? lastTopic : firstPending;
+  const nextDocumentKind = lastTopic && resumeAt ? resumeAt.kind : firstPending.documents[0].kind;
+  const nextLocation = lastTopic && resumeAt ? { ...resumeAt, anchor: null } : { code: firstPending.code, kind: nextDocumentKind, anchor: null };
+  const studyPercent = Math.round(overall * 100);
+
   return (
-    <div className="space-y-4">
-      {/* Resumen y «seguir por aquí» en una sola franja */}
-      <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
+    <div className={compact ? 'q-study-library' : 'space-y-4'}>
+      {compact ? <section className="q-study-hero" aria-label="Tu recorrido de estudio">
+        <div className="q-study-hero-intro">
+          <p className="q-study-kicker"><span aria-hidden="true" /> Administrativo C1 · Gobierno Vasco</p>
+          <h2>Tu temario, en orden.</h2>
+          <p className="q-study-hero-copy">Estudia el tema, repasa lo esencial y comprueba qué sabes.</p>
+          <div className="q-study-meter">
+            <div className="q-study-meter-label"><span><strong>{counts.estudiados} / {topics.length}</strong> temas estudiados</span><span>{studyPercent} % leído</span></div>
+            <div role="progressbar" aria-label="Lectura del temario" aria-valuenow={studyPercent} className="q-study-meter-track">
+              <span style={{ width: `${studyPercent}%` }} />
+            </div>
+          </div>
+        </div>
+        <div className="q-study-next">
+          <p className="q-study-next-label"><BookOpen size={15} aria-hidden="true" /> {lastTopic && resumeAt ? 'Retoma tu estudio' : 'Por dónde empezar'}</p>
+          <p className="q-study-next-title">{shortStudyTopicTitle(curriculum, nextTopic.topicNumber, nextTopic.title)}</p>
+          <p className="q-study-next-meta">Tema {nextTopic.topicNumber} · {DOCUMENT_KIND_LABEL[nextDocumentKind]}</p>
+          <button type="button" className="q-study-next-button" onClick={() => open(nextLocation)}>
+            {lastTopic && resumeAt ? 'Continuar estudiando' : 'Empezar a estudiar'}<ArrowUpRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </section> : <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-slate-600">
@@ -330,9 +355,20 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             ))}
           </div>
         ) : null}
-      </section>
+      </section>}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      {compact && toReview.length > 0 && <div className="q-study-review-row">
+        <span><RotateCcw size={15} aria-hidden="true" /> Para repasar</span>
+        {toReview.map(topic => <button key={topic.id} type="button" onClick={() => open({ code: topic.code, kind: topic.documents.find(doc => doc.kind === 'repaso')?.kind ?? topic.documents[0].kind, anchor: null })}>
+          Tema {topic.topicNumber} · {shortStudyTopicTitle(curriculum, topic.topicNumber, topic.title)}
+        </button>)}
+      </div>}
+
+      {compact && <div className="q-study-catalog-head">
+        <div><p className="q-study-kicker">Biblioteca de estudio</p><h2>Todos los temas</h2></div>
+        <span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'tema' : 'temas'}</span>
+      </div>}
+      <div className={compact ? 'q-study-tools' : 'flex flex-col gap-2 sm:flex-row sm:items-center'}>
         <label className="relative block flex-1">
           <span className="sr-only">Buscar tema</span>
           <Search
@@ -366,7 +402,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
       </div>
 
       {practiceError && !location && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{practiceError}</p>}
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className={compact ? 'q-study-grid' : 'grid gap-3 md:grid-cols-2'}>
         {filtered.map((topic) => {
           const st = states[topic.id];
           const pct = st?.done ? 100 : Math.round((st?.read ?? 0) * 100);
@@ -387,34 +423,33 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             };
             const materialClass = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100';
             return (
-              <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-black text-indigo-800" aria-hidden="true">{topic.topicNumber}</div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-slate-600">Tema {topic.topicNumber}<span className="whitespace-nowrap"> · {st?.done ? 'Estudiado' : st?.started ? `${pct} % leído` : 'Sin empezar'}</span></p>
-                    <h2 className="mt-0.5 break-words text-base font-bold leading-snug text-slate-950">{title}</h2>
-                  </div>
+              <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="q-study-card" data-study-state={st?.done ? 'done' : st?.started ? 'started' : 'new'}>
+                <div className="q-study-card-meta">
+                  <span className="q-study-card-code">Tema {String(topic.topicNumber).padStart(2, '0')}</span>
+                  <span className="q-study-state"><span aria-hidden="true" />{st?.done ? 'Estudiado' : st?.started ? `${pct} % leído` : 'Sin empezar'}</span>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-${manual.kind}`}
-                    onClick={() => openMaterial(manual.kind)}
-                    aria-label={`${manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'} Tema ${topic.topicNumber}: ${title}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700">
-                    <BookOpen size={15} aria-hidden="true" />{manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'}
-                  </button>
-                  {repaso && <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-repaso`} onClick={() => openMaterial('repaso')}
-                    aria-label={`Repasar Tema ${topic.topicNumber}: ${title}`} className={materialClass}>
-                    Repasar{updated(repaso) && <span className="text-xs text-amber-800">· Actualizado</span>}
-                  </button>}
-                  {onPracticeTopic && <button type="button" data-testid={`study-topic-practice-${topic.topicNumber}`} disabled={practicePending} onClick={() => void practice(topic)}
-                    aria-label={`Practicar Tema ${topic.topicNumber}: ${title}`} className={materialClass + ' disabled:opacity-50'}>Practicar</button>}
-                </div>
-                {(updated(manual) || (manual.current?.wordCount ?? 0) > 0) && <p className="text-xs text-slate-600">
+                <h2 className="q-study-card-title">{title}</h2>
+                {(updated(manual) || (manual.current?.wordCount ?? 0) > 0) && <p className="q-study-card-time">
+                  <Clock3 size={14} aria-hidden="true" />
                   {manual.current?.wordCount ? `Manual · ${formatMinutes(readingMinutes(manual.current.wordCount))}` : 'Manual'}
                   {updated(manual) ? ' · Actualizado' : ''}
                 </p>}
-                <details className="mt-auto border-t border-slate-100 pt-1.5">
-                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-indigo-800">Más materiales</summary>
+                <div className="q-study-card-actions">
+                  <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-${manual.kind}`}
+                    onClick={() => openMaterial(manual.kind)}
+                    aria-label={`${manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'} Tema ${topic.topicNumber}: ${title}`}
+                    className="q-study-primary">
+                    {manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'} <ArrowUpRight size={15} aria-hidden="true" />
+                  </button>
+                  {repaso && <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-repaso`} onClick={() => openMaterial('repaso')}
+                    aria-label={`Repasar Tema ${topic.topicNumber}: ${title}`} className="q-study-secondary">
+                    Repasar{updated(repaso) && <span className="text-xs text-amber-800">· Actualizado</span>}
+                  </button>}
+                  {onPracticeTopic && <button type="button" data-testid={`study-topic-practice-${topic.topicNumber}`} disabled={practicePending} onClick={() => void practice(topic)}
+                    aria-label={`Practicar Tema ${topic.topicNumber}: ${title}`} className="q-study-secondary" >Practicar</button>}
+                </div>
+                <details className="q-study-card-extra">
+                  <summary>Más materiales<ArrowDown size={14} aria-hidden="true" /></summary>
                   <div className="flex flex-wrap items-center gap-1">
                     {more.map(doc => <button key={doc.id} type="button" data-testid={`study-topic-material-${topic.topicNumber}-${doc.kind}`}
                       onClick={() => openMaterial(doc.kind)} className={materialClass}>

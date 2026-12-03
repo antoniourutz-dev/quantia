@@ -784,6 +784,9 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
   await expect(dialog.locator('article').getByRole('button',{name:/Practicar este apartado/})).toHaveCount(1);
   expect(await inline.evaluate(el=>Boolean((el.closest('article')?.querySelector('#T07-E05-R023')?.compareDocumentPosition(el) ?? 0) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
   await dialog.getByRole('button',{name:'Volver al temario',exact:true}).click();
+  await expect(page.getByRole('region',{name:'Tu recorrido de estudio'}).getByRole('progressbar',{name:'Lectura del temario'})).toHaveAttribute('aria-valuenow','0');
+  await expect(page.getByRole('button',{name:'Continuar estudiando',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Todos los temas'})).toBeVisible();
   await expect(page.getByTestId(/study-topic-card-\d+$/)).toHaveCount(34);
   await expect(page.getByTestId('study-topic-card-34').getByRole('heading',{name:'Responsabilidad administrativa'})).toBeVisible();
   const search=page.getByRole('searchbox',{name:'Buscar tema'});
