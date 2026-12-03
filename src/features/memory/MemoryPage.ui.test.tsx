@@ -21,4 +21,15 @@ describe('Memoria',()=>{
     fireEvent.click(screen.getByRole('button',{name:'Plazos',exact:true}));
     expect(screen.getByText('10 días hábiles',{exact:true})).toBeInTheDocument();
   });
+  it('filters atlas by a C1 topic and carries the chosen law to the calculator',()=>{
+    render(<MemoryPage userId="atlas-test"/>);
+    fireEvent.click(screen.getByRole('button',{name:'Atlas de leyes',exact:true}));
+    fireEvent.change(screen.getByLabelText('Tema del temario'),{target:{value:'17'}});
+    fireEvent.change(screen.getByLabelText('Buscar norma'),{target:{value:'11/2022'}});
+    expect(screen.getByText('Ley 11/2022',{exact:true})).toBeInTheDocument();
+    expect(screen.queryByText('Ley 39/2015',{exact:true})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Usar en calculadora',exact:true}));
+    expect(screen.getByLabelText('Norma')).toHaveValue('LEPV');
+    expect(screen.getByText('Edificio de personal de Euskadi',{exact:true})).toBeInTheDocument();
+  });
 });

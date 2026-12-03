@@ -73,12 +73,7 @@ export function phraseToDigits(input:string):string|null {
   }
   return output.join('.');
 }
-export const laws = [
-  {id:'CE',name:'Constitución Española',scene:'Palacio constitucional',icon:'🏰',description:'Un palacio con columnas y un gran salón de derechos.',url:'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229'},
-  {id:'LPAC',name:'Ley 39/2015',scene:'Oficina de trámites',icon:'🗂️',description:'Una ventanilla con expedientes, registros y solicitudes.',url:'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565'},
-  {id:'LRJSP',name:'Ley 40/2015',scene:'Sede de gobierno',icon:'🏛️',description:'Una sede con un mapa de órganos y una sala de coordinación.',url:'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10566'},
-] as const;
-export type LawId=typeof laws[number]['id'];
+export { laws, type LawId } from './lawAtlas';
 export const examples = [
   {law:'CE',ref:'14',concept:'Igualdad ante la ley y no discriminación',scene:'En el palacio, un toro sostiene una balanza equilibrada.'},
   {law:'CE',ref:'21',concept:'Derecho de reunión',scene:'En el palacio, unos pájaros se reúnen pacíficamente y sin armas en un nido.'},
