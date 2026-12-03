@@ -1,5 +1,5 @@
 import { buildHeaderStatusCopy, buildWeeklyDeltaLabel } from '../../lib/coachCopyV2';
-import { calculateActiveDayStreak } from '../../lib/practiceStatistics';
+import { calculateActiveDayStreakDetails } from '../../lib/practiceStatistics';
 import type { CurriculumOption, DashboardBundle } from '../../lib/quantiaApi';
 import type { AppLocale } from '../../lib/locale';
 import type { SyllabusType } from '../../types';
@@ -39,8 +39,8 @@ export const isGoiTeknikariaCurriculum = (value: string | null | undefined) => {
   return normalized === 'goi-teknikaria' || normalized.startsWith('goi-teknikaria-');
 };
 
-export const computeGamification = (bundle: DashboardBundle | null) => {
-  if (!bundle) return { xp: 0, level: 1, streak: 0 };
+export const computeGamification = (bundle: DashboardBundle | null, referenceDate = new Date()) => {
+  if (!bundle) return { xp: 0, level: 1, streak: 0, activeToday: false };
 
   const recentSessions = bundle.practiceState.recentSessions;
   let totalQuestions = 0;
@@ -55,16 +55,30 @@ export const computeGamification = (bundle: DashboardBundle | null) => {
   const xp = totalScore * 10 + totalQuestions * 2;
   const level = Math.floor(Math.sqrt(xp / 100)) + 1;
 
-  // Streak Logic: consecutive days with sessions
-  const sessionDays = new Set<string>();
+  // Streak Logic: consecutive calendar days with at least 1 answered question
+  const activeDays = new Set<string>();
   for (const s of recentSessions) {
+    if ((Number(s.total) || 0) <= 0) continue;
     const dateStr = toLocalDayKey(s.finishedAt || s.startedAt || '');
-    if (dateStr) sessionDays.add(dateStr);
+    if (dateStr) activeDays.add(dateStr);
+  }
+  const scopedDaily = bundle.statsTelemetry?.scopedDaily;
+  if (scopedDaily) {
+    for (const [dayKey, counts] of Object.entries(scopedDaily)) {
+      if ((counts.common.questions + counts.specific.questions) > 0) {
+        activeDays.add(dayKey);
+      }
+    }
   }
 
-  const streak = bundle.observedPracticeSummary?.streak ?? calculateActiveDayStreak(sessionDays);
+  const localDetails = calculateActiveDayStreakDetails(activeDays, referenceDate);
+  const serverStreak = bundle.observedPracticeSummary?.streak;
+  const streak =
+    typeof serverStreak === 'number' && Number.isFinite(serverStreak)
+      ? Math.max(serverStreak, localDetails.streak)
+      : localDetails.streak;
 
-  return { xp, level, streak };
+  return { xp, level, streak, activeToday: localDetails.activeToday };
 };
 
 export const computeHeaderStatus = (bundle: DashboardBundle | null, locale: AppLocale) => {

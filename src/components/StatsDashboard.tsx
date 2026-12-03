@@ -35,7 +35,7 @@ import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import { scrollAppToTop } from '../lib/scroll';
 import type { CoachPlanV2 } from '../lib/coach';
 import {
-  calculateActiveDayStreak,
+  calculateActiveDayStreakDetails,
   calculateWeightedAccuracy,
 } from '../lib/practiceStatistics';
 import {
@@ -266,9 +266,14 @@ export default function StatsDashboard({
     return total;
   }, [sessions]);
 
-  const activeDayStreak = useMemo(() => {
-    if (bundle) return computeGamification(bundle).streak;
-    return calculateActiveDayStreak(results.map((item) => item.date).filter(Boolean));
+  const { streak: activeDayStreak, activeToday: streakActiveToday } = useMemo(() => {
+    if (bundle) {
+      const gamification = computeGamification(bundle);
+      return { streak: gamification.streak, activeToday: gamification.activeToday };
+    }
+    return calculateActiveDayStreakDetails(
+      results.filter((item) => item.total > 0).map((item) => item.date).filter(Boolean),
+    );
   }, [bundle, results]);
 
   const daysToExam = useMemo(() => {
@@ -914,8 +919,36 @@ export default function StatsDashboard({
                 >
                   {hasReadiness ? `${t('Confianza', 'Konfiantza')}: ${formatConfidence(readinessConfidence)}` : t('Sin estimación', 'Estimaziorik ez')}
                 </span>
-                <span className="px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5">
-                  <Flame size={13} className="text-amber-400" />
+                <span
+                  title={
+                    activeDayStreak > 0 && streakActiveToday
+                      ? t(
+                          'Hoy cumplido · tu racha sigue activa',
+                          'Gaur beteta · zure bolada aktibo dago',
+                        )
+                      : activeDayStreak > 0
+                        ? t(
+                            'Pendiente hoy · responde al menos 1 pregunta de test para sumar un día más',
+                            'Gaur zain · erantzun gutxienez test galdera 1 beste egun bat gehitzeko',
+                          )
+                        : t(
+                            'Responde al menos 1 pregunta de test hoy para iniciar tu racha',
+                            'Erantzun gutxienez test galdera 1 gaur zure bolada hasteko',
+                          )
+                  }
+                  data-streak-active-today={streakActiveToday ? 'true' : 'false'}
+                  className="px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5"
+                >
+                  <Flame
+                    size={13}
+                    className={
+                      activeDayStreak > 0 && streakActiveToday
+                        ? 'text-amber-400 fill-amber-400/35'
+                        : activeDayStreak > 0
+                          ? 'text-amber-300/80'
+                          : 'text-slate-400'
+                    }
+                  />
                   {activeDayStreak}{' '}
                   {activeDayStreak === 1 ? t('día racha', 'eguneko bolada') : t('días racha', 'eguneko bolada')}
                 </span>

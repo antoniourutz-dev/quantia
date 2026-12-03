@@ -28,6 +28,7 @@ type ShellSidebarProps = {
   onCurriculumChange: (next: string) => void;
   showStreakCard: boolean;
   streakDays: number;
+  streakActiveToday?: boolean;
   hasManagementAccess: boolean;
   canManageQuestions: boolean;
   currentView: View;
@@ -89,6 +90,7 @@ export default function ShellSidebar({
   onCurriculumChange,
   showStreakCard,
   streakDays,
+  streakActiveToday = false,
   hasManagementAccess,
   canManageQuestions,
   currentView,
@@ -350,15 +352,36 @@ export default function ShellSidebar({
 
         {/* Racha compacta en 1 línea */}
         {showStreakCard ? (
-          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0">
+          <div
+            title={
+              safeStreak > 0 && streakActiveToday
+                ? t(
+                    'Hoy cumplido · tu racha sigue activa',
+                    'Gaur beteta · zure bolada aktibo dago',
+                  )
+                : safeStreak > 0
+                  ? t(
+                      'Pendiente hoy · responde al menos 1 pregunta de test para sumar un día más',
+                      'Gaur zain · erantzun gutxienez test galdera 1 beste egun bat gehitzeko',
+                    )
+                  : t(
+                      'Responde al menos 1 pregunta de test hoy para iniciar tu racha',
+                      'Erantzun gutxienez test galdera 1 gaur zure bolada hasteko',
+                    )
+            }
+            data-streak-active-today={streakActiveToday ? 'true' : 'false'}
+            className="mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0"
+          >
             <div className="flex items-center gap-2 min-w-0">
               <Flame
                 size={15}
                 aria-hidden="true"
                 className={
-                  safeStreak > 0
-                    ? 'text-amber-400 fill-amber-400/25 shrink-0'
-                    : 'text-slate-500 shrink-0'
+                  safeStreak > 0 && streakActiveToday
+                    ? 'text-amber-400 fill-amber-400/35 shrink-0'
+                    : safeStreak > 0
+                      ? 'text-amber-300/80 shrink-0'
+                      : 'text-slate-500 shrink-0'
                 }
               />
               <span className="text-xs font-medium text-slate-400 truncate">
@@ -367,7 +390,11 @@ export default function ShellSidebar({
             </div>
             <span
               className={`text-xs font-bold tabular-nums shrink-0 ${
-                safeStreak > 0 ? 'text-amber-200' : 'text-slate-400'
+                safeStreak > 0 && streakActiveToday
+                  ? 'text-amber-200'
+                  : safeStreak > 0
+                    ? 'text-amber-200/80'
+                    : 'text-slate-400'
               }`}
             >
               {streakValueLabel}

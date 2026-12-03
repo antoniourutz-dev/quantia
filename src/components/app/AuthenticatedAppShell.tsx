@@ -1224,8 +1224,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             visibleCurriculumOptions={visibleCurriculumOptions}
             curriculumOptionsLoading={curriculumOptionsLoading}
             onCurriculumChange={handleCurriculumChange}
-            showStreakCard={Boolean(bundle)}
+            showStreakCard={Boolean(
+              bundle &&
+                (bundle.hydrationStatus === 'ready' ||
+                  bundle.practiceState.recentSessions.length > 0 ||
+                  bundle.observedPracticeSummary != null),
+            )}
             streakDays={gamification.streak}
+            streakActiveToday={gamification.activeToday}
             hasManagementAccess={hasManagementAccess}
             canManageQuestions={canManageQuestions}
             currentView={currentView}
@@ -1835,6 +1841,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onFinish={handleFinishTest}
                 isFinishing={syncingSession}
                 onCancel={() => {
+                  invalidateCloudStatsCaches(curriculum);
+                  void refreshDashboardSilently();
                   if (testReturnTarget?.view === 'study-topics') { handleBackFromTestResults(); return; }
                   setActiveSession(null);
                   setActiveTestSupport(null);

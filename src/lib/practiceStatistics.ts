@@ -77,20 +77,51 @@ export const mergePracticeSessionHistory = (
 const toLocalDayKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-export const calculateActiveDayStreak = (dayKeys: Iterable<string>, referenceDate = new Date()) => {
-  const activeDays = new Set([...dayKeys].filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)));
-  const cursor = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
-  if (!activeDays.has(toLocalDayKey(cursor))) {
+export type ActiveDayStreakDetails = {
+  streak: number;
+  activeToday: boolean;
+  lastActiveDay: string | null;
+};
+
+export const calculateActiveDayStreakDetails = (
+  dayKeys: Iterable<string>,
+  referenceDate = new Date(),
+): ActiveDayStreakDetails => {
+  const todayCursor = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+    12,
+    0,
+    0,
+    0,
+  );
+  const todayKey = toLocalDayKey(todayCursor);
+  const activeDays = new Set(
+    [...dayKeys].filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day <= todayKey),
+  );
+  const activeToday = activeDays.has(todayKey);
+  const sortedDays = [...activeDays].sort();
+  const lastActiveDay = sortedDays.length > 0 ? sortedDays[sortedDays.length - 1] : null;
+
+  const cursor = new Date(todayCursor.getTime());
+  if (!activeToday) {
     cursor.setDate(cursor.getDate() - 1);
-    if (!activeDays.has(toLocalDayKey(cursor))) return 0;
+    if (!activeDays.has(toLocalDayKey(cursor))) {
+      return { streak: 0, activeToday: false, lastActiveDay };
+    }
   }
+
   let streak = 0;
   while (activeDays.has(toLocalDayKey(cursor))) {
     streak += 1;
     cursor.setDate(cursor.getDate() - 1);
   }
-  return streak;
+  return { streak, activeToday, lastActiveDay };
 };
+
+export const calculateActiveDayStreak = (dayKeys: Iterable<string>, referenceDate = new Date()) =>
+  calculateActiveDayStreakDetails(dayKeys, referenceDate).streak;
 
 export const calculateWeightedAccuracy = <T extends { score: number; total: number }>(rows: T[]) => {
   const total = rows.reduce((sum, row) => sum + Math.max(0, row.total), 0);

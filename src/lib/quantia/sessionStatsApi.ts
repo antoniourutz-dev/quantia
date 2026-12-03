@@ -107,26 +107,31 @@ const practiceSessionsCache = new Map<
 >();
 
 export const invalidateCloudStatsCaches = (curriculum?: string) => {
+  statsCacheEpoch += 1;
   if (!curriculum) {
-    statsCacheEpoch += 1;
     cloudActivityRowsInFlight.clear();
     cloudActivityRowsCache.clear();
     practiceSessionsInFlight.clear();
     practiceSessionsCache.clear();
     return;
   }
-  const normalized = String(curriculum).trim().toLowerCase();
+  const aliasSet = buildNormalizedCurriculumCandidateSet(buildCurriculumCandidates(curriculum));
+  aliasSet.add(String(curriculum).trim().toLowerCase());
+  const matchesCurriculumKey = (cacheKey: string) => {
+    const suffix = cacheKey.includes(':') ? cacheKey.slice(cacheKey.lastIndexOf(':') + 1) : cacheKey;
+    return aliasSet.has(suffix.trim().toLowerCase());
+  };
   for (const key of cloudActivityRowsCache.keys()) {
-    if (key.endsWith(`:${normalized}`)) cloudActivityRowsCache.delete(key);
+    if (matchesCurriculumKey(key)) cloudActivityRowsCache.delete(key);
   }
   for (const key of cloudActivityRowsInFlight.keys()) {
-    if (key.endsWith(`:${normalized}`)) cloudActivityRowsInFlight.delete(key);
+    if (matchesCurriculumKey(key)) cloudActivityRowsInFlight.delete(key);
   }
   for (const key of practiceSessionsCache.keys()) {
-    if (key === normalized || key.endsWith(`:${normalized}`)) practiceSessionsCache.delete(key);
+    if (matchesCurriculumKey(key)) practiceSessionsCache.delete(key);
   }
   for (const key of practiceSessionsInFlight.keys()) {
-    if (key === normalized || key.endsWith(`:${normalized}`)) practiceSessionsInFlight.delete(key);
+    if (matchesCurriculumKey(key)) practiceSessionsInFlight.delete(key);
   }
 };
 
@@ -270,6 +275,17 @@ const fetchPracticeSessionsUncached = async (curriculum: string): Promise<Practi
   if (!userId) return [];
   await syncQuestionActivity({ userId, curriculum }).catch(() => undefined);
   const activityRowsPromise = getCloudQuestionActivityRows(curriculum, userId).catch(() => []);
+  const pendingLocalRows: PracticeActivitySummaryRow[] = getPendingQuestionActivity({ userId, curriculum }).map(
+    (event) => ({
+      sessionId: event.sessionId,
+      questionId: event.questionId,
+      mode: event.mode,
+      surface: event.surface,
+      viewedAt: event.viewedAt,
+      answeredAt: event.answeredAt,
+      isCorrect: event.isCorrect,
+    }),
+  );
 
   for (const source of SESSION_TABLE_SOURCES) {
     if (isKnownMissingTableSource(source)) continue;
@@ -278,7 +294,10 @@ const fetchPracticeSessionsUncached = async (curriculum: string): Promise<Practi
 
     if (!error) {
       const rows = (data ?? []) as Array<Record<string, unknown>>;
-      const activityRows = (await activityRowsPromise).map(mapPracticeActivitySummaryRow);
+      const activityRows = [
+        ...(await activityRowsPromise).map(mapPracticeActivitySummaryRow),
+        ...pendingLocalRows,
+      ];
       if (rows.length === 0) return mergePracticeSessionHistory([], activityRows);
 
       const rowsWithCurriculumMetadata = rows.filter(rowHasCurriculumMetadata);

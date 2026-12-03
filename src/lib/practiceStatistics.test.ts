@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { PracticeSessionSummary } from '../types';
-import { calculateActiveDayStreak, calculateWeightedAccuracy, mergePracticeSessionHistory, type PracticeActivitySummaryRow } from './practiceStatistics';
+import {
+  calculateActiveDayStreak,
+  calculateActiveDayStreakDetails,
+  calculateWeightedAccuracy,
+  mergePracticeSessionHistory,
+  type PracticeActivitySummaryRow,
+} from './practiceStatistics';
 
 const activity = (overrides: Partial<PracticeActivitySummaryRow> = {}): PracticeActivitySummaryRow => ({
   sessionId: 'activity-only', questionId: 'q1', mode: 'custom', surface: 'test',
@@ -39,6 +45,49 @@ describe('calculateActiveDayStreak', () => {
   it('allows today to be pending but resets after a full missed day', () => {
     expect(calculateActiveDayStreak(['2026-10-26', '2026-10-25'], new Date(2026, 9, 27, 8))).toBe(2);
     expect(calculateActiveDayStreak(['2026-10-25'], new Date(2026, 9, 27, 8))).toBe(0);
+  });
+});
+
+describe('calculateActiveDayStreakDetails', () => {
+  it('marks activeToday true when today has activity and returns lastActiveDay', () => {
+    expect(
+      calculateActiveDayStreakDetails(
+        ['2026-10-27', '2026-10-26', '2026-10-25'],
+        new Date(2026, 9, 27, 23, 30),
+      ),
+    ).toEqual({ streak: 3, activeToday: true, lastActiveDay: '2026-10-27' });
+  });
+
+  it('marks activeToday false when yesterday keeps the streak alive until midnight', () => {
+    expect(
+      calculateActiveDayStreakDetails(
+        ['2026-10-26', '2026-10-25'],
+        new Date(2026, 9, 27, 8, 15),
+      ),
+    ).toEqual({ streak: 2, activeToday: false, lastActiveDay: '2026-10-26' });
+  });
+
+  it('resets streak to 0 after a full missed day while preserving lastActiveDay', () => {
+    expect(
+      calculateActiveDayStreakDetails(['2026-10-25', '2026-10-24'], new Date(2026, 9, 27, 9, 0)),
+    ).toEqual({ streak: 0, activeToday: false, lastActiveDay: '2026-10-25' });
+  });
+
+  it('ignores future clock-skew dates and crosses month/year/DST boundaries cleanly', () => {
+    expect(
+      calculateActiveDayStreakDetails(
+        ['2027-01-03', '2027-01-02', '2027-01-01', '2026-12-31', '2026-12-30'],
+        new Date(2027, 0, 1, 0, 5),
+      ),
+    ).toEqual({ streak: 3, activeToday: true, lastActiveDay: '2027-01-01' });
+
+    // European spring-forward / fall-back DST boundary around late October
+    expect(
+      calculateActiveDayStreakDetails(
+        ['2026-10-26', '2026-10-25', '2026-10-24'],
+        new Date(2026, 9, 26, 0, 10),
+      ),
+    ).toEqual({ streak: 3, activeToday: true, lastActiveDay: '2026-10-26' });
   });
 });
 
