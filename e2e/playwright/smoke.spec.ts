@@ -214,11 +214,11 @@ const MOCK_ACTIVITY_ROWS = [
 ];
 
 const gold = JSON.parse(readFileSync(new URL('../../src/features/studyTopics/fixtures/T01_ESKEMA_v0.6.json', import.meta.url), 'utf8'));
-const setupMockQuantia = async (page: Page, atlasMode = false) => {
+const setupMockQuantia = async (page: Page, atlasMode = false, curriculumKey = CURRICULUM, userId = USER_ID) => {
   const futureExp = Math.floor(Date.now() / 1000) + 3600;
   const fakeHeader = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const fakePayload = Buffer.from(
-    JSON.stringify({ sub: USER_ID, email: 'opositor@quantia.test', exp: futureExp, role: 'authenticated' }),
+    JSON.stringify({ sub: userId, email: 'opositor@quantia.test', exp: futureExp, role: 'authenticated' }),
   ).toString('base64url');
   const fakeJwt = `${fakeHeader}.${fakePayload}.pw-sig`;
 
@@ -245,7 +245,7 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
       window.localStorage.setItem('quantia_curriculum', curriculum);
       window.localStorage.setItem(`quantia.penalty-rule.v1:${userId}`, 'quarter');
     },
-    { token: fakeJwt, exp: futureExp, userId: USER_ID, curriculum: CURRICULUM },
+    { token: fakeJwt, exp: futureExp, userId: userId, curriculum: curriculumKey },
   );
 
   await page.route(`${MOCK_SUPABASE_ORIGIN}/**`, async (route) => {
@@ -280,7 +280,7 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
 
     if (pathname.startsWith('/auth/v1/user')) {
       return json({
-        id: USER_ID,
+        id: userId,
         aud: 'authenticated',
         role: 'authenticated',
         email: 'opositor@quantia.test',
@@ -294,7 +294,7 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
     }
 
     if (pathname.includes('/rpc/student_access_scope')) {
-      return json({ manager: false, keys: [CURRICULUM] });
+      return json({ manager: false, keys: [curriculumKey] });
     }
 
     if (pathname.includes('/rpc/get_quantia_management_permissions')) {
@@ -303,7 +303,7 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
 
     if (pathname.includes('/rpc/get_my_account_identity')) {
       return json({
-        user_id: USER_ID,
+        user_id: userId,
         current_username: 'opositor_pw',
         is_admin: false,
         player_mode: 'advanced',
@@ -367,8 +367,8 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
 
     if (pathname.includes('/rpc/get_my_exam_target')) {
       return json({
-        user_id: USER_ID,
-        curriculum: CURRICULUM,
+        user_id: userId,
+        curriculum: curriculumKey,
         exam_date: '2027-03-15',
         daily_review_capacity: 20,
         daily_new_capacity: 10,
@@ -449,7 +449,7 @@ const setupMockQuantia = async (page: Page, atlasMode = false) => {
     if (pathname.endsWith('/rest/v1/user_preferences')) {
       if (method === 'POST' || method === 'PATCH') return json({});
       return json({
-        user_id: USER_ID,
+        user_id: userId,
         penalty_rule: 'quarter',
         visible_curriculum_ids: null,
         visible_practice_mode_ids: ['standard', 'review', 'simulacro', 'custom'],
@@ -611,4 +611,125 @@ test('Temario displays Esquemas only for available material and opens GOLD', asy
   await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
   await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
+});
+
+const examCurriculum = 'gv_adm_c1_2026';
+const examDraftKey = 'kuantia.simulacro.v2:' + USER_ID + ':' + examCurriculum;
+async function examFixture(page: Page, size: number, user = USER_ID) {
+  await page.context().route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
+  await setupMockQuantia(page, false, examCurriculum, user);
+  const rows = Array.from({length: size}, (_, i) => ({
+    ...MOCK_QUESTIONS[0], id: String(1001+i), numero: i+1, pregunta: 'Pregunta ficticia ' + (i+1),
+    curriculum: examCurriculum, curriculum_key: examCurriculum, question_origin: 'own', audit_status: 'approved',
+    opcion_a: 'Opción correcta', opcion_b: 'Distractor', respuesta_correcta: 'A',
+  }));
+  await page.route('**/rest/v1/preguntas?**', r => r.fulfill({json: rows}));
+  await page.goto('/');
+  await expect(page.getByRole('region', {name:'Tu sesión de hoy'}).getByRole('button',{name:/Empezar/})).toBeVisible();
+}
+async function prepareExam(page: Page) {
+  await page.getByRole('button',{name:'Simulacro',exact:true}).click();
+  await page.getByRole('button',{name:'Iniciar simulacro'}).click();
+}
+const draftOf = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'), examDraftKey);
+
+test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async({page,context})=>{
+  await examFixture(page,4);
+  await prepareExam(page);
+  await expect(page.getByText('4 / 50 preguntas solicitadas · 6 min.')).toBeVisible();
+  expect(await draftOf(page)).toBeNull();
+  await page.getByRole('button',{name:'Volver',exact:true}).click();
+  expect(await draftOf(page)).toBeNull();
+  await page.getByRole('button',{name:'Iniciar simulacro'}).click();
+  await page.getByRole('button',{name:'Aceptar e iniciar'}).click();
+  await page.getByRole('button').filter({hasText:'Opción correcta'}).first().click();
+  await page.getByRole('button',{name:'Duda',exact:true}).click();
+  await page.getByRole('button',{name:'Siguiente',exact:true}).first().click();
+  await page.getByRole('button',{name:'Dejar en blanco'}).first().click();
+  const saved=await draftOf(page);
+  expect(saved.index).toBe(2);
+  expect(saved.flags).toEqual([saved.ids[0]]);
+  expect(JSON.stringify(saved)).not.toMatch(/correctOption|correctAnswer|isCorrect|Pregunta ficticia/);
+  await page.close();
+  const reopened=await context.newPage();
+  await examFixture(reopened,4);
+  await reopened.getByRole('button',{name:'Continuar simulacro'}).click();
+  await expect(reopened.getByRole('button',{name:/Mapa de preguntas.*3 \/ 4/})).toBeVisible();
+  expect(await draftOf(reopened)).toEqual(saved);
+  await reopened.getByRole('button').filter({hasText:'Distractor'}).first().click();
+  await reopened.getByRole('button',{name:'Siguiente',exact:true}).first().click();
+  await reopened.getByRole('button',{name:/Finalizar/}).first().click();
+  await expect(reopened.getByText('1,88/10',{exact:true})).toBeVisible();
+  await expect(reopened.getByText(/2 en blanco sin penalización/)).toBeVisible();
+  await reopened.getByRole('button',{name:'Revisar errores'}).click();
+  await expect(reopened.getByText('Tu respuesta',{exact:true})).toBeVisible();
+  expect(await draftOf(reopened)).toBeNull();
+});
+
+test('Simulacro C1 con banco suficiente, nuevo intento y vencimiento',async({page})=>{
+  await examFixture(page,55);await prepareExam(page);
+  await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
+  const saved=await draftOf(page);expect(saved.ids).toHaveLength(50);
+  await page.reload();
+  await page.getByRole('button',{name:'Nuevo simulacro'}).click();await prepareExam(page);
+  await expect(page.getByText(/se sustituirá tu intento/)).toBeVisible();
+  await page.getByRole('button',{name:'Volver',exact:true}).click();
+  expect((await draftOf(page)).id).toBe(saved.id);
+  await page.getByRole('button',{name:'Nuevo simulacro'}).click();
+  await page.getByRole('button',{name:'Iniciar simulacro'}).click();
+  await page.getByRole('button',{name:'Aceptar e iniciar'}).click();
+  await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
+  const replacement=await draftOf(page);expect(replacement.id).not.toBe(saved.id);
+  await page.reload();
+  await page.evaluate(key=>{const a=JSON.parse(localStorage.getItem(key)!);a.deadline=Date.now()-1000;
+    a.startedAt=a.deadline-a.ids.length*90000;localStorage.setItem(key,JSON.stringify(a));},examDraftKey);
+  await page.reload();
+  await page.getByRole('button',{name:'Finalizar simulacro vencido'}).click();
+  await expect(page.getByText(/50 en blanco sin penalización/)).toBeVisible();
+  expect(await draftOf(page)).toBeNull();
+});
+
+test('Simulacro C1 reintenta una carga bloqueada sin iniciar dos exámenes',async({page})=>{
+  test.setTimeout(65000);
+  await examFixture(page,55);
+  let unblock!:()=>void;
+  const held=new Promise<void>(resolve=>{unblock=resolve;});
+  let requests=0;
+  await page.route('**/rest/v1/preguntas?**',async r=>{
+    if (++requests===1) await held;
+    return r.fallback();
+  });
+  await prepareExam(page);
+  await expect(page.getByText(/Cargando preguntas del simulacro/)).toBeVisible();
+  expect(await draftOf(page)).toBeNull();
+  const retry=page.getByRole('button',{name:'Reintentar',exact:true});
+  await expect(retry).toBeVisible({timeout:30000});
+  await retry.click();
+  await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
+  const accepted=await draftOf(page);unblock();
+  await expect.poll(()=>requests).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(350);
+  expect((await draftOf(page)).id).toBe(accepted.id);
+});
+
+test('Simulacro C1 acota los intentos por alumno en el mismo navegador',async({page,context})=>{
+  await examFixture(page,55);await prepareExam(page);
+  await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
+  const saved=await draftOf(page);await page.close();
+  const other=await context.newPage();await examFixture(other,55,'pw-student-2');
+  await expect(other.getByRole('button',{name:'Continuar simulacro'})).toHaveCount(0);
+  await prepareExam(other);await expect(other.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
+  expect((await draftOf(other)).id).toBe(saved.id);
+});
+
+test('Simulacro C1 recupera un error de catálogo con reintento',async({page})=>{
+  await examFixture(page,55);
+  const catalog='**/rpc/c1_practical_question_ids';
+  await page.route(catalog,r=>r.fulfill({status:400,json:{message:'Error simulado'}}));
+  await prepareExam(page);
+  await expect(page.getByText(/No se han podido cargar las preguntas del simulacro/)).toBeVisible();
+  expect(await draftOf(page)).toBeNull();
+  await page.unroute(catalog);
+  await page.getByRole('button',{name:'Reintentar',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
 });

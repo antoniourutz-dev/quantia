@@ -1266,7 +1266,7 @@ export default function TestSelection({
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16 sm:space-y-8 sm:pb-20 lg:space-y-3 lg:pb-4">
+    <div className="mx-auto max-w-7xl space-y-5 pb-16 sm:space-y-8 sm:pb-20 lg:space-y-3 lg:pb-4">
       <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-8 lg:rounded-[1.75rem] lg:p-4">
         <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
           <Zap className="text-indigo-600 w-5 h-5" />

@@ -28,6 +28,7 @@ import {
   loadSimulacroDraft,
   saveSimulacroDraft,
 } from '../lib/simulacroDraft';
+import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, type SimulacroAttempt } from '../lib/simulacroAttempt';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 
@@ -38,29 +39,25 @@ const formatCountdownTime = (seconds: number) => {
 };
 
 const SimulacroTimer = memo(function SimulacroTimer({
-  initialSeconds,
+  deadline,
   paused,
   onExpire,
 }: {
-  initialSeconds: number;
+  deadline: number;
   paused: boolean;
   onExpire: () => void;
 }) {
-  const [timeLeft, setTimeLeft] = useState(initialSeconds);
+  const [timeLeft, setTimeLeft] = useState(() => Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
 
   useEffect(() => {
-    setTimeLeft(initialSeconds);
-  }, [initialSeconds]);
-
-  useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
+    const tick = () => setTimeLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const timer = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [paused, deadline]);
 
   useEffect(() => {
     if (timeLeft === 0 && !paused) {
@@ -74,6 +71,7 @@ const SimulacroTimer = memo(function SimulacroTimer({
 });
 
 interface TestInterfaceProps {
+  attempt?: SimulacroAttempt;
   questions: Question[];
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
@@ -98,6 +96,7 @@ type FocusTextSize = 'compact' | 'normal' | 'large';
 
 export default function TestInterface({
   questions,
+  attempt,
   mode,
   reviewPriority = null,
   frictionByQuestionId = null,
@@ -114,33 +113,28 @@ export default function TestInterface({
   const isBasque = locale === 'eu';
   const simulacroDraftKey = useMemo(
     () =>
-      mode === 'simulacro'
+      mode === 'simulacro' && !attempt
         ? buildSimulacroDraftKey({
             userId: activityContext?.userId ?? null,
             curriculum: activityContext?.curriculum ?? 'general',
             questionIds: questions.map((q) => q.id),
           })
         : null,
-    [activityContext?.curriculum, activityContext?.userId, mode, questions],
+    [activityContext?.curriculum, activityContext?.userId, mode, questions, attempt],
   );
   const initialSimulacroDraft = useMemo(
     () => (simulacroDraftKey ? loadSimulacroDraft(simulacroDraftKey, questions.length) : null),
     [simulacroDraftKey, questions.length],
   );
   const simulacroDeadlineRef = useRef<number>(
-    initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
+    attempt?.deadline ?? initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
   );
-  const initialSimulacroSeconds = useMemo(() => {
-    if (!initialSimulacroDraft) return questions.length * 90;
-    return Math.max(1, Math.ceil((initialSimulacroDraft.deadlineMs - Date.now()) / 1000));
-  }, [initialSimulacroDraft, questions.length]);
-
-  const [currentIndex, setCurrentIndex] = useState(initialSimulacroDraft?.currentIndex ?? 0);
+  const [currentIndex, setCurrentIndex] = useState(attempt?.index ?? initialSimulacroDraft?.currentIndex ?? 0);
   const [selectedAnswers, setSelectedAnswers] = useState<(OptionKey | null)[]>(
-    () => initialSimulacroDraft?.selectedAnswers ?? new Array(questions.length).fill(null),
+    () => attempt?.choices.map(c => c?.selectedOption ?? null) ?? initialSimulacroDraft?.selectedAnswers ?? new Array(questions.length).fill(null),
   );
   const [answerDetails, setAnswerDetails] = useState<Array<TestAnswer | null>>(
-    () => initialSimulacroDraft?.answerDetails ?? new Array(questions.length).fill(null),
+    () => attempt ? restoreAnswers(attempt, questions) : initialSimulacroDraft?.answerDetails ?? new Array(questions.length).fill(null),
   );
   const [showExplanation, setShowExplanation] = useState(false);
   const [manualExplanationOpen, setManualExplanationOpen] = useState(false);
@@ -160,7 +154,7 @@ export default function TestInterface({
   } | null>(null);
   const [resolvedMistakeQuestionIds, setResolvedMistakeQuestionIds] = useState<string[]>([]);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>(
-    () => initialSimulacroDraft?.flaggedQuestionIds ?? [],
+    () => attempt?.flags ?? initialSimulacroDraft?.flaggedQuestionIds ?? [],
   );
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
@@ -369,6 +363,20 @@ export default function TestInterface({
     });
   }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey]);
 
+  const storageKey = attempt && activityContext ? attemptKey(activityContext.userId, activityContext.curriculum) : null;
+  const [saveFailed, setSaveFailed] = useState(false);
+  useEffect(() => {
+    if (!attempt || !storageKey || closingSession) return;
+    try {
+      setSaveFailed(!writeAttempt(storageKey, {...attempt, index: currentIndex, flags: flaggedQuestionIds,
+        choices: answerDetails.map(packChoice)}, attempt.id));
+    } catch { setSaveFailed(true); }
+  }, [attempt, storageKey, currentIndex, flaggedQuestionIds, answerDetails, closingSession]);
+  const discardDraft = useCallback(() => {
+    if (attempt && storageKey) forgetAttempt(storageKey, attempt.id);
+    if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
+  }, [attempt, storageKey, simulacroDraftKey]);
+
   const requestFinish = useCallback(() => {
     if (mistakeReview) {
       setCurrentIndex(mistakeReview.returnIndex);
@@ -381,7 +389,7 @@ export default function TestInterface({
     if (finishStartedRef.current) return;
     finishStartedRef.current = true;
     setFinishRequested(true);
-    if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
+    discardDraft();
 
     // In Simulacro mode, answers can be changed or cleared before submission;
     // persist only final non-blank answers to user_question_activity on finish.
@@ -460,6 +468,7 @@ export default function TestInterface({
   const handleAnswer = useCallback(
     (optionId: OptionKey) => {
       if (closingSession || waitingForCase || !currentQuestion) return;
+      if (isSimulacro && Date.now() >= simulacroDeadlineRef.current) { requestFinish(); return; }
       if (!isSimulacro && selectedAnswer !== null) return;
       if (isSimulacro && selectedAnswer === optionId) {
         clearCurrentAnswer();
@@ -534,6 +543,7 @@ export default function TestInterface({
       activityCurriculum,
       activityUserId,
       clearCurrentAnswer,
+      requestFinish,
       closingSession,
       waitingForCase,
       currentIndex,
@@ -800,7 +810,7 @@ export default function TestInterface({
   }
 
   return (
-    <div className={`mx-auto max-w-6xl animate-in fade-in slide-in-from-bottom-4 duration-500 transition-all ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
+    <div className={`mx-auto max-w-6xl transition-all ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
       <div
         aria-hidden={isFocusMode || undefined}
         className={isFocusMode ? 'hidden' : 'animate-in slide-in-from-top-4 duration-500 px-2 sm:px-0'}
@@ -811,8 +821,9 @@ export default function TestInterface({
               {isSimulacro ? (
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
                   <Timer size={14} className="text-indigo-600" />
+                  {saveFailed && <span role="alert">No se ha guardado el progreso en este dispositivo.</span>}
                   <SimulacroTimer
-                    initialSeconds={initialSimulacroSeconds}
+                    deadline={simulacroDeadlineRef.current}
                     paused={closingSession}
                     onExpire={requestFinish}
                   />
@@ -902,7 +913,7 @@ export default function TestInterface({
                     if (answeredCount > 0 && !isMistakeReview) {
                       setExitConfirmOpen(true);
                     } else {
-                      if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
+                      discardDraft();
                       onCancel();
                     }
                   }}
@@ -1757,7 +1768,7 @@ export default function TestInterface({
                 type="button"
                 onClick={() => {
                   setExitConfirmOpen(false);
-                  if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
+                  discardDraft();
                   onCancel();
                 }}
                 className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"

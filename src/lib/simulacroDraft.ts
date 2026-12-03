@@ -105,3 +105,31 @@ export const clearSimulacroDraft = (key: string) => {
     // Ignore storage errors
   }
 };
+
+// V1 indexed a draft by an ordered hash, without storing the full question list.
+// Only recover it when a scoped lookup proves exactly which block it belonged to.
+export function matchingLegacyDraft(userId: string, curriculum: string, ids: string[]) {
+  const key = buildSimulacroDraftKey({userId, curriculum, questionIds: ids});
+  const draft = loadSimulacroDraft(key, ids.length);
+  if (!draft || !Number.isFinite(draft.savedAt) || draft.savedAt > Date.now() ||
+      draft.deadlineMs > Date.now() + ids.length * 90000 ||
+      !draft.flaggedQuestionIds.every(id => ids.includes(id)) ||
+      !draft.selectedAnswers.every((answer, i) => {
+        const d = draft.answerDetails[i];
+        return answer === null ? d === null :
+          ['a','b','c','d'].includes(answer) && d?.selectedOption === answer &&
+          d.questionId === ids[i] && Number.isFinite(Date.parse(d.answeredAt));
+      })) return null;
+  return {key, draft};
+}
+
+export function hasLegacyDraft(userId: string, curriculum: string) {
+  const prefix = DRAFT_STORAGE_PREFIX + ':' + encodeURIComponent(userId) + ':' + encodeURIComponent(curriculum) + ':';
+  try {
+    return Object.keys(sessionStorage).some(key => {
+      if (!key.startsWith(prefix)) return false;
+      const length = Number(key.slice(prefix.length).split(':')[0]);
+      return length > 0 && length <= 120 && Boolean(loadSimulacroDraft(key, length));
+    });
+  } catch { return false; }
+}

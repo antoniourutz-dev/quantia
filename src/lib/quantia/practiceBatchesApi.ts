@@ -205,14 +205,19 @@ export const getRandomPracticeBatch = async (
   filters?: PracticeFilters | null,
   selectionProfile: AdaptiveSelectionProfile = 'adaptive',
 ) => {
-  const snapshot = await getQuestionSnapshotFromTables({
+  const bank = getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 5000,
     questionScope,
     filters: filters ?? null,
   });
+  // Exam selection needs both inputs. Read them concurrently, retaining the full
+  // eligible bank and the same coverage-aware selection policy.
+  const [snapshot, examCoverage] = await Promise.all([bank, selectionProfile === 'simulacro'
+    ? getQuestionCoverageContext(bank, curriculum)
+    : null]);
   if (snapshot.length > 0) {
-    const coverage = await getQuestionCoverageContext(snapshot, curriculum);
+    const coverage = examCoverage ?? await getQuestionCoverageContext(snapshot, curriculum);
     const normalizedFilters = normalizePracticeFilters(filters);
     const cycleContext = JSON.stringify({
       curriculum: canonicalizeCurriculumId(curriculum),

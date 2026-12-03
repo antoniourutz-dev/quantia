@@ -113,6 +113,7 @@ export const queryQuestionsFromSource = async (
   limit: number,
   offset: number,
   filters?: PracticeFilters | null,
+  questionIds?: string[],
 ) => {
   if (isKnownMissingTableSource(source)) {
     return null;
@@ -134,6 +135,7 @@ export const queryQuestionsFromSource = async (
   };
   const applyQuestionFilters = <T,>(query: T): T => {
     let nextQuery = query as unknown as FilterableQuestionQuery;
+    if (questionIds) nextQuery = nextQuery.in('id', questionIds);
     if (originContext) nextQuery = nextQuery.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
     const activeExamSourceKey = getActiveExamSourceKey(curriculum);
     if (activeExamSourceKey) {
@@ -219,6 +221,7 @@ export const queryQuestionsFromSource = async (
 export const getQuestionSnapshotFromTables = async (params: {
   curriculum: string;
   maxQuestions?: number;
+  questionIds?: string[];
   contentKind?: 'theory' | 'practical';
   questionScope?: PracticeQuestionScopeFilter;
   filters?: PracticeFilters | null;
@@ -248,6 +251,7 @@ export const getQuestionSnapshotFromTables = async (params: {
             pageSize,
             offset,
             filters,
+            params.questionIds,
           );
 
           if (rows === null || rows.length === 0) {
