@@ -8,7 +8,7 @@ export type PriorityReason = 'repair'|'confirm'|'discover'|'retention';
 export type PriorityQuestion = FamilyQuestion & { historicalSignal: HistoricalSignal };
 export type PriorityCandidate = {
   family:string; questionId:string; reason:PriorityReason; historicalSignal:HistoricalSignal;
-  lastAnsweredAt:number|null; manualAnchor?:string;
+  lastAnsweredAt:number|null; manualAnchor?:string; failureStreak?:number;
 };
 const signalRank:Record<HistoricalSignal,number>={direct_candidate:0,thematic_candidate:1,ivap_origin:2,unknown:3};
 const isCandidateArray=(v:unknown):boolean=>Array.isArray(v)&&v.some(x=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0);
@@ -22,25 +22,76 @@ export function classifyIvapSignal(metadata:unknown):HistoricalSignal {
   return 'unknown';
 }
 
-export function rankGoldCandidates(candidates: readonly PriorityCandidate[], limit: number): PriorityCandidate[] {
-  const size=Number.isFinite(limit)?Math.max(0,Math.trunc(limit)):0;
-  if(!size)return [];
-  const order={repair:0,confirm:1,discover:2,retention:3};
-  const signal={direct_candidate:0,thematic_candidate:1,ivap_origin:2,unknown:3};
-  const sorted=[...candidates].sort((a,b)=>order[a.reason]-order[b.reason]||signal[a.historicalSignal]-signal[b.historicalSignal]||(a.lastAnsweredAt??-Infinity)-(b.lastAnsweredAt??-Infinity)||a.family.localeCompare(b.family)||a.questionId.localeCompare(b.questionId));
-  const result: PriorityCandidate[]=[];
-  const families=new Set<string>();
-  const ids=new Set<string>();
-  const add=(c: PriorityCandidate)=>{if(result.length>=size||families.has(c.family)||ids.has(c.questionId))return;result.push(c);families.add(c.family);ids.add(c.questionId);};
-  // Every three slots reserve one for unexplored material when available.
-  const discovery=sorted.filter(c=>c.reason==='discover');
-  const other=sorted.filter(c=>c.reason!=='discover');
-  let i=0,j=0;
-  while(result.length<size&&(i<other.length||j<discovery.length)){
-    const takeDiscovery=(result.length%3===2&&j<discovery.length)||i>=other.length;
-    if(takeDiscovery)add(discovery[j++]);else add(other[i++]);
-  }
-  return result;
+// GL-05.1: coverage of available families, not a measure of mastery.
+export type TopicCoverage = {total:number;seen:number};
+export function goldTopicKey(family:string):string {
+ return /^GF-(T\d{2})-/.exec(family)?.[1]??'unassigned';
+}
+export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit:number,coverage:ReadonlyMap<string,TopicCoverage>=new Map()):PriorityCandidate[]{
+ const size=Number.isFinite(limit)?Math.max(0,Math.trunc(limit)):0;
+ if(!size)return [];
+ const order={repair:0,confirm:1,discover:2,retention:3};
+ const stable=(a:PriorityCandidate,b:PriorityCandidate)=>a.family.localeCompare(b.family)||a.questionId.localeCompare(b.questionId);
+ const compareAge=(a:PriorityCandidate,b:PriorityCandidate)=>(a.lastAnsweredAt??-Infinity)-(b.lastAnsweredAt??-Infinity);
+ const review=candidates.filter(c=>c.reason==='repair'||c.reason==='confirm').sort((a,b)=>order[a.reason]-order[b.reason]||(b.failureStreak??0)-(a.failureStreak??0)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||compareAge(a,b)||stable(a,b));
+ const retention=candidates.filter(c=>c.reason==='retention').sort((a,b)=>compareAge(a,b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b));
+ const discovery=candidates.filter(c=>c.reason==='discover');
+ const result:PriorityCandidate[]=[],families=new Set<string>(),ids=new Set<string>();
+ const counts=new Map<string,number>(),totals=new Map<string,number>();
+ const distinct=new Set<string>();
+ for(const c of candidates){if(distinct.has(c.family))continue;distinct.add(c.family);const k=goldTopicKey(c.family);totals.set(k,(totals.get(k)??0)+1);}
+ const available=(c:PriorityCandidate)=>!families.has(c.family)&&!ids.has(c.questionId);
+ const ratio=(c:PriorityCandidate)=>{
+   const k=goldTopicKey(c.family),v=coverage.get(k);
+   return ((v?.seen??0)+(counts.get(k)??0))/Math.max(1,v?.total??totals.get(k)??1);
+ };
+ // 3 review, 1 discovery, 1 retention per five slots, with fallback
+ // to available work. Coverage is adjusted after each discovery.
+ const cycle=['review','review','discovery','retention','review'] as const;
+ for(let i=0;i<size;i++){
+   const preferred=cycle[i%cycle.length];
+   const r=review.find(available),t=retention.find(available);
+   const d=discovery.filter(available).sort((a,b)=>ratio(a)-ratio(b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b))[0];
+   const c=(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
+   if(!c)break;
+   result.push(c);families.add(c.family);ids.add(c.questionId);
+   if(c.reason==='discover'){const k=goldTopicKey(c.family);counts.set(k,(counts.get(k)??0)+1);}
+ }
+ return result;
+}
+
+export type GoldStudyIntervention={family:string;questionId:string;failures:number;lastErrorAt:number;manualAnchor:string};
+// Count consecutive failed sessions for the SAME item. Distinct event IDs
+// or multiple attempts within a session do not establish persistent error.
+// An intervening correct response resets that item's streak.
+export function goldFailureStreaks(questions:readonly PriorityQuestion[],activity:readonly ScoredActivity[],now:number):Map<string,{failures:number;lastErrorAt:number}>{
+ const allowed=new Set(questions.filter(q=>q.id&&q.family&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment).map(q=>q.id));
+ const byQuestion=new Map<string,Map<string,ScoredActivity>>();
+ for(const e of activity){
+   const at=Date.parse(e.answeredAt);
+   if(!allowed.has(e.questionId)||!e.sessionId||typeof e.isCorrect!=='boolean'||!Number.isFinite(at)||at>now)continue;
+   const sessions=byQuestion.get(e.questionId)??new Map<string,ScoredActivity>(),old=sessions.get(e.sessionId);
+   if(!old||at>Date.parse(old.answeredAt)||(at===Date.parse(old.answeredAt)&&!e.isCorrect))sessions.set(e.sessionId,e);
+   byQuestion.set(e.questionId,sessions);
+ }
+ const out=new Map<string,{failures:number;lastErrorAt:number}>();
+ for(const [id,sessions] of byQuestion){
+   let failures=0,lastErrorAt=0;
+   for(const e of [...sessions.values()].sort((a,b)=>Date.parse(a.answeredAt)-Date.parse(b.answeredAt)||Number(b.isCorrect)-Number(a.isCorrect)||a.sessionId.localeCompare(b.sessionId))){
+     if(e.isCorrect){failures=0;lastErrorAt=0;}else{failures++;lastErrorAt=Date.parse(e.answeredAt);}
+   }
+   if(failures)out.set(id,{failures,lastErrorAt});
+ }
+ return out;
+}
+export function findGoldStudyIntervention(questions:readonly PriorityQuestion[],activity:readonly ScoredActivity[],now:number):GoldStudyIntervention|null{
+ if(!Number.isFinite(now))return null;
+ const streaks=goldFailureStreaks(questions,activity,now);
+ return questions.flatMap(q=>{
+   const s=streaks.get(q.id);
+   return q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.family&&q.manualAnchor&&s&&s.failures>=2?
+      [{family:q.family,questionId:q.id,failures:s.failures,lastErrorAt:s.lastErrorAt,manualAnchor:q.manualAnchor}]:[];
+ }).sort((a,b)=>b.failures-a.failures||b.lastErrorAt-a.lastErrorAt||a.family.localeCompare(b.family)||a.questionId.localeCompare(b.questionId))[0]??null;
 }
 
 // Reuses existing C1 readiness/cooldown and owner-scoped scored activity.
@@ -62,6 +113,9 @@ export function buildGoldStudyPriority(
   // This is a conservative experimental interval, not a mastery claim.
   const evidence=buildGoldFamilyEvidence(eligible,valid,now);
   const candidates:PriorityCandidate[]=[];
+  const streaks=goldFailureStreaks(eligible,valid,now);
+  const coverage=new Map<string,TopicCoverage>();
+  for(const f of evidence){const key=goldTopicKey(f.family),entry=coverage.get(key)??{total:0,seen:0};entry.total++;if(f.state!=='unseen')entry.seen++;coverage.set(key,entry);}
   for(const f of evidence){
     const members=f.questionIds.map(id=>byId.get(id)!).filter(Boolean);
     const lastFamilyAnswer=members.reduce<number|null>((v,q)=>last.has(q.id)?Math.max(v??-Infinity,last.get(q.id)!):v,null);
@@ -78,7 +132,7 @@ export function buildGoldStudyPriority(
     const reason:PriorityReason=f.state==='reinforce'?'repair':f.state==='unseen'?'discover':independentVariant?'confirm':'retention';
     const historicalSignal=members.reduce<HistoricalSignal>((best,q)=>signalRank[q.historicalSignal]<signalRank[best]?q.historicalSignal:best,'unknown');
     const lastAnsweredAt=members.reduce<number|null>((v,q)=>last.has(q.id)?Math.max(v??-Infinity,last.get(q.id)!):v,null);
-    candidates.push({family:f.family,questionId:question.id,reason,historicalSignal,lastAnsweredAt,manualAnchor:question.manualAnchor});
+    candidates.push({family:f.family,questionId:question.id,reason,historicalSignal,lastAnsweredAt,manualAnchor:question.manualAnchor,failureStreak:Math.max(0,...members.map(q=>streaks.get(q.id)?.failures??0))});
   }
-  return rankGoldCandidates(candidates,limit);
+  return rankGoldCandidates(candidates,limit,coverage);
 }
