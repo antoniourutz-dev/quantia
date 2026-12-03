@@ -58,11 +58,15 @@ export function buildGoldStudyPriority(
   const ready=new Set(buildC1MasteryMission(eligible,valid,now,eligible.length).batch.filter(q=>!today.has(q.id)).map(q=>q.id));
   const last=new Map<string,number>();
   for(const e of valid)last.set(e.questionId,Math.max(last.get(e.questionId)??-Infinity,Date.parse(e.answeredAt)));
+  // GL-04 pilot: re-open retained items after seven days without a family answer.
+  // This is a conservative experimental interval, not a mastery claim.
   const evidence=buildGoldFamilyEvidence(eligible,valid,now);
   const candidates:PriorityCandidate[]=[];
   for(const f of evidence){
     const members=f.questionIds.map(id=>byId.get(id)!).filter(Boolean);
-    const available=members.filter(q=>ready.has(q.id));
+    const lastFamilyAnswer=members.reduce<number|null>((v,q)=>last.has(q.id)?Math.max(v??-Infinity,last.get(q.id)!):v,null);
+    const longTermDue=lastFamilyAnswer!==null&&now-lastFamilyAnswer>=7*86400000;
+    const available=members.filter(q=>ready.has(q.id)||(longTermDue&&last.has(q.id)));
     if(!available.length)continue;
     const preferred=f.nextAction&&available.find(q=>q.id===f.nextAction?.questionId);
     // If the family has a wrong answer today, defer the whole family until a new day.
