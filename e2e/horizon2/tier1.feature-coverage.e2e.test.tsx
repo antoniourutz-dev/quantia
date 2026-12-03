@@ -34,6 +34,7 @@ import {
   buildSampleTopicInsightItems,
   renderWithLocale,
   resetE2EEnvironment,
+  mockErrataEndpoint,
   simulateTextSelection,
 } from './helpers/fixtures';
 
@@ -470,6 +471,7 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
   });
 
   it('F14: questionErrataApi & QuestionErrataPanel render 5 categories, submit errata, show confirmation, and retrieve reports', async () => {
+    mockErrataEndpoint();
     const errataApi = await loadProjectModule<QuestionErrataApiModule>(
       'src/lib/questionErrataApi.ts',
     );
@@ -504,6 +506,7 @@ describe('Horizonte 2 — Tier 1: Isolated Feature Coverage (F1–F17)', () => {
 
     await waitFor(() => {
       expect(onSubmitted).toHaveBeenCalledTimes(1);
+      expect(onSubmitted).toHaveBeenCalledWith(expect.objectContaining({ source: 'cloud', questionId: 'q-h2-1' }));
     });
     expect(screen.getByText(/reportad|enviad|recibid|gracias/i)).toBeInTheDocument();
 

@@ -51,8 +51,12 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
    return {...base,title:'Elige más tiempo para practicar',description:'El caso completo necesita una sesión más larga.'};
  }
  const study=focus?.studyAnchor&&!availableCase&&!examNear&&focus.mastery.fresh===focus.mastery.total&&theoryToday===0&&practicalToday===0?{topicNumber:focus.topicNumber,anchor:focus.studyAnchor}:null;
- if(study&&focusBatch.length)return {...base,kind:'study',title:'Estudia y practica',description:'Tema '+focus!.topicNumber+' · '+focus!.title,study,theory:focusBatch,estimatedMinutes:focusBatch.length};
+ if(study&&focusBatch.length)return {...base,kind:'study',title:'Estudia y practica',description:'Tema '+focus!.topicNumber+' · '+focus!.title+'. Aún no has practicado las preguntas de este apartado.',study,theory:focusBatch,estimatedMinutes:focusBatch.length};
  const title=availableCase?(theory.length?'Repaso y aplicación práctica':'Resuelve un caso práctico'):focusBatch.length&&focus?'Tema '+focus.topicNumber+' · '+focus.title:'Repaso de hoy';
- const description=availableCase?(theory.length?theory.length+' preguntas + un caso completo':'Un caso completo'):'Consolidar '+theory.length+' preguntas pendientes'+(focusBatch.length&&fill.length?' · incluye repaso de otros apartados':'');
- return {...base,kind:'practice',title,description,theory,case:availableCase?.case??null,caseQuestionCount:availableCase?.questionIds.length??0,estimatedMinutes:theory.length+caseCost};
+ const description=availableCase?(theory.length?theory.length+' preguntas + un caso completo':'Un caso completo'):theory.length+' preguntas'+(focusBatch.length&&fill.length?' · incluye repaso de otros apartados':'');
+ const selectedMastery=summarizeC1Concept(theory,activity,now);
+ const reason=selectedMastery.reinforce+selectedMastery.due>0
+   ? 'Incluye preguntas que te toca repasar.'
+   : selectedMastery.fresh>0 ? 'Incluye preguntas que aún no has practicado.' : availableCase?.progress.reason;
+ return {...base,kind:'practice',title,description:reason?description+'. '+reason:description,theory,case:availableCase?.case??null,caseQuestionCount:availableCase?.questionIds.length??0,estimatedMinutes:theory.length+caseCost};
 }

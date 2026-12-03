@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CartesianGrid,
   Cell,
@@ -84,6 +84,7 @@ interface StatsDashboardProps {
   hydrating?: boolean;
   telemetryError?: string | null;
   onRetryTelemetry?: () => void;
+  recommendation?: ReactNode;
   onStartRecommended?: () => void;
   onPracticeTopic?: (topicLabel: string, scope: SyllabusType) => void;
   onOpenStudyTopic?: (topicNumber: number) => void;
@@ -160,6 +161,7 @@ export default function StatsDashboard({
   hydrating = false,
   telemetryError = null,
   onRetryTelemetry,
+  recommendation,
   onStartRecommended,
   onPracticeTopic,
   onOpenStudyTopic,
@@ -701,6 +703,7 @@ export default function StatsDashboard({
 
   if (!hasAnyPracticeData && telemetryError) {
     return <section className="rounded-2xl border border-amber-200 bg-white p-6 space-y-4" aria-labelledby="stats-load-error">
+      {recommendation}
       <h2 id="stats-load-error" className="text-xl font-bold text-slate-900">{t('Tus estadísticas no están disponibles', 'Zure estatistikak ez daude eskuragarri')}</h2>
       <p role="alert" className="text-sm text-slate-600">{t('No hemos podido recuperar tus datos. Reintenta la carga para consultar tu progreso.', 'Ezin izan ditugu zure datuak berreskuratu. Saiatu berriro zure aurrerapena kontsultatzeko.')}</p>
       <div className="flex flex-wrap gap-3">
@@ -717,6 +720,7 @@ export default function StatsDashboard({
         aria-labelledby="stats-onboarding-heading"
         className="space-y-5 pb-12 sm:space-y-6 lg:pb-20"
       >
+        {recommendation}
         {telemetryError ? (
           <div
             role="alert"
@@ -786,7 +790,7 @@ export default function StatsDashboard({
                 </div>
               ))}
             </div>
-            {startAction ? (
+            {!recommendation && startAction ? (
               <div className="pt-2">
                 <button
                   type="button"
@@ -1097,6 +1101,7 @@ export default function StatsDashboard({
         {/* Right Column: Siguiente Paso (priority on mobile) + Temarios (Común vs Específico) */}
         <div className="xl:col-span-5 flex flex-col gap-5">
           {/* Single Actionable Coach Card (first on mobile so CTA isn't buried) */}
+          {recommendation ? <div className="order-first xl:order-last">{recommendation}</div> : (
           <div className="order-first xl:order-last rounded-[2.25rem] border border-indigo-100 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1124,6 +1129,8 @@ export default function StatsDashboard({
               {hasRecommendation ? actionCopy.cta ?? t('Practicar por aquí', 'Hemendik praktikatu') : t('Elegir práctica', 'Aukeratu praktika')}
             </button>}
           </div>
+
+          )}
 
           {!singleScope && !lawCurriculum && syllabusSummaries.length > 0 ? (
             <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 sm:p-6 shadow-sm space-y-4 flex-1">
