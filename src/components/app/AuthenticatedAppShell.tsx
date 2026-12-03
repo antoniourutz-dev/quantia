@@ -41,7 +41,7 @@ import ShellSidebar from './ShellSidebar';
 import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import AppErrorBoundary from './AppErrorBoundary';
-import StudySubNav from '../StudySubNav';
+import StudySubNav, { MemoryNavigationContext } from '../StudySubNav';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
 import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
@@ -135,6 +135,7 @@ const StatsDashboard = lazy(loadStatsDashboard);
 const StudyQuestionBank = lazy(loadStudyQuestionBank);
 const MyNotesAndHighlights = lazy(loadMyNotesAndHighlights);
 const StudyTopicsLibrary = lazy(loadStudyTopicsLibrary);
+const MemoryPage = lazy(() => import('../../features/memory/MemoryPage'));
 const StudyTopicNotes = lazy(() => import('../../features/studyTopics/StudyTopicNotes'));
 const TelemetryDebugPanel = lazy(loadTelemetryDebugPanel);
 const AdminQuestions = lazy(loadAdminQuestions);
@@ -1127,7 +1128,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'study' ||
     currentView === 'study-bank' ||
     currentView === 'study-notes' ||
-    currentView === 'study-topics' || currentView === 'study-audio';
+    currentView === 'study-topics' || currentView === 'study-audio' || currentView === 'study-memory';
   const studyHomeView: View = hasStudyTopics ? 'study-topics' : 'study-bank';
   const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
@@ -1223,6 +1224,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
+      <MemoryNavigationContext.Provider value={!isBasque}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
@@ -1693,6 +1695,17 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </Suspense>
           ) : null}
 
+          {currentView === 'study-memory' ? (
+            <div className="space-y-5">
+              <StudySubNav activeView="study-memory" onSelectView={setCurrentView} />
+              <AppErrorBoundary onBack={() => setCurrentView(studyHomeView)}>
+                <Suspense fallback={screenLoader}>
+                  <MemoryPage key={session.user.id} userId={session.user.id} />
+                </Suspense>
+              </AppErrorBoundary>
+            </div>
+          ) : null}
+
           {currentView === 'study-audio' ? (
             <div className="space-y-5">
               <StudySubNav activeView="study-audio" onSelectView={setCurrentView} />
@@ -2076,6 +2089,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         ) : null}
       </div>
       </AudioProvider>
+      </MemoryNavigationContext.Provider>
     </LocaleProvider>
   );
 }

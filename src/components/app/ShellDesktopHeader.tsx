@@ -52,7 +52,9 @@ export default function ShellDesktopHeader({
   const title =
     currentView === 'dashboard'
       ? `${t('Hola', 'Kaixo')}, ${displayName}`
-      : currentView === 'study-bank'
+      : currentView === 'study-memory'
+        ? 'Memoria'
+        : currentView === 'study-bank'
         ? t('Estudio', 'Ikasketa')
         : currentView === 'study'
           ? t('Estudio guiado', 'Ikasketa gidatua')
