@@ -5,6 +5,7 @@ import { BookOpen, Check, ClipboardList, Loader2, RotateCcw, Search } from 'luci
 import type { ReaderLocation } from './StudyTopicReader';
 import type { ManualPracticeSelection } from './manualPracticeBridge';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
+import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
 
 const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
@@ -17,6 +18,7 @@ import {
   readingMinutes,
   type StudyProgress,
   type StudyTopicSummary,
+  type StudyDocumentSummary,
 } from './types';
 
 interface Props {
@@ -60,6 +62,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
 export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic }: Props) {
+  const compact = isC1TopicCurriculum(curriculum);
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
@@ -215,9 +218,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
       if (filter === 'pendientes' && st?.started) return false;
       if (filter === 'estudiados' && !st?.done) return false;
       if (!q) return true;
-      return normalize(`tema ${t.topicNumber} ${t.title}`).includes(q) || String(t.topicNumber) === q;
+      const displayTitle = shortStudyTopicTitle(curriculum, t.topicNumber, t.title);
+      return [t.title, displayTitle].some(title => normalize(`tema ${t.topicNumber} ${title}`).includes(q));
     });
-  }, [topics, query, filter, states]);
+  }, [topics, query, filter, states, curriculum]);
 
   if (error) {
     return (
@@ -370,6 +374,59 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             last?.code === topic.code
               ? last.kind
               : (topic.documents.find((d) => !docState(progress[d.id], d.current?.id).done)?.kind ?? topic.documents[0].kind);
+          if (compact) {
+            const title = shortStudyTopicTitle(curriculum, topic.topicNumber, topic.title);
+            const manual = topic.documents.find(doc => doc.kind === 'manual') ?? topic.documents[0];
+            const repaso = topic.documents.find(doc => doc.kind === 'repaso' && doc.id !== manual.id);
+            const more = topic.documents.filter(doc => doc.id !== manual.id && doc.id !== repaso?.id);
+            const manualState = docState(progress[manual.id], manual.current?.id);
+            const openMaterial = (kind: StudyDocumentSummary['kind']) => open({ code: topic.code, kind, anchor: null });
+            const updated = (doc: StudyDocumentSummary) => {
+              const prior = progress[doc.id];
+              return Boolean(prior && doc.current && prior.versionId !== doc.current.id && (prior.progress > 0 || prior.completedAt));
+            };
+            const materialClass = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100';
+            return (
+              <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-black text-indigo-800" aria-hidden="true">{topic.topicNumber}</div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-slate-600">Tema {topic.topicNumber}<span className="whitespace-nowrap"> · {st?.done ? 'Estudiado' : st?.started ? `${pct} % leído` : 'Sin empezar'}</span></p>
+                    <h2 className="mt-0.5 break-words text-base font-bold leading-snug text-slate-950">{title}</h2>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-${manual.kind}`}
+                    onClick={() => openMaterial(manual.kind)}
+                    aria-label={`${manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'} Tema ${topic.topicNumber}: ${title}`}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700">
+                    <BookOpen size={15} aria-hidden="true" />{manualState.read > 0 && !manualState.done ? 'Continuar' : 'Estudiar'}
+                  </button>
+                  {repaso && <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-repaso`} onClick={() => openMaterial('repaso')}
+                    aria-label={`Repasar Tema ${topic.topicNumber}: ${title}`} className={materialClass}>
+                    Repasar{updated(repaso) && <span className="text-xs text-amber-800">· Actualizado</span>}
+                  </button>}
+                  {onPracticeTopic && <button type="button" data-testid={`study-topic-practice-${topic.topicNumber}`} disabled={practicePending} onClick={() => void practice(topic)}
+                    aria-label={`Practicar Tema ${topic.topicNumber}: ${title}`} className={materialClass + ' disabled:opacity-50'}>Practicar</button>}
+                </div>
+                {(updated(manual) || (manual.current?.wordCount ?? 0) > 0) && <p className="text-xs text-slate-600">
+                  {manual.current?.wordCount ? `Manual · ${formatMinutes(readingMinutes(manual.current.wordCount))}` : 'Manual'}
+                  {updated(manual) ? ' · Actualizado' : ''}
+                </p>}
+                <details className="mt-auto border-t border-slate-100 pt-1.5">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-indigo-800">Más materiales</summary>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {more.map(doc => <button key={doc.id} type="button" data-testid={`study-topic-material-${topic.topicNumber}-${doc.kind}`}
+                      onClick={() => openMaterial(doc.kind)} className={materialClass}>
+                      {DOCUMENT_KIND_LABEL[doc.kind]}{updated(doc) && <span className="text-xs text-amber-800">· Actualizado</span>}
+                    </button>)}
+                    <AudioTopicButton topicId={topic.id} />
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600"><strong>Enunciado oficial:</strong> {topic.title}</p>
+                </details>
+              </li>
+            );
+          }
           return (
             <li key={topic.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <button
@@ -463,6 +520,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             >
               <StudyTopicReader
                 key={`${activeTopic.code}:${location.kind}`}
+                curriculum={curriculum}
                 topic={activeTopic}
                 topics={topics}
                 kind={location.kind}

@@ -1,5 +1,8 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AudioTopicButton } from '../audio/AudioProvider';
+import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
+import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
+import InlineManualPractice from './InlineManualPractice';
 import {
   ArrowLeft,
   BookA,
@@ -94,6 +97,7 @@ export interface ReaderLocation {
 }
 
 interface Props {
+  curriculum?: string;
   topic: StudyTopicSummary;
   topics: StudyTopicSummary[];
   kind: StudyDocumentKind;
@@ -145,6 +149,7 @@ const formatDate = (iso: string | null) => {
 };
 
 export default function StudyTopicReader({
+  curriculum = '',
   topic,
   topics,
   kind,
@@ -159,6 +164,9 @@ export default function StudyTopicReader({
   practicePending = false,
   practiceError = null,
 }: Props) {
+  const compact = isC1TopicCurriculum(curriculum);
+  const displayTitle = shortStudyTopicTitle(curriculum, topic.topicNumber, topic.title);
+  const readerTitle = `Tema ${topic.topicNumber}${compact ? ' · ' : '. '}${displayTitle}`;
   const document = topic.documents.find((doc) => doc.kind === kind) ?? topic.documents[0];
   const version = document.current!;
   const [prefs, setPrefs] = useReaderPrefs();
@@ -1034,6 +1042,23 @@ export default function StudyTopicReader({
     };
   };
 
+  const jumpToHeading = (id: string) => {
+    setPanel(null);
+    const heading = articleRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  };
+
+  const mainHeadings = toc.filter(entry => entry.level === 2);
+  const numberedHeadings = mainHeadings.filter(entry => /^\s*\d+[.)]\s/.test(entry.text));
+  const outline = numberedHeadings.length ? numberedHeadings : mainHeadings;
+  const outlineLinks = (entries: TocEntry[]) => <ul className="grid gap-x-4 sm:grid-cols-2">{entries.map(entry =>
+    <li key={entry.id}><a href={`#${entry.id}`} onClick={event => { event.preventDefault(); jumpToHeading(entry.id); }}
+      className="flex min-h-11 items-center py-1 text-sm font-medium text-[color:var(--sr-accent)] hover:underline">{entry.text}</a></li>
+  )}</ul>;
+
   const tocList = (
     <nav aria-label="Índice del documento" className="space-y-0.5 text-sm">
       {toc.length === 0 ? <p className="px-2 text-[color:var(--sr-muted)]">Sin apartados</p> : null}
@@ -1571,7 +1596,7 @@ export default function StudyTopicReader({
       style={{ ['--sr-font-size' as string]: `${FONT_SIZES[prefs.size]}px` }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Tema ${topic.topicNumber}. ${topic.title}`}
+      aria-label={readerTitle}
     >
       {/* Barra superior */}
       <header
@@ -1601,8 +1626,8 @@ export default function StudyTopicReader({
                 </span>
               ) : null}
             </p>
-            <p className="truncate text-sm font-bold sm:text-[15px]" title={topic.title}>
-              {topic.title}
+            <p className="truncate text-sm font-bold sm:text-[15px]" title={displayTitle}>
+              {displayTitle}
             </p>
           </div>
           <AudioTopicButton topicId={topic.id} compact />
@@ -1803,9 +1828,21 @@ export default function StudyTopicReader({
               {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
               {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
             </p>
-            <h1 className="mt-1 font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
-              Tema {topic.topicNumber}. {topic.title}
+            <h1 className="mt-1 break-words font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
+              {readerTitle}
             </h1>
+            {compact && <section aria-label="Qué entra en el examen" className="study-reader-chrome mt-4 rounded-xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] px-3 py-2.5 sm:px-4">
+              <h2 className="text-sm font-bold">Qué entra en el examen</h2>
+              {document.kind === 'manual' && outline.length > 0 && <>
+                <nav aria-label="Apartados principales">{outlineLinks(outline.slice(0, 4))}
+                  {outline.length > 4 && <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Ver todos los apartados</summary>{outlineLinks(outline.slice(4))}</details>}
+                </nav>
+              </>}
+              <details className="border-t border-[color:var(--sr-border)]">
+                <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Enunciado oficial completo</summary>
+                <p className="pb-2 text-sm leading-relaxed">{topic.title}</p>
+              </details>
+            </section>}
             {document.kind === 'manual' && (version.normativeNote || version.sourcesNote) ? (
               <details className="study-reader-chrome group mt-4 rounded-2xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] text-[13px] leading-relaxed sm:mt-5">
                 <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-bold text-[color:var(--sr-muted)] [&::-webkit-details-marker]:hidden">
@@ -1877,6 +1914,9 @@ export default function StudyTopicReader({
                 ) : <>
                   {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto · simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no está disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
                   <MarkdownBody body={body} />
+                  {compact && document.kind === 'manual' && version.status === 'published' && onPracticeSection && <InlineManualPractice
+                    key={version.id} articleRef={articleRef} body={body} topic={topic} versionId={version.id} version={version.version}
+                    pending={practicePending} onPractice={selection => onPracticeSection(topic, selection)} />}
                 </>}
               </article>
             )}
