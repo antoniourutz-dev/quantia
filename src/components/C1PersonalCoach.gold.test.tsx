@@ -1,0 +1,37 @@
+import {afterEach,describe,it,expect,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import C1PersonalCoach from './C1PersonalCoach';
+import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
+import type {GoldCoachPlan} from '../lib/goldCoachPlan';
+import type {Question} from '../types';
+const {normal,pilot}=vi.hoisted(()=>({normal:vi.fn(),pilot:vi.fn()}));
+vi.mock('../lib/c1TrainingProgressApi',()=>({loadC1PersonalCoach:normal}));
+vi.mock('../lib/goldCoachApi',()=>({loadGoldPersonalCoach:pilot}));
+vi.mock('../lib/practicalCases',()=>({startCaseQuestions:vi.fn()}));
+const q=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
+const ordinary:CoachTodayPlan={kind:'practice',title:'Entrenador habitual',description:'Sesión habitual',theory:[q('1')],case:null,caseQuestionCount:0,study:null,todayCount:0,budget:20,estimatedMinutes:1,practicalUnavailable:false};
+const gold:GoldCoachPlan={...ordinary,title:'Aprendizaje dirigido',theory:[q('2')],gold:{eligible:2,families:2,reasons:{repair:1,confirm:0,discover:0,retention:0},manual:{topicNumber:11,anchor:'T11-E01-R001',versionId:'v1'}}};
+afterEach(()=>{cleanup();vi.resetAllMocks();sessionStorage.clear();});
+function setup(){normal.mockResolvedValue(ordinary);pilot.mockResolvedValue(gold);const start=vi.fn(),study=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={vi.fn()} disabled={false} examNear={false} onStart={start} onStudy={study}/>);return {start,study};}
+async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'}));}
+describe('GL-04 existing coach flow',()=>{
+ it('defaults to normal, switches explicitly, and launches existing test callback',async()=>{
+  const {start}=setup();await screen.findByText('Entrenador habitual');expect(pilot).not.toHaveBeenCalled();
+  await toggle();await screen.findByText('Aprendizaje dirigido');
+  fireEvent.click(screen.getByRole('button',{name:'Empezar'}));
+  await waitFor(()=>expect(start).toHaveBeenCalledWith([q('2')],'GOLD-LEARNING · Aprendizaje dirigido'));
+  expect(pilot).toHaveBeenCalledTimes(2);
+ });
+ it('opens the current published manual via existing reader callback and can switch back',async()=>{
+  const {study}=setup();await screen.findByText('Entrenador habitual');await toggle();
+  fireEvent.click(await screen.findByRole('button',{name:/Repasar en el manual/}));
+  await waitFor(()=>expect(study).toHaveBeenCalledWith(11,'T11-E01-R001'));
+  await waitFor(()=>expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(false));
+  await toggle();await screen.findByText('Entrenador habitual');
+ });
+ it('does not silently fall back on pilot error',async()=>{
+  const {start}=setup();await screen.findByText('Entrenador habitual');pilot.mockRejectedValue(Error('unavailable'));
+  await toggle();await screen.findByRole('alert');expect(start).not.toHaveBeenCalled();
+  expect(normal).toHaveBeenCalledTimes(1);expect(screen.queryByRole('button',{name:'Empezar'})).toBeNull();
+ });
+});
