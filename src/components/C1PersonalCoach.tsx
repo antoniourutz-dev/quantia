@@ -138,16 +138,27 @@ export default function C1PersonalCoach({
       }
       if (current.kind !== 'practice') return;
 
-      const practical = current.case ? await startCaseQuestions('gv_adm_c1_2026', [current.case]) : [];
+      const needsTheoryHydration = Boolean(context?.questionsAreStubs && current.theory.length > 0);
+      const [hydratedTheory, practical] = await Promise.all([
+        needsTheoryHydration
+          ? import('../lib/c1TrainingProgressApi').then((api) =>
+              api.hydrateC1CoachTheoryQuestions(current.theory),
+            )
+          : Promise.resolve(current.theory),
+        current.case ? startCaseQuestions('gv_adm_c1_2026', [current.case]) : Promise.resolve<Question[]>([]),
+      ]);
       if (!alive.current) return;
+      if (needsTheoryHydration && hydratedTheory.length === 0 && !current.case) {
+        throw Error('No se han podido cargar las preguntas de la sesión.');
+      }
       if (
         current.case &&
         (practical.length !== current.caseQuestionCount ||
-          practical.some((q) => q.correctAnswer === null || current.theory.some((t) => t.id === q.id)))
+          practical.some((q) => q.correctAnswer === null || hydratedTheory.some((t) => t.id === q.id)))
       ) {
         throw Error('Caso incompleto');
       }
-      const questions = [...current.theory, ...practical];
+      const questions = [...hydratedTheory, ...practical];
       if (questions.length) onStart(questions, 'Coach · ' + current.title);
     } catch {
       if (alive.current) setError(true);
