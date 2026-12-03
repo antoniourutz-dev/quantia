@@ -218,6 +218,9 @@ export const queryQuestionsFromSource = async (
   throw new Error(mapPracticeCloudError(error));
 };
 
+// Create one cache per exam launch, never across attempts, accounts, or preference changes.
+export type ExamQuestionPageCache = Map<string, ReturnType<typeof queryQuestionsFromSource>>;
+
 export const getQuestionSnapshotFromTables = async (params: {
   curriculum: string;
   maxQuestions?: number;
@@ -225,6 +228,7 @@ export const getQuestionSnapshotFromTables = async (params: {
   contentKind?: 'theory' | 'practical';
   questionScope?: PracticeQuestionScopeFilter;
   filters?: PracticeFilters | null;
+  examPages?: ExamQuestionPageCache;
 }) => {
   const {
     curriculum,
@@ -244,15 +248,24 @@ export const getQuestionSnapshotFromTables = async (params: {
     for (const target of targets) {
       for (let offset = 0; offset < maxQuestions; offset += pageSize) {
         try {
-          const rows = await queryQuestionsFromSource(
-            source,
-            target.curriculum,
-            target.candidates,
-            pageSize,
-            offset,
-            filters,
-            params.questionIds,
+          const loadPage = () => queryQuestionsFromSource(
+            source, target.curriculum, target.candidates, pageSize, offset, filters, params.questionIds,
           );
+          // Common and specific passes can read identical rows. Apply each scope after
+          // sharing the request; do not share filtered results or cache errors.
+          const pageKey = params.examPages
+            ? JSON.stringify([source.schema, source.table, target.curriculum, target.candidates,
+                pageSize, offset, filters, params.questionIds])
+            : null;
+          let page = pageKey === null ? undefined : params.examPages?.get(pageKey);
+          if (!page) {
+            page = loadPage();
+            if (pageKey !== null) {
+              params.examPages?.set(pageKey, page);
+              void page.catch(() => { params.examPages?.delete(pageKey); });
+            }
+          }
+          const rows = await page;
 
           if (rows === null || rows.length === 0) {
             break;
