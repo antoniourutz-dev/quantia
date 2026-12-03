@@ -354,6 +354,9 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
       await startBtn.click();
     }
 
+    // The fixture has two eligible questions for the requested fifty.
+    await page.getByRole('button', { name: 'Aceptar e iniciar' }).click();
+
     await expect(page.getByRole('button', { name: /^Análisis$/i })).toBeVisible();
     await assertNoHorizontalOverflow(page, 'TestInterface (Simulacro)');
     await assertWcagAA(page, 'TestInterface (Simulacro)');

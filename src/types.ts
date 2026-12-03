@@ -397,6 +397,7 @@ export interface TopicPracticeContext {
 }
 
 export interface ActivePracticeSession {
+  simulacroAttempt?: import('./lib/simulacroAttempt').SimulacroAttempt;
   topicPractice?: TopicPracticeContext;
   id: string;
   mode: PracticeMode;

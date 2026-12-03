@@ -519,11 +519,12 @@ const getCloudSeenQuestionIds = async (curriculum: string): Promise<Set<string>>
   );
 };
 
-export const getQuestionCoverageContext = async (questions: Question[], curriculum: string) => {
+export const getQuestionCoverageContext = async (bank: Question[] | Promise<Question[]>, curriculum: string) => {
   const session = await getSafeSupabaseSession().catch(() => null);
   const activityContext = session?.user?.id ? { userId: session.user.id, curriculum } : null;
   if (activityContext) await syncQuestionActivity(activityContext).catch(() => undefined);
-  const [attemptedRefs, cloudSeenIds, cloudActivity] = await Promise.all([
+  const [questions, attemptedRefs, cloudSeenIds, cloudActivity] = await Promise.all([
+    bank,
     getAttemptedQuestionRefsFromSessions(curriculum).catch(() => null),
     activityContext ? getCloudSeenQuestionIds(curriculum) : Promise.resolve(new Set<string>()),
     activityContext ? getCloudQuestionActivityRows(curriculum, activityContext.userId).catch(() => []) : Promise.resolve([]),

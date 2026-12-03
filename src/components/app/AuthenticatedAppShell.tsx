@@ -906,7 +906,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const displayedDailyMinutes = displayedDailyCount === null ? null : estimateDailyMinutes(displayedDailyCount, coachPlan?.sessionSpec.targetQuestions, coachPlan?.sessionSpec.targetMinutes);
 
   const {
-    launchPending,
+    launchPending, simExam,
     handleStartOfficialPractice,
     handleStartChallenge,
     handleStartTest,
@@ -920,7 +920,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     handleBackFromTestResults,
     handleStartStudy,
   } = usePracticeSessionHandlers({
-    session,
+    penaltyRule, session,
     curriculum,
     locale,
     isSingleScopePracticeCurriculum,
@@ -1349,7 +1349,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {launchPending && (
             <div role="status" aria-live="polite" className="mb-3 flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm font-bold text-indigo-800">
               <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              {t('Preparando tu sesión…', 'Saioa prestatzen…')}
+              {simExam.loading ? t('Preparando el simulacro. El reloj empezará al abrir el examen.', 'Simulakroa prestatzen…') : t('Preparando tu sesión…', 'Saioa prestatzen…')}
             </div>
           )}
           <PracticeEmptyStateBanner
@@ -1467,6 +1467,26 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'test-selection' ? (
             <div className="mx-auto max-w-7xl space-y-4">
+              {(simExam.legacy || simExam.draft || simExam.prepared || simExam.message || simExam.loading) && (
+                <section aria-label={t('Preparación del simulacro','Simulakroaren prestaketa')} className="space-y-3 rounded-2xl border bg-white p-5">
+                  {simExam.legacy && <p>{t('Hay un borrador de una versión anterior en esta pestaña. Solo se puede recuperar si coincide el bloque completo.', 'Aurreko bertsioko zirriborroa galdera multzo osoa bat datorrenean berreskura daiteke.')}</p>}
+                  {simExam.message && <p role="alert">{simExam.message}</p>}
+                  {simExam.prepared ? <>
+                    <h2 className="font-bold">{t('Confirmar simulacro','Berretsi simulakroa')}</h2>
+                    <p>{simExam.prepared.session.questions.length} / {simExam.prepared.count} {t('preguntas solicitadas','eskatutako galdera')} · {simExam.prepared.session.questions.length * 1.5} min.</p>
+                    {simExam.prepared.previous && <p>{t('Al empezar se sustituirá tu intento anterior.', 'Hastean aurreko saioa ordeztuko da.')}</p>}
+                    <button autoFocus className="rounded-xl bg-indigo-600 px-4 py-3 text-white" onClick={simExam.accept}>{t('Aceptar e iniciar','Onartu eta hasi')}</button>{' '}
+                    <button className="px-4 py-3" onClick={simExam.cancel}>{t('Volver','Itzuli')}</button>
+                  </> : simExam.draft ? <>
+                    <h2 className="font-bold">{t('Simulacro guardado','Gordetako simulakroa')}</h2>
+                    <p>{simExam.draft.index + 1} / {simExam.draft.ids.length} · {simExam.draft.deadline <= Date.now() ? t('Tiempo agotado','Denbora agortuta') : t('El reloj sigue corriendo','Denborak aurrera jarraitzen du')}</p>
+                    <button disabled={simExam.loading} className="rounded-xl bg-indigo-600 px-4 py-3 text-white" onClick={() => void simExam.resume()}>{simExam.draft.deadline <= Date.now() ? t('Finalizar simulacro vencido','Amaitu iraungitako simulakroa') : t('Continuar simulacro','Jarraitu simulakroa')}</button>{' '}
+                    <button disabled={simExam.loading} className="px-4 py-3" onClick={simExam.chooseNew}>{t('Nuevo simulacro','Simulakro berria')}</button>
+                    {simExam.replacing && <p>{t('Selecciona Simulacro abajo. Podrás confirmar el nuevo bloque antes de sustituir el anterior.', 'Aukeratu Simulakroa behean eta berretsi multzo berria.')}</p>}
+                  </> : null}
+                  {simExam.loading && <p role="status">{t('Cargando preguntas del simulacro…','Simulakroko galderak kargatzen…')}</p>}
+                </section>
+              )}
               {(() => {
                 const isFirstTimeUser =
                   Boolean(bundle) &&
@@ -1845,6 +1865,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <TestInterface
                 key={activeSession.id}
+                attempt={activeSession.simulacroAttempt}
                 questions={activeQuestions}
                 localOnly={hasPrivatePreviewQuestions(activeQuestions)}
                 mode={activeSession.mode}
@@ -1896,7 +1917,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 questions={activeSession.questions}
                 mode={activeSession.mode}
                 curriculum={curriculum}
-                penaltyRule={penaltyRule}
+                penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
                 syncingSession={syncingSession}
                 userId={session.user.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
