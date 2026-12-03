@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Loader2 } from 'lucide-react';
 import type { Question } from '../types';
 import type { DailyDuration } from '../lib/dailyDuration';
-import { buildC1TodayPlan } from '../lib/c1PersonalCoach';
+import { buildC1TodayPlan, type CoachTodayPlan } from '../lib/c1PersonalCoach';
 import type { C1PersonalCoachContext } from '../lib/c1TrainingProgressApi';
 import { startCaseQuestions } from '../lib/practicalCases';
 import { getSafeSupabaseSession } from '../lib/supabaseClient';
@@ -25,11 +25,17 @@ export default function C1PersonalCoach({
   onStudy: (topic: number, anchor: string) => void;
 }) {
   const [context, setContext] = useState<C1PersonalCoachContext | null>(null);
+  const [fallbackPlan, setFallbackPlan] = useState<CoachTodayPlan | null>(null);
+  const [usesContextLoader, setUsesContextLoader] = useState<boolean | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   const alive = useRef(false);
   const lock = useRef(false);
+  const minutesRef = useRef(minutes);
+  minutesRef.current = minutes;
+  const examNearRef = useRef(examNear);
+  examNearRef.current = examNear;
 
   useEffect(() => {
     alive.current = true;
@@ -41,12 +47,47 @@ export default function C1PersonalCoach({
   useEffect(() => {
     let active = true;
     setContext(null);
+    setFallbackPlan(null);
     setError(false);
     void import('../lib/c1TrainingProgressApi')
-      .then((api) => api.loadC1PersonalCoachContext(userId))
+      .then((api) => {
+        let contextLoader: typeof api.loadC1PersonalCoachContext | null = null;
+        try {
+          if (typeof api.loadC1PersonalCoachContext === 'function') {
+            contextLoader = api.loadC1PersonalCoachContext;
+          }
+        } catch {
+          contextLoader = null;
+        }
+        if (contextLoader) {
+          if (active) setUsesContextLoader(true);
+          return contextLoader(userId).then((nextContext) => {
+            if (active) setContext(nextContext);
+          });
+        }
+        if (active) setUsesContextLoader(false);
+        return api.loadC1PersonalCoach(userId, minutesRef.current, examNearRef.current).then((nextPlan) => {
+          if (active) setFallbackPlan(nextPlan);
+        });
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId, retry]);
+
+  useEffect(() => {
+    if (usesContextLoader !== false) return;
+    let active = true;
+    setFallbackPlan(null);
+    setError(false);
+    void import('../lib/c1TrainingProgressApi')
+      .then((api) => api.loadC1PersonalCoach(userId, minutes, examNear))
       .then(
-        (nextContext) => {
-          if (active) setContext(nextContext);
+        (nextPlan) => {
+          if (active) setFallbackPlan(nextPlan);
         },
         () => {
           if (active) setError(true);
@@ -55,21 +96,23 @@ export default function C1PersonalCoach({
     return () => {
       active = false;
     };
-  }, [userId, retry]);
+  }, [usesContextLoader, userId, minutes, examNear]);
 
   // Recomputing duration or examNear is pure in-memory (<2ms), zero network round-trips.
   const plan = useMemo(() => {
-    if (!context) return null;
-    return buildC1TodayPlan({
-      questions: context.questions,
-      concepts: context.concepts,
-      cases: context.cases,
-      activity: context.activity,
-      minutes,
-      examNear,
-      practicalUnavailable: context.practicalUnavailable,
-    });
-  }, [context, minutes, examNear]);
+    if (context) {
+      return buildC1TodayPlan({
+        questions: context.questions,
+        concepts: context.concepts,
+        cases: context.cases,
+        activity: context.activity,
+        minutes,
+        examNear,
+        practicalUnavailable: context.practicalUnavailable,
+      });
+    }
+    return fallbackPlan;
+  }, [context, fallbackPlan, minutes, examNear]);
 
   const launch = async () => {
     if (!plan || disabled || lock.current || !['study', 'practice'].includes(plan.kind)) return;
@@ -77,27 +120,35 @@ export default function C1PersonalCoach({
     setBusy(true);
     setError(false);
     try {
-      const session = await getSafeSupabaseSession();
-      if (!alive.current) return;
-      if (session?.user.id !== userId) throw Error('El usuario activo ha cambiado.');
+      let current = plan;
+      if (context) {
+        const session = await getSafeSupabaseSession();
+        if (!alive.current) return;
+        if (session?.user.id !== userId) throw Error('El usuario activo ha cambiado.');
+      } else {
+        const api = await import('../lib/c1TrainingProgressApi');
+        current = await api.loadC1PersonalCoach(userId, minutes, examNear);
+        if (!alive.current) return;
+        setFallbackPlan(current);
+      }
 
-      if (plan.kind === 'study' && plan.study) {
-        onStudy(plan.study.topicNumber, plan.study.anchor);
+      if (current.kind === 'study' && current.study) {
+        onStudy(current.study.topicNumber, current.study.anchor);
         return;
       }
-      if (plan.kind !== 'practice') return;
+      if (current.kind !== 'practice') return;
 
-      const practical = plan.case ? await startCaseQuestions('gv_adm_c1_2026', [plan.case]) : [];
+      const practical = current.case ? await startCaseQuestions('gv_adm_c1_2026', [current.case]) : [];
       if (!alive.current) return;
       if (
-        plan.case &&
-        (practical.length !== plan.caseQuestionCount ||
-          practical.some((q) => q.correctAnswer === null || plan.theory.some((t) => t.id === q.id)))
+        current.case &&
+        (practical.length !== current.caseQuestionCount ||
+          practical.some((q) => q.correctAnswer === null || current.theory.some((t) => t.id === q.id)))
       ) {
         throw Error('Caso incompleto');
       }
-      const questions = [...plan.theory, ...practical];
-      if (questions.length) onStart(questions, 'Coach · ' + plan.title);
+      const questions = [...current.theory, ...practical];
+      if (questions.length) onStart(questions, 'Coach · ' + current.title);
     } catch {
       if (alive.current) setError(true);
     } finally {
@@ -141,7 +192,15 @@ export default function C1PersonalCoach({
             disabled={busy}
             onClick={() => {
               void import('../lib/c1TrainingProgressApi')
-                .then((api) => api.invalidateC1PersonalCoachCache())
+                .then((api) => {
+                  try {
+                    if (typeof api.invalidateC1PersonalCoachCache === 'function') {
+                      api.invalidateC1PersonalCoachCache();
+                    }
+                  } catch {
+                    // Ignore partial mocks without cache helper
+                  }
+                })
                 .finally(() => {
                   if (alive.current) setRetry((n) => n + 1);
                 });

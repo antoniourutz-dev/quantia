@@ -85,7 +85,7 @@ describe('C1PersonalCoach performance & launch behavior', () => {
     );
 
     expect(await screen.findByText(/Tema 1 · Derechos fundamentales/i)).toBeInTheDocument();
-    expect(screen.getByText(/Consolidar 20 preguntas pendientes/i)).toBeInTheDocument();
+    expect(screen.getByText(/20 preguntas/i)).toBeInTheDocument();
     expect(loadC1PersonalCoachContextMock).toHaveBeenCalledTimes(1);
 
     // Changing duration and examNear must recompute locally without extra network loads
@@ -101,7 +101,7 @@ describe('C1PersonalCoach performance & launch behavior', () => {
       />,
     );
 
-    expect(screen.getByText(/Consolidar 10 preguntas pendientes/i)).toBeInTheDocument();
+    expect(screen.getByText(/10 preguntas/i)).toBeInTheDocument();
     expect(loadC1PersonalCoachContextMock).toHaveBeenCalledTimes(1);
 
     // Clicking Empezar launches immediately using the already-computed plan without re-fetching

@@ -9,9 +9,10 @@ export function clearC1PracticalQuestionIdsCache() {
   practicalIdsInFlight = null;
 }
 
-export async function loadC1PracticalQuestionIds(): Promise<Set<string>> {
+export async function loadC1PracticalQuestionIds(options?: { fresh?: boolean }): Promise<Set<string>> {
+  const fresh = options?.fresh ?? false;
   const now = Date.now();
-  if (cachedPracticalIds && cachedPracticalIds.expiresAt > now) {
+  if (!fresh && cachedPracticalIds && cachedPracticalIds.expiresAt > now) {
     return new Set(cachedPracticalIds.ids);
   }
   if (practicalIdsInFlight) {

@@ -299,7 +299,9 @@ export const getQuestionSnapshotFromTables = async (params: {
 
   const runLoad = async (): Promise<Question[]> => {
     const [practicalIds, targets] = await Promise.all([
-      isOriginManaged ? loadC1PracticalQuestionIds() : Promise.resolve(null),
+      isOriginManaged
+        ? loadC1PracticalQuestionIds({ fresh: Boolean(params.examPages) })
+        : Promise.resolve(null),
       resolveQuestionCurriculumTargets(curriculum, questionScope),
     ]);
 
