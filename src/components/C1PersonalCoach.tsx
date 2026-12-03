@@ -10,7 +10,7 @@ export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examN
  const [plan,setPlan]=useState<CoachTodayPlan|GoldCoachPlan|null>(null);
  const [planMode,setPlanMode]=useState<boolean|null>(null);
  const gold=plan&&'gold' in plan?plan.gold:null;
- const loadPlan=()=>experimental
+ const loadPlan=():Promise<CoachTodayPlan|GoldCoachPlan>=>experimental
    ? import('../lib/goldCoachApi').then(api=>api.loadGoldPersonalCoach(userId,minutes))
    : import('../lib/c1TrainingProgressApi').then(api=>api.loadC1PersonalCoach(userId,minutes,examNear));
  const toggleMode=(value:boolean)=>{
@@ -56,10 +56,10 @@ export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examN
    const previous=gold.manual;
    lock.current=true;setBusy(true);setError(false);
    try{
-     const current=await loadPlan();
+     const current=await import('../lib/goldCoachApi').then(api=>api.loadGoldPersonalCoach(userId,minutes));
      if(!alive.current)return;
      setPlan(current);setPlanMode(true);
-     if('gold' in current&&current.gold.manual?.versionId===previous.versionId&&current.gold.manual.anchor===previous.anchor&&current.gold.manual.topicNumber===previous.topicNumber)
+     if(current.gold.manual?.versionId===previous.versionId&&current.gold.manual.anchor===previous.anchor&&current.gold.manual.topicNumber===previous.topicNumber)
        onStudy(previous.topicNumber,previous.anchor);
    }catch{if(alive.current)setError(true);}finally{lock.current=false;if(alive.current)setBusy(false);}
  };
