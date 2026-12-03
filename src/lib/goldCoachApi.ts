@@ -7,9 +7,9 @@ import {loadC1PracticalQuestionIds} from './c1QuestionKind';
 import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginPreference';
 import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {mapQuestion} from './quantiaMappers';
-import {GOLD_CURRICULUM,GOLD_OPPOSITION,goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import {GOLD_CURRICULUM,GOLD_OPPOSITION,goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
 
-export async function loadGoldPersonalCoach(userId:string,minutes:number):Promise<GoldCoachPlan>{
+export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set()):Promise<GoldCoachPlan>{
  if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)throw Error('Sesión de estudio no válida.');
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -58,13 +58,16 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number):Promis
    }
    if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
- const plan=buildGoldCoachPlan(questions,metadata,activity,minutes,Date.now());
+ let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,Date.now(),deferred);
  const target=plan.gold.manual;
  if(target){
    try{
      const body=await getStudyVersionBody(target.versionId);
-     if(!hasGoldManualAnchor(body,target.anchor))plan.gold.manual=null;
-   }catch{plan.gold.manual=null;} // no unverified link
+     if(!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
+   }catch{
+     if(plan.gold.intervention)plan=goldPracticeFallback(plan);
+     plan.gold.manual=null;
+   } // no unverified link or mandatory study route
  }
  const finalOrigin=await getQuestionOriginContext();
  if((await getSafeSupabaseSession())?.user.id!==userId||finalOrigin.userId!==userId||finalOrigin.preference!==origin.preference)
