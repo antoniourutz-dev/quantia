@@ -737,3 +737,74 @@ test('Simulacro C1 recupera un error de catálogo con reintento',async({page})=>
   await page.getByRole('button',{name:'Reintentar',exact:true}).click();
   await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
 });
+
+test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y práctica vinculada', async ({page}) => {
+  const c1 = 'gv_adm_c1_2026';
+  await setupMockQuantia(page, false, c1);
+  const official7 = 'Administración electrónica. Sede y portal: sistemas de identificación y firma electrónica. El archivo y el expediente administrativo.';
+  const official30 = 'El acto administrativo: concepto, forma, silencio administrativo, nulidad y anulabilidad';
+  const docs = ['manual', 'eskema', 'repaso', 'cuaderno', 'soluciones', 'errores'];
+  const catalog = Array.from({length:34}, (_, i) => {
+    const n=i+1;
+    return {
+      id:`c1-topic-${n}`, code:`tema-${n}`, topic_number:n, sort_order:n, status:'published',
+      title:n===7?official7:n===30?official30:`Enunciado oficial completo para el tema ${n}`, curriculum_key:c1,
+      study_documents:docs.map((kind, sort_order)=>({id:`c1-d-${n}-${kind}`,kind,title:kind,sort_order,
+        study_document_versions:[{id:`c1-v-${n}-${kind}`,version:n===7?'1.5':'1.4',status:'published',word_count:500}]})),
+    };
+  });
+  const reply=(value:unknown)=>({json:value,headers:{'access-control-allow-origin':'*'}});
+  await page.route('**/rest/v1/study_topics?**', r => r.request().method()==='HEAD'
+    ? r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-expose-headers':'content-range','content-range':'0-33/34'}})
+    : r.fulfill(reply(catalog)));
+  const body=[
+    '## <a id="T07-E04-R017"></a>4. Identificación y firma electrónica',
+    '', 'Texto independiente para estudiar la firma.',
+    '', '## <a id="T07-E05-R023"></a>5. Archivo electrónico',
+    '', 'Texto del apartado sin preguntas asociadas.',
+  ].join('\n');
+  await page.route('**/rest/v1/study_document_versions?**', r=>r.fulfill(reply({body_md:body})));
+  await page.route('**/rpc/c1_practical_question_ids',r=>r.fulfill(reply([])));
+  await page.route('**/rest/v1/preguntas?**', r=>{
+    if(r.request().method()==='HEAD')return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-expose-headers':'content-range','content-range':'0-0/1'}});
+    return r.fulfill(reply([{...MOCK_QUESTIONS[0],id:'70701',pregunta:'¿Qué permite la firma electrónica?',study_topic_id:'c1-topic-7',
+      study_section_key:'T07-E04-R017',curriculum:c1,curriculum_key:c1,audit_status:'approved',question_origin:'own'}]));
+  });
+  await page.goto('/#temario/7/manual');
+  const dialog=page.getByRole('dialog',{name:'Tema 7 · Administración electrónica'});
+  await expect(dialog.getByRole('heading',{name:'Tema 7 · Administración electrónica',level:1})).toBeVisible();
+  await expect(dialog.getByText(official7,{exact:true})).toBeHidden();
+  await dialog.getByText('Enunciado oficial completo',{exact:true}).click();
+  await expect(dialog.getByText(official7,{exact:true})).toBeVisible();
+  await dialog.getByText('Enunciado oficial completo',{exact:true}).click();
+  await dialog.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
+  const inline=dialog.getByRole('button',{name:'Practicar este apartado: Sistemas de identificación y firma electrónica'});
+  await inline.scrollIntoViewIfNeeded();
+  await expect(inline).toBeVisible();
+  await expect(dialog.locator('article').getByRole('button',{name:/Practicar este apartado/})).toHaveCount(1);
+  expect(await inline.evaluate(el=>Boolean((el.closest('article')?.querySelector('#T07-E05-R023')?.compareDocumentPosition(el) ?? 0) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
+  await dialog.getByRole('button',{name:'Volver al temario',exact:true}).click();
+  await expect(page.getByTestId(/study-topic-card-\d+$/)).toHaveCount(34);
+  await expect(page.getByTestId('study-topic-card-34').getByRole('heading',{name:'Responsabilidad administrativa'})).toBeVisible();
+  const search=page.getByRole('searchbox',{name:'Buscar tema'});
+  await search.fill('silencio administrativo');
+  await expect(page.getByTestId(/study-topic-card-\d+$/)).toHaveCount(1);
+  const t30=page.getByTestId('study-topic-card-30');
+  await expect(t30.getByRole('heading',{name:'Acto administrativo'})).toBeVisible();
+  await expect(t30.getByRole('button',{name:/Estudiar Tema 30/})).toBeVisible();
+  await expect(t30.getByRole('button',{name:/Repasar Tema 30/})).toBeVisible();
+  await expect(t30.getByRole('button',{name:/Practicar Tema 30/})).toBeVisible();
+  await expect(t30.getByTestId('study-topic-material-30-cuaderno')).toBeHidden();
+  await t30.getByText('Más materiales',{exact:true}).click();
+  await expect(t30.getByTestId('study-topic-material-30-cuaderno')).toBeVisible();
+  await expect(t30.getByTestId('study-topic-material-30-soluciones')).toBeVisible();
+  await expect(t30.getByText(official30,{exact:false})).toBeVisible();
+  const fits = await t30.evaluate(el=>el.scrollWidth <= el.clientWidth + 1);
+  expect(fits).toBe(true);
+  await t30.getByRole('button',{name:/Repasar Tema 30/}).click();
+  await expect(page).toHaveURL(/#temario\/30\/repaso$/);
+  await page.goto('/#temario/7/manual');
+  await dialog.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
+  await inline.click();
+  await expect(page.getByText('¿Qué permite la firma electrónica?',{exact:true})).toBeVisible();
+});
