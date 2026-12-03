@@ -116,9 +116,10 @@ export function useDashboardBundleLoader(params: {
       setDashboardSecondaryHydrating(true);
       markHomePrimaryReady(trace);
 
-      const isStatsActive = currentViewRef.current === 'stats';
+      const isImmediateHydrationView =
+        currentViewRef.current === 'stats' || currentViewRef.current === 'test-selection';
       const schedule = (fn: () => void, idleTimeoutMs: number) => {
-        if (isStatsActive) {
+        if (isImmediateHydrationView) {
           fn();
         } else {
           scheduleTrackedIdle(fn, idleTimeoutMs);
@@ -158,7 +159,7 @@ export function useDashboardBundleLoader(params: {
             });
             if (dashboardLoadCycleRef.current !== loadCycle) return;
 
-            const resolvedRecentSessions = isStatsActive ? await recentSessionsPromise : null;
+            const resolvedRecentSessions = isImmediateHydrationView ? await recentSessionsPromise : null;
             if (dashboardLoadCycleRef.current !== loadCycle) return;
 
             setBundle((prev) => {
@@ -257,12 +258,6 @@ export function useDashboardBundleLoader(params: {
     }
 
     try {
-      const primaryBundle = await loadDashboardPrimaryBundle(curriculum);
-      if (dashboardLoadCycleRef.current !== loadCycle) return;
-
-      bundleCurriculumRef.current = curriculum;
-      setBundle((prev) => (hadSameCurriculumBundle && prev ? prev : primaryBundle));
-
       const recentSessionsPromise = getRecentSessionsForHome(curriculum)
         .then((recentSessions) => {
           if (dashboardLoadCycleRef.current !== loadCycle) return null;
@@ -279,6 +274,12 @@ export function useDashboardBundleLoader(params: {
           return recentSessions;
         })
         .catch(() => null);
+
+      const primaryBundle = await loadDashboardPrimaryBundle(curriculum);
+      if (dashboardLoadCycleRef.current !== loadCycle) return;
+
+      bundleCurriculumRef.current = curriculum;
+      setBundle((prev) => (hadSameCurriculumBundle && prev ? prev : primaryBundle));
 
       const nextBundle = await hydrateDashboardBundle(primaryBundle, curriculum, { skipSharedCommonOverride: true });
       if (dashboardLoadCycleRef.current !== loadCycle) return;

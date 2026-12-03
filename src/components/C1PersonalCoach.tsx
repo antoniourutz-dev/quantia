@@ -1,51 +1,187 @@
-import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,BookOpen,Loader2} from 'lucide-react';
-import type {Question} from '../types';
-import type {DailyDuration} from '../lib/dailyDuration';
-import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
-import {startCaseQuestions} from '../lib/practicalCases';
-export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examNear,onStart,onStudy}:{userId:string;minutes:DailyDuration;onMinutes:(n:DailyDuration)=>void;disabled:boolean;examNear:boolean;onStart:(questions:Question[],title:string)=>void;onStudy:(topic:number,anchor:string)=>void}){
- const [plan,setPlan]=useState<CoachTodayPlan|null>(null);
- const [error,setError]=useState(false);
- const [busy,setBusy]=useState(false);
- const [retry,setRetry]=useState(0);
- const alive=useRef(false);
- const lock=useRef(false);
- useEffect(()=>{
-   alive.current=true;
-   return()=>{alive.current=false;};
- },[]);
- useEffect(()=>{
-   let active=true;setPlan(null);setError(false);
-   void import('../lib/c1TrainingProgressApi').then(api=>api.loadC1PersonalCoach(userId,minutes,examNear)).then(p=>{if(active)setPlan(p);},()=>{if(active)setError(true);});
-   return()=>{active=false;};
- },[userId,minutes,examNear,retry]);
- const launch=async()=>{
-   if(!plan||disabled||lock.current||!['study','practice'].includes(plan.kind))return;
-   lock.current=true;setBusy(true);setError(false);
-   try{
-     const api=await import('../lib/c1TrainingProgressApi');
-     const current=await api.loadC1PersonalCoach(userId,minutes,examNear);
-     if(!alive.current)return;
-     setPlan(current);
-     if(current.kind==='study'&&current.study){onStudy(current.study.topicNumber,current.study.anchor);return;}
-     if(current.kind!=='practice')return;
-     const practical=current.case?await startCaseQuestions('gv_adm_c1_2026',[current.case]):[];
-     if(!alive.current)return;
-     if(current.case&&(practical.length!==current.caseQuestionCount||practical.some(q=>q.correctAnswer===null||current.theory.some(t=>t.id===q.id))))throw Error('Caso incompleto');
-     const questions=[...current.theory,...practical];
-     if(questions.length)onStart(questions,'Coach · '+current.title);
-   }catch{if(alive.current)setError(true);}finally{lock.current=false;if(alive.current)setBusy(false);}
- };
- const actionable=plan?.kind==='study'||plan?.kind==='practice';
- return <section aria-label="Tu sesión de hoy" className="rounded-2xl border border-indigo-400/20 bg-[#0a0a1a] p-5 text-white shadow-sm sm:p-6">
-   <div className="flex flex-wrap items-center justify-between gap-3">
-     <h2 className="flex items-center gap-2 text-sm font-bold text-indigo-200"><BookOpen size={17}/>Tu sesión de hoy</h2>
-     <label className="flex items-center gap-2 text-xs text-slate-300">Tiempo por sesión <select aria-label="Tiempo por sesión" value={minutes} onChange={e=>onMinutes(Number(e.target.value) as DailyDuration)} disabled={busy||disabled} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>
-   </div>
-   {error?<div className="mt-4"><p role="alert" className="text-sm">No hemos podido preparar la sesión.</p><button type="button" disabled={busy} onClick={()=>setRetry(n=>n+1)} className="mt-2 rounded-lg bg-white px-4 py-2 font-bold text-slate-900">Reintentar</button></div>:!plan?<p role="status" className="mt-4 flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu sesión…</p>:<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-     <div className="min-w-0"><h3 className="text-lg font-black">{plan.title}</h3><p className="mt-1 text-sm text-slate-300">{plan.description}{plan.kind==='practice'?' · ~'+plan.estimatedMinutes+' min':''}</p>{plan.practicalUnavailable&&<p className="mt-1 text-xs text-amber-200">Práctica no disponible temporalmente.</p>}</div>
-     {actionable&&<button type="button" disabled={disabled||busy} onClick={()=>void launch()} aria-busy={busy} className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 font-black text-white disabled:opacity-60">{busy?'Preparando…':plan.todayCount>0?'Continuar entrenando':'Empezar'}{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowRight size={17}/>}</button>}
-   </div>}
- </section>;
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Loader2 } from 'lucide-react';
+import type { Question } from '../types';
+import type { DailyDuration } from '../lib/dailyDuration';
+import { buildC1TodayPlan } from '../lib/c1PersonalCoach';
+import type { C1PersonalCoachContext } from '../lib/c1TrainingProgressApi';
+import { startCaseQuestions } from '../lib/practicalCases';
+import { getSafeSupabaseSession } from '../lib/supabaseClient';
+
+export default function C1PersonalCoach({
+  userId,
+  minutes,
+  onMinutes,
+  disabled,
+  examNear,
+  onStart,
+  onStudy,
+}: {
+  userId: string;
+  minutes: DailyDuration;
+  onMinutes: (n: DailyDuration) => void;
+  disabled: boolean;
+  examNear: boolean;
+  onStart: (questions: Question[], title: string) => void;
+  onStudy: (topic: number, anchor: string) => void;
+}) {
+  const [context, setContext] = useState<C1PersonalCoachContext | null>(null);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const alive = useRef(false);
+  const lock = useRef(false);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setContext(null);
+    setError(false);
+    void import('../lib/c1TrainingProgressApi')
+      .then((api) => api.loadC1PersonalCoachContext(userId))
+      .then(
+        (nextContext) => {
+          if (active) setContext(nextContext);
+        },
+        () => {
+          if (active) setError(true);
+        },
+      );
+    return () => {
+      active = false;
+    };
+  }, [userId, retry]);
+
+  // Recomputing duration or examNear is pure in-memory (<2ms), zero network round-trips.
+  const plan = useMemo(() => {
+    if (!context) return null;
+    return buildC1TodayPlan({
+      questions: context.questions,
+      concepts: context.concepts,
+      cases: context.cases,
+      activity: context.activity,
+      minutes,
+      examNear,
+      practicalUnavailable: context.practicalUnavailable,
+    });
+  }, [context, minutes, examNear]);
+
+  const launch = async () => {
+    if (!plan || disabled || lock.current || !['study', 'practice'].includes(plan.kind)) return;
+    lock.current = true;
+    setBusy(true);
+    setError(false);
+    try {
+      const session = await getSafeSupabaseSession();
+      if (!alive.current) return;
+      if (session?.user.id !== userId) throw Error('El usuario activo ha cambiado.');
+
+      if (plan.kind === 'study' && plan.study) {
+        onStudy(plan.study.topicNumber, plan.study.anchor);
+        return;
+      }
+      if (plan.kind !== 'practice') return;
+
+      const practical = plan.case ? await startCaseQuestions('gv_adm_c1_2026', [plan.case]) : [];
+      if (!alive.current) return;
+      if (
+        plan.case &&
+        (practical.length !== plan.caseQuestionCount ||
+          practical.some((q) => q.correctAnswer === null || plan.theory.some((t) => t.id === q.id)))
+      ) {
+        throw Error('Caso incompleto');
+      }
+      const questions = [...plan.theory, ...practical];
+      if (questions.length) onStart(questions, 'Coach · ' + plan.title);
+    } catch {
+      if (alive.current) setError(true);
+    } finally {
+      lock.current = false;
+      if (alive.current) setBusy(false);
+    }
+  };
+
+  const actionable = plan?.kind === 'study' || plan?.kind === 'practice';
+  return (
+    <section aria-label="Tu sesión de hoy" className="rounded-2xl border border-indigo-400/20 bg-[#0a0a1a] p-5 text-white shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-indigo-200">
+          <BookOpen size={17} />
+          Tu sesión de hoy
+        </h2>
+        <label className="flex items-center gap-2 text-xs text-slate-300">
+          Tiempo por sesión{' '}
+          <select
+            aria-label="Tiempo por sesión"
+            value={minutes}
+            onChange={(e) => onMinutes(Number(e.target.value) as DailyDuration)}
+            disabled={busy || disabled}
+            className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white"
+          >
+            {[10, 20, 30, 60].map((n) => (
+              <option key={n} value={n}>
+                {n} min
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error ? (
+        <div className="mt-4">
+          <p role="alert" className="text-sm">
+            No hemos podido preparar la sesión.
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              void import('../lib/c1TrainingProgressApi')
+                .then((api) => api.invalidateC1PersonalCoachCache())
+                .finally(() => {
+                  if (alive.current) setRetry((n) => n + 1);
+                });
+            }}
+            className="mt-2 rounded-lg bg-white px-4 py-2 font-bold text-slate-900"
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : !plan ? (
+        <p role="status" className="mt-4 flex items-center gap-2 text-sm">
+          <Loader2 className="animate-spin" size={16} />
+          Preparando tu sesión…
+        </p>
+      ) : (
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h3 className="text-lg font-black">{plan.title}</h3>
+            <p className="mt-1 text-sm text-slate-300">
+              {plan.description}
+              {plan.kind === 'practice' ? ' · ~' + plan.estimatedMinutes + ' min' : ''}
+            </p>
+            {plan.practicalUnavailable && (
+              <p className="mt-1 text-xs text-amber-200">Práctica no disponible temporalmente.</p>
+            )}
+          </div>
+          {actionable && (
+            <button
+              type="button"
+              disabled={disabled || busy}
+              onClick={() => void launch()}
+              aria-busy={busy}
+              className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 font-black text-white disabled:opacity-60"
+            >
+              {busy ? 'Preparando…' : plan.todayCount > 0 ? 'Continuar entrenando' : 'Empezar'}
+              {busy ? <Loader2 size={17} className="animate-spin" /> : <ArrowRight size={17} />}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }

@@ -684,15 +684,39 @@ export function usePracticeSessionHandlers(params: {
       setActiveTestSupport(null);
 
       try {
-        const dueQuestions =
+        const expectedRemaining = Math.max(
+          0,
+          sessionSrsPlan.targetCount - Math.min(sessionSrsPlan.dueQuestionIds.length, sessionSrsPlan.srsDueTarget),
+        );
+        const topRoi = sessionSrsPlan.topRoiTopic;
+
+        const dueQuestionsPromise =
           sessionSrsPlan.dueQuestionIds.length > 0
-            ? await getPracticeQuestionsByIds({
+            ? getPracticeQuestionsByIds({
                 curriculum,
                 questionIds: sessionSrsPlan.dueQuestionIds,
                 questionScope: 'all',
                 limit: sessionSrsPlan.srsDueTarget,
               })
-            : [];
+            : Promise.resolve<Question[]>([]);
+
+        const prefetchedExtraPoolPromise =
+          expectedRemaining > 0
+            ? topRoi
+              ? getCustomPracticeBatch({
+                  curriculum,
+                  limit: expectedRemaining + 8,
+                  syllabus: topRoi.scope,
+                  topicId: topRoi.label,
+                  randomize: true,
+                }).catch(() => [])
+              : getRandomPracticeBatch(expectedRemaining + 8, curriculum, 'all').catch(() => [])
+            : null;
+
+        const [dueQuestions, prefetchedExtraPool] = await Promise.all([
+          dueQuestionsPromise,
+          prefetchedExtraPoolPromise ?? Promise.resolve<Question[]>([]),
+        ]);
         if (launchSeq !== launchSeqRef.current) return;
 
         const seenIds = new Set<string>();
@@ -708,16 +732,18 @@ export function usePracticeSessionHandlers(params: {
         const remaining = Math.max(0, sessionSrsPlan.targetCount - combined.length);
 
         if (remaining > 0) {
-          const topRoi = sessionSrsPlan.topRoiTopic;
-          const extraPool = topRoi
-            ? await getCustomPracticeBatch({
-                curriculum,
-                limit: remaining + 8,
-                syllabus: topRoi.scope,
-                topicId: topRoi.label,
-                randomize: true,
-              }).catch(() => [])
-            : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
+          const extraPool =
+            prefetchedExtraPoolPromise !== null
+              ? prefetchedExtraPool
+              : topRoi
+                ? await getCustomPracticeBatch({
+                    curriculum,
+                    limit: remaining + 8,
+                    syllabus: topRoi.scope,
+                    topicId: topRoi.label,
+                    randomize: true,
+                  }).catch(() => [])
+                : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
           if (launchSeq !== launchSeqRef.current) return;
 
           for (const question of extraPool) {

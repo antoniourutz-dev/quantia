@@ -83,12 +83,13 @@ import {
 } from './curriculumRegistry';
 import {
   buildQuestionDedupKey,
+  clearQuestionSnapshotCache,
   clearTopicOptionsCache,
   getQuestionCountFromTables,
   getQuestionSnapshotFromTables,
-  getQuestionsFromTables,
-  getRandomPracticeBatchPreview,
 } from './questionQueries';
+import { clearC1PracticalQuestionIdsCache } from '../c1QuestionKind';
+import { clearC1TopicsCache } from '../c1TopicPractice';
 import { clearQuestionBankCaches, getQuestionBankIndex } from './questionBankApi';
 import { clearStudyLocalState } from './studyAnnotationsApi';
 import { clearStudyTopicBodyCache } from '../../features/studyTopics/studyTopicsApi';
@@ -105,9 +106,24 @@ const practiceSessionsCache = new Map<
   string,
   { expiresAt: number; data: PracticeSessionSummary[] }
 >();
+const cloudStatsInvalidators = new Set<(curriculum?: string) => void>();
+
+export const registerCloudStatsInvalidator = (listener: (curriculum?: string) => void) => {
+  cloudStatsInvalidators.add(listener);
+  return () => {
+    cloudStatsInvalidators.delete(listener);
+  };
+};
 
 export const invalidateCloudStatsCaches = (curriculum?: string) => {
   statsCacheEpoch += 1;
+  for (const listener of cloudStatsInvalidators) {
+    try {
+      listener(curriculum);
+    } catch {
+      // Ignore listener failures
+    }
+  }
   if (!curriculum) {
     cloudActivityRowsInFlight.clear();
     cloudActivityRowsCache.clear();
@@ -248,12 +264,15 @@ export const getCloudQuestionActivityRows = async (curriculum: string, userId?: 
   const inFlight = cloudActivityRowsInFlight.get(cacheKey);
   if (inFlight) return inFlight;
 
+  const requestEpoch = statsCacheEpoch;
   const task = fetchCloudQuestionActivityRowsUncached(curriculum, userId)
     .then((data) => {
-      cloudActivityRowsCache.set(cacheKey, {
-        expiresAt: Date.now() + STATS_CLOUD_CACHE_TTL_MS,
-        data,
-      });
+      if (requestEpoch === statsCacheEpoch) {
+        cloudActivityRowsCache.set(cacheKey, {
+          expiresAt: Date.now() + STATS_CLOUD_CACHE_TTL_MS,
+          data,
+        });
+      }
       return data;
     })
     .finally(() => {
@@ -723,22 +742,9 @@ export const getPracticeCatalogSummary = async (
   curriculum = DEFAULT_CURRICULUM,
   questionScope: PracticeQuestionScopeFilter = 'all',
 ) => {
-  const loadFallbackSummary = async () => {
-    const fallbackQuestions = await getQuestionsFromTables({
-      curriculum,
-      limit: 500,
-      questionScope,
-    });
-
-    if (fallbackQuestions.length > 0) {
-      return {
-        totalQuestions:
-          (await getQuestionCountFromTables(curriculum, questionScope)) || fallbackQuestions.length,
-      };
-    }
-
-    return { totalQuestions: 0 };
-  };
+  const loadFallbackSummary = async () => ({
+    totalQuestions: await getQuestionCountFromTables(curriculum, questionScope),
+  });
 
   if (hasSharedQuestionSources(curriculum, questionScope) || shouldUseExamSourceScopedTables(curriculum)) {
     return loadFallbackSummary();
@@ -755,14 +761,7 @@ export const getPracticeCatalogSummary = async (
   if (!error) {
     const totalQuestions = readNumber((data as Record<string, unknown> | null)?.total_questions);
     if (totalQuestions > 0) {
-      const previewQuestions = await getRandomPracticeBatchPreview(curriculum, questionScope);
-      if (previewQuestions.length > 0) {
-        return {
-          totalQuestions,
-        };
-      }
-
-      return loadFallbackSummary();
+      return { totalQuestions };
     }
 
     return loadFallbackSummary();
@@ -1089,10 +1088,25 @@ export const getQuestionBlockStatsWithTelemetry = async (
   options?: { mistakeReviewPeriod?: MistakeReviewPeriod; includeTelemetry?: boolean },
 ): Promise<{ blocks: QuestionBlockPerformance[]; telemetry: StatsAttemptTelemetry | null }> => {
   const includeTelemetry = options?.includeTelemetry ?? true;
-  const [bank, attemptRows, authResult] = await Promise.all([
+  const activityBundlePromise = supabase.auth.getSession().then(async (authResult) => {
+    const userId = authResult.data.session?.user.id ?? null;
+    if (!userId) {
+      return {
+        userId: null as string | null,
+        pendingLocalActivity: [] as ReturnType<typeof getPendingQuestionActivity>,
+        cloudActivity: [] as Array<Record<string, unknown>>,
+      };
+    }
+    await syncQuestionActivity({ userId, curriculum }).catch(() => undefined);
+    const pendingLocalActivity = getPendingQuestionActivity({ userId, curriculum });
+    const cloudActivity = await getCloudQuestionActivityRows(curriculum, userId).catch(() => []);
+    return { userId, pendingLocalActivity, cloudActivity };
+  });
+
+  const [bank, attemptRows, { pendingLocalActivity, cloudActivity }] = await Promise.all([
     getQuestionBankIndex(curriculum, 'all'),
     getGranularAttemptRowsForCurriculum(curriculum),
-    supabase.auth.getSession(),
+    activityBundlePromise,
   ]);
   const attempts: QuestionBlockAttempt[] = [];
   const telemetryAttempts: TelemetryAttemptItem[] = [];
@@ -1100,16 +1114,6 @@ export const getQuestionBlockStatsWithTelemetry = async (
     string,
     { responseTimeMs: number | null; changedAnswer: boolean | null; changedFromCorrect: boolean | null }
   >();
-  const userId = authResult.data.session?.user.id ?? null;
-  if (userId) {
-    await syncQuestionActivity({ userId, curriculum }).catch(() => undefined);
-  }
-  const pendingLocalActivity = userId
-    ? getPendingQuestionActivity({ userId, curriculum })
-    : [];
-  const cloudActivity = userId
-    ? await getCloudQuestionActivityRows(curriculum, userId).catch(() => [])
-    : [];
   const recordedAnsweredKeys = new Set(
     pendingLocalActivity
       .filter((event) => event.isCorrect != null)
@@ -1531,6 +1535,9 @@ export const signOut = async () => {
   const userId = session?.user?.id ?? null;
   invalidateCloudStatsCaches();
   clearQuestionBankCaches();
+  clearQuestionSnapshotCache();
+  clearC1PracticalQuestionIdsCache();
+  clearC1TopicsCache();
   clearTopicOptionsCache();
   clearStudyTopicBodyCache();
   clearStudyLocalState(userId);
