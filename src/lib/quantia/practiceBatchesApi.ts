@@ -49,6 +49,7 @@ import {
   getRandomPracticeBatchPreview,
   mapQuestionRows,
   shuffleQuestions,
+  type ExamQuestionPageCache,
 } from './questionQueries';
 import {
   getQuestionBlockStats,
@@ -204,12 +205,14 @@ export const getRandomPracticeBatch = async (
   questionScope: PracticeQuestionScopeFilter = 'all',
   filters?: PracticeFilters | null,
   selectionProfile: AdaptiveSelectionProfile = 'adaptive',
+  examPages?: ExamQuestionPageCache,
 ) => {
   const bank = getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 5000,
     questionScope,
     filters: filters ?? null,
+    examPages,
   });
   // Exam selection needs both inputs. Read them concurrently, retaining the full
   // eligible bank and the same coverage-aware selection policy.

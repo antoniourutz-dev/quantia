@@ -699,11 +699,15 @@ test('Simulacro C1 reintenta una carga bloqueada sin iniciar dos exámenes',asyn
     if (++requests===1) await held;
     return r.fallback();
   });
+  await page.clock.install();
   await prepareExam(page);
   await expect(page.getByText(/Cargando preguntas del simulacro/)).toBeVisible();
   expect(await draftOf(page)).toBeNull();
   const retry=page.getByRole('button',{name:'Reintentar',exact:true});
-  await expect(retry).toBeVisible({timeout:30000});
+  await page.clock.fastForward(21_000);
+  await expect(retry).not.toBeVisible();
+  await page.clock.fastForward(20_000);
+  await expect(retry).toBeVisible();
   await retry.click();
   await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
   const accepted=await draftOf(page);unblock();

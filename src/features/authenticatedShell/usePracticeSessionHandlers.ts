@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
 import { attemptKey, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
-import { getQuestionSnapshotFromTables } from '../../lib/quantia/questionQueries';
+import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
@@ -356,6 +356,7 @@ export function usePracticeSessionHandlers(params: {
       setPrepared(null);
       setSimMessage('');
       setSimLoading(mode === 'simulacro');
+      const examPages: ExamQuestionPageCache | undefined = mode === 'simulacro' ? new Map() : undefined;
       const launchSeq = ++launchSeqRef.current;
       pendingTestLaunchRef.current = launchSeq;
       setLaunchPending(true);
@@ -372,7 +373,7 @@ export function usePracticeSessionHandlers(params: {
           request: { kind: 'test', mode, syllabus: syllabus ?? null, count: count ?? null },
           errorMessage: mode === 'simulacro' ? t('El simulacro sigue sin estar listo. Reintenta la preparación; el reloj todavía no ha comenzado.', 'Simulakroa ez dago prest. Saiatu berriro.') : t('La preparación está tardando demasiado. Inténtalo de nuevo.', 'Prestaketa gehiegi luzatu da. Saiatu berriro.'),
         }));
-      }, 20000);
+      }, mode === 'simulacro' ? 40000 : 20000);
       captureTestReturnTarget();
       setSelectedSyllabus(syllabus ?? null);
       setSelectedLawFilter(null);
@@ -453,10 +454,11 @@ export function usePracticeSessionHandlers(params: {
                 questionScope,
                 null,
                 mode === 'simulacro' ? 'simulacro' : 'adaptive',
+                examPages,
               ),
           });
         } else if (mode === 'simulacro') {
-          questions = await getRandomPracticeBatch(batchSize, curriculum, scope, null, 'simulacro');
+          questions = await getRandomPracticeBatch(batchSize, curriculum, scope, null, 'simulacro', examPages);
         } else {
           questions = await getRandomPracticeBatch(batchSize, curriculum, scope);
         }
