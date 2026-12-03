@@ -7,7 +7,7 @@
     "dev": "vite",
     "check:c1-editorial": "node scripts/check-c1-editorial.mjs",
     "test:c1-editorial": "vitest run src/lib/c1TopicSections.test.ts src/lib/c1TopicSections.coverage.test.ts src/features/studyTopics/manualPracticeBridge.test.ts src/components/C1TopicPractice.test.tsx",
-    "prebuild": "npm run test:c1-editorial",
+    "prebuild": "npm run test:c1-editorial && npm run test:gold-learning",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "import:azterketa-2026": "node scripts/import-azterketa-2026.mjs",
@@ -15,7 +15,8 @@
     "test:e2e:h2": "vitest run --config e2e/horizon2/vitest.e2e.config.ts",
     "test:e2e:browser": "playwright test",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:gold-learning": "vitest run src/lib/goldFamilyEvidence.test.ts src/lib/goldStudyPriority.test.ts src/lib/goldCoachPlan.test.ts src/components/C1PersonalCoach.gold.test.tsx"
   },
   "dependencies": {
     "@ffmpeg/core": "0.12.10",
