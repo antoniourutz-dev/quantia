@@ -8,6 +8,7 @@ export type ShellView =
   | 'study-notes'
   | 'study-topics'
   | 'study-audio'
+  | 'study-memory'
   | 'study-active'
   | 'test-selection'
   | 'test-active'

@@ -1,9 +1,11 @@
-import { BookOpen, Headphones, Highlighter, Library } from 'lucide-react';
+import { createContext, useContext } from 'react';
+import { BookOpen, Brain, Headphones, Highlighter, Library } from 'lucide-react';
 import { useStudyTopicsAvailable } from '../features/studyTopics/availability';
 import { useAudioNavigation } from '../features/audio/AudioProvider';
 import { useAppLocale } from '../lib/locale';
 
-export type StudySubView = 'study-bank' | 'study' | 'study-notes' | 'study-topics' | 'study-audio';
+export const MemoryNavigationContext = createContext(false);
+export type StudySubView = 'study-bank' | 'study' | 'study-notes' | 'study-topics' | 'study-audio' | 'study-memory';
 export type StudySubNavTab = StudySubView;
 
 export interface StudySubNavProps {
@@ -35,6 +37,7 @@ export default function StudySubNav({
 
   const hasStudyTopics = useStudyTopicsAvailable();
   const audioEnabled = useAudioNavigation();
+  const memoryEnabled = useContext(MemoryNavigationContext);
   const allTabs: Array<{ id: StudySubView; label: string; Icon: typeof BookOpen }> = [
     {
       id: 'study-topics',
@@ -52,6 +55,8 @@ export default function StudySubNav({
       Icon: audioEnabled ? Headphones : Highlighter,
     },
   ];
+
+  if (memoryEnabled) allTabs.splice(2, 0, { id: 'study-memory', label: 'Memoria', Icon: Brain });
 
   const tabs = hasStudyTopics ? allTabs : allTabs.filter((tab) => tab.id !== 'study-topics');
 
