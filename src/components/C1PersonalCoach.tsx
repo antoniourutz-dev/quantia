@@ -5,6 +5,7 @@ import type {DailyDuration} from '../lib/dailyDuration';
 import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
 import type {GoldCoachPlan} from '../lib/goldCoachPlan';
 import {startCaseQuestions} from '../lib/practicalCases';
+const isGoldPlan=(plan:CoachTodayPlan|GoldCoachPlan):plan is GoldCoachPlan=>'gold' in plan;
 const readGoldChoice=(userId:string)=>{try{return sessionStorage.getItem('kuantia.gold-learning.pilot:'+userId)==='1';}catch{return false;}};
 export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examNear,onStart,onStudy}:{userId:string;minutes:DailyDuration;onMinutes:(n:DailyDuration)=>void;disabled:boolean;examNear:boolean;onStart:(questions:Question[],title:string)=>void;onStudy:(topic:number,anchor:string)=>void}){
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
@@ -16,7 +17,7 @@ export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examN
  const [loadedPlan,setPlan]=useState<CoachTodayPlan|GoldCoachPlan|null>(null);
  const [planContext,setPlanContext]=useState<string|null>(null);
  const plan=planContext===contextKey?loadedPlan:null;
- const gold=plan&&'gold' in plan?plan.gold:null;
+ const gold=plan&&isGoldPlan(plan)?plan.gold:null;
  const loadPlan=():Promise<CoachTodayPlan|GoldCoachPlan>=>experimental
    ? import('../lib/goldCoachApi').then(api=>api.loadGoldPersonalCoach(userId,minutes))
    : import('../lib/c1TrainingProgressApi').then(api=>api.loadC1PersonalCoach(userId,minutes,examNear));
@@ -78,7 +79,8 @@ export default function C1PersonalCoach({userId,minutes,onMinutes,disabled,examN
      const current=await import('../lib/goldCoachApi').then(api=>api.loadGoldPersonalCoach(userId,minutes));
      if(!alive.current||contextRef.current!==contextKey)return;
      setPlan(current);setPlanContext(contextKey);
-     if(current.gold.manual?.versionId===previous.versionId&&current.gold.manual.anchor===previous.anchor&&current.gold.manual.topicNumber===previous.topicNumber)
+     const manual=current.gold.manual;
+     if(manual&&manual.versionId===previous.versionId&&manual.anchor===previous.anchor&&manual.topicNumber===previous.topicNumber)
        onStudy(previous.topicNumber,previous.anchor);
    }catch{if(alive.current&&contextRef.current===contextKey)setError(true);}finally{lock.current=false;if(alive.current)setBusy(false);}
  };
