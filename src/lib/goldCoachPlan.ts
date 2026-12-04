@@ -58,7 +58,9 @@ export function goldManualHeading(body:string,anchor:string):string|null{
  if(!hasGoldManualAnchor(body,anchor))return null;
  const line=body.split(/\r?\n/).find(l=>/^#{1,6}\s/.test(l)&&l.includes('<a id="'+anchor+'"></a>'));
  const label=line?.replace(/^#{1,6}\s+/,'').replace(/<[^>]*>/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*_`]/g,'').replace(/\s+#+\s*$/,'').replace(/\s+/g,' ').trim();
- const readable=label?.replace(new RegExp('\\s+'+anchor.slice(-4)+'
+ const suffix=' '+anchor.slice(-4);
+ const readable=label?.endsWith(suffix)?label.slice(0,-suffix.length).trim():label;
+ return readable&&readable.length<=300?readable:null;
 }
 export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):GoldCoachPlan{
  if(!Number.isFinite(now)||!Number.isFinite(minutes))throw Error('Sesión experimental no válida.');
