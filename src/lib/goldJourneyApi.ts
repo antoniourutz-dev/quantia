@@ -3,7 +3,7 @@ import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginP
 import {checkGoldPilotAccess,loadGoldPersonalCoach} from './goldCoachApi';
 import type {GoldCoachPlan,GoldManualTarget} from './goldCoachPlan';
 import {getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
-import {hasGoldManualAnchor} from './goldCoachPlan';
+import {hasGoldManualAnchor,goldManualHeading} from './goldCoachPlan';
 import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
 
@@ -14,6 +14,8 @@ export type GoldJourney={
  question_ids:number[];round:number;reviewed_at:string|null;deferred_at:string|null;
  session_id:string|null;launched_at:string|null;answered_count:number|null;correct_count:number|null;
  revisit_after:string|null;
+ /** Presentation-only title from the exact published source, never evidence. */
+ objective_label?:string;
 };
 export type GoldJourneyState={journey:GoldJourney|null;deferred_focus_ids:string[]};
 export type GoldLaunch={journeyId:string;sessionId:string;startedAt:string;questions:Question[];title:string};
@@ -53,7 +55,16 @@ async function rpc(userId:string,action:string,args:Record<string,unknown>={}):P
  if(!data||typeof data!=='object'||!Array.isArray(data.deferred_focus_ids))throw Error('Respuesta GOLD no válida.');
  return data as GoldJourneyState;
 }
-export const getGoldJourney=(userId:string)=>rpc(userId,'get');
+export async function getGoldJourney(userId:string):Promise<GoldJourneyState>{
+ const state=await rpc(userId,'get');
+ const j=state.journey,manual=j&&journeyManual(j);
+ if(!j||!manual)return state;
+ let label:string|null=null;
+ try{label=goldManualHeading(await getStudyVersionBody(manual.versionId),manual.anchor);}catch{/* The verified itinerary remains available with a neutral topic label. */}
+ await context(userId);
+ if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
+ return label?{...state,journey:{...j,objective_label:label}}:state;
+}
 export async function loadGuidedGoldCoach(userId:string,minutes:number):Promise<GuidedGoldCoach>{
  const state=await getGoldJourney(userId);
  if(state.journey)return {journey:state.journey,plan:null};

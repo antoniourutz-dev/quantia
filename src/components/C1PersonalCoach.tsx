@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Loader2 } from 'lucide-react';
 import type { Question } from '../types';
 import type { DailyDuration } from '../lib/dailyDuration';
@@ -258,12 +258,14 @@ function OrdinaryC1PersonalCoach({
   );
 }
 
-type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback};
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode};
 
 // Preserve the production coach unchanged. The experimental mode is separate
 // and is not mounted without a fresh, server-approved individual authorization.
 export default function C1PersonalCoach(props:CoachProps){
- const {userId,disabled}=props;
+ const {userId,disabled,children}=props;
+ const [showConventional,setShowConventional]=useState(false);
+ const conventionalId=useId();
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
  const [choice,setChoice]=useState(()=>({userId,value:readGoldChoice(userId)}));
  const allowed=access?.userId===userId&&access.allowed;
@@ -283,13 +285,24 @@ export default function C1PersonalCoach(props:CoachProps){
  const toggleMode=(value:boolean)=>{
    if(disabled||!allowed)return;
    setChoice({userId,value});
+   setShowConventional(false);
    saveGoldChoice(userId,value);
  };
  return <>
-   {allowed&&<div className="mb-3 rounded-xl border border-indigo-400/20 bg-[#0a0a1a] p-3 text-white">
-     <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-200">Experimental</span></span><input type="checkbox" checked={experimental} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
-     {experimental&&<p className="mt-2 text-xs text-slate-300">Temas 1–11 · Solo teoría validada para el piloto. Puedes regresar al entrenador habitual en cualquier momento.</p>}
+   {allowed&&!experimental&&<div className="mb-3 rounded-2xl border border-indigo-200 bg-white p-3 text-slate-900">
+     <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-700">Experimental</span></span><input type="checkbox" checked={false} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
    </div>}
    {experimental?<GoldPilotCoach key={userId} {...props}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
+   {experimental&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">
+     <p className="text-xs">Modo piloto · Teoría validada de los temas 1–11.</p>
+     <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={true} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-4 w-4 accent-indigo-600"/> Usar profesor GOLD</label>
+   </div>}
+   {children&&(experimental?<section className="rounded-2xl border border-slate-200 bg-white p-4">
+     <button type="button" aria-expanded={showConventional} aria-controls={conventionalId} onClick={()=>setShowConventional(v=>!v)} className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-slate-700">
+       <span>Otros modos de práctica <span className="mt-1 block text-xs font-normal text-slate-500">Tests por libre, sin cambiar tu itinerario GOLD.</span></span>
+       <ArrowRight size={17} className={showConventional?'rotate-90':''} aria-hidden="true"/>
+     </button>
+     <div id={conventionalId} hidden={!showConventional} className="mt-3">{showConventional?children:null}</div>
+   </section>:children)}
  </>;
 }

@@ -5,6 +5,7 @@ import type {CoachTodayPlan} from '../lib/c1PersonalCoach';
 import type {GoldCoachPlan} from '../lib/goldCoachPlan';
 import type {GoldJourney,GoldLaunch} from '../lib/goldJourneyApi';
 import type {Question} from '../types';
+import type {ReactNode} from 'react';
 const m=vi.hoisted(()=>({normal:vi.fn(),access:vi.fn(),load:vi.fn(),begin:vi.fn(),launch:vi.fn(),manual:vi.fn(),get:vi.fn(),review:vi.fn(),advance:vi.fn()}));
 vi.mock('../lib/c1TrainingProgressApi',()=>({loadC1PersonalCoach:m.normal}));
 vi.mock('../lib/goldCoachApi',()=>({checkGoldPilotAccess:m.access}));
@@ -23,9 +24,21 @@ const j:GoldJourney={id:'journey-1',kind:'mixed',phase:'ready',focus_question_id
 const launch:GoldLaunch={journeyId:j.id,sessionId:'session-1',startedAt:'2026-12-04T10:00:00Z',questions:[q('2')],title:'GOLD-LEARNING · Aprendizaje dirigido'};
 beforeEach(()=>{m.normal.mockResolvedValue(ordinary);m.access.mockResolvedValue(true);m.load.mockResolvedValue({journey:null,plan:gold});m.begin.mockResolvedValue(j);m.launch.mockResolvedValue({journey:{...j,phase:'practicing',session_id:launch.sessionId},launch});m.manual.mockResolvedValue(gold.gold.manual);});
 afterEach(()=>{cleanup();vi.resetAllMocks();sessionStorage.clear();localStorage.clear();});
-function setup(){const start=vi.fn(),study=vi.fn(),guided=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={vi.fn()} disabled={false} examNear={false} onStart={start} onGoldStart={guided} onStudy={study}/>);return {start,study,guided};}
+function setup(children?:ReactNode){const start=vi.fn(),study=vi.fn(),guided=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={vi.fn()} disabled={false} examNear={false} onStart={start} onGoldStart={guided} onStudy={study}>{children}</C1PersonalCoach>);return {start,study,guided};}
 async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'}));}
 describe('FF-04 guided protected coach',()=>{
+ it('makes the guided itinerary the primary experience and collapses ordinary tests until explicitly opened',async()=>{
+  setup(<div>Tests convencionales</div>);await screen.findByText('Entrenador habitual');expect(screen.getByText('Tests convencionales')).toBeInTheDocument();
+  await toggle();await screen.findByRole('list',{name:'Fases de tu itinerario'});expect(screen.queryByText('Tests convencionales')).toBeNull();
+  const other=screen.getByRole('button',{name:/Otros modos de práctica/});expect(other).toHaveAttribute('aria-expanded','false');
+  fireEvent.click(other);expect(screen.getByText('Tests convencionales')).toBeInTheDocument();expect(other).toHaveAttribute('aria-expanded','true');
+  fireEvent.click(other);expect(screen.queryByText('Tests convencionales')).toBeNull();await toggle();expect(await screen.findByText('Tests convencionales')).toBeInTheDocument();
+ });
+ it('presents the actual objective and upcoming phases without claiming it is already saved',async()=>{
+  m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,objectiveLabel:'Derechos fundamentales'}}});setup();await toggle();
+  expect(await screen.findByRole('heading',{name:'Derechos fundamentales'})).toBeInTheDocument();expect(screen.getByText(/Propuesta · se guardará/)).toBeInTheDocument();
+  expect(screen.getByRole('listitem',{current:'step'})).toHaveTextContent('Estudio dirigido');expect(m.begin).not.toHaveBeenCalled();
+ });
  it('hides the experimental switch and ignores persisted preference without authorization',async()=>{
   localStorage.setItem('kuantia.gold-learning.pilot:test-user','1');m.access.mockResolvedValue(false);setup();
   await screen.findByText('Entrenador habitual');await waitFor(()=>expect(m.access).toHaveBeenCalledWith('test-user'));

@@ -10,7 +10,7 @@ export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
 export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget};
-export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;intervention?:GoldIntervention|null}};
+export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
@@ -52,6 +52,13 @@ export function goldEligibleRow(row:GoldRow,manual:GoldManual,practicalIds:Reado
 export function hasGoldManualAnchor(body:string,anchor:string):boolean{
  if(!/^T\d{2}-E\d{2}-R\d{3}$/.test(anchor))return false;
  return body.split(/\r?\n/).some(line=>/^#{1,6}\s/.test(line)&&line.includes('<a id="'+anchor+'"></a>'));
+}
+// Use the exact published heading, not a guessed concept or a question answer.
+export function goldManualHeading(body:string,anchor:string):string|null{
+ if(!hasGoldManualAnchor(body,anchor))return null;
+ const line=body.split(/\r?\n/).find(l=>/^#{1,6}\s/.test(l)&&l.includes('<a id="'+anchor+'"></a>'));
+ const label=line?.replace(/^#{1,6}\s+/,'').replace(/<[^>]*>/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*_`]/g,'').replace(/\s+#+\s*$/,'').replace(/\s+/g,' ').trim();
+ return label&&label.length<=300?label:null;
 }
 export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):GoldCoachPlan{
  if(!Number.isFinite(now)||!Number.isFinite(minutes))throw Error('Sesión experimental no válida.');

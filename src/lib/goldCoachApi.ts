@@ -7,7 +7,7 @@ import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginP
 import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
-import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
  if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)return false;
@@ -65,6 +65,7 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
    try{
      const body=await getStudyVersionBody(target.versionId);
      if(!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
+     if(plan.kind==='study'){const label=goldManualHeading(body,target.anchor);if(label)plan.gold.objectiveLabel=label;}
    }catch{
      if(plan.gold.intervention)plan=goldPracticeFallback(plan);
      plan.gold.manual=null;

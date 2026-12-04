@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
@@ -1221,7 +1221,63 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const goldReaderContinuation=goldSurfaceEnabled&&readGoldChoice(session.user.id)?(manual:GoldReaderContext)=>
     <GoldPilotCoach key={session.user.id+':reader:'+manual.anchor+':'+manual.versionId} userId={session.user.id} minutes={dailyDuration??20}
       disabled={syncingSession} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
-  const c1Recommendation = goldSurfaceEnabled ? (
+  const testSelectionPanel = (
+  <Suspense fallback={screenLoader}>
+    <TestSelection
+      curriculum={curriculum}
+      lawOptions={generalLawState.lawOptions}
+      lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
+      initialLaw={selectedLawFilter}
+      initialState={testSelectionStateRef.current}
+      visiblePracticeModeIds={visiblePracticeModeIds}
+      customSupportMode={customPracticeSupport}
+      penaltyRule={penaltyRule}
+      onOpenSettings={() => setCurrentView('settings')}
+      onStart={handleStartTest}
+      onStartChallenge={handleStartChallenge}
+      syncingChallenge={syncingSession}
+      onStartLawTest={(law, count) =>
+        handleStartLawTest(
+          law,
+          count,
+          isLawSelectionCurriculum ? generalLawState.activeGeneralLawPracticeFilters : null,
+        )
+      }
+      onStartCustomTest={(params) => void handleStartCustomTest(params)}
+      onStartCustomPractice={handleStartCustomPractice}
+      initialSyllabus={selectedSyllabus}
+      onStateChange={handleTestSelectionStateChange}
+      generalLaws={generalLawState.generalLawOptions}
+      userId={session.user.id}
+      activeGeneralLawId={generalLawState.activeGeneralLawId}
+      onSelectGeneralLaw={generalLawState.selectGeneralLaw}
+      generalLawBlocks={generalLawState.generalLawBlocks}
+      generalLawArticles={generalLawState.generalLawArticles}
+      officialArticleCounts={generalLawState.officialArticleCounts}
+      generalLawSelection={generalLawState.generalLawSelection}
+      selectedGeneralLawBlockIds={generalLawState.selectedGeneralLawBlockIds}
+      selectedGeneralLawArticleIds={generalLawState.selectedGeneralLawArticleIds}
+      generalLawBlocksLoading={generalLawState.generalLawBlocksLoading}
+      generalLawArticlesLoading={generalLawState.generalLawArticlesLoading}
+      generalLawBlockSelectionError={generalLawState.generalLawBlockSelectionError}
+      generalLawArticlesError={generalLawState.generalLawArticlesError}
+      onSetGeneralLawSelectionMode={generalLawState.setGeneralLawSelectionMode}
+      onToggleGeneralLawBlock={generalLawState.toggleGeneralLawBlock}
+      onSelectOnlyGeneralLawBlock={generalLawState.selectOnlyGeneralLawBlock}
+      onSelectAllGeneralLawBlocks={generalLawState.selectAllGeneralLawBlocks}
+      onClearGeneralLawBlocks={generalLawState.clearGeneralLawBlocks}
+      onSelectGeneralLawBlockGroup={generalLawState.selectGeneralLawBlockGroup}
+      onClearGeneralLawBlockGroup={generalLawState.clearGeneralLawBlockGroup}
+      onToggleGeneralLawArticle={generalLawState.toggleGeneralLawArticle}
+      onSelectAllGeneralLawArticles={generalLawState.selectAllGeneralLawArticles}
+      onClearGeneralLawArticles={generalLawState.clearGeneralLawArticles}
+      onSelectGeneralLawArticleGroup={generalLawState.selectGeneralLawArticleGroup}
+      onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
+      onStartOfficialPractice={handleStartOfficialPractice}
+    />
+  </Suspense>
+  );
+  const renderC1Recommendation=(children?:ReactNode)=>goldSurfaceEnabled ? (
     <C1PersonalCoach
       key={session.user.id + ':' + curriculum + ':' + questionOriginPreference}
       userId={session.user.id}
@@ -1235,8 +1291,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         openStudyRoute({ topicNumber, kind: 'manual', anchor, annotationId: null });
         setCurrentView('study-topics');
       }}
-    />
+    >{children}</C1PersonalCoach>
   ) : null;
+  const c1Recommendation=renderC1Recommendation();
 
   return (
     <LocaleProvider locale={locale}>
@@ -1511,7 +1568,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
                   (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
 
-                if (c1Recommendation) return c1Recommendation;
+                if (c1Recommendation) return renderC1Recommendation(testSelectionPanel);
                 return (
                   <TodayPlanStrip
                     streakDays={gamification.streak}
@@ -1612,60 +1669,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   />
                 );
               })()}
-              <Suspense fallback={screenLoader}>
-                <TestSelection
-                  curriculum={curriculum}
-                  lawOptions={generalLawState.lawOptions}
-                  lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
-                  initialLaw={selectedLawFilter}
-                  initialState={testSelectionStateRef.current}
-                  visiblePracticeModeIds={visiblePracticeModeIds}
-                  customSupportMode={customPracticeSupport}
-                  penaltyRule={penaltyRule}
-                  onOpenSettings={() => setCurrentView('settings')}
-                  onStart={handleStartTest}
-                  onStartChallenge={handleStartChallenge}
-                  syncingChallenge={syncingSession}
-                  onStartLawTest={(law, count) =>
-                    handleStartLawTest(
-                      law,
-                      count,
-                      isLawSelectionCurriculum ? generalLawState.activeGeneralLawPracticeFilters : null,
-                    )
-                  }
-                  onStartCustomTest={(params) => void handleStartCustomTest(params)}
-                  onStartCustomPractice={handleStartCustomPractice}
-                  initialSyllabus={selectedSyllabus}
-                  onStateChange={handleTestSelectionStateChange}
-                  generalLaws={generalLawState.generalLawOptions}
-                  userId={session.user.id}
-                  activeGeneralLawId={generalLawState.activeGeneralLawId}
-                  onSelectGeneralLaw={generalLawState.selectGeneralLaw}
-                  generalLawBlocks={generalLawState.generalLawBlocks}
-                  generalLawArticles={generalLawState.generalLawArticles}
-                  officialArticleCounts={generalLawState.officialArticleCounts}
-                  generalLawSelection={generalLawState.generalLawSelection}
-                  selectedGeneralLawBlockIds={generalLawState.selectedGeneralLawBlockIds}
-                  selectedGeneralLawArticleIds={generalLawState.selectedGeneralLawArticleIds}
-                  generalLawBlocksLoading={generalLawState.generalLawBlocksLoading}
-                  generalLawArticlesLoading={generalLawState.generalLawArticlesLoading}
-                  generalLawBlockSelectionError={generalLawState.generalLawBlockSelectionError}
-                  generalLawArticlesError={generalLawState.generalLawArticlesError}
-                  onSetGeneralLawSelectionMode={generalLawState.setGeneralLawSelectionMode}
-                  onToggleGeneralLawBlock={generalLawState.toggleGeneralLawBlock}
-                  onSelectOnlyGeneralLawBlock={generalLawState.selectOnlyGeneralLawBlock}
-                  onSelectAllGeneralLawBlocks={generalLawState.selectAllGeneralLawBlocks}
-                  onClearGeneralLawBlocks={generalLawState.clearGeneralLawBlocks}
-                  onSelectGeneralLawBlockGroup={generalLawState.selectGeneralLawBlockGroup}
-                  onClearGeneralLawBlockGroup={generalLawState.clearGeneralLawBlockGroup}
-                  onToggleGeneralLawArticle={generalLawState.toggleGeneralLawArticle}
-                  onSelectAllGeneralLawArticles={generalLawState.selectAllGeneralLawArticles}
-                  onClearGeneralLawArticles={generalLawState.clearGeneralLawArticles}
-                  onSelectGeneralLawArticleGroup={generalLawState.selectGeneralLawArticleGroup}
-                  onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
-                  onStartOfficialPractice={handleStartOfficialPractice}
-                />
-              </Suspense>
+              {!c1Recommendation&&testSelectionPanel}
             </div>
           ) : null}
 

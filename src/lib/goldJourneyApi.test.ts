@@ -18,7 +18,7 @@ beforeEach(()=>{
 });
 describe('GOLD journey API',()=>{
  it('restores existing journey without rebuilding the question bank',async()=>{
-  expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:j,plan:null});expect(m.plan).not.toHaveBeenCalled();
+  expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null});expect(m.plan).not.toHaveBeenCalled();
  });
  it('applies server-persisted focus deferrals when choosing the next objective',async()=>{
   m.rpc.mockResolvedValue(state(null));await loadGuidedGoldCoach('u1',20);expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']));
