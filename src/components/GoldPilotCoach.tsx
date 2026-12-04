@@ -1,72 +1,143 @@
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,BookOpen,Loader2} from 'lucide-react';
-import type {Question} from '../types';
+import {BookOpen,Loader2} from 'lucide-react';
 import type {DailyDuration} from '../lib/dailyDuration';
+import type {Question} from '../types';
 import type {GoldCoachPlan} from '../lib/goldCoachPlan';
+import {getGoldJourney,loadGuidedGoldCoach,beginGoldJourney,verifyGoldManual,reviewGoldJourney,launchGoldJourney,advanceGoldJourney,journeyManual,sameGoldManual,type GoldJourney,type GoldLaunchCallback,type GoldReaderContext} from '../lib/goldJourneyApi';
 
-// The parent controls visibility. Every load and launch independently
-// revalidates the live server authorization, without ordinary-bank fallback.
-export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onStart,onStudy}:{userId:string;minutes:DailyDuration;onMinutes:(n:DailyDuration)=>void;disabled:boolean;onStart:(questions:Question[],title:string)=>void;onStudy:(topic:number,anchor:string)=>void}){
- const contextKey=JSON.stringify([userId,minutes]);
+type Props={
+ userId:string;minutes:DailyDuration;onMinutes?:(n:DailyDuration)=>void;disabled:boolean;
+ onStart?:(questions:Question[],title:string)=>void;onGoldStart?:GoldLaunchCallback;
+ onStudy:(topic:number,anchor:string)=>void;onReturn?:()=>void;
+ surface?:'coach'|'manual'|'results';manual?:GoldReaderContext;
+ expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
+};
+type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null};
+const primary='rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
+const secondary='rounded-xl border border-indigo-300/50 px-4 py-2 text-sm font-semibold text-inherit disabled:opacity-50';
+
+export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false}:Props){
+ const contextKey=JSON.stringify([userId,minutes,surface,manual?.topicNumber,manual?.versionId,manual?.anchor,expectedJourneyId,expectedSessionId]);
  const contextRef=useRef(contextKey);contextRef.current=contextKey;
- const [loaded,setLoaded]=useState<{key:string;plan:GoldCoachPlan}|null>(null);
- const plan=loaded?.key===contextKey?loaded.plan:null;
+ const [loaded,setLoaded]=useState<{key:string;model:Model}|null>(null);
+ const model=loaded?.key===contextKey?loaded.model:null;
+ const journey=model?.journey??null,plan=model?.plan??null;
  const [error,setError]=useState(false),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
  const alive=useRef(false),lock=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{
    let active=true;setLoaded(null);setError(false);
-   void import('../lib/goldCoachApi').then(api=>api.loadGoldPersonalCoach(userId,minutes)).then(
-     next=>{if(active)setLoaded({key:contextKey,plan:next});},
-     ()=>{if(active)setError(true);}
-   );
+   if(surface==='results'&&disabled)return ()=>{active=false;};
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes):
+     getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
+   void task.then(m=>{if(active)setLoaded({key:contextKey,model:m});},()=>{if(active)setError(true);});
    return()=>{active=false;};
- },[userId,minutes,contextKey,retry]);
- const act=async(action:'start'|'manual'|'practice'='start')=>{
-   if(!plan||disabled||lock.current)return;
-   const previous=plan.gold.manual;
-   const intervention=plan.gold.intervention;
-   if(action==='manual'&&!previous)return;
-   if(action==='start'&&plan.kind!=='practice')return;
-   if(action==='practice'&&(plan.kind!=='study'||!intervention||!plan.theory.length))return;
+ },[userId,minutes,contextKey,retry,surface,disabled]);
+ const live=()=>alive.current&&contextRef.current===contextKey;
+ const update=(j:GoldJourney|null,p:GoldCoachPlan|null=null)=>{if(live())setLoaded({key:contextKey,model:{journey:j,plan:p}});};
+ const goStudy=async(j:GoldJourney)=>{
+   const m=await verifyGoldManual(userId,j);
+   if(live())onStudy(m.topicNumber,m.anchor);
+ };
+ const launch=async(j:GoldJourney)=>{
+   const result=await launchGoldJourney(userId,j);
+   if(!live())return;
+   update(result.journey);
+   if(result.launch){
+     if(onGoldStart)onGoldStart(result.launch);
+     else throw Error('Práctica guiada no disponible.');
+   }
+ };
+ const act=async(action:'begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh')=>{
+   if(disabled||lock.current)return;
    lock.current=true;setBusy(true);setError(false);
    try{
-     // Only defer the exact intervention the learner explicitly chose to skip.
-     // A newer failure or revised manual produces a different key and remains visible.
-     // This is not a recorded reading, answer or mastery event.
-     const current=await import('../lib/goldCoachApi').then(api=>action==='practice'&&intervention
-       ?api.loadGoldPersonalCoach(userId,minutes,new Set([intervention.key]))
-       :api.loadGoldPersonalCoach(userId,minutes));
-     if(!alive.current||contextRef.current!==contextKey)return;
-     setLoaded({key:contextKey,plan:current});
-     if(action==='manual'){
-       const manual=current.gold.manual;
-       if(previous&&manual&&manual.versionId===previous.versionId&&manual.anchor===previous.anchor&&manual.topicNumber===previous.topicNumber)onStudy(manual.topicNumber,manual.anchor);
+     if(action==='refresh'){
+       if(surface==='results'||journey?.phase==='practicing')await import('../lib/quantia/sessionStatsApi').then(m=>m.retryPendingPracticeSessionsInCloud(userId));
+       if(live())setRetry(n=>n+1);
        return;
      }
-     // If the refreshed recommendation changed to study, show it rather than
-     // unexpectedly navigating to a manual or skipping an unseen intervention.
-     if(current.kind==='practice'&&current.theory.length)onStart(current.theory,'GOLD-LEARNING · '+current.title);
-   }catch{if(alive.current&&contextRef.current===contextKey)setError(true);}
-   finally{lock.current=false;if(alive.current)setBusy(false);}
+     if(action==='begin'&&plan){
+       // Re-evaluate the recommendation before accepting it; no hidden change of objective.
+       const fresh=await loadGuidedGoldCoach(userId,minutes);
+       if(!live())return;
+       if(fresh.journey){update(fresh.journey);return;}
+       if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key){
+         update(null,fresh.plan);return;
+       }
+       const j=await beginGoldJourney(userId,fresh.plan);
+       if(!live())return;
+       update(j);
+       if(j.phase==='reading')await goStudy(j);
+       else if(j.phase==='ready')await launch(j);
+       return;
+     }
+     if(!journey)return;
+     // Every transition is checked again by the RPC, including revocation and active journey ID.
+     if(action==='study'){await goStudy(journey);return;}
+     if(action==='review'||action==='defer'){
+       if(action==='review'){
+         if(surface!=='manual'||!sameGoldManual(journeyManual(journey),manual??null))throw Error('Abre el apartado recomendado.');
+         await verifyGoldManual(userId,journey);
+       }
+       const next=await reviewGoldJourney(userId,journey.id,action==='review');
+       if(!live())return;
+       update(next);await launch(next);return;
+     }
+     if(action==='launch'){await launch(journey);return;}
+     if(action==='advance'){
+       const state=await advanceGoldJourney(userId,journey.id);
+       if(!live())return;
+       update(state.journey);
+       if(state.journey?.phase==='reading'){await goStudy(state.journey);return;}
+       if(surface==='results'&&onReturn){onReturn();return;}
+       setRetry(n=>n+1);
+     }
+   }catch{if(live())setError(true);}
+   finally{lock.current=false;if(live())setBusy(false);}
  };
- const studyFirst=plan?.kind==='study';
- const canPracticeAfterStudy=studyFirst&&!!plan.gold.intervention&&plan.theory.length>0;
- const actionable=plan?.kind==='practice'||(studyFirst&&!!plan.gold.manual);
- return <section aria-label="Tu sesión de hoy" className="rounded-2xl border border-indigo-400/20 bg-[#0a0a1a] p-5 text-white shadow-sm sm:p-6">
-   <div className="flex flex-wrap items-center justify-between gap-3">
-     <h2 className="flex items-center gap-2 text-sm font-bold text-indigo-200"><BookOpen size={17}/>Tu sesión de hoy</h2>
-     <label className="flex items-center gap-2 text-xs text-slate-300">Tiempo por sesión <select aria-label="Tiempo por sesión" value={minutes} onChange={e=>onMinutes(Number(e.target.value) as DailyDuration)} disabled={busy||disabled} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>
+ const matchingManual=!!journey&&sameGoldManual(journeyManual(journey),manual??null);
+ const matchingResult=!!journey&&journey.id===expectedJourneyId&&journey.session_id===expectedSessionId;
+ if(surface==='manual'&&(!model||!matchingManual||!journey||!['reading','ready','practicing'].includes(journey.phase)))return null;
+ const blocked=disabled||busy;
+ const btn=(text:string,action:Parameters<typeof act>[0],secondaryButton=false)=><button type="button" disabled={blocked} className={secondaryButton?secondary:primary} onClick={()=>void act(action)}>{text}</button>;
+ const feedback=journey?.phase==='feedback'&& (surface!=='results'||matchingResult);
+ const allCorrect=!!journey&&journey.correct_count===journey.question_ids.length;
+ const feedbackText=allCorrect?'Has respondido correctamente todas las preguntas de este bloque. Es una evidencia favorable, no una certificación de dominio.': 'Todavía quedan dificultades o preguntas sin responder. El resultado orientará el próximo refuerzo.';
+ return <section aria-label={surface==='coach'?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={surface==='coach'?'rounded-2xl border border-indigo-400/20 bg-[#0a0a1a] p-5 text-white':'rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-slate-900'}>
+   <div className="flex flex-wrap items-center justify-between gap-2">
+     <h2 className="flex items-center gap-2 text-sm font-bold"><BookOpen size={17}/>GOLD-LEARNING · Tu profesor personal</h2>
+     {surface==='coach'&&onMinutes&&<label className="flex items-center gap-2 text-xs">Tiempo por sesión <select aria-label="Tiempo por sesión" value={minutes} onChange={e=>onMinutes(Number(e.target.value) as DailyDuration)} disabled={blocked} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>}
    </div>
-   {error?<div className="mt-4"><p role="alert" className="text-sm">No hemos podido preparar la sesión.</p><button type="button" disabled={busy} onClick={()=>setRetry(n=>n+1)} className="mt-2 rounded-lg bg-white px-4 py-2 font-bold text-slate-900">Reintentar</button></div>:!plan?<p role="status" className="mt-4 flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu sesión…</p>:<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-     <div className="min-w-0"><h3 className="text-lg font-black">{plan.title}</h3><p className="mt-1 text-sm text-slate-300">{plan.description}{plan.kind==='practice'?' · ~'+plan.estimatedMinutes+' min':''}</p>
-       <div className="mt-3 space-y-2"><p className="text-xs text-slate-300">{plan.gold.families} familias disponibles según tu selección de preguntas. No es una medida de dominio.</p>{plan.gold.manual&&!studyFirst&&<button type="button" disabled={busy||disabled} onClick={()=>void act('manual')} className="inline-flex items-center gap-2 rounded-lg border border-indigo-300/40 px-3 py-2 text-sm font-semibold text-indigo-200 disabled:opacity-60"><BookOpen size={16}/>Repasar en el manual · Tema {plan.gold.manual.topicNumber}</button>}</div>
-     </div>
-     <div className="flex shrink-0 flex-col gap-2">
-       {actionable&&<button type="button" disabled={disabled||busy} onClick={()=>void act(studyFirst?'manual':'start')} aria-busy={busy} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 font-black text-white disabled:opacity-60">{busy?'Preparando…':studyFirst?'Estudiar apartado recomendado':plan.todayCount>0?'Continuar entrenando':'Empezar'}{busy?<Loader2 size={17} className="animate-spin"/>:studyFirst?<BookOpen size={17}/>:<ArrowRight size={17}/>}</button>}
-       {canPracticeAfterStudy&&<button type="button" disabled={disabled||busy} onClick={()=>void act('practice')} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-300/50 px-4 py-2 text-sm font-bold text-indigo-100 disabled:opacity-60">Practicar ahora<ArrowRight size={15}/></button>}
-       {studyFirst&&<p className="max-w-xs text-xs leading-relaxed text-slate-300">{canPracticeAfterStudy?'Después de revisar el apartado, vuelve a Realizar test y elige Practicar ahora. También puedes aplazar el repaso.':'No hay preguntas pendientes disponibles en esta sesión. Puedes repasar el apartado y volver más tarde.'}</p>}
-     </div>
-   </div>}
+   {error&&<div className="mt-2"><p role="alert" className="text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
+   {surface==='results'&&disabled?<p role="status" className="mt-2 text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
+    !model&&!error?<p role="status" className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
+    surface==='results'&&!matchingResult?<div className="mt-2 space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
+    journey?<div className="mt-3 space-y-2">
+      {journey.kind==='focus'&&<p className="text-xs font-semibold">Objetivo · Tema {journey.topic_number} · Refuerzo {journey.round}/2</p>}
+      {journey.phase==='reading'&&<>
+        <h3 className="font-bold">{surface==='manual'?'Paso 2 · Estudio dirigido':'Repasa antes de practicar'}</h3>
+        <p className="text-sm">{surface==='manual'?'Revisa el apartado señalado. Cuando estés preparado, comprobaremos lo aprendido con preguntas relacionadas.':'El profesor ha guardado un conocimiento que necesita refuerzo. Continúa por el apartado recomendado.'}</p>
+        <div className="flex flex-wrap gap-2">{surface==='manual'?btn('He revisado el apartado · Comprobar aprendizaje','review'):btn('Estudiar apartado recomendado','study')}{btn('Aplazar lectura y practicar','defer',true)}</div>
+      </>}
+      {(journey.phase==='ready'||journey.phase==='practicing')&&<>
+        <h3 className="font-bold">{journey.phase==='ready'?'Paso 3 · Práctica preparada':'Paso 3 · Práctica pendiente'}</h3>
+        <p className="text-sm">{journey.question_ids.length} preguntas asignadas. {surface==='results'&&!emptySubmission?'El servidor aún no ha confirmado las respuestas. Comprueba la sincronización antes de avanzar.':'Tu bloque permanece guardado. Puedes continuar sin buscar otro test.'}</p>
+        <div className="flex flex-wrap gap-2">{surface!=='results'||emptySubmission?btn('Continuar práctica','launch'):btn(syncFailed?'Reintentar sincronización':'Comprobar resultados guardados','refresh')}{surface!=='results'&&journey.phase==='practicing'&&btn('Comprobar resultados guardados','refresh',true)}</div>
+      </>}
+      {feedback&&<>
+        <h3 className="font-bold">Paso 4 · Comprobación del aprendizaje</h3>
+        <p className="text-xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
+        <p className="text-xs">{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
+        <p className="text-sm">{feedbackText}</p>
+        {journey.revisit_after&&<p className="text-xs">Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
+        {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?'Reforzar este conocimiento':'Siguiente objetivo','advance')}
+      </>}
+      {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'): <button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
+    </div>:plan&&<div className="mt-3 space-y-2">
+      <h3 className="text-lg font-black">{plan.title}</h3><p className="text-sm">{plan.description}</p>
+      {plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn('Comenzar aprendizaje','begin'):null}
+      <p className="text-xs opacity-80">El itinerario se guarda al comenzar. Podrás retomarlo aunque cierres la aplicación.</p>
+    </div>}
  </section>;
 }

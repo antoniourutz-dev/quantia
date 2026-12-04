@@ -7,6 +7,7 @@ import type { C1PersonalCoachContext } from '../lib/c1TrainingProgressApi';
 import { startCaseQuestions } from '../lib/practicalCases';
 import { getSafeSupabaseSession } from '../lib/supabaseClient';
 import GoldPilotCoach from './GoldPilotCoach';
+import {readGoldChoice,saveGoldChoice,type GoldLaunchCallback} from '../lib/goldJourneyApi';
 
 function OrdinaryC1PersonalCoach({
   userId,
@@ -257,8 +258,7 @@ function OrdinaryC1PersonalCoach({
   );
 }
 
-type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0];
-const readGoldChoice=(userId:string)=>{try{return sessionStorage.getItem('kuantia.gold-learning.pilot:'+userId)==='1';}catch{return false;}};
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback};
 
 // Preserve the production coach unchanged. The experimental mode is separate
 // and is not mounted without a fresh, server-approved individual authorization.
@@ -283,7 +283,7 @@ export default function C1PersonalCoach(props:CoachProps){
  const toggleMode=(value:boolean)=>{
    if(disabled||!allowed)return;
    setChoice({userId,value});
-   try{sessionStorage.setItem('kuantia.gold-learning.pilot:'+userId,value?'1':'0');}catch{/* optional tab preference */}
+   saveGoldChoice(userId,value);
  };
  return <>
    {allowed&&<div className="mb-3 rounded-xl border border-indigo-400/20 bg-[#0a0a1a] p-3 text-white">

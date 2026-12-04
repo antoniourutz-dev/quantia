@@ -31,6 +31,7 @@ import {
 import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, type SimulacroAttempt } from '../lib/simulacroAttempt';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
+import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -72,6 +73,7 @@ const SimulacroTimer = memo(function SimulacroTimer({
 
 interface TestInterfaceProps {
   attempt?: SimulacroAttempt;
+  goldGuided?: boolean;
   questions: Question[];
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
@@ -97,6 +99,7 @@ type FocusTextSize = 'compact' | 'normal' | 'large';
 export default function TestInterface({
   questions,
   attempt,
+  goldGuided=false,
   mode,
   reviewPriority = null,
   frictionByQuestionId = null,
@@ -126,15 +129,16 @@ export default function TestInterface({
     () => (simulacroDraftKey ? loadSimulacroDraft(simulacroDraftKey, questions.length) : null),
     [simulacroDraftKey, questions.length],
   );
+  const [goldDraft]=useState(()=>goldGuided&&activityContext?readGoldPracticeDraft(activityContext.userId,activityContext.sessionId,questions):null);
   const simulacroDeadlineRef = useRef<number>(
     attempt?.deadline ?? initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
   );
-  const [currentIndex, setCurrentIndex] = useState(attempt?.index ?? initialSimulacroDraft?.currentIndex ?? 0);
+  const [currentIndex, setCurrentIndex] = useState(attempt?.index ?? initialSimulacroDraft?.currentIndex ?? goldDraft?.currentIndex ?? 0);
   const [selectedAnswers, setSelectedAnswers] = useState<(OptionKey | null)[]>(
-    () => attempt?.choices.map(c => c?.selectedOption ?? null) ?? initialSimulacroDraft?.selectedAnswers ?? new Array(questions.length).fill(null),
+    () => attempt?.choices.map(c => c?.selectedOption ?? null) ?? initialSimulacroDraft?.selectedAnswers ?? goldDraft?.selectedAnswers ?? new Array(questions.length).fill(null),
   );
   const [answerDetails, setAnswerDetails] = useState<Array<TestAnswer | null>>(
-    () => attempt ? restoreAnswers(attempt, questions) : initialSimulacroDraft?.answerDetails ?? new Array(questions.length).fill(null),
+    () => attempt ? restoreAnswers(attempt, questions) : initialSimulacroDraft?.answerDetails ?? goldDraft?.answerDetails ?? new Array(questions.length).fill(null),
   );
   const [showExplanation, setShowExplanation] = useState(false);
   const [manualExplanationOpen, setManualExplanationOpen] = useState(false);
@@ -154,7 +158,7 @@ export default function TestInterface({
   } | null>(null);
   const [resolvedMistakeQuestionIds, setResolvedMistakeQuestionIds] = useState<string[]>([]);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>(
-    () => attempt?.flags ?? initialSimulacroDraft?.flaggedQuestionIds ?? [],
+    () => attempt?.flags ?? initialSimulacroDraft?.flaggedQuestionIds ?? goldDraft?.flaggedQuestionIds ?? [],
   );
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
@@ -372,6 +376,10 @@ export default function TestInterface({
         choices: answerDetails.map(packChoice)}, attempt.id));
     } catch { setSaveFailed(true); }
   }, [attempt, storageKey, currentIndex, flaggedQuestionIds, answerDetails, closingSession]);
+  useEffect(()=>{
+    if(!goldGuided||!activityUserId||!activitySessionId||closingSession)return;
+    setSaveFailed(!saveGoldPracticeDraft(activityUserId,activitySessionId,{ids:questions.map(q=>q.id),currentIndex,answerDetails,flaggedQuestionIds}));
+  },[goldGuided,activityUserId,activitySessionId,questions,currentIndex,answerDetails,flaggedQuestionIds,closingSession]);
   const discardDraft = useCallback(() => {
     if (attempt && storageKey) forgetAttempt(storageKey, attempt.id);
     if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
@@ -811,6 +819,7 @@ export default function TestInterface({
 
   return (
     <div className={`mx-auto max-w-6xl transition-all ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
+      {goldGuided&&<div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"><strong>GOLD-LEARNING · Práctica dirigida</strong><p>Al terminar, tu profesor comprobará las respuestas y te indicará el siguiente paso. {saveFailed?'No se ha podido guardar el borrador en este dispositivo.':'Puedes retomar este bloque en este dispositivo.'}</p></div>}
       <div
         aria-hidden={isFocusMode || undefined}
         className={isFocusMode ? 'hidden' : 'animate-in slide-in-from-top-4 duration-500 px-2 sm:px-0'}

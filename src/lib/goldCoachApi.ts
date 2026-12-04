@@ -19,7 +19,7 @@ async function assertGoldPilotAccess(userId:string){
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
 }
 
-export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set()):Promise<GoldCoachPlan>{
+export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):Promise<GoldCoachPlan>{
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -59,7 +59,7 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
    }
    if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
- let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,Date.now(),deferred);
+ let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,Date.now(),deferred,deferredFocusIds);
  const target=plan.gold.manual;
  if(target){
    try{

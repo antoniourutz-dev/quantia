@@ -7,6 +7,8 @@ import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
 import { createId } from '../../lib/id';
+import type {GoldLaunch} from '../../lib/goldJourneyApi';
+import {clearGoldPracticeDraft} from '../../lib/goldPracticeDraft';
 import { filterPersistablePractice } from '../../lib/privatePractice';
 import type { AppLocale } from '../../lib/locale';
 import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
@@ -256,9 +258,10 @@ export function usePracticeSessionHandlers(params: {
   );
 
   const handleStartChallenge = useCallback(
-    (questions: Question[], title: string, topicPractice?: TopicPracticeContext, source:'manual'|'coach'='manual') => {
+    (questions: Question[], title: string, topicPractice?: TopicPracticeContext, source:'manual'|'coach'='manual',gold?:GoldLaunch) => {
       if (!questions.length) return;
-      if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
+      if(gold){setTestReturnTarget({view:'dashboard'});setLastTestPayload(null);}
+      else if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
       if (currentView === 'study-topics') {
         window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       }
@@ -268,10 +271,11 @@ export function usePracticeSessionHandlers(params: {
       setPracticeEmptyState(null);
       setActiveTestSupport(null);
       setActiveSession({
-        id: createId(),
+        id: gold?.sessionId??createId(),
+        goldJourneyId:gold?.journeyId,
         mode: 'custom',
         title,
-        startedAt: new Date().toISOString(),
+        startedAt: gold?.startedAt??new Date().toISOString(),
         questions,
         topicPractice,
         batchNumber: 1,
@@ -285,6 +289,8 @@ export function usePracticeSessionHandlers(params: {
     [
       captureTestReturnTarget,
       currentView,
+      setTestReturnTarget,
+      setLastTestPayload,
       setActiveSession,
       setActiveTestSupport,
       setCurrentView,
@@ -1198,6 +1204,7 @@ export function usePracticeSessionHandlers(params: {
               curriculumSnapshot,
               userIdSnapshot,
             );
+            if(sessionSnapshot.goldJourneyId&&persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);
             await refreshDashboardSilently();
           } catch (error) {
             console.error('Session sync failed:', error);

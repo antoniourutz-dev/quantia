@@ -56,6 +56,7 @@ interface PostTestStatsProps {
   localOnly?: boolean;
   returnToStudy?: boolean;
   topicReview?: ReactNode;
+  goldContinuation?: ReactNode;
   questions: Question[];
   mode: PracticeMode;
   curriculum: string;
@@ -84,6 +85,7 @@ export default function PostTestStats({
   localOnly = false,
   returnToStudy = false,
   topicReview,
+  goldContinuation,
   questions,
   mode,
   curriculum,
@@ -685,8 +687,8 @@ export default function PostTestStats({
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         <div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
-          {topicReview}
-          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {goldContinuation??topicReview}
+          {goldContinuation? (reviewableCount>0?<button type="button" className="w-full rounded-xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-800" onClick={()=>openMistakeReview()}>Revisar respuestas</button>:null) :simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&

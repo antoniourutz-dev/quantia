@@ -1,4 +1,6 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type {GoldReaderContext} from '../../lib/goldJourneyApi';
+import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
 import { AudioTopicButton } from '../audio/AudioProvider';
 import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
@@ -113,6 +115,7 @@ interface Props {
   onPracticeSection?: (topic: StudyTopicSummary, selection:ManualPracticeSelection) => void;
   practicePending?: boolean;
   practiceError?: string | null;
+  goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
 }
 
 type SelectionState = {
@@ -165,6 +168,7 @@ export default function StudyTopicReader({
   onPracticeSection,
   practicePending = false,
   practiceError = null,
+  goldContinuation,
 }: Props) {
   const compact = isC1TopicCurriculum(curriculum);
   const displayTitle = shortStudyTopicTitle(curriculum, topic.topicNumber, topic.title);
@@ -1683,6 +1687,7 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
+        {goldContinuation&&document.kind==='manual'&&version.status==='published'&&anchor&&body&&hasGoldManualAnchor(body,anchor)&&<div className="mx-2 my-2 sm:mx-5">{goldContinuation({topicNumber:topic.topicNumber,versionId:version.id,anchor})}</div>}
         {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
         <div className="relative" data-manual-practice-host>
           <div

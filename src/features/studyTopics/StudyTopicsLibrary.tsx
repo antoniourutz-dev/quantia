@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
 import { ArrowDown, ArrowUpRight, BookOpen, Check, ClipboardList, Clock3, Loader2, RotateCcw, Search } from 'lucide-react';
@@ -26,6 +27,7 @@ interface Props {
   curriculum: string;
   userId: string;
   onPracticeTopic?: (topic: StudyTopicSummary, section?:ManualPracticeSelection) => void | Promise<void>;
+  goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
 }
 
 const LAST_KEY = 'quantia.studyReader.last.v1';
@@ -62,7 +64,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
-export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic }: Props) {
+export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic, goldContinuation }: Props) {
   const compact = isC1TopicCurriculum(curriculum);
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -569,6 +571,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 onPracticeSection={onPracticeTopic && isC1TopicCurriculum(curriculum) ? (targetTopic,section)=>void practice(targetTopic,section):undefined}
                 practicePending={practicePending}
                 practiceError={practiceError}
+                goldContinuation={goldContinuation}
               />
             </Suspense>,
             window.document.body,

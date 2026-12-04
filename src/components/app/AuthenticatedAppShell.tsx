@@ -52,6 +52,8 @@ import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
 import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
+import GoldPilotCoach from '../GoldPilotCoach';
+import {readGoldChoice,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -1205,7 +1207,21 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     </div>
   );
 
-  const c1Recommendation = isC1TopicCurriculum(curriculum) && locale === 'es' ? (
+  const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
+  const openGoldStudy=(topicNumber:number,anchor:string)=>{
+    setActiveSession(null);setLastTestPayload(null);
+    openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
+  };
+  const returnToGold=()=>{
+    setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+    setCurrentView('test-selection');
+  };
+  const startGold=(launch:GoldLaunch)=>handleStartChallenge(launch.questions,launch.title,undefined,'coach',launch);
+  const goldReaderContinuation=goldSurfaceEnabled&&readGoldChoice(session.user.id)?(manual:GoldReaderContext)=>
+    <GoldPilotCoach key={session.user.id+':reader:'+manual.anchor+':'+manual.versionId} userId={session.user.id} minutes={dailyDuration??20}
+      disabled={syncingSession} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
+  const c1Recommendation = goldSurfaceEnabled ? (
     <C1PersonalCoach
       key={session.user.id + ':' + curriculum + ':' + questionOriginPreference}
       userId={session.user.id}
@@ -1214,6 +1230,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       disabled={syncingSession}
       examNear={examStrategy.daysRemaining !== null && examStrategy.daysRemaining >= 0 && examStrategy.daysRemaining <= 7}
       onStart={(questions, title) => handleStartChallenge(questions, title, undefined, 'coach')}
+      onGoldStart={startGold}
       onStudy={(topicNumber, anchor) => {
         openStudyRoute({ topicNumber, kind: 'manual', anchor, annotationId: null });
         setCurrentView('study-topics');
@@ -1708,6 +1725,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   curriculum={curriculum}
                   userId={session.user.id}
                   onPracticeTopic={handlePracticeStudyTopic}
+                  goldContinuation={goldReaderContinuation}
                 />
               </div>
             </Suspense>
@@ -1873,11 +1891,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 frictionByQuestionId={activeSession.frictionByQuestionId ?? null}
                 supportMode={activeTestSupport?.supportMode ?? null}
                 studyData={activeTestSupport?.studyData ?? null}
-                allowInSessionMistakeReview={activeSession.mode === 'custom' && activeQuestions.length > 40}
+                goldGuided={Boolean(activeSession.goldJourneyId)}
+                allowInSessionMistakeReview={!activeSession.goldJourneyId && activeSession.mode === 'custom' && activeQuestions.length > 40}
                 activityContext={{ userId: session.user.id, curriculum, sessionId: activeSession.id }}
                 onFinish={handleFinishTest}
                 isFinishing={syncingSession}
                 onCancel={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
                   if (testReturnTarget?.view === 'study-topics') { handleBackFromTestResults(); return; }
@@ -1924,7 +1944,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
-                returnToStudy={testReturnTarget?.view === 'study-topics'}
+                returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
+                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
                 onOpenStats={() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
@@ -1956,6 +1977,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   )
                 }
                 onStartNextSession={({ mode, questionCount, syllabus }) => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   if (selectedLawFilter) {
                     void handleStartLawTest(
                       selectedLawFilter,
@@ -1968,6 +1990,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(mode, resolvedSyllabus, questionCount ?? undefined);
                 }}
                 onRestart={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   if (activeSession.topicPractice) {
                     handleStartChallenge(orderTopicQuestions(activeSession.questions, activeSession.topicPractice.randomize), activeSession.title, activeSession.topicPractice);
                     return;
@@ -1982,9 +2005,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   }
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
-                onGoBack={handleBackFromTestResults}
+                onGoBack={activeSession.goldJourneyId?returnToGold:handleBackFromTestResults}
                 onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
                 onGoHome={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');

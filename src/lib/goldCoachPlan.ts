@@ -53,12 +53,16 @@ export function hasGoldManualAnchor(body:string,anchor:string):boolean{
  if(!/^T\d{2}-E\d{2}-R\d{3}$/.test(anchor))return false;
  return body.split(/\r?\n/).some(line=>/^#{1,6}\s/.test(line)&&line.includes('<a id="'+anchor+'"></a>'));
 }
-export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set()):GoldCoachPlan{
+export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):GoldCoachPlan{
  if(!Number.isFinite(now)||!Number.isFinite(minutes))throw Error('Sesión experimental no válida.');
  const budget=Math.max(5,Math.min(60,Math.round(minutes)));
  const byId=new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q]));
  const pool=metadata.filter(q=>byId.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment);
- const queue=buildGoldStudyPriority(pool,activity,budget,now);
+ // A closed focused intervention has a scheduled follow-up. Do not select
+ // the same family immediately while its server-recorded review is deferred.
+ const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
+ const available=pool.filter(q=>!deferredFamilies.has(q.family));
+ const queue=buildGoldStudyPriority(available,activity,budget,now);
  const reasons:Record<PriorityReason,number>={repair:0,confirm:0,discover:0,retention:0};
  for(const c of queue)reasons[c.reason]++;
  const first=queue.find(c=>c.reason==='repair'||c.reason==='confirm')??queue[0];
@@ -73,7 +77,7 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  description:theory.length?desc:'Puedes volver al entrenador habitual. No se añadirán preguntas fuera del piloto.',
  theory,case:null,caseQuestionCount:0,study:null,todayCount,budget,estimatedMinutes:theory.length,practicalUnavailable:false,
  gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null}};
- const pending=findGoldStudyIntervention(pool,activity,now);
+ const pending=findGoldStudyIntervention(available,activity,now);
  const focus=pending?pool.find(q=>q.id===pending.questionId):undefined;
  if(!pending||!focus||!focus.manualAnchor)return base;
  const key=goldInterventionKey(focus,pending.lastErrorAt);

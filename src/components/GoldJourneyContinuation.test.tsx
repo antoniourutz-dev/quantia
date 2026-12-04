@@ -1,0 +1,59 @@
+import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import GoldPilotCoach from './GoldPilotCoach';
+import type {GoldJourney,GoldLaunch} from '../lib/goldJourneyApi';
+const m=vi.hoisted(()=>({get:vi.fn(),load:vi.fn(),review:vi.fn(),verify:vi.fn(),launch:vi.fn(),advance:vi.fn(),begin:vi.fn(),retry:vi.fn()}));
+const manual={topicNumber:11,versionId:'v1',anchor:'T11-E01-R001'};
+vi.mock('../lib/goldJourneyApi',()=>({
+ getGoldJourney:m.get,loadGuidedGoldCoach:m.load,beginGoldJourney:m.begin,verifyGoldManual:m.verify,reviewGoldJourney:m.review,launchGoldJourney:m.launch,advanceGoldJourney:m.advance,
+ journeyManual:(j:GoldJourney)=>j.kind==='focus'?{topicNumber:j.topic_number,versionId:j.manual_version_id,anchor:j.manual_anchor}:null,
+ sameGoldManual:(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
+}));
+vi.mock('../lib/quantia/sessionStatsApi',()=>({retryPendingPracticeSessionsInCloud:m.retry}));
+const reading:GoldJourney={id:'j1',kind:'focus',phase:'reading',focus_question_id:2,family:'GF-T11-TEST',topic_number:11,manual_version_id:'v1',manual_anchor:manual.anchor,question_ids:[2,3],round:1,reviewed_at:null,deferred_at:null,session_id:null,launched_at:null,answered_count:null,correct_count:null,revisit_after:null};
+const practicing:GoldJourney={...reading,phase:'practicing',session_id:'s1',launched_at:'2026-12-04T10:00:00Z'};
+const feedback:GoldJourney={...practicing,phase:'feedback',correct_count:1,answered_count:2,revisit_after:'2026-12-05T10:00:00Z'};
+const launch:GoldLaunch={journeyId:'j1',sessionId:'s1',startedAt:practicing.launched_at!,questions:[],title:'GOLD-LEARNING · Comprobación dirigida'};
+const state=(journey:GoldJourney|null)=>({journey,deferred_focus_ids:[]});
+beforeEach(()=>{m.get.mockResolvedValue(state(reading));m.verify.mockResolvedValue(manual);m.review.mockResolvedValue({...reading,phase:'ready'});m.launch.mockResolvedValue({journey:practicing,launch});m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));m.retry.mockResolvedValue({synced:1,pending:0});});
+afterEach(()=>{cleanup();vi.resetAllMocks();});
+function props(){return {userId:'u1',minutes:20 as const,disabled:false,onGoldStart:vi.fn(),onStudy:vi.fn(),onReturn:vi.fn()};}
+describe('Gold guided continuation',()=>{
+ it('opens the same protected test directly from the matching manual after explicit reading confirmation',async()=>{
+  const p=props();render(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
+  fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));expect(m.review).toHaveBeenCalledWith('u1','j1',true);expect(m.verify).toHaveBeenCalled();
+ });
+ it('does not claim the manual was read when opened or deliberately deferred',async()=>{
+  const p=props();render(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
+  await screen.findByText('Paso 2 · Estudio dirigido');expect(m.review).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Aplazar lectura y practicar'}));await waitFor(()=>expect(m.review).toHaveBeenCalledWith('u1','j1',false));
+ });
+ it('never shows the continuation on another manual or version',async()=>{
+  render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,versionId:'v2'}}/>);
+  await waitFor(()=>expect(m.get).toHaveBeenCalled());expect(screen.queryByRole('button',{name:/He revisado/})).toBeNull();expect(m.review).not.toHaveBeenCalled();
+ });
+ it('does not advance while answers are syncing or not yet confirmed',async()=>{
+  m.get.mockResolvedValue(state(practicing));const p=props();
+  const {rerender}=render(<GoldPilotCoach {...p} surface="results" disabled expectedJourneyId="j1" expectedSessionId="s1"/>);
+  expect(screen.getByText(/Guardando las respuestas/)).toBeInTheDocument();expect(m.get).not.toHaveBeenCalled();
+  rerender(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1" syncFailed/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Reintentar sincronización'}));
+  await waitFor(()=>expect(m.retry).toHaveBeenCalledWith('u1'));expect(m.advance).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
+ });
+ it('uses confirmed results to recommend a second intervention and opens the correct manual',async()=>{
+  m.get.mockResolvedValue(state(feedback));const p=props();render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  expect(await screen.findByText('1/2 aciertos confirmados')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Reforzar este conocimiento'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor));expect(m.advance).toHaveBeenCalledWith('u1','j1');
+ });
+ it('advances to the next objective without claiming mastery',async()=>{
+  m.get.mockResolvedValue(state({...feedback,correct_count:2}));m.advance.mockResolvedValue(state(null));const p=props();
+  render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  expect(await screen.findByText(/no una certificación de dominio/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Siguiente objetivo'}));
+  await waitFor(()=>expect(p.onReturn).toHaveBeenCalledTimes(1));
+ });
+ it('never advances another session from stale results',async()=>{
+  m.get.mockResolvedValue(state(feedback));render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="stale"/>);
+  await screen.findByRole('button',{name:'Volver a mi aprendizaje'});expect(screen.queryByRole('button',{name:'Reforzar este conocimiento'})).toBeNull();
+ });
+});
