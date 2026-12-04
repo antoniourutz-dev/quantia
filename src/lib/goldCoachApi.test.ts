@@ -1,0 +1,99 @@
+import {beforeEach,describe,it,expect,vi} from 'vitest';
+import type {Question} from '../types';
+const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn()}));
+vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:mocks.session,supabase:{from:mocks.from}}));
+vi.mock('./c1TrainingProgressApi',()=>({loadC1ConceptActivity:mocks.activity}));
+vi.mock('./quantia/questionQueries',()=>({getQuestionSnapshotFromTables:mocks.questions}));
+vi.mock('./c1QuestionKind',()=>({loadC1PracticalQuestionIds:mocks.practical}));
+vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:mocks.origin,allowedQuestionOrigins:mocks.origins}));
+vi.mock('../features/studyTopics/studyTopicsApi',()=>({listStudyTopics:mocks.catalog,getStudyVersionBody:mocks.body}));
+vi.mock('./quantiaMappers',()=>({mapQuestion:mocks.map}));
+import {checkGoldPilotAccess,loadGoldPersonalCoach} from './goldCoachApi';
+import {GOLD_CURRICULUM,GOLD_OPPOSITION} from './goldCoachPlan';
+const user='test-user',anchor='T11-E01-R001',versionId='manual-v1';
+const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[{id:'a',text:'A'},{id:'b',text:'B'}],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
+const row=(id:number,extra:Record<string,unknown>={})=>({id,curriculum_key:GOLD_CURRICULUM,opposition_id:GOLD_OPPOSITION,study_topic_id:'topic-11',audit_status:'approved',private_owner_user_id:null,question_origin:'own',audit_metadata:{gold_families_v1:{release:'GOLD-FAMILIES-T11-0.1.0',map_version:'GOLD-MAP-0.5.0',activation_status:'staged',link_status:'direct',source_version_id:versionId,canonical_family_key:'GF-T11-SYNTHETIC',rule_id:anchor}},...extra});
+beforeEach(()=>{
+ vi.resetAllMocks();
+ mocks.session.mockResolvedValue({user:{id:user}});
+ mocks.origin.mockResolvedValue({userId:user,preference:'own'});
+ mocks.origins.mockReturnValue(['own']);
+ mocks.activity.mockResolvedValue([]);
+ mocks.questions.mockResolvedValue([question('1'),question('2')]);
+ mocks.practical.mockResolvedValue(new Set());
+ mocks.catalog.mockResolvedValue([{id:'topic-11',topicNumber:11,status:'published',documents:[{kind:'manual',current:{id:versionId,status:'published'}}]}]);
+ mocks.body.mockResolvedValue('### Título <a id="'+anchor+'"></a>');
+ mocks.map.mockImplementation((r:{id:number})=>question(String(r.id)));
+ const chain={select:vi.fn(),eq:vi.fn(),is:vi.fn(),in:vi.fn(),order:vi.fn(),range:mocks.range};
+ for(const fn of [chain.select,chain.eq,chain.is,chain.in,chain.order])fn.mockReturnValue(chain);
+ mocks.access.mockResolvedValue({data:{enabled:true},error:null});
+ mocks.from.mockImplementation((table:string)=>{
+   if(table==='gold_pilot_access_v1')return {select:()=>({single:mocks.access})};
+   if(table==='gold_training_questions_v1')return chain;
+   throw Error('Unexpected raw bank access: '+table);
+ });
+ mocks.range.mockResolvedValue({data:[row(1),row(2)],error:null,count:2});
+});
+describe('GL-04 authenticated loader contract',()=>{
+ it('uses the owner-scoped activity reader and a confirmed reader heading',async()=>{
+   const p=await loadGoldPersonalCoach(user,20);
+   expect(mocks.activity).toHaveBeenCalledWith(user);
+   expect(mocks.questions).not.toHaveBeenCalled();
+   expect(mocks.from).toHaveBeenCalledWith('gold_training_questions_v1');
+   expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
+   expect(mocks.access).toHaveBeenCalledTimes(2);
+   expect(p.gold.eligible).toBe(2);expect(p.theory).toHaveLength(1);
+   expect(p.gold.manual).toEqual({topicNumber:11,anchor,versionId});
+ });
+ it('rejects another authenticated user before querying',async()=>{
+   await expect(loadGoldPersonalCoach('other',20)).rejects.toThrow();
+   expect(mocks.activity).not.toHaveBeenCalled();expect(mocks.from).not.toHaveBeenCalled();
+ });
+ it('does not request the ordinary bank when the protected pool is empty',async()=>{
+   mocks.range.mockResolvedValue({data:[],error:null,count:0});
+   const p=await loadGoldPersonalCoach(user,20);expect(p.kind).toBe('empty');expect(p.theory).toEqual([]);
+   expect(mocks.questions).not.toHaveBeenCalled();
+ });
+ it('denies a disabled or ungranted user before reading the bank or activity',async()=>{
+   mocks.access.mockResolvedValue({data:{enabled:false},error:null});
+   expect(await checkGoldPilotAccess(user)).toBe(false);
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('no autorizado');
+   expect(mocks.activity).not.toHaveBeenCalled();
+   expect(mocks.from).not.toHaveBeenCalledWith('gold_training_questions_v1');
+ });
+ it('rejects a revoked grant before returning an already-read plan',async()=>{
+   mocks.access.mockResolvedValueOnce({data:{enabled:true},error:null}).mockResolvedValueOnce({data:{enabled:false},error:null});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('no autorizado');
+ });
+ it('fails closed on a permissions or protected bank error',async()=>{
+   mocks.access.mockResolvedValueOnce({data:null,error:Error('access unavailable')});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('access unavailable');
+   mocks.range.mockResolvedValue({data:null,error:Error('bank unavailable'),count:null});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('bank unavailable');
+   expect(mocks.questions).not.toHaveBeenCalled();
+ });
+ it('rejects malformed or duplicate protected rows rather than returning a partial plan',async()=>{
+   mocks.range.mockResolvedValue({data:[row(1),row(1)],error:null,count:2});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('inconsistente');
+ });
+ it('keeps only locally validated mapped questions as defense in depth',async()=>{
+   mocks.range.mockResolvedValue({data:[row(1),row(2,{audit_status:'pending'})],error:null,count:2});
+   const p=await loadGoldPersonalCoach(user,20);expect(p.gold.eligible).toBe(1);expect(p.theory).toEqual([question('1')]);
+ });
+ it('does not treat a failed history read as no learning',async()=>{
+   mocks.activity.mockRejectedValue(Error('history unavailable'));
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('history unavailable');
+ });
+ it('rejects incomplete bank read',async()=>{
+   mocks.range.mockResolvedValue({data:[row(1)],error:null,count:2});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('Lectura incompleta');
+ });
+ it('hides an unverified manual anchor without breaking the executable session',async()=>{
+   mocks.body.mockResolvedValue('### Otro apartado');
+   const p=await loadGoldPersonalCoach(user,20);expect(p.gold.manual).toBeNull();expect(p.theory).toHaveLength(1);
+ });
+ it('rejects an account or preference change during the read',async()=>{
+   mocks.origin.mockResolvedValueOnce({userId:user,preference:'own'}).mockResolvedValueOnce({userId:user,preference:'all'});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('contexto de estudio ha cambiado');
+ });
+});

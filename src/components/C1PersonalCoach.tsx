@@ -6,8 +6,9 @@ import { buildC1TodayPlan, type CoachTodayPlan } from '../lib/c1PersonalCoach';
 import type { C1PersonalCoachContext } from '../lib/c1TrainingProgressApi';
 import { startCaseQuestions } from '../lib/practicalCases';
 import { getSafeSupabaseSession } from '../lib/supabaseClient';
+import GoldPilotCoach from './GoldPilotCoach';
 
-export default function C1PersonalCoach({
+function OrdinaryC1PersonalCoach({
   userId,
   minutes,
   onMinutes,
@@ -254,4 +255,41 @@ export default function C1PersonalCoach({
       )}
     </section>
   );
+}
+
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0];
+const readGoldChoice=(userId:string)=>{try{return sessionStorage.getItem('kuantia.gold-learning.pilot:'+userId)==='1';}catch{return false;}};
+
+// Preserve the production coach unchanged. The experimental mode is separate
+// and is not mounted without a fresh, server-approved individual authorization.
+export default function C1PersonalCoach(props:CoachProps){
+ const {userId,disabled}=props;
+ const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
+ const [choice,setChoice]=useState(()=>({userId,value:readGoldChoice(userId)}));
+ const allowed=access?.userId===userId&&access.allowed;
+ const experimental=allowed&&(choice.userId===userId?choice.value:readGoldChoice(userId));
+ useEffect(()=>{
+   let active=true,request=0;
+   const refresh=async()=>{
+     const seq=++request;
+     let permitted=false;
+     try{permitted=await import('../lib/goldCoachApi').then(api=>api.checkGoldPilotAccess(userId));}catch{/* fail closed */}
+     if(active&&seq===request)setAccess({userId,allowed:permitted});
+   };
+   void refresh();
+   window.addEventListener('focus',refresh);
+   return()=>{active=false;window.removeEventListener('focus',refresh);};
+ },[userId]);
+ const toggleMode=(value:boolean)=>{
+   if(disabled||!allowed)return;
+   setChoice({userId,value});
+   try{sessionStorage.setItem('kuantia.gold-learning.pilot:'+userId,value?'1':'0');}catch{/* optional tab preference */}
+ };
+ return <>
+   {allowed&&<div className="mb-3 rounded-xl border border-indigo-400/20 bg-[#0a0a1a] p-3 text-white">
+     <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-200">Experimental</span></span><input type="checkbox" checked={experimental} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
+     {experimental&&<p className="mt-2 text-xs text-slate-300">Temas 1–11 · Solo teoría validada para el piloto. Puedes regresar al entrenador habitual en cualquier momento.</p>}
+   </div>}
+   {experimental?<GoldPilotCoach key={userId} {...props}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
+ </>;
 }
