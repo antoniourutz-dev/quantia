@@ -22,6 +22,20 @@ afterEach(()=>{cleanup();vi.resetAllMocks();});
 const button=(name:string)=>screen.findByRole('button',{name});
 const choose=async(id:string)=>fireEvent.change(await screen.findByRole('combobox',{name:'Usuario destinatario'}),{target:{value:id}});
 describe('FF-03 administrative controls',()=>{
+ it('starts on the selected student when opened from their record',async()=>{
+   render(<FeatureFlagsAdminCenter users={users} initialUserId="student-a"/>);
+   await button('Conceder autorización');
+   expect(api.load).toHaveBeenLastCalledWith(null,'student-a',0);
+ });
+ it('requires exactly one grant before global activation and prevents a second grant',async()=>{
+   render(<FeatureFlagsAdminCenter users={users}/>);
+   expect(await button('Activar globalmente')).toBeDisabled();
+   await choose('student-a');fireEvent.click(await button('Conceder autorización'));fireEvent.click(await button('Confirmar cambio'));
+   await button('Revocar autorización');
+   expect(await button('Activar globalmente')).toBeEnabled();
+   await choose('student-b');expect(await button('Conceder autorización')).toBeDisabled();
+   expect(api.grant).toHaveBeenCalledTimes(1);
+ });
  it('loads live state and audit without writing anything',async()=>{
    render(<FeatureFlagsAdminCenter users={users}/>);
    await screen.findByText('Deshabilitada');expect(screen.getByText('Funcionalidad registrada')).toBeInTheDocument();

@@ -51,7 +51,13 @@ const adminInvokeFunction = async <T = unknown>(functionName: string, body: Reco
     });
 
   const session = await assertAdminSession('users.manage');
-  const response = await send(session.access_token);
+  let response: Response;
+  try {
+    response = await send(session.access_token);
+  } catch {
+    // Network failures include browser CORS rejection. Never retry mutations automatically.
+    throw new Error('No se ha podido conectar con el servicio de administración. Comprueba la conexión y que el entorno esté autorizado.');
+  }
 
   const contentType = response.headers.get('content-type') ?? '';
   const raw = await response.text();

@@ -11,11 +11,11 @@ const userName=(u:AdminUserListItem)=>u.currentUsername||u.email||u.userId;
 
 // The parent exposes this section only to the owner. Every server read/write
 // independently checks the owner role; the prop is not an authorization boundary.
-export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{users:AdminUserListItem[];usersLoading?:boolean}){
+export default function FeatureFlagsAdminCenter({users,usersLoading=false,initialUserId=null}:{users:AdminUserListItem[];usersLoading?:boolean;initialUserId?:string|null}){
  const eu=useAppLocale()==='eu';
  const t=(es:string,basque:string)=>eu?basque:es;
  const [featureKey,setFeatureKey]=useState<string|null>(null);
- const [selected,setSelected]=useState('');
+ const [selected,setSelected]=useState(initialUserId??'');
  const [page,setPage]=useState(0);
  const [revision,setRevision]=useState(0);
  const [loaded,setLoaded]=useState<Loaded|null>(null);
@@ -38,6 +38,9 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
  const feature=snapshot?.feature;
  const userLabel=selected==='self'?t('Mi cuenta','Nire kontua'):users.find(u=>u.userId===targetId)?userName(users.find(u=>u.userId===targetId)!):'';
  const currentPending=pending?.readKey===readKey?pending:null;
+ const gold=feature?.feature_key==='gold_learning';
+ const limitReached=!!(gold&&snapshot&&snapshot.grantCount>=1&&!snapshot.granted);
+ const cannotActivate=!!(gold&&snapshot&&!feature?.enabled&&snapshot.grantCount!==1);
  useEffect(()=>{
    let active=true;
    setError(null);setFailedKey(null);setPending(null);
@@ -54,7 +57,7 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
  },[featureKey,targetId,page,revision,readKey]);
  const reload=()=>{setPending(null);setRevision(n=>n+1);};
  const queue=(kind:Change['kind'])=>{
-   if(!snapshot||!feature||busy||lock.current||(kind==='individual'&&(!targetId||usersLoading)))return;
+   if(!snapshot||!feature||busy||lock.current||(kind==='individual'&&(!targetId||usersLoading||limitReached))||(kind==='global'&&cannotActivate))return;
    setNotice(null);
    setPending({kind,actor:snapshot.actorId,feature:feature.feature_key,label:feature.label,userId:kind==='individual'?targetId:null,userLabel,enabled:kind==='global'?!feature.enabled:!snapshot.granted,readKey});
  };
@@ -84,8 +87,8 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
  const auditDate=(s:string)=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleString(eu?'eu-ES':'es-ES'):'—';};
  return <section aria-label={t('Funcionalidades experimentales','Funtzionalitate esperimentalak')} className="rounded-3xl border border-indigo-100 bg-white p-5 shadow-sm space-y-4 sm:p-6">
    <div className="flex flex-wrap items-start justify-between gap-3">
-     <div><h3 className="flex items-center gap-2 text-lg font-black text-indigo-900"><ShieldCheck size={22} aria-hidden="true"/>{t('Funcionalidades experimentales','Funtzionalitate esperimentalak')}</h3>
-     <p className="mt-1 text-sm text-slate-600">{t('Permisos individuales. No conceden acceso a oposiciones ni cambian el historial.','Banakako baimenak. Ez dute oposizioetarako sarbiderik ematen edo historia aldatzen.')}</p></div>
+     <div><h3 className="flex items-center gap-2 text-lg font-black text-indigo-900"><ShieldCheck size={22} aria-hidden="true"/>{t('Permisos GOLD-LEARNING','GOLD-LEARNING baimenak')}</h3>
+     <p className="mt-1 text-sm text-slate-600">{t('1. Selecciona un alumno con acceso C1. 2. Concede su permiso individual. 3. Activa el piloto cuando esté autorizado.','1. Hautatu C1 sarbidea duen ikaslea. 2. Eman banakako baimena. 3. Aktibatu pilotua baimena emandakoan.')}</p></div>
      <button type="button" className={actionButton} onClick={reload} disabled={busy||reading}><RefreshCw size={15} className="inline mr-2" aria-hidden="true"/>{t('Actualizar permisos','Baimenak eguneratu')}</button>
    </div>
    {notice&&<p role="status" className="text-sm text-slate-700">{notice}</p>}
@@ -97,9 +100,10 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
      </label>
      <div className="grid gap-3 sm:grid-cols-2">
        <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs font-bold text-slate-600">{t('Estado global','Egoera globala')}</p><p className="mt-1 text-xl font-black text-slate-900">{feature.enabled?t('Habilitada','Gaituta'):t('Deshabilitada','Desgaituta')}</p>
-         <button type="button" className={actionButton+' mt-3'} disabled={busy} onClick={()=>queue('global')}>{feature.enabled?t('Desactivar globalmente','Globalki desgaitu'):t('Activar globalmente','Globalki gaitu')}</button></div>
-       <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs font-bold text-slate-600">{t('Autorizaciones concedidas','Emandako baimenak')}</p><p className="mt-1 text-xl font-black text-slate-900">{snapshot.grantCount}</p><p className="mt-2 text-xs text-slate-600">{t('No equivale a usuarios con acceso efectivo.','Ez da sarbide eraginkorra duten erabiltzaileen kopurua.')}</p></div>
+         <button type="button" className={actionButton+' mt-3'} disabled={busy||cannotActivate} onClick={()=>queue('global')}>{feature.enabled?t('Desactivar globalmente','Globalki desgaitu'):t('Activar globalmente','Globalki gaitu')}</button></div>
+       <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs font-bold text-slate-600">{t('Autorizaciones concedidas','Emandako baimenak')}</p><p className="mt-1 text-xl font-black text-slate-900">{snapshot.grantCount}</p><p className="mt-2 text-xs text-slate-600">{gold?t('Máximo: un alumno. El acceso efectivo requiere también acceso C1 y motor habilitado.','Gehienez: ikasle bat. C1 sarbidea eta motor aktiboa ere behar dira.'):t('No equivale a usuarios con acceso efectivo.','Ez da sarbide eraginkorra duten erabiltzaileen kopurua.')}</p></div>
      </div>
+     {gold&&cannotActivate&&<p className="text-sm text-slate-600">{t('Para activar el piloto, debe haber exactamente una autorización individual concedida.','Pilotua aktibatzeko, banakako baimen bakarra egon behar da.')}</p>}
      {feature.description&&<p className="text-sm text-slate-600">{feature.description}</p>}
      <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
        <label className="block text-xs font-bold text-slate-600">{t('Usuario destinatario','Erabiltzaile hartzailea')}
@@ -109,9 +113,9 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false}:{user
            {users.filter(u=>u.userId!==snapshot.actorId).map(u=><option key={u.userId} value={u.userId}>{userName(u)}{u.email&&u.email!==userName(u)?' · '+u.email:''}</option>)}
          </select>
        </label>
-       <p className="text-xs text-slate-500">{t('Busca y pagina usuarios en el listado de alumnos.','Bilatu erabiltzaileak ikasleen zerrendan eta aldatu orria.')}</p>
+       <p className="text-xs text-slate-500">{t('Usa el buscador de alumnos de esta página. La autorización no sustituye al acceso a la oposición C1.','Erabili orri honetako bilatzailea. Baimenak ez du C1 oposiziorako sarbidea ordezkatzen.')}</p>
        {targetId&&<><p className="break-all text-xs text-slate-500">{targetId}</p><p className="text-sm font-bold">{snapshot.granted?t('Autorización concedida','Baimena emanda'):t('Sin autorización','Baimenik gabe')}</p>
-       <button type="button" className={actionButton} disabled={busy||usersLoading} onClick={()=>queue('individual')}>{snapshot.granted?t('Revocar autorización','Baimena kendu'):t('Conceder autorización','Baimena eman')}</button></>}
+       <button type="button" className={actionButton} disabled={busy||usersLoading||limitReached} onClick={()=>queue('individual')}>{snapshot.granted?t('Revocar autorización','Baimena kendu'):t('Conceder autorización','Baimena eman')}</button>{limitReached&&<p className="text-sm text-amber-800">{t('Ya hay una autorización concedida. Revoca el permiso anterior antes de autorizar a otro alumno.','Baimen bat emanda dago. Kendu aurreko baimena beste ikasle bati eman aurretik.')}</p>}</>}
      </div>
      {currentPending&&<div role="group" aria-label={t('Confirmar cambio','Aldaketa baieztatu')} className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
        <p className="font-bold text-sm text-amber-950">{currentPending.kind==='global'?(currentPending.enabled?t('Activar globalmente','Globalki gaitu'):t('Desactivar globalmente','Globalki desgaitu')):(currentPending.enabled?t('Conceder autorización a','Baimena eman honi'):t('Revocar autorización a','Baimena kendu honi'))+' '+currentPending.userLabel} · {currentPending.label}</p>
