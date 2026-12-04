@@ -6,7 +6,7 @@ vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:m.origin,all
 vi.mock('./goldCoachApi',()=>({checkGoldPilotAccess:m.access,loadGoldPersonalCoach:m.plan}));
 vi.mock('../features/studyTopics/studyTopicsApi',()=>({getStudyVersionBody:m.body}));
 vi.mock('./quantiaMappers',()=>({mapQuestion:m.map}));
-import {getGoldJourney,loadGuidedGoldCoach,launchGoldJourney,reviewGoldJourney,verifyGoldManual} from './goldJourneyApi';
+import {getGoldJourney,loadGuidedGoldCoach,launchGoldJourney,reviewGoldJourney,verifyGoldManual,beginGoldJourney} from './goldJourneyApi';
 const j:GoldJourney={id:'j1',kind:'focus',phase:'practicing',focus_question_id:2,family:'GF-T11-TEST',topic_number:11,manual_version_id:'v1',manual_anchor:'T11-E01-R001',question_ids:[3,2],round:1,reviewed_at:null,deferred_at:null,session_id:'s1',launched_at:'2026-12-04T10:00:00Z',answered_count:null,correct_count:null,revisit_after:null};
 const row=(id:number)=>({id,audit_metadata:{gold_families_v1:{canonical_family_key:j.family,source_version_id:j.manual_version_id,rule_id:j.manual_anchor}}});
 const state=(journey:GoldJourney|null)=>({data:{journey,deferred_focus_ids:['5']},error:null});
@@ -30,6 +30,21 @@ describe('GOLD journey API',()=>{
  it('hydrates exactly the server-issued questions in their original order and retains the session ID',async()=>{
   const result=await launchGoldJourney('u1',j);expect(result.launch?.questions.map(q=>q.id)).toEqual(['3','2']);expect(result.launch?.sessionId).toBe('s1');
   expect(m.from).toHaveBeenCalledWith('gold_training_questions_v1');expect(m.from).not.toHaveBeenCalledWith('preguntas');
+ });
+ it('requests the new section-aware assignment and preserves its order and focus subset',async()=>{
+  m.rpc.mockResolvedValue(state({...j,focus_question_ids:[2]}));
+  m.rows.mockResolvedValue({data:[row(2),{...row(3),audit_metadata:{gold_families_v1:{...row(3).audit_metadata.gold_families_v1,canonical_family_key:'GF-T11-COMPLEMENT'}}}],error:null});
+  const result=await launchGoldJourney('u1',j);
+  expect(result.launch?.questions.map(q=>q.id)).toEqual(['3','2']);
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'launch_section',p_journey_id:'j1'}));
+ });
+ it('rejects complementary questions outside the exact section or assigned focus classification',async()=>{
+  m.rpc.mockResolvedValue(state({...j,focus_question_ids:[2]}));
+  await expect(launchGoldJourney('u1',j)).rejects.toThrow(/objetivo ha cambiado/);
+ });
+ it('uses the section-aware begin action without sending arbitrary complementary question IDs',async()=>{
+  await beginGoldJourney('u1',{kind:'study',gold:{intervention:{questionId:'2'}}} as Parameters<typeof beginGoldJourney>[1]);
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'begin_study_section',p_focus_id:2}));
  });
  it('rejects incomplete or substituted protected questions',async()=>{
   m.rows.mockResolvedValue({data:[row(2)],error:null});await expect(launchGoldJourney('u1',j)).rejects.toThrow(/cambiado/);

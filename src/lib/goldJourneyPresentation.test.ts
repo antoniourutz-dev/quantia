@@ -32,5 +32,6 @@ describe('GOLD presentation is derived from real journey state',()=>{
  it('extracts only the exact anchored heading and strips simple markup',()=>{
   const body='### Otro apartado <a id="T01-E01-R002"></a>\n### **La Constitución** <a id="T01-E01-R001"></a>';
   expect(goldManualHeading(body,'T01-E01-R001')).toBe('La Constitución');expect(goldManualHeading(body,'T01-E01-R003')).toBeNull();
+  expect(goldManualHeading('### La Constitución `R001` <a id="T01-E01-R001"></a>','T01-E01-R001')).toBe('La Constitución');
  });
 });

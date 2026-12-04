@@ -11,7 +11,8 @@ export type GoldJourneyPhase='reading'|'ready'|'practicing'|'feedback'|'closed'|
 export type GoldJourney={
  id:string;kind:'focus'|'mixed';phase:GoldJourneyPhase;focus_question_id:number|null;
  family:string|null;topic_number:number|null;manual_version_id:string|null;manual_anchor:string|null;
- question_ids:number[];round:number;reviewed_at:string|null;deferred_at:string|null;
+ question_ids:number[];focus_question_ids?:number[]|null;round:number;reviewed_at:string|null;deferred_at:string|null;
+ evidence?:Array<{question_id:string;correct:boolean}>;
  session_id:string|null;launched_at:string|null;answered_count:number|null;correct_count:number|null;
  revisit_after:string|null;
  /** Presentation-only title from the exact published source, never evidence. */
@@ -20,7 +21,7 @@ export type GoldJourney={
 export type GoldJourneyState={journey:GoldJourney|null;deferred_focus_ids:string[]};
 export type GoldLaunch={journeyId:string;sessionId:string;startedAt:string;questions:Question[];title:string};
 export type GoldLaunchCallback=(launch:GoldLaunch)=>void;
-export type GoldReaderContext=GoldManualTarget;
+export type GoldReaderContext=GoldManualTarget&{onLocate?:()=>boolean;hasRenderedTarget?:()=>boolean};
 export type GuidedGoldCoach={journey:GoldJourney|null;plan:GoldCoachPlan|null};
 
 export function journeyManual(j:GoldJourney):GoldManualTarget|null{
@@ -75,7 +76,7 @@ export async function beginGoldJourney(userId:string,plan:GoldCoachPlan):Promise
  const intervention=plan.gold.intervention;
  if(plan.kind!=='study'&&plan.kind!=='practice')throw Error('No hay práctica pendiente.');
  const state=plan.kind==='study'&&intervention
-   ?await rpc(userId,'begin_study',{p_focus_id:Number(intervention.questionId)})
+   ?await rpc(userId,'begin_study_section',{p_focus_id:Number(intervention.questionId)})
    :plan.kind==='practice'&&plan.theory.length
     ?await rpc(userId,'begin_practice',{p_question_ids:plan.theory.map(q=>Number(q.id))})
     :null;
@@ -105,10 +106,12 @@ export async function launchGoldJourney(userId:string,j:GoldJourney):Promise<{jo
      if(pending())throw Error('Las respuestas están pendientes de sincronización.');
    }
  }
- const {journey:current}=await rpc(userId,'launch',{p_journey_id:j.id});
+ const {journey:current}=await rpc(userId,'launch_section',{p_journey_id:j.id});
  if(!current||current.id!==j.id)throw Error('El itinerario ha cambiado.');
  if(current.phase!=='practicing')return {journey:current,launch:null};
  const ids=current.question_ids.map(String);
+ const focusIds=current.focus_question_ids==null?null:new Set(current.focus_question_ids.map(String));
+ if(focusIds&&(current.kind!=='focus'||!focusIds.size||focusIds.size!==current.focus_question_ids!.length||!focusIds.has(String(current.focus_question_id))||[...focusIds].some(id=>!ids.includes(id))))throw Error('Objetivo GOLD no válido.');
  if(!current.session_id||!current.launched_at||!ids.length||new Set(ids).size!==ids.length)throw Error('Sesión GOLD no válida.');
  const {data,error}=await supabase.from('gold_training_questions_v1').select('*').in('id',ids).in('question_origin',allowedQuestionOrigins(before.preference));
  if(error)throw error;
@@ -118,7 +121,9 @@ export async function launchGoldJourney(userId:string,j:GoldJourney):Promise<{jo
    if(!q||!ids.includes(q.id)||q.correctAnswer===null||found.has(q.id))throw Error('Material GOLD no válido.');
    if(current.kind==='focus'){
      const meta=row.audit_metadata?.gold_families_v1;
-     if(meta?.canonical_family_key!==current.family||meta?.source_version_id!==current.manual_version_id||meta?.rule_id!==current.manual_anchor)throw Error('El objetivo ha cambiado.');
+     const isFocus=meta?.canonical_family_key===current.family;
+     if(!meta?.canonical_family_key||meta.source_version_id!==current.manual_version_id||meta.rule_id!==current.manual_anchor||
+       isFocus!==(focusIds?focusIds.has(q.id):true))throw Error('El objetivo ha cambiado.');
    }
    found.set(q.id,q);
  }

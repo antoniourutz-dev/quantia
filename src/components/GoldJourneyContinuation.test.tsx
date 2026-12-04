@@ -24,9 +24,18 @@ describe('Gold guided continuation',()=>{
   fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));
   await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));expect(m.review).toHaveBeenCalledWith('u1','j1',true);expect(m.verify).toHaveBeenCalled();
  });
+ it('keeps only a compact reading bar and does not repeat the five-phase itinerary',async()=>{
+  const locate=vi.fn(()=>true);render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,onLocate:locate}}/>);
+  expect(await screen.findByTestId('gold-reader-bar')).toBeInTheDocument();expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Ir al apartado'}));expect(locate).toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
+ });
+ it('does not record reading if the target is missing from the rendered document',async()=>{
+  render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,hasRenderedTarget:()=>false}}/>);
+  fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));await screen.findByRole('alert');expect(m.review).not.toHaveBeenCalled();
+ });
  it('does not claim the manual was read when opened or deliberately deferred',async()=>{
   const p=props();render(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
-  await screen.findByText('Paso 2 · Estudio dirigido');expect(m.review).not.toHaveBeenCalled();
+  await screen.findByText(/Paso 2 · Estudio dirigido/);expect(m.review).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button',{name:'Aplazar lectura y practicar'}));await waitFor(()=>expect(m.review).toHaveBeenCalledWith('u1','j1',false));
  });
  it('never shows the continuation on another manual or version',async()=>{
@@ -51,6 +60,14 @@ describe('Gold guided continuation',()=>{
   render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
   expect(await screen.findByText(/no una certificación de dominio/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Siguiente objetivo'}));
   await waitFor(()=>expect(p.onReturn).toHaveBeenCalledTimes(1));
+ });
+ it('reports the original family separately from complementary section questions',async()=>{
+  m.get.mockResolvedValue(state({...feedback,focus_question_ids:[2],evidence:[{question_id:'2',correct:false},{question_id:'3',correct:true}]}));
+  render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  expect(await screen.findByText('Conocimiento objetivo:')).toBeInTheDocument();
+  expect(screen.getByText('Conocimiento objetivo:').parentElement).toHaveTextContent('0/1 aciertos');
+  expect(screen.getByText('Otros conocimientos del apartado:').parentElement).toHaveTextContent('1/1 aciertos');
+  expect(screen.getByText(/no demuestran por sí solas/)).toBeInTheDocument();
  });
  it('never advances another session from stale results',async()=>{
   m.get.mockResolvedValue(state(feedback));render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="stale"/>);

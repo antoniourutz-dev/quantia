@@ -24,6 +24,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
  const model=loaded?.key===contextKey?loaded.model:null;
  const journey=model?.journey??null,plan=model?.plan??null;
  const [error,setError]=useState(false),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
+ const [locateFailed,setLocateFailed]=useState(false);
  const alive=useRef(false),lock=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{
@@ -79,6 +80,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
      if(action==='review'||action==='defer'){
        if(action==='review'){
          if(surface!=='manual'||!sameGoldManual(journeyManual(journey),manual??null))throw Error('Abre el apartado recomendado.');
+         if(manual?.hasRenderedTarget&&!manual.hasRenderedTarget())throw Error('No se encuentra el apartado en el lector.');
          await verifyGoldManual(userId,journey);
        }
        const next=await reviewGoldJourney(userId,journey.id,action==='review');
@@ -102,8 +104,34 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
  if(surface==='manual'&&(!model||!matchingManual||!journey||!['reading','ready','practicing'].includes(journey.phase)))return null;
  const blocked=disabled||busy;
  const btn=(text:string,action:Parameters<typeof act>[0],secondaryButton=false)=><button type="button" disabled={blocked} className={secondaryButton?secondary:primary} onClick={()=>void act(action)}>{text}{!secondaryButton&&<ArrowRight size={16} aria-hidden="true"/>}</button>;
+ // In the manual, reserve only a compact bottom strip. No full itinerary,
+ // no oversized heading, no question content competing with reading.
+ if(surface==='manual'&&journey&&matchingManual){
+   const reading=journey.phase==='reading';
+   const label=journey.objective_label??'Apartado recomendado del tema '+journey.topic_number;
+   return <section aria-label="Continuación GOLD-LEARNING" data-testid="gold-reader-bar" className="study-reader-chrome z-20 shrink-0 border-t border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] text-[color:var(--sr-text)] shadow-[0_-5px_20px_-14px_rgba(15,23,42,0.4)]">
+     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5 sm:py-2" style={{paddingBottom:'max(0.375rem, env(safe-area-inset-bottom))'}}>
+       <div className="min-w-0 flex-1 basis-full sm:basis-0">
+         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>GOLD · {reading?'Paso 2 · Estudio dirigido':'Paso 3 · Práctica'}</span><span className="sr-only"> de 5</span>
+           <span aria-hidden="true" className="ml-1 flex gap-0.5">{[1,2,3,4,5].map(n=><span key={n} className={'h-1 w-3 rounded-full '+(n<=(reading?2:3)?'bg-indigo-500':'bg-slate-400/40')}/>)}</span>
+         </div>
+         <p title={label} className="mt-0.5 truncate text-xs text-[color:var(--sr-muted)]">{label}</p>
+       </div>
+       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+         {manual?.onLocate&&<button type="button" className="inline-flex min-h-9 items-center gap-1 px-1 text-xs font-semibold text-[color:var(--sr-accent)] hover:underline" disabled={blocked} onClick={()=>setLocateFailed(!manual.onLocate?.())}><Target size={14} aria-hidden="true"/>Ir al apartado</button>}
+         {reading?<button type="button" disabled={blocked} aria-label="He revisado el apartado · Comprobar aprendizaje" onClick={()=>void act('review')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy?'Preparando…':'Comprobar aprendizaje'}<ArrowRight size={14} aria-hidden="true"/></button>:<button type="button" disabled={blocked} onClick={()=>void act('launch')} className="min-h-10 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Continuar práctica</button>}
+         {reading&&<button type="button" disabled={blocked} onClick={()=>void act('defer')} className="min-h-9 px-1 text-xs text-[color:var(--sr-muted)] hover:underline">Aplazar lectura y practicar</button>}
+       </div>
+       {(error||locateFailed)&&<div className="flex w-full items-center gap-2 text-xs" role="alert"><span>{locateFailed?'No se ha localizado el apartado recomendado.':'No se ha podido continuar. Tu itinerario sigue guardado.'}</span>{error&&<button type="button" disabled={blocked} onClick={()=>void act('refresh')} className="font-bold underline">Reintentar</button>}</div>}
+     </div>
+   </section>;
+ }
  const feedback=journey?.phase==='feedback'&& (surface!=='results'||matchingResult);
  const allCorrect=!!journey&&journey.correct_count===journey.question_ids.length;
+ const focusIds=journey?.focus_question_ids??null;
+ const focusSet=new Set((focusIds??[]).map(String));
+ const focusCorrect=journey?.evidence?.filter(e=>focusSet.has(String(e.question_id))&&e.correct===true).length;
+ const complementaryCorrect=journey?.evidence?.filter(e=>!focusSet.has(String(e.question_id))&&e.correct===true).length;
  const feedbackText=allCorrect?'Has respondido correctamente todas las preguntas de este bloque. Es una evidencia favorable, no una certificación de dominio.': 'Todavía quedan dificultades o preguntas sin responder. El resultado orientará el próximo refuerzo.';
  const steps=goldJourneySteps(journey,plan,surface);
  const target=journey?journeyManual(journey):plan?.kind==='study'?plan.gold.manual:null;
@@ -132,7 +160,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
        <div className="space-y-2">
         <p className={'flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><Target size={15} aria-hidden="true"/> {target?'Objetivo de aprendizaje · Tema '+target.topicNumber:'Objetivo de aprendizaje'}</p>
         <h3 className="text-xl font-black tracking-tight sm:text-2xl">{targetLabel??(target?'Reforzar el apartado recomendado del tema '+target.topicNumber:heading)}</h3>
-        {target&&<p className={'text-xs '+muted}>Apartado {target.anchor}{journey?.kind==='focus'?' · Refuerzo '+journey.round+'/2':''}</p>}
+        {target&&journey?.kind==='focus'&&<p className={'text-xs '+muted}>Refuerzo {journey.round}/2</p>}
         {plan?.kind==='study'&&plan.gold.intervention&&<p className={'max-w-3xl text-sm leading-relaxed '+muted}>He detectado una dificultad recurrente: la misma pregunta se ha respondido incorrectamente en {plan.gold.intervention.failures} sesiones consecutivas. Revisaremos el conocimiento y después comprobaremos tu comprensión.</p>}
         {plan?.kind==='practice'&&<p className={'text-sm '+muted}>{plan.description} · {plan.theory.length} preguntas propuestas</p>}
        </div>
@@ -170,7 +198,11 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
           <p className={'text-xs '+muted}>{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
           <p className="text-sm">{feedbackText}</p>
           {journey.kind==='focus'&&journey.revisit_after&&(allCorrect||journey.round>=2)&&<p className={'text-xs '+muted}>Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
-          {journey.kind==='focus'&&journey.question_ids.length===1&&<p className={'text-xs '+muted}>Solo hay una variante asignada. Un acierto puede ser recuerdo de la respuesta, no comprensión independiente.</p>}
+          {journey.kind==='focus'&&focusIds&&focusIds.length<journey.question_ids.length&&<div className="space-y-1 rounded-lg border border-current/10 p-2 text-xs">
+            <p><strong>Conocimiento objetivo:</strong> {focusCorrect===undefined?focusIds.length+' preguntas':focusCorrect+'/'+focusIds.length+' aciertos'}</p>
+            <p><strong>Otros conocimientos del apartado:</strong> {complementaryCorrect===undefined?(journey.question_ids.length-focusIds.length)+' preguntas':complementaryCorrect+'/'+(journey.question_ids.length-focusIds.length)+' aciertos'}</p>
+          </div>}
+          {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
           {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?'Reforzar este conocimiento':'Siguiente objetivo','advance')}
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{dark?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}

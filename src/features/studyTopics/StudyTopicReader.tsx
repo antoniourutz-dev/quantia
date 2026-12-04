@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
+import {goldReaderHeading,locateGoldReaderHeading} from './goldReaderAnchor';
 import { AudioTopicButton } from '../audio/AudioProvider';
 import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
@@ -185,6 +186,8 @@ export default function StudyTopicReader({
   const [tocWidth, setTocWidth] = useColumnWidth(TOC_COLUMN);
   const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
+  const goldAnchor=goldContinuation&&document.kind==='manual'&&version.status==='published'&&anchor&&body&&hasGoldManualAnchor(body,anchor)?anchor:null;
+  const locateGoldAnchor=(focus=false)=>!!(goldAnchor&&articleRef.current&&scrollRef.current&&locateGoldReaderHeading(articleRef.current,scrollRef.current,goldAnchor,focus));
   const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
   const [atlasIssue,setAtlasIssue]=useState<string|null>(null);
   const [loadAttempt,setLoadAttempt]=useState(0);
@@ -476,6 +479,16 @@ export default function StudyTopicReader({
     if (!root || body === null) return;
     setToc(readToc(root));
     const container = scrollRef.current;
+    if(goldAnchor&&container){
+      const target=goldReaderHeading(root,goldAnchor);
+      if(!target)return;
+      locateGoldReaderHeading(root,container,goldAnchor);
+      // One final alignment after the initial layout, without repeated jumps while reading.
+      const frame=window.requestAnimationFrame(()=>locateGoldReaderHeading(root,container,goldAnchor));
+      target.classList.add('sr-heading-flash');
+      const timer=window.setTimeout(()=>target.classList.remove('sr-heading-flash'),1400);
+      return ()=>{window.cancelAnimationFrame(frame);window.clearTimeout(timer);target.classList.remove('sr-heading-flash');};
+    }
     if (anchor) {
       const target = root.querySelector<HTMLElement>(`[id="${CSS.escape(anchor)}"]`);
       if (target) {
@@ -486,7 +499,7 @@ export default function StudyTopicReader({
     } else if (container) {
       container.scrollTop = 0;
     }
-  }, [body, anchor]);
+  }, [body, anchor, goldAnchor]);
 
   useEffect(() => {
     const root = articleRef.current;
@@ -1687,7 +1700,6 @@ export default function StudyTopicReader({
             </button>
           ))}
         </div>
-        {goldContinuation&&document.kind==='manual'&&version.status==='published'&&anchor&&body&&hasGoldManualAnchor(body,anchor)&&<div className="mx-2 my-2 sm:mx-5">{goldContinuation({topicNumber:topic.topicNumber,versionId:version.id,anchor})}</div>}
         {practiceError && <p role="alert" className="px-4 py-2 text-sm font-semibold text-rose-700">{practiceError}</p>}
         <div className="relative" data-manual-practice-host>
           <div
@@ -1935,7 +1947,7 @@ export default function StudyTopicReader({
                 ) : <>
                   {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto · simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no está disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
                   <MarkdownBody body={body} />
-                  {compact && document.kind === 'manual' && version.status === 'published' && onPracticeSection && <InlineManualPractice
+                  {compact && !goldAnchor && document.kind === 'manual' && version.status === 'published' && onPracticeSection && <InlineManualPractice
                     key={version.id} articleRef={articleRef} body={body} topic={topic} versionId={version.id} version={version.version}
                     pending={practicePending} onPractice={selection => onPracticeSection(topic, selection)} />}
                 </>}
@@ -2089,6 +2101,13 @@ export default function StudyTopicReader({
           </>
         ) : null}
       </div>
+
+      {/* GOLD stays in a compact bottom bar; the document remains the reading surface. */}
+      {goldContinuation&&goldAnchor&&goldContinuation({
+        topicNumber:topic.topicNumber,versionId:version.id,anchor:goldAnchor,
+        onLocate:()=>locateGoldAnchor(true),
+        hasRenderedTarget:()=>!!(articleRef.current&&goldReaderHeading(articleRef.current,goldAnchor))
+      })}
 
       {/* Barra de selección */}
       {selection ? (
