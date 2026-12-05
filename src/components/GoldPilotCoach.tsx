@@ -195,6 +195,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
     </div>
    </div>
    <div className={dark?'space-y-5 p-5 sm:p-7':surface==='results'?'min-h-[170px] space-y-3 p-4':'space-y-3 p-4'}>
+   {busy&&<p role="status" className={'text-xs '+muted}>Preparando el siguiente paso…</p>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
     !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
@@ -257,7 +258,10 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>:plan&&<div className="space-y-3">
         <h3 className="font-bold">{plan.title}</h3>
         <p className={'text-sm '+muted}>{plan.kind==='study'?'Lee el apartado recomendado; desde el propio manual podrás iniciar la práctica relacionada.':plan.kind==='practice'?'Comienza el bloque que he preparado para ti. Al finalizar, analizaremos tus respuestas y decidiremos cómo seguir.':plan.description}</p>
-        {plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Actualizar recomendación','refresh',true)}
+        {plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
+          <p className={'text-xs '+muted}>Puedes continuar tantos bloques como quieras sin cambiar tu objetivo diario. Te propondré el siguiente según tus respuestas.</p>
+          {btn('Continuar aprendiendo','begin')}
+         </>:plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
         {['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>

@@ -308,3 +308,47 @@ describe('GOLD daily boundaries in Europe/Madrid', () => {
     expect(afterAutumn.start - autumn.start).toBe(25 * 60 * 60 * 1000);
   });
 });
+
+describe('GOLD voluntary continuation beyond the daily goal',()=>{
+  it.each([20,60])('keeps the %i-minute goal after 72 minutes and forty responses, with a new eligible block',minutes=>{
+    const reviews=bank('done-review',8),repairs=bank('done-repair',21),advances=bank('done-advance',11),fresh=bank('fresh',36);
+    const deferred=q('deferred'),future=q('future'),reserved=q('reserved',1,undefined,{reserved:true});
+    const questions=[...reviews,...repairs,...advances,...fresh,deferred,future,reserved];
+    const activity=[...reviews.map(x=>e(x.id,now-3*day)),...repairs.map(x=>e(x.id,now-3*day,false)),
+      ...[...reviews,...repairs,...advances].map(x=>e(x.id,now-1000)),
+      e(deferred.id,now-5*day,false),e(future.id,now-0.5*day)];
+    const plan=buildGoldDailyPlan({questions,activity,minutes,now,allowAdditional:true,deferredFamilies:new Set([deferred.family])});
+    expect(plan).toMatchObject({state:'ready',budgetMinutes:minutes,estimatedCompletedMinutes:72,answeredToday:40,remainingMinutes:0,additionalMode:true});
+    expect(plan.plannedMinutes).toBeGreaterThan(0);
+    expect(plan.plannedMinutes).toBeLessThanOrEqual(20);
+    expect(ids(plan).every(id=>fresh.some(x=>x.id===id))).toBe(true);
+    expect(buildGoldDailyPlan({questions,activity:structuredClone(activity),minutes,now,allowAdditional:true,deferredFamilies:new Set([deferred.family])})).toEqual(plan);
+  });
+  it('continues repeatedly after sixty minutes without changing the saved goal or repeating a family',()=>{
+    const questions=bank('long-day',120),activity=questions.slice(0,36).map(x=>e(x.id,now-1000));
+    const seen=new Set(activity.map(x=>x.questionId));let at=now;
+    for(let i=0;i<8;i++){
+      const plan=buildGoldDailyPlan({questions,activity,minutes:60,now:at,allowAdditional:true});
+      expect(plan).toMatchObject({state:'ready',budgetMinutes:60,remainingMinutes:0,additionalMode:true});
+      expect(plan.estimatedCompletedMinutes).toBe(seen.size*2);
+      const block=plan.blocks[0];expect(block.questionIds.length).toBeGreaterThan(0);expect(block.questionIds.length).toBeLessThanOrEqual(5);
+      for(const id of block.questionIds){expect(seen.has(id)).toBe(false);seen.add(id);activity.push(e(id,++at,true,'extra-'+i));}
+    }
+    expect(seen.size).toBeGreaterThan(60);
+  });
+  it('does not strand remaining eligible repairs behind a consumed daily quota',()=>{
+    const done=bank('today',5),repairs=bank('repair',6),questions=[...done,...repairs];
+    const activity=[...repairs.map(x=>e(x.id,now-3*day,false)),...done.map(x=>e(x.id,now-1000)),...repairs.slice(0,4).map(x=>e(x.id,now-1000,false))];
+    const plan=buildGoldDailyPlan({questions,activity,minutes:20,now,allowAdditional:true});
+    expect(plan).toMatchObject({budgetMinutes:20,estimatedCompletedMinutes:18,remainingMinutes:2,state:'ready',additionalMode:true});
+    expect(new Set(ids(plan))).toEqual(new Set(repairs.slice(4).map(x=>x.id)));
+  });
+  it('never fills an extra block with already served, deferred, premature or reserved items',()=>{
+    const served=bank('served',12),future=q('future'),deferred=q('deferred'),reserved=q('reserved',1,undefined,{reserved:true});
+    const questions=[...served,future,deferred,reserved];
+    const activity=[...served.map(x=>e(x.id,now-1000)),e(future.id,now-0.4*day),e(deferred.id,now-5*day,false)];
+    const plan=buildGoldDailyPlan({questions,activity,minutes:20,now,allowAdditional:true,deferredFamilies:new Set([deferred.family])});
+    expect(plan).toMatchObject({state:'complete',budgetMinutes:20,estimatedCompletedMinutes:24,remainingMinutes:0,additionalMode:false});
+    expect(plan.blocks).toEqual([]);
+  });
+});

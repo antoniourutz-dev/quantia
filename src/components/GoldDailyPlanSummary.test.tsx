@@ -81,3 +81,14 @@ describe('GOLD daily plan summary',()=>{
   expect(screen.queryByText(/^Siguiente:/)).toBeNull();
  });
 });
+
+describe('Extra study summary',()=>{
+ it('shows the original goal, completed extra work and the next proposed block separately',()=>{
+  const plan=sample();plan.estimatedCompletedMinutes=72;plan.answeredToday=40;plan.remainingMinutes=0;plan.additionalMode=true;
+  render(<GoldDailyPlanSummary plan={plan}/>);
+  expect(screen.getByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(screen.getByText(/72 min de trabajo estimado hoy · 40 respuestas sincronizadas/)).toBeInTheDocument();
+  expect(screen.getByText(/52 min estimados adicionales realizados/)).toBeInTheDocument();
+  expect(screen.getByText('Siguiente bloque adicional: Repasar · 4 min estimados')).toBeInTheDocument();
+ });
+});

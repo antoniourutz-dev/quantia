@@ -104,7 +104,7 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  const teaching=focus&&pending&&key&&!deferred.has(key)?{
   family:focus.family,questionId:focus.id,questionIds:goldTeachingSection(pool,focus),
  }:null;
- const planner=buildGoldDailyPlan({questions:pool,activity,minutes:budget,now,deferredFamilies,teaching});
+ const planner=buildGoldDailyPlan({questions:pool,activity,minutes:budget,now,deferredFamilies,teaching,allowAdditional:true});
  const block=planner.blocks[0];
  const queue=block?candidates.filter(c=>block.questionIds.includes(c.questionId)):[];
  const reasons:Record<PriorityReason,number>={repair:0,confirm:0,discover:0,retention:0};
@@ -121,8 +121,8 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  const todayCount=new Set(activity.filter(a=>ids.has(a.questionId)&&a.sessionId&&typeof a.isCorrect==='boolean'&&Number.isFinite(Date.parse(a.answeredAt))&&Date.parse(a.answeredAt)>=start&&Date.parse(a.answeredAt)<=now).map(a=>a.questionId)).size;
  const title=block?block.kind==='review'?'Repaso de hoy':block.kind==='repair'?'Corregir dificultades':'Avanzar por el temario':
   planner.state==='complete'?'Objetivo orientativo de hoy cubierto':pool.length?'Tu plan está al día':'Piloto sin material disponible';
- const description=block?block.reason:planner.state==='complete'?'El trabajo sincronizado cubre el tiempo orientativo elegido. Puedes ampliar el objetivo de hoy o volver mañana.':
-  'No hay bloques pendientes disponibles ahora. Las próximas revisiones respetarán tu historial.';
+ const description=block?block.reason:planner.state==='complete'?'Has alcanzado el objetivo orientativo. No quedan bloques guiados elegibles ahora. Si quieres seguir estudiando, puedes utilizar el entrenador habitual.':
+  'No hay bloques guiados elegibles ahora. Puedes continuar con el entrenador habitual; GOLD respetará las próximas revisiones y las exclusiones.';
  const base:GoldCoachPlan={kind:theory.length?'practice':pool.length?'waiting':'empty',title,description,
  theory,case:null,caseQuestionCount:0,study:null,todayCount,budget,estimatedMinutes:block?.estimatedMinutes??0,practicalUnavailable:false,
  gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null,knowledge,memory,planner}};

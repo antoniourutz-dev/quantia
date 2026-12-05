@@ -121,3 +121,15 @@ describe('GL-04 guarded adapter',()=>{
   expect(goldTeachingSection(items,focus)).toEqual(['2','3','5','6','10']);
  });
 });
+
+describe('GOLD coach after the daily goal',()=>{
+ it.each([20,60])('proposes an executable next block at %i minutes even when the student has worked for 72 estimated minutes',minutes=>{
+  const items=Array.from({length:60},(_,i)=>eligible(String(i+1),'GF-T11-EXTRA-'+i));
+  const activity=items.slice(0,36).map((x,i)=>e(x.id,0,true,'today-'+i));
+  const plan=buildGoldCoachPlan(items.map(x=>q(x.id)),items,activity,minutes,now);
+  expect(plan.kind).toBe('practice');expect(plan.budget).toBe(minutes);
+  expect(plan.gold.planner).toMatchObject({additionalMode:true,estimatedCompletedMinutes:72,budgetMinutes:minutes,remainingMinutes:0});
+  expect(plan.theory.map(x=>x.id)).toEqual(plan.gold.planner?.blocks[0].questionIds);
+  expect(plan.theory.every(x=>Number(x.id)>36)).toBe(true);
+ });
+});

@@ -21,6 +21,8 @@ export type GoldDailyPlan = {
   topics: Array<{topicNumber: number; availableFamilies: number; seenFamilies: number; answeredToday: number; lastPracticedAt: number | null; plannedQuestions: number}>;
   nextBlockId: string | null; deferredFamilies: number; dueRemaining: number; nextReviewAt: number | null;
   advanceReservedMinutes: number; repairCapMinutes: number; signature: string;
+  /** Optional rolling workload window, never a new daily goal. */
+  additionalMode?: boolean;
 };
 
 // Pilot planning estimates, not measured study time or calibrated learning rates.
@@ -35,9 +37,9 @@ const reason = {
 const laneOf = (state: string): GoldPlannerLane => state === 'unseen' ? 'advance' : state === 'reinforce' ? 'repair' : 'review';
 const record = (): Record<GoldPlannerLane, number> => ({review: 0, repair: 0, advance: 0});
 
-export function buildGoldDailyPlan({questions, activity, minutes, now, deferredFamilies = new Set(), teaching}: {
+export function buildGoldDailyPlan({questions, activity, minutes, now, deferredFamilies = new Set(), teaching, allowAdditional = false}: {
   questions: readonly GoldPlannerQuestion[]; activity: readonly ScoredActivity[]; minutes: number; now: number;
-  deferredFamilies?: ReadonlySet<string>; teaching?: GoldPlannerTeaching | null;
+  deferredFamilies?: ReadonlySet<string>; teaching?: GoldPlannerTeaching | null; allowAdditional?: boolean;
 }): GoldDailyPlan {
   if (!Number.isFinite(minutes) || !Number.isFinite(now)) throw Error('Plan diario no válido.');
   const budget = Math.max(5, Math.min(60, Math.round(minutes)));
@@ -99,16 +101,28 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
   const teachingReserve = canTeach ? teachingIds.length * GOLD_PLANNER_MINUTES.repair * 2 : 0;
   const capacity = record();
   for (const k of laneOrder) capacity[k] = groups[k].length * GOLD_PLANNER_MINUTES[k];
-  const otherWork = capacity.review > 0 || capacity.advance > 0 || completed.review > 0 || completed.advance > 0;
-  const repairCapMinutes = otherWork ? Math.floor(budget * 0.4) : budget;
-  const repairRemaining = Math.max(0, repairCapMinutes - completed.repair);
+  const normalOtherWork = capacity.review > 0 || capacity.advance > 0 || completed.review > 0 || completed.advance > 0;
+  const normalRepairCap = normalOtherWork ? Math.floor(budget * 0.4) : budget;
+  const normalRepairRemaining = Math.max(0, normalRepairCap - completed.repair);
+  const normalCanAllocate = laneOrder.some(k => remainingMinutes >= GOLD_PLANNER_MINUTES[k] &&
+    (k === 'repair' ? Math.min(capacity[k], normalRepairRemaining) : capacity[k]) >= GOLD_PLANNER_MINUTES[k]);
+  // Daily completion is a milestone, not an access limit. If the daily
+  // window cannot assign any valid task, use a fresh bounded rolling window.
+  // Never inflate the saved goal or zero today's completed work. Each request
+  // still plans from synchronized evidence and the same eligible candidates.
+  const additionalMode = allowAdditional && !normalCanAllocate && laneOrder.some(k => capacity[k] > 0);
+  const planningBudget = additionalMode ? 20 : budget;
+  const accounted = additionalMode ? record() : completed;
+  const otherWork = capacity.review > 0 || capacity.advance > 0 || accounted.review > 0 || accounted.advance > 0;
+  const repairCapMinutes = otherWork ? Math.floor(planningBudget * 0.4) : planningBudget;
+  const repairRemaining = Math.max(0, repairCapMinutes - accounted.repair);
   capacity.repair = Math.min(capacity.repair, repairRemaining);
   const allocation = record();
-  let free = remainingMinutes;
+  let free = additionalMode ? planningBudget : remainingMinutes;
   // Round the protected advance quota up to an executable whole question.
-  const advanceTarget = Math.ceil(Math.ceil(budget * 0.3) / GOLD_PLANNER_MINUTES.advance) * GOLD_PLANNER_MINUTES.advance;
+  const advanceTarget = Math.ceil(Math.ceil(planningBudget * 0.3) / GOLD_PLANNER_MINUTES.advance) * GOLD_PLANNER_MINUTES.advance;
   const advanceReservedMinutes = Math.min(capacity.advance,
-    Math.max(0, advanceTarget - completed.advance), Math.floor(free / 2) * 2);
+    Math.max(0, advanceTarget - accounted.advance), Math.floor(free / 2) * 2);
   allocation.advance = advanceReservedMinutes; free -= advanceReservedMinutes;
   let includeTeaching = false;
   if (canTeach && teachingReserve <= repairRemaining && teachingReserve <= free) {
@@ -121,7 +135,7 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
   const weight = {review: 0.35, repair: 0.35, advance: 0.3};
   while (free > 0) {
     const kind = laneOrder.filter(k => allocation[k] + GOLD_PLANNER_MINUTES[k] <= capacity[k] && GOLD_PLANNER_MINUTES[k] <= free)
-      .sort((a, b) => (completed[a] + allocation[a]) / weight[a] - (completed[b] + allocation[b]) / weight[b])[0];
+      .sort((a, b) => (accounted[a] + allocation[a]) / weight[a] - (accounted[b] + allocation[b]) / weight[b])[0];
     if (!kind) break;
     allocation[kind] += GOLD_PLANNER_MINUTES[kind]; free -= GOLD_PLANNER_MINUTES[kind];
   }
@@ -189,8 +203,8 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
   const chosenDue = new Set(blocks.flatMap(b => b.questionIds).map(id => byId.get(id)!.family));
   const dueRemaining = profile.filter(f => f.reviewDue && !deferredFamilies.has(f.family) && !chosenDue.has(f.family)).length;
   const future = profile.filter(f => !deferredFamilies.has(f.family) && f.suggestedReviewAt !== null && f.suggestedReviewAt > now);
-  const state = !pool.length ? 'empty' : remainingMinutes === 0 ? 'complete' : blocks.length ? 'ready' : 'waiting';
-  const signature = JSON.stringify([day.dayKey, budget, estimatedCompletedMinutes,
+  const state = !pool.length ? 'empty' : blocks.length ? 'ready' : remainingMinutes === 0 ? 'complete' : 'waiting';
+  const signature = JSON.stringify([day.dayKey, budget, estimatedCompletedMinutes, additionalMode,
     blocks.map(b => [b.kind, b.mode, b.questionIds, b.reservedMinutes])]);
   return {dayKey: day.dayKey, timeZone: day.timeZone, budgetMinutes: budget, estimatedCompletedMinutes,
     remainingMinutes, plannedMinutes, unallocatedMinutes: Math.max(0, remainingMinutes - plannedMinutes), answeredToday: today.length,
@@ -201,5 +215,5 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
       questionCount: selected[kind].reduce((n, b) => n + b.questionIds.length, 0), reason: reason[kind]})),
     deferredFamilies: deferredFamilies.size, dueRemaining,
     nextReviewAt: future.length ? Math.min(...future.map(f => f.suggestedReviewAt!)) : null,
-    advanceReservedMinutes, repairCapMinutes, signature};
+    advanceReservedMinutes, repairCapMinutes, signature, additionalMode};
 }

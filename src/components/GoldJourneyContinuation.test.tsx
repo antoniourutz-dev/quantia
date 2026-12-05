@@ -19,10 +19,12 @@ const practicing:GoldJourney={...reading,phase:'practicing',session_id:'s1',laun
 const feedback:GoldJourney={...practicing,phase:'feedback',correct_count:1,answered_count:2,revisit_after:'2026-12-05T10:00:00Z'};
 const launch:GoldLaunch={journeyId:'j1',sessionId:'s1',startedAt:practicing.launched_at!,questions:[],title:'GOLD-LEARNING · Comprobación dirigida'};
 const state=(journey:GoldJourney|null)=>({journey,deferred_focus_ids:[]});
-const planned=(minutes:number)=>{
- const metadata:GoldEligible[]=Array.from({length:16},(_,i)=>({id:String(i+10),family:'GF-T11-F'+i,topicNumber:11,versionId:'v1',manualAnchor:manual.anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+const planned=(minutes:number,done=0)=>{
+ const metadata:GoldEligible[]=Array.from({length:16+done},(_,i)=>({id:String(i+10),family:'GF-T11-F'+i,topicNumber:11,versionId:'v1',manualAnchor:manual.anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
  const questions:Question[]=metadata.map(({id})=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
- return buildGoldCoachPlan(questions,metadata,[],minutes,Date.parse('2026-12-05T10:00:00Z'));
+ const at='2026-12-05T10:00:00Z';
+ const activity=metadata.slice(0,done).map((x,i)=>({questionId:x.id,sessionId:'done-'+i,answeredAt:at,isCorrect:true}));
+ return buildGoldCoachPlan(questions,metadata,activity,minutes,Date.parse(at));
 };
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();m.get.mockResolvedValue(state(reading));m.verify.mockResolvedValue(manual);m.review.mockResolvedValue({...reading,phase:'ready'});m.launch.mockResolvedValue({journey:practicing,launch});m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));m.retry.mockResolvedValue({synced:1,pending:0});});
 afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();sessionStorage.clear();});
@@ -160,5 +162,32 @@ describe('Gold guided continuation',()=>{
  it('never advances another session from stale results',async()=>{
   m.get.mockResolvedValue(state(feedback));render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="stale"/>);
   await screen.findByRole('button',{name:'Volver a mi aprendizaje'});expect(screen.queryByRole('button',{name:'Reforzar este conocimiento'})).toBeNull();
+ });
+});
+
+describe('Continuar aprendiendo after the daily goal',()=>{
+ it.each([20,60] as const)('starts a freshly revalidated extra block without increasing the %i-minute goal',async minutes=>{
+  const plan=planned(minutes,36),p={...props(),minutes,onMinutes:vi.fn()};
+  m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});
+  const ready:GoldJourney={...reading,kind:'mixed',phase:'ready',question_ids:plan.theory.map(x=>Number(x.id)),focus_question_id:null,family:null,topic_number:null,manual_version_id:null,manual_anchor:null};
+  m.begin.mockResolvedValue(ready);
+  render(<GoldPilotCoach {...p}/>);
+  const button=await screen.findByRole('button',{name:'Continuar aprendiendo'});
+  expect(screen.getByText('Objetivo: '+minutes+' min estimados')).toBeInTheDocument();
+  expect(screen.getByText(/52 min estimados adicionales realizados|12 min estimados adicionales realizados/)).toBeInTheDocument();
+  fireEvent.click(button);fireEvent.click(button);
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+  expect(m.begin).toHaveBeenCalledTimes(1);expect(m.begin).toHaveBeenCalledWith('u1',plan);
+  expect(m.load).toHaveBeenLastCalledWith('u1',minutes);expect(p.onMinutes).not.toHaveBeenCalled();
+ });
+ it('preserves the goal and offers retry if preparing an additional block fails',async()=>{
+  const plan=planned(20,36);m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});
+  const p={...props(),onMinutes:vi.fn()};render(<GoldPilotCoach {...p}/>);
+  const button=await screen.findByRole('button',{name:'Continuar aprendiendo'});
+  m.load.mockRejectedValueOnce(Error('Sin conexión'));fireEvent.click(button);
+  await screen.findByRole('alert');expect(m.begin).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Reintentar'}));
+  expect(await screen.findByRole('button',{name:'Continuar aprendiendo'})).toBeEnabled();
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('20');
  });
 });
