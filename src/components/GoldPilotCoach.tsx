@@ -144,7 +144,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  if(surface==='manual'&&error&&!model)return <section aria-label="Continuación GOLD-LEARNING" className="shrink-0 border-t p-2 text-xs" role="alert">No se ha podido verificar el itinerario. <button type="button" disabled={disabled||busy||refreshing} className="font-bold underline" onClick={()=>void act('refresh')}>Reintentar</button></section>;
  if(surface==='manual'&&(!model||!matchingManual||!journey||!['reading','ready','practicing'].includes(journey.phase)))return null;
  const blocked=disabled||busy||!model||refreshing||validatedKey!==contextKey;
- const btn=(text:string,action:Parameters<typeof act>[0],secondaryButton=false)=><button type="button" disabled={action==='refresh'?(disabled||busy||refreshing):blocked} className={secondaryButton?secondary:primary} onClick={()=>void act(action)}>{text}{!secondaryButton&&<ArrowRight size={16} aria-hidden="true"/>}</button>;
+ const btn=(text:string,action:Parameters<typeof act>[0],secondaryButton=false)=><button type="button" disabled={action==='refresh'?(disabled||busy||refreshing):blocked} className={secondaryButton?secondary:primary+(surface==='coach'?' w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300':'')} onClick={()=>void act(action)}>{text}{!secondaryButton&&<ArrowRight size={16} aria-hidden="true"/>}</button>;
  // In the manual, reserve only a compact bottom strip. No full itinerary,
  // no oversized heading, no question content competing with reading.
  if(surface==='manual'&&journey&&matchingManual){
@@ -183,33 +183,32 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const dark=surface==='coach';
  const muted=dark?'text-slate-300':'text-slate-600';
  const heading=journey?.phase==='reading'?'Tu conocimiento pendiente':journey?.phase==='ready'||journey?.phase==='practicing'?'Continúa con tu práctica':feedback?'Tu resultado':plan?.kind==='practice'?'Práctica adaptada a tu historial':'Tu itinerario';
+ const dailyPlan=model?.dailyPlan??plan?.gold.planner;
+ const nextBlock=dailyPlan?.blocks.find(block=>block.id===dailyPlan.nextBlockId);
  const showSteps=steps.length>0&&(surface!=='results'||matchingResult);
- return <section aria-label={dark?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={dark?'overflow-hidden rounded-3xl border border-indigo-400/20 bg-[#101123] text-white shadow-sm':'rounded-2xl border border-indigo-200 bg-indigo-50/80 text-slate-900'}>
-   <div className={dark?'border-b border-white/10 bg-white/[0.03] px-5 py-4 sm:px-7':'border-b border-indigo-200 px-4 py-3'}>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-     <div className="flex min-w-0 items-center gap-3">
-       <span className={dark?'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-400/15 text-indigo-200':'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700'}><Brain size={23} aria-hidden="true"/></span>
-       <div><h2 className="text-base font-black tracking-tight sm:text-lg">GOLD-LEARNING</h2><p className={'text-xs '+muted}>Tu profesor personal · Aprendizaje guiado</p></div>
-     </div>
-     {dark&&onMinutes&&<div className="space-y-1"><label className="flex items-center gap-2 text-xs text-slate-300">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-400">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div>}
-    </div>
-   </div>
-   <div className={dark?'space-y-5 p-5 sm:p-7':surface==='results'?'min-h-[170px] space-y-3 p-4':'space-y-3 p-4'}>
-   {busy&&<p role="status" className={'text-xs '+muted}>Preparando el siguiente paso…</p>}
-   {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
-   {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
-    !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
-    surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
-    model&&!error?<>
-     {dark&&(model.dailyPlan??plan?.gold.planner)&&<GoldDailyPlanSummary plan={(model.dailyPlan??plan?.gold.planner)!} active={!!journey}/>}
+ const feedbackDetails=feedback&&journey?<>
+          <h3 className="font-bold">Paso 4 · Comprobación del aprendizaje</h3>
+          <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
+          <p className={'text-xs '+muted}>{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
+          <p className="text-sm">{feedbackText}</p>
+          {journey.kind==='focus'&&!allCorrect&&focusOutcome==='correct'&&<p className="text-sm">Has acertado las preguntas asignadas del conocimiento objetivo. El refuerzo pendiente se debe a otros conocimientos del apartado o a respuestas pendientes; todavía no acredita dominio.</p>}
+          {journey.kind==='focus'&&journey.evidence?.some(e=>e.correct===false)&&<GoldTeachingSupport key={userId+':'+journey.id+':feedback'} userId={userId} journeyId={journey.id} phase="feedback" round={journey.round} disabled={blocked}/>}
+          {journey.kind==='focus'&&journey.revisit_after&&(allCorrect||journey.round>=2)&&<p className={'text-xs '+muted}>Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
+          {journey.kind==='focus'&&focusIds&&focusIds.length<journey.question_ids.length&&<div className="space-y-1 rounded-lg border border-current/10 p-2 text-xs">
+            <p><strong>Conocimiento objetivo:</strong> {focusCorrect===undefined?focusIds.length+' preguntas':focusCorrect+'/'+focusIds.length+' aciertos'}</p>
+            <p><strong>Otros conocimientos del apartado:</strong> {complementaryCorrect===undefined?(journey.question_ids.length-focusIds.length)+' preguntas':complementaryCorrect+'/'+(journey.question_ids.length-focusIds.length)+' aciertos'}</p>
+          </div>}
+          {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
+</>:null;
+ const itinerary=<>
      {showSteps&&<>
        <div className="space-y-2">
         <p className={'flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><Target size={15} aria-hidden="true"/> {target?'Objetivo de aprendizaje · Tema '+target.topicNumber:'Objetivo de aprendizaje'}</p>
-        <h3 className="text-xl font-black tracking-tight sm:text-2xl">{targetLabel??(target?'Reforzar el apartado recomendado del tema '+target.topicNumber:heading)}</h3>
+        <h3 className="text-xl font-black tracking-tight sm:text-2xl">{targetLabel??plan?.title??(target?'Reforzar el apartado recomendado del tema '+target.topicNumber:heading)}</h3>
         {target&&journey?.kind==='focus'&&<p className={'text-xs '+muted}>Refuerzo {journey.round}/2</p>}
         {plan?.kind==='study'&&plan.gold.intervention&&<p className={'max-w-3xl text-sm leading-relaxed '+muted}>{plan.gold.intervention.basis==='family_errors'?'He detectado errores recientes en '+plan.gold.intervention.failures+' variantes independientes del mismo conocimiento.':'He detectado una dificultad recurrente: la misma pregunta se ha respondido incorrectamente en '+plan.gold.intervention.failures+' sesiones consecutivas.'} Revisaremos el conocimiento y después comprobaremos tu comprensión.</p>}
         {plan?.kind==='study'&&plan.gold.intervention?.diagnosis&&<p className={'text-sm '+muted}><strong>{plan.gold.intervention.diagnosis.label}.</strong> {plan.gold.intervention.diagnosis.instruction}</p>}
-        {plan?.kind==='practice'&&<p className={'text-sm '+muted}>{plan.description} · {plan.theory.length} preguntas propuestas</p>}
+        {!dark&&plan?.kind==='practice'&&<p className={'text-sm '+muted}>{plan.description} · {plan.theory.length} preguntas propuestas</p>}
        </div>
        <div className={dark?'rounded-2xl border border-white/10 bg-white/[0.04] p-4':'rounded-xl border border-indigo-200 bg-white p-3'}>
          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wider">Tu itinerario personalizado</p><p className={'text-xs '+muted}>{journey?'Guardado en tu cuenta':'Propuesta · se guardará al empezar'}</p></div>
@@ -226,45 +225,62 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
          <p className={'mt-3 text-[11px] '+muted}>Estas fases indican el recorrido de la sesión, no un porcentaje de dominio del temario.</p>
        </div>
      </>}
+</>;
+ return <section aria-label={dark?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={dark?'overflow-hidden rounded-3xl border border-indigo-400/20 bg-[#101123] text-white shadow-sm':'rounded-2xl border border-indigo-200 bg-indigo-50/80 text-slate-900'}>
+   <div className={dark?'border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-5':'border-b border-indigo-200 px-4 py-3'}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+     <div className="flex min-w-0 items-center gap-3">
+       <span className={dark?'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-400/15 text-indigo-200':'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700'}><Brain size={23} aria-hidden="true"/></span>
+       <div><h2 className={dark?'text-sm font-bold tracking-tight':'text-base font-black tracking-tight sm:text-lg'}>GOLD-LEARNING</h2><p className={'text-xs '+muted}>{dark?'Tu profesor personal':'Tu profesor personal · Aprendizaje guiado'}</p></div>
+     </div>
+
+    </div>
+   </div>
+   <div className={dark?'space-y-3 p-4 sm:p-5':surface==='results'?'min-h-[170px] space-y-3 p-4':'space-y-3 p-4'}>
+   {busy&&<p role="status" className={'text-xs '+muted}>Preparando el siguiente paso…</p>}
+   {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
+   {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
+    !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
+    surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
+    model&&!error?<>
+     {dark&&dailyPlan&&<p role="status" className="text-xs text-slate-300">{dailyPlan.estimatedCompletedMinutes>=dailyPlan.budgetMinutes?'Objetivo de hoy cumplido':'Hoy seguimos avanzando'}</p>}
+     {!dark&&itinerary}
      <div className={dark?'rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5':'space-y-2'}>
        <p className={'mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><ClipboardCheck size={15} aria-hidden="true"/>Tu siguiente paso</p>
        {journey?<div className="space-y-3">
         {journey.phase==='reading'&&<>
           <h3 className="font-bold">{surface==='manual'?'Paso 2 · Estudio dirigido':'Repasa antes de practicar'}</h3>
-          <p className={'text-sm '+muted}>{surface==='manual'?'Revisa el apartado señalado. Cuando estés preparado, comprobaremos lo aprendido con preguntas relacionadas.':'Continúa por el apartado guardado. Después te acompañaré directamente a la comprobación.'}</p>
-          <div className="flex flex-wrap gap-2">{surface==='manual'?btn('He revisado el apartado · Comprobar aprendizaje','review'):btn('Estudiar apartado recomendado','study')}{btn('Aplazar lectura y practicar','defer',true)}</div>
+          <p className={'text-sm '+muted}>{dark?'Retoma el apartado guardado para reforzar este conocimiento.':surface==='manual'?'Revisa el apartado señalado. Cuando estés preparado, comprobaremos lo aprendido con preguntas relacionadas.':'Continúa por el apartado guardado. Después te acompañaré directamente a la comprobación.'}</p>
+          {dark&&<p className="text-xs text-slate-300">Lectura · Tema {journey.topic_number}</p>}
+          <div className="flex flex-wrap gap-2">{surface==='manual'?btn('He revisado el apartado · Comprobar aprendizaje','review'):btn(dark?'Retomar lectura':'Estudiar apartado recomendado','study')}{btn('Aplazar lectura y practicar','defer',true)}</div>
         </>}
         {(journey.phase==='ready'||journey.phase==='practicing')&&<>
-          <h3 className="font-bold">{journey.phase==='ready'?'Paso 3 · Práctica preparada':'Paso 3 · Práctica pendiente'}</h3>
+          <h3 className="font-bold">{dark?'Retoma tu práctica':journey.phase==='ready'?'Paso 3 · Práctica preparada':'Paso 3 · Práctica pendiente'}</h3>
           <p className={'text-sm '+muted}>{journey.question_ids.length} preguntas asignadas. {surface==='results'&&!emptySubmission?'El servidor aún no ha confirmado las respuestas. Comprueba la sincronización antes de avanzar.':'Tu bloque permanece guardado. Puedes continuar sin buscar otro test.'}</p>
           <div className="flex flex-wrap gap-2">{surface!=='results'||emptySubmission?btn('Continuar práctica','launch'):btn(syncFailed?'Reintentar sincronización':'Comprobar resultados guardados','refresh')}{surface!=='results'&&journey.phase==='practicing'&&btn('Comprobar resultados guardados','refresh',true)}</div>
         </>}
         {feedback&&<>
-          <h3 className="font-bold">Paso 4 · Comprobación del aprendizaje</h3>
-          <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
-          <p className={'text-xs '+muted}>{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
-          <p className="text-sm">{feedbackText}</p>
-          {journey.kind==='focus'&&!allCorrect&&focusOutcome==='correct'&&<p className="text-sm">Has acertado las preguntas asignadas del conocimiento objetivo. El refuerzo pendiente se debe a otros conocimientos del apartado o a respuestas pendientes; todavía no acredita dominio.</p>}
-          {journey.kind==='focus'&&journey.evidence?.some(e=>e.correct===false)&&<GoldTeachingSupport key={userId+':'+journey.id+':feedback'} userId={userId} journeyId={journey.id} phase="feedback" round={journey.round} disabled={blocked}/>}
-          {journey.kind==='focus'&&journey.revisit_after&&(allCorrect||journey.round>=2)&&<p className={'text-xs '+muted}>Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
-          {journey.kind==='focus'&&focusIds&&focusIds.length<journey.question_ids.length&&<div className="space-y-1 rounded-lg border border-current/10 p-2 text-xs">
-            <p><strong>Conocimiento objetivo:</strong> {focusCorrect===undefined?focusIds.length+' preguntas':focusCorrect+'/'+focusIds.length+' aciertos'}</p>
-            <p><strong>Otros conocimientos del apartado:</strong> {complementaryCorrect===undefined?(journey.question_ids.length-focusIds.length)+' preguntas':complementaryCorrect+'/'+(journey.question_ids.length-focusIds.length)+' aciertos'}</p>
-          </div>}
-          {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
+          {dark?<><h3 className="text-xl font-bold">Sigamos con tu aprendizaje</h3><p className="text-sm text-slate-300">Tus respuestas nos ayudan a preparar el siguiente paso.</p></>:feedbackDetails}
           {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):'Siguiente objetivo','advance')}
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{dark?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
        </div>:plan&&<div className="space-y-3">
-        <h3 className="font-bold">{plan.title}</h3>
-        <p className={'text-sm '+muted}>{plan.kind==='study'?'Lee el apartado recomendado; desde el propio manual podrás iniciar la práctica relacionada.':plan.kind==='practice'?'Comienza el bloque que he preparado para ti. Al finalizar, analizaremos tus respuestas y decidiremos cómo seguir.':plan.description}</p>
+        <h3 className="text-xl font-bold sm:text-2xl">{dark&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
+        <p className={'text-sm '+muted}>{plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
+        {dark&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-300">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
         {plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
-          <p className={'text-xs '+muted}>Puedes continuar tantos bloques como quieras sin cambiar tu objetivo diario. Te propondré el siguiente según tus respuestas.</p>
           {btn('Continuar aprendiendo','begin')}
-         </>:plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
-        {['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
+         </>:plan.kind==='study'?btn(dark?'Empezar lectura':'Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(dark?'Empezar':plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
+        {!dark&&['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>
+
+     {dark?<details className="rounded-xl border border-white/10">
+       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">Ver mi progreso</summary>
+       <div className="space-y-4 border-t border-white/10 p-3 sm:p-4">
+         {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
+{itinerary}
+         {feedback&&feedbackDetails}
      {dark&&plan?.gold.knowledge&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="Estado de tus conocimientos">
        <span>{plan.gold.knowledge.difficulty} con dificultades</span><span>{plan.gold.knowledge.reviewDue} repasos vencidos según tu historial</span><span>{plan.gold.knowledge.unseen} sin evaluar</span>
        <span title="Evidencias independientes de reconocimiento y aplicación separadas en el tiempo; no certifican dominio">{plan.gold.knowledge.variedSpaced} con evidencia variada y espaciada</span>
@@ -277,7 +293,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        <p className="mt-1 opacity-80">Basado en respuestas sincronizadas. No certifica dominio.</p>
      </div>}
      {dark&&journey&&<p className={'flex items-center gap-2 text-xs '+muted}><BookOpen size={15} aria-hidden="true"/> Tu objetivo seguirá guardado aunque cambies de pantalla o vuelvas al entrenador habitual.</p>}
+
+       </div>
+     </details>:null}
     </>:null}
    </div>
+        {dark&&onMinutes&&<details className="mx-4 mb-3 text-xs sm:mx-5"><summary className="cursor-pointer py-2 text-slate-300 focus-visible:outline focus-visible:outline-2">Objetivo diario</summary><div className="space-y-1 py-2"><label className="flex items-center gap-2 text-xs text-slate-300">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-400">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div></details>}
  </section>;
 }

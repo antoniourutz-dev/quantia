@@ -51,13 +51,13 @@ describe('FF-04 guided protected coach',()=>{
  });
  it('defaults to normal and launches only the server-issued session after explicit opt-in',async()=>{
   const {start,guided}=setup();await screen.findByText('Entrenador habitual');expect(m.load).not.toHaveBeenCalled();
-  await toggle();fireEvent.click(await screen.findByRole('button',{name:'Comenzar aprendizaje'}));
+  await toggle();fireEvent.click(await screen.findByRole('button',{name:'Empezar'}));
   await waitFor(()=>expect(guided).toHaveBeenCalledWith(launch));expect(start).not.toHaveBeenCalled();
   expect(m.load).toHaveBeenCalledTimes(2);expect(m.begin).toHaveBeenCalledWith('test-user',gold);
  });
  it('persists the selected study before opening its exact anchor',async()=>{
   m.load.mockResolvedValue({journey:null,plan:studyGold});m.begin.mockResolvedValue({...j,kind:'focus',phase:'reading'});
-  const {study,guided}=setup();await toggle();fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado recomendado'}));
+  const {study,guided}=setup();await toggle();fireEvent.click(await screen.findByRole('button',{name:'Empezar lectura'}));
   await waitFor(()=>expect(study).toHaveBeenCalledWith(11,'T11-E01-R001'));expect(m.begin).toHaveBeenCalledWith('test-user',studyGold);expect(guided).not.toHaveBeenCalled();
  });
  it('opens the exact last-topic target through the authorized journey and describes the expanded scope',async()=>{
@@ -67,14 +67,14 @@ describe('FF-04 guided protected coach',()=>{
   m.load.mockResolvedValue({journey:null,plan});m.begin.mockResolvedValue({...j,kind:'focus',phase:'reading'});m.manual.mockResolvedValue(manual);
   const {study,guided}=setup();await toggle();
   expect(await screen.findByText('Modo piloto · Temas 1–34 · Material disponible.')).toBeInTheDocument();
-  fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado recomendado'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Empezar lectura'}));
   await waitFor(()=>expect(study).toHaveBeenCalledWith(34,'T34-E02-R073'));
   expect(m.begin).toHaveBeenCalledWith('test-user',plan);expect(guided).not.toHaveBeenCalled();
  });
  it('does not silently skip a newly selected intervention',async()=>{
   m.load.mockResolvedValue({journey:null,plan:studyGold});const {guided,study}=setup();await toggle();await screen.findByText('Repasa antes de practicar');
   m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,intervention:{...studyGold.gold.intervention!,key:'episode-2'}}}});
-  fireEvent.click(screen.getByRole('button',{name:'Estudiar apartado recomendado'}));
+  fireEvent.click(screen.getByRole('button',{name:'Empezar lectura'}));
   await waitFor(()=>expect(m.load).toHaveBeenCalledTimes(2));expect(m.begin).not.toHaveBeenCalled();expect(guided).not.toHaveBeenCalled();expect(study).not.toHaveBeenCalled();
  });
  it('renders the real daily proposal accessibly and sends only its current block when it is accepted',async()=>{
@@ -87,7 +87,7 @@ describe('FF-04 guided protected coach',()=>{
   expect(summary.querySelector('details')).not.toHaveAttribute('open');
   expect(within(summary).queryByRole('button')).toBeNull();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toBeEnabled();
-  fireEvent.click(screen.getByRole('button',{name:'Comenzar bloque'}));
+  fireEvent.click(screen.getByRole('button',{name:'Empezar'}));
   await waitFor(()=>expect(guided).toHaveBeenCalledWith(launch));
   expect(m.begin).toHaveBeenCalledWith('test-user',plan);
   expect(m.begin.mock.calls[0][1].theory.map((item:Question)=>item.id)).toEqual(block.questionIds);
@@ -97,19 +97,19 @@ describe('FF-04 guided protected coach',()=>{
   const original=dailyGold(),tomorrow=dailyGold(planningNow+86400000);
   m.load.mockResolvedValue({journey:null,plan:original,dailyPlan:original.gold.planner});
   const {guided,study}=setup();await toggle();
-  const begin=await screen.findByRole('button',{name:'Comenzar bloque'});
+  const begin=await screen.findByRole('button',{name:'Empezar'});
   m.load.mockResolvedValue({journey:null,plan:tomorrow,dailyPlan:tomorrow.gold.planner});
   fireEvent.click(begin);
   await waitFor(()=>expect(m.load).toHaveBeenCalledTimes(2));
-  await waitFor(()=>expect(screen.getByRole('button',{name:'Comenzar bloque'})).toBeEnabled());
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Empezar'})).toBeEnabled());
   expect(m.begin).not.toHaveBeenCalled();expect(guided).not.toHaveBeenCalled();expect(study).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button',{name:'Comenzar bloque'}));
+  fireEvent.click(screen.getByRole('button',{name:'Empezar'}));
   await waitFor(()=>expect(m.begin).toHaveBeenCalledWith('test-user',tomorrow));
   expect(m.begin).toHaveBeenCalledTimes(1);
  });
  it('does not launch if authorization is revoked after rendering',async()=>{
   const {guided}=setup();await toggle();await screen.findByText('Aprendizaje dirigido');m.load.mockRejectedValue(Error('Acceso denegado'));
-  fireEvent.click(screen.getByRole('button',{name:'Comenzar aprendizaje'}));await screen.findByRole('alert');expect(guided).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Empezar'}));await screen.findByRole('alert');expect(guided).not.toHaveBeenCalled();
  });
  it('refreshes permission on focus and removes the guided UI after revocation',async()=>{
   setup();await toggle();await screen.findByText('Aprendizaje dirigido');m.access.mockResolvedValue(false);fireEvent(window,new Event('focus'));

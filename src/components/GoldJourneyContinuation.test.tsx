@@ -166,6 +166,23 @@ describe('Gold guided continuation',()=>{
 });
 
 describe('Continuar aprendiendo after the daily goal',()=>{
+ it('puts the only primary action before the collapsed progress and goal settings',async()=>{
+  const plan=planned(20,36);
+  m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});
+  const {container}=render(<GoldPilotCoach {...props()} onMinutes={vi.fn()}/>);
+  const button=await screen.findByRole('button',{name:'Continuar aprendiendo'});
+  const disclosures=container.querySelectorAll('details');
+  expect(disclosures[0].querySelector('summary')).toHaveTextContent('Ver mi progreso');
+  for(const detail of disclosures)expect(detail).not.toHaveAttribute('open');
+  expect(button.compareDocumentPosition(disclosures[0])&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText('Objetivo de hoy cumplido')).toBeInTheDocument();
+  expect(screen.getByRole('list',{name:'Fases de tu itinerario'}).closest('details')).toBe(disclosures[0]);
+  expect(screen.getByRole('region',{name:'Plan diario GOLD-PLANNER'}).closest('details')).toBe(disclosures[0]);
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'}).closest('details')).not.toHaveAttribute('open');
+  fireEvent.click(disclosures[0].querySelector('summary')!);
+  expect(disclosures[0]).toHaveAttribute('open');
+  expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
+ });
  it.each([20,60] as const)('starts a freshly revalidated extra block without increasing the %i-minute goal',async minutes=>{
   const plan=planned(minutes,36),p={...props(),minutes,onMinutes:vi.fn()};
   m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});

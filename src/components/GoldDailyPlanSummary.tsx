@@ -43,7 +43,7 @@ export default function GoldDailyPlanSummary({plan,active=false}:Props){
    {active?<p>Continúa tu bloque guardado; reajustaremos el siguiente al sincronizar.</p>:
     plan.state==='complete'?<p>Objetivo orientativo de hoy cubierto. No quedan bloques guiados elegibles ahora; puedes continuar con el entrenador habitual.</p>:
     plan.state==='empty'?<p>Todavía no hay material disponible para planificar.</p>:
-    next?<><p className="font-semibold">{plan.additionalMode?'Siguiente bloque adicional:':'Siguiente:'} {labels.get(next.kind)} · {next.estimatedMinutes} min estimados</p><p className="mt-0.5 text-slate-300">{next.mode==='study'?'Lectura y comprobación · ':''}{topicLabel(next.topicNumbers)}</p></>:
+    next?null:
     <p>No hay bloques disponibles ahora. Volveremos a planificar cuando haya trabajo pendiente disponible.</p>}
    {!active&&['waiting','complete'].includes(plan.state)&&nextReview&&<p className="mt-1 text-slate-300">Próxima revisión calculada: {nextReview}.</p>}
   </div>

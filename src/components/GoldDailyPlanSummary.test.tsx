@@ -30,8 +30,8 @@ describe('GOLD daily plan summary',()=>{
   for(const name of ['Repasar','Corregir','Avanzar'])expect(within(lanes).getByRole('heading',{name})).toBeInTheDocument();
   expect(screen.getByText('Objetivo: 20 min estimados')).toBeInTheDocument();
   expect(screen.getByText(/4 min de trabajo estimado hoy · 3 respuestas sincronizadas/)).toBeInTheDocument();
-  expect(screen.getByText('Siguiente: Repasar · 4 min estimados')).toBeInTheDocument();
-  expect(screen.getByText('Temas 2, 5')).toBeInTheDocument();
+  expect(screen.queryByText(/^Siguiente:/)).toBeNull();
+  expect(screen.getByText(/1. Repasar · 4 min estimados · Temas 2, 5/)).toBeInTheDocument();
   expect(screen.getByText(/no miden el tiempo real de estudio/)).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).toBeNull();
  });
@@ -89,6 +89,7 @@ describe('Extra study summary',()=>{
   expect(screen.getByText('Objetivo: 20 min estimados')).toBeInTheDocument();
   expect(screen.getByText(/72 min de trabajo estimado hoy · 40 respuestas sincronizadas/)).toBeInTheDocument();
   expect(screen.getByText(/52 min estimados adicionales realizados/)).toBeInTheDocument();
-  expect(screen.getByText('Siguiente bloque adicional: Repasar · 4 min estimados')).toBeInTheDocument();
+  expect(screen.queryByText(/^Siguiente bloque adicional:/)).toBeNull();
+  expect(screen.getByText(/1. Repasar · 4 min estimados · Temas 2, 5/)).toBeInTheDocument();
  });
 });
