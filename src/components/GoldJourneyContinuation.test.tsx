@@ -11,6 +11,7 @@ vi.mock('../lib/goldJourneyApi',()=>({
  sameGoldManual:(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 }));
 vi.mock('../lib/quantia/sessionStatsApi',()=>({retryPendingPracticeSessionsInCloud:m.retry}));
+vi.mock('../lib/goldTeachingApi',()=>({loadGoldTeachingSupport:vi.fn()}));
 const reading:GoldJourney={id:'j1',kind:'focus',phase:'reading',focus_question_id:2,family:'GF-T11-TEST',topic_number:11,manual_version_id:'v1',manual_anchor:manual.anchor,question_ids:[2,3],round:1,reviewed_at:null,deferred_at:null,session_id:null,launched_at:null,answered_count:null,correct_count:null,revisit_after:null};
 const practicing:GoldJourney={...reading,phase:'practicing',session_id:'s1',launched_at:'2026-12-04T10:00:00Z'};
 const feedback:GoldJourney={...practicing,phase:'feedback',correct_count:1,answered_count:2,revisit_after:'2026-12-05T10:00:00Z'};
@@ -91,6 +92,13 @@ describe('Gold guided continuation',()=>{
   expect(screen.getByText('Conocimiento objetivo:').parentElement).toHaveTextContent('0/1 aciertos');
   expect(screen.getByText('Otros conocimientos del apartado:').parentElement).toHaveTextContent('1/1 aciertos');
   expect(screen.getByText(/no demuestran por sí solas/)).toBeInTheDocument();
+ });
+ it('does not present a complementary error as a failure of the original target',async()=>{
+  m.get.mockResolvedValue(state({...feedback,focus_question_ids:[2],evidence:[{question_id:'2',correct:true},{question_id:'3',correct:false}]}));
+  render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  expect(await screen.findByText(/Has acertado las preguntas asignadas del conocimiento objetivo/)).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:'Reforzar el apartado'})).toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Reforzar este conocimiento'})).toBeNull();
  });
  it('never advances another session from stale results',async()=>{
   m.get.mockResolvedValue(state(feedback));render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="stale"/>);

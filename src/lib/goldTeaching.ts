@@ -64,3 +64,18 @@ export function buildGoldTeachingSupport(input:{
  const explanation=basis!=='target'&&target.explanation?.trim()&&target.explanation.trim()!=='Sin explicación disponible.'?target.explanation.trim():null;
  return {diagnosis,strategy:input.round>=2||input.phase==='feedback'?diagnosis.alternative:diagnosis.instruction,basis,focus:target.isFocus,explanation,reference:explanation?target.reference?.trim()||null:null};
 }
+
+/** Only server-confirmed item outcomes distinguish the original target from complementary work. */
+export function goldConfirmedFocusOutcome(focusIds:readonly number[]|null|undefined,evidence:readonly {question_id:string;correct:boolean}[]|undefined):'unknown'|'correct'|'incorrect'{
+ if(!focusIds?.length||!evidence)return 'unknown';
+ const expected=new Set(focusIds.map(String));
+ const observed=new Map<string,boolean>();
+ for(const e of evidence){
+   const id=String(e.question_id);
+   if(!expected.has(id)||typeof e.correct!=='boolean')continue;
+   if(observed.has(id)&&observed.get(id)!==e.correct)return 'unknown';
+   observed.set(id,e.correct);
+ }
+ if([...observed.values()].some(correct=>!correct))return 'incorrect';
+ return observed.size===expected.size?'correct':'unknown';
+}

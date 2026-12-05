@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {diagnoseGoldTeachingDemand,buildGoldTeachingSupport,type GoldTeachingQuestion} from './goldTeaching';
+import {diagnoseGoldTeachingDemand,buildGoldTeachingSupport,goldConfirmedFocusOutcome,type GoldTeachingQuestion} from './goldTeaching';
 const now=Date.parse('2026-12-05T12:00:00Z');
 const focus:GoldTeachingQuestion={id:'1',stem:'Señale la alternativa INCORRECTA respecto del artículo 33.3:',explanation:'Explicación editorial existente.',reference:'Referencia de prueba',isFocus:true};
 const complementary:GoldTeachingQuestion={id:'2',stem:'¿De qué plazo dispone el órgano?',explanation:'Explicación de otro conocimiento.',isFocus:false};
@@ -53,5 +53,21 @@ describe('GOLD source-bound interventions',()=>{
   expect(buildGoldTeachingSupport({...base,phase:'feedback',confirmed:[{question_id:'1',correct:true}]})).toBeNull();
   expect(buildGoldTeachingSupport({...base,questions:[complementary]})).toBeNull();
   expect(buildGoldTeachingSupport({...base,phase:'feedback',questions:[{...focus,explanation:'Sin explicación disponible.'}],confirmed:[{question_id:'1',correct:false}]})).toMatchObject({explanation:null});
+ });
+});
+
+describe('GOLD confirmed focus outcome',()=>{
+ it('distinguishes an incorrect complementary item from a correct target',()=>{
+  expect(goldConfirmedFocusOutcome([1],[{question_id:'1',correct:true},{question_id:'2',correct:false}])).toBe('correct');
+ });
+ it('does not treat an unobserved target as correct',()=>{
+  expect(goldConfirmedFocusOutcome([1],[{question_id:'2',correct:true}])).toBe('unknown');
+ });
+ it('identifies an observed target error even with partial evidence',()=>{
+  expect(goldConfirmedFocusOutcome([1,2],[{question_id:'2',correct:false}])).toBe('incorrect');
+ });
+ it('rejects inconsistent evidence and legacy assignments without a focus subset',()=>{
+  expect(goldConfirmedFocusOutcome([1],[{question_id:'1',correct:true},{question_id:'1',correct:false}])).toBe('unknown');
+  expect(goldConfirmedFocusOutcome(null,[{question_id:'1',correct:true}])).toBe('unknown');
  });
 });

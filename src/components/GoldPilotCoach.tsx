@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowRight,BookOpen,Brain,CalendarClock,CheckCircle2,Circle,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import {goldJourneySteps} from '../lib/goldJourneyPresentation';
 import GoldTeachingSupport from './GoldTeachingSupport';
+import {goldConfirmedFocusOutcome} from '../lib/goldTeaching';
 import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
 import type {DailyDuration} from '../lib/dailyDuration';
 import type {Question} from '../types';
@@ -165,6 +166,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
  const allCorrect=!!journey&&journey.correct_count===journey.question_ids.length;
  const focusIds=journey?.focus_question_ids??null;
  const focusSet=new Set((focusIds??[]).map(String));
+ const focusOutcome=goldConfirmedFocusOutcome(focusIds,journey?.evidence);
  const focusCorrect=journey?.evidence?.filter(e=>focusSet.has(String(e.question_id))&&e.correct===true).length;
  const complementaryCorrect=journey?.evidence?.filter(e=>!focusSet.has(String(e.question_id))&&e.correct===true).length;
  const feedbackText=allCorrect?'Has respondido correctamente todas las preguntas de este bloque. Es una evidencia favorable, no una certificación de dominio.': 'Todavía quedan dificultades o preguntas sin responder. El resultado orientará el próximo refuerzo.';
@@ -233,6 +235,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
           <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
           <p className={'text-xs '+muted}>{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
           <p className="text-sm">{feedbackText}</p>
+          {journey.kind==='focus'&&!allCorrect&&focusOutcome==='correct'&&<p className="text-sm">Has acertado las preguntas asignadas del conocimiento objetivo. El refuerzo pendiente se debe a otros conocimientos del apartado o a respuestas pendientes; todavía no acredita dominio.</p>}
           {journey.kind==='focus'&&journey.evidence?.some(e=>e.correct===false)&&<GoldTeachingSupport key={userId+':'+journey.id+':feedback'} userId={userId} journeyId={journey.id} phase="feedback" round={journey.round} disabled={blocked}/>}
           {journey.kind==='focus'&&journey.revisit_after&&(allCorrect||journey.round>=2)&&<p className={'text-xs '+muted}>Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
           {journey.kind==='focus'&&focusIds&&focusIds.length<journey.question_ids.length&&<div className="space-y-1 rounded-lg border border-current/10 p-2 text-xs">
@@ -240,7 +243,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
             <p><strong>Otros conocimientos del apartado:</strong> {complementaryCorrect===undefined?(journey.question_ids.length-focusIds.length)+' preguntas':complementaryCorrect+'/'+(journey.question_ids.length-focusIds.length)+' aciertos'}</p>
           </div>}
           {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
-          {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?'Reforzar este conocimiento':'Siguiente objetivo','advance')}
+          {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):'Siguiente objetivo','advance')}
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{dark?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
        </div>:plan&&<div className="space-y-3">

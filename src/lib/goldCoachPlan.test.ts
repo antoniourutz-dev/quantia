@@ -41,6 +41,13 @@ describe('GL-04 guarded adapter',()=>{
   const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1'),eligible('2')],[e('1',2,false)],10,now);
   expect(plan.theory.map(q=>q.id)).toEqual(['2']);expect(plan.gold.reasons.repair).toBe(1);
  });
+ it('selects a teaching strategy from the exact repeatedly failed question, not the next practice variant',()=>{
+  const failed={...q('1'),text:'¿Qué órgano ejerce esta función?'};
+  const alternative={...q('2'),text:'¿Qué plazo corresponde?'};
+  const plan=buildGoldCoachPlan([failed,alternative],[eligible('1'),eligible('2')],[e('1',2,false,'a'),e('1',1,false,'b')],10,now);
+  expect(plan.kind).toBe('study');
+  expect(plan.gold.intervention).toMatchObject({questionId:'1',diagnosis:{kind:'competence'}});
+ });
  it('never pads with excluded or unclassified items',()=>{
   const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1')],[e('1',0,true)],10,now);
   expect(plan.kind).toBe('waiting');expect(plan.theory).toEqual([]);
