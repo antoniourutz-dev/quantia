@@ -36,7 +36,7 @@ respuestas, y leer no acredita aprendizaje.
   el último carril contestado hoy, también después de reconstruir el plan.
 - Avance prioriza temas menos presentes en la propuesta, no trabajados hoy,
   menos recientemente trabajados y con menor cobertura observada. El mapa
-  contiene siempre los once temas; un tema sin material autorizado se distingue
+  contiene siempre los 34 temas; un tema sin material autorizado se distingue
   de un tema pendiente de evaluar.
 - Una familia trabajada hoy no reaparece en una nueva propuesta. La segunda
   ronda de un itinerario docente ya iniciado conserva su límite del servidor.
@@ -111,6 +111,6 @@ resumen accesible y persistencia local del objetivo.
 
 Las simulaciones ejecutan solo el siguiente bloque, incorporan sus respuestas y
 reconstruyen la propuesta hasta cerrar la jornada. Cubren errores persistentes,
-reserva de avance, rotación por los once temas, fechas de Madrid, presupuesto,
+reserva de avance, rotación por los 34 temas, fechas de Madrid, presupuesto,
 recarga, aislamiento de cuentas y ausencia de material. Se usan datos sintéticos;
 no se crean intentos en cuentas de alumnos para verificar el planificador.

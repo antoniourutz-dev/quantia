@@ -24,7 +24,7 @@ const j:GoldJourney={id:'journey-1',kind:'mixed',phase:'ready',focus_question_id
 const launch:GoldLaunch={journeyId:j.id,sessionId:'session-1',startedAt:'2026-12-04T10:00:00Z',questions:[q('2')],title:'GOLD-LEARNING · Aprendizaje dirigido'};
 const planningNow=Date.parse('2026-12-05T10:00:00Z');
 const dailyGold=(now=planningNow,minutes=20)=>{
- const metadata:GoldEligible[]=Array.from({length:11},(_,i)=>({id:String(i+2),family:'GF-T'+String(i+1).padStart(2,'0')+'-NEW',topicNumber:i+1,versionId:'v1',manualAnchor:'T'+String(i+1).padStart(2,'0')+'-E01-R001',historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+ const metadata:GoldEligible[]=Array.from({length:34},(_,i)=>({id:String(i+2),family:'GF-T'+String(i+1).padStart(2,'0')+'-NEW',topicNumber:i+1,versionId:'v1',manualAnchor:'T'+String(i+1).padStart(2,'0')+'-E01-R001',historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
  return buildGoldCoachPlan(metadata.map(item=>q(item.id)),metadata,[],minutes,now);
 };
 beforeEach(()=>{m.normal.mockResolvedValue(ordinary);m.access.mockResolvedValue(true);m.load.mockResolvedValue({journey:null,plan:gold});m.begin.mockResolvedValue(j);m.launch.mockResolvedValue({journey:{...j,phase:'practicing',session_id:launch.sessionId},launch});m.manual.mockResolvedValue(gold.gold.manual);});
@@ -59,6 +59,17 @@ describe('FF-04 guided protected coach',()=>{
   m.load.mockResolvedValue({journey:null,plan:studyGold});m.begin.mockResolvedValue({...j,kind:'focus',phase:'reading'});
   const {study,guided}=setup();await toggle();fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado recomendado'}));
   await waitFor(()=>expect(study).toHaveBeenCalledWith(11,'T11-E01-R001'));expect(m.begin).toHaveBeenCalledWith('test-user',studyGold);expect(guided).not.toHaveBeenCalled();
+ });
+ it('opens the exact last-topic target through the authorized journey and describes the expanded scope',async()=>{
+  const manual={topicNumber:34,anchor:'T34-E02-R073',versionId:'manual-34'};
+  const plan={...studyGold,study:{topicNumber:34,anchor:manual.anchor},gold:{...studyGold.gold,manual,
+   intervention:{...studyGold.gold.intervention!,family:'GF-T34-TEST',manual}}};
+  m.load.mockResolvedValue({journey:null,plan});m.begin.mockResolvedValue({...j,kind:'focus',phase:'reading'});m.manual.mockResolvedValue(manual);
+  const {study,guided}=setup();await toggle();
+  expect(await screen.findByText('Modo piloto · Temas 1–34 · Material disponible.')).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado recomendado'}));
+  await waitFor(()=>expect(study).toHaveBeenCalledWith(34,'T34-E02-R073'));
+  expect(m.begin).toHaveBeenCalledWith('test-user',plan);expect(guided).not.toHaveBeenCalled();
  });
  it('does not silently skip a newly selected intervention',async()=>{
   m.load.mockResolvedValue({journey:null,plan:studyGold});const {guided,study}=setup();await toggle();await screen.findByText('Repasa antes de practicar');

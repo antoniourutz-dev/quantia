@@ -6,8 +6,11 @@ import rehypeSanitize from 'rehype-sanitize';
 import { rehypeStudyBlocks, resolveStudyLink, sanitizeSchema } from './markdown';
 
 const components = {
-  a: ({ href, children, node, ...rest }: { href?: string; children?: React.ReactNode; node?: unknown }) => {
+  a: ({ href, children, node, ...rest }: { href?: string; id?: string; children?: React.ReactNode; node?: unknown }) => {
     void node;
+    // Keep published GOLD anchors attached to standalone bold titles. The
+    // reader separately validates the exact title shape and unique target.
+    if (!href && rest.id && /^T\d{2}-E\d{2}-R\d{3}$/.test(rest.id) && !children) return <a id={rest.id} />;
     const target = resolveStudyLink(href);
     if (target.type === 'external') {
       return (

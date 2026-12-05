@@ -14,9 +14,9 @@ const sample=():GoldDailyPlan=>({
  blocks:[
   {id:'review-1',kind:'review',mode:'practice',estimatedMinutes:4,reservedMinutes:4,questionIds:['1','2','3','4'],topicNumbers:[2,5],reason:'Repasos pendientes.'},
   {id:'repair-1',kind:'repair',mode:'study',estimatedMinutes:4,reservedMinutes:6,questionIds:['5','6'],topicNumbers:[1],reason:'Lectura guiada y comprobación.'},
-  {id:'advance-1',kind:'advance',mode:'practice',estimatedMinutes:6,reservedMinutes:6,questionIds:['7','8','9'],topicNumbers:[3,4,6],reason:'Avance por otros temas.'},
+  {id:'advance-1',kind:'advance',mode:'practice',estimatedMinutes:6,reservedMinutes:6,questionIds:['7','8','9'],topicNumbers:[3,4,34],reason:'Avance por otros temas.'},
  ],
- topics:Array.from({length:11},(_,i)=>({topicNumber:i+1,availableFamilies:i===10?0:8,seenFamilies:i===0?2:0,answeredToday:i===0?3:0,lastPracticedAt:i===0?Date.parse('2026-12-05T10:00:00Z'):null,plannedQuestions:i<6?1:0})),
+ topics:Array.from({length:34},(_,i)=>({topicNumber:i+1,availableFamilies:i===10?0:8,seenFamilies:i===0?2:i===33?3:0,answeredToday:i===0?3:0,lastPracticedAt:i===0||i===33?Date.parse('2026-12-05T10:00:00Z'):null,plannedQuestions:i<6||i===33?1:0})),
  nextBlockId:'review-1',deferredFamilies:1,dueRemaining:2,nextReviewAt:Date.parse('2026-12-06T10:00:00Z'),advanceReservedMinutes:6,repairCapMinutes:8,signature:'sample',
 });
 afterEach(cleanup);
@@ -35,16 +35,19 @@ describe('GOLD daily plan summary',()=>{
   expect(screen.getByText(/no miden el tiempo real de estudio/)).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).toBeNull();
  });
- it('keeps the eleven-topic map collapsed and distinguishes evidence, pending work and unavailable material',()=>{
+ it('keeps all 34 topics collapsed and distinguishes evidence, pending work and unavailable material',()=>{
   const {container}=render(<GoldDailyPlanSummary plan={sample()}/>);
   const disclosure=container.querySelector('details');
   expect(disclosure).not.toHaveAttribute('open');
   disclosure?.setAttribute('open','');
-  const topics=screen.getByRole('list',{name:'Estado de los 11 temas'});
-  expect(within(topics).getAllByRole('listitem')).toHaveLength(11);
-  for(let n=1;n<=11;n++)expect(within(topics).getByText('Tema '+n,{exact:true})).toBeInTheDocument();
+  const topics=screen.getByRole('list',{name:'Estado de los 34 temas'});
+  expect(within(topics).getAllByRole('listitem')).toHaveLength(34);
+  for(let n=1;n<=34;n++)expect(within(topics).getByText('Tema '+n,{exact:true})).toBeInTheDocument();
   expect(within(topics).getByText('2 de 8 familias con evidencia')).toBeInTheDocument();
-  expect(within(topics).getAllByText('Pendiente de evaluar')).toHaveLength(9);
+  const lastTopic=within(topics).getByText('Tema 34',{exact:true}).closest('li')!;
+  expect(within(lastTopic).getByText('3 de 8 familias con evidencia')).toBeInTheDocument();
+  expect(within(lastTopic).getByText('1 preguntas previstas')).toBeInTheDocument();
+  expect(within(topics).getAllByText('Pendiente de evaluar')).toHaveLength(31);
   expect(within(topics).getByText('Sin material disponible')).toBeInTheDocument();
   expect(screen.getByText(/Tener evidencia de un tema no acredita su dominio/)).toBeInTheDocument();
   expect(container.textContent).not.toMatch(/dominado|tema[s]? completado|100\s*%/i);
@@ -67,8 +70,8 @@ describe('GOLD daily plan summary',()=>{
   const {container}=render(<GoldDailyPlanSummary plan={plan}/>);
   expect(screen.getByText('Todavía no hay material disponible para planificar.')).toBeInTheDocument();
   container.querySelector('details')?.setAttribute('open','');
-  const topics=screen.getByRole('list',{name:'Estado de los 11 temas'});
-  expect(within(topics).getAllByText('Sin material disponible')).toHaveLength(11);
+  const topics=screen.getByRole('list',{name:'Estado de los 34 temas'});
+  expect(within(topics).getAllByText('Sin material disponible')).toHaveLength(34);
   expect(screen.queryByRole('list',{name:'Bloques previstos'})).toBeNull();
  });
  it('shows the next review in the plan timezone when no block is available',()=>{

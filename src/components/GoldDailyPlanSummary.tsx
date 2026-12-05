@@ -1,4 +1,5 @@
 import type {GoldDailyPlan,GoldPlannerLane} from '../lib/goldDailyPlanner';
+import {GOLD_TOPIC_COUNT,GOLD_TOPIC_NUMBERS} from '../lib/goldCurriculum';
 
 type Props={plan:GoldDailyPlan;active?:boolean};
 const laneStyle:Record<GoldPlannerLane,string>={
@@ -17,8 +18,8 @@ function reviewDate(at:number|null,timeZone:string):string|null{
 export default function GoldDailyPlanSummary({plan,active=false}:Props){
  const next=plan.blocks.find(block=>block.id===plan.nextBlockId);
  const labels=new Map(plan.lanes.map(lane=>[lane.kind,lane.label]));
- const topics=Array.from({length:11},(_,i)=>plan.topics.find(topic=>topic.topicNumber===i+1)??{
-  topicNumber:i+1,availableFamilies:0,seenFamilies:0,answeredToday:0,lastPracticedAt:null,plannedQuestions:0,
+ const topics=GOLD_TOPIC_NUMBERS.map(topicNumber=>plan.topics.find(topic=>topic.topicNumber===topicNumber)??{
+  topicNumber,availableFamilies:0,seenFamilies:0,answeredToday:0,lastPracticedAt:null,plannedQuestions:0,
  });
  const seenTopics=topics.filter(topic=>topic.seenFamilies>0).length;
  const nextReview=reviewDate(plan.nextReviewAt,plan.timeZone);
@@ -44,7 +45,7 @@ export default function GoldDailyPlanSummary({plan,active=false}:Props){
    {!active&&plan.state==='waiting'&&nextReview&&<p className="mt-1 text-slate-300">Próxima revisión calculada: {nextReview}.</p>}
   </div>
   <details className="group rounded-xl border border-white/10">
-   <summary className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">Reparto y recorrido por los 11 temas<span className="ml-1 font-normal text-slate-300">· {seenTopics} con evidencia</span></summary>
+   <summary className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">Reparto y recorrido por los {GOLD_TOPIC_COUNT} temas<span className="ml-1 font-normal text-slate-300">· {seenTopics} con evidencia</span></summary>
    <div className="space-y-4 border-t border-white/10 px-3 py-3 text-xs">
     <ul aria-label="Criterios del reparto" className="space-y-2 text-slate-300">
      {plan.lanes.map(lane=><li key={lane.kind}><strong className="font-semibold text-slate-100">{lane.label}:</strong> {lane.reason} <span>{lane.plannedMinutes} min propuestos · {lane.questionCount} preguntas.</span></li>)}
@@ -56,7 +57,7 @@ export default function GoldDailyPlanSummary({plan,active=false}:Props){
       {block.reservedMinutes>block.estimatedMinutes&&<p className="mt-0.5">Hasta {block.reservedMinutes} min reservados para lectura y comprobaciones.</p>}
      </li>)}
     </ol></div>}
-    <div><h4 className="mb-2 font-semibold text-slate-100">Recorrido por el temario</h4><ul aria-label="Estado de los 11 temas" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <div><h4 className="mb-2 font-semibold text-slate-100">Recorrido por el temario</h4><ul aria-label={'Estado de los '+GOLD_TOPIC_COUNT+' temas'} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
      {topics.map(topic=><li key={topic.topicNumber} className="min-w-0 rounded-lg border border-white/10 px-2 py-2 text-slate-300">
       <p className="font-semibold text-slate-100">Tema {topic.topicNumber}</p>
       <p className="mt-0.5">{!topic.availableFamilies?'Sin material disponible':topic.seenFamilies>0?topic.seenFamilies+' de '+topic.availableFamilies+' familias con evidencia':'Pendiente de evaluar'}</p>

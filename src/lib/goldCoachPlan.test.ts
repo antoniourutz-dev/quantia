@@ -1,9 +1,14 @@
 import {describe,it,expect} from 'vitest';
 import type {Question} from '../types';
-import {goldEligibleRow,hasGoldManualAnchor,goldTeachingSection,buildGoldCoachPlan,GOLD_CURRICULUM,GOLD_OPPOSITION,type GoldEligible,type GoldManual} from './goldCoachPlan';
+import {goldEligibleRow,hasGoldManualAnchor,goldManualHeading,goldTeachingSection,buildGoldCoachPlan,GOLD_CURRICULUM,GOLD_OPPOSITION,type GoldEligible,type GoldManual} from './goldCoachPlan';
 const manual:GoldManual={topicId:'topic-11',topicNumber:11,versionId:'manual-v1'};
 const g={release:'GOLD-FAMILIES-T11-0.1.0',map_version:'GOLD-MAP-0.5.0',activation_status:'staged',link_status:'direct',source_version_id:manual.versionId,canonical_family_key:'GF-T11-SYNTHETIC',rule_id:'T11-E01-R001'};
 const row=(patch:Record<string,unknown>={},gold:Record<string,unknown>={},audit:Record<string,unknown>={})=>({id:1,curriculum_key:GOLD_CURRICULUM,opposition_id:GOLD_OPPOSITION,study_topic_id:manual.topicId,audit_status:'approved',private_owner_user_id:null,question_origin:'own',...patch,audit_metadata:{...audit,gold_families_v1:{...g,...gold}}});
+const topicFixture=(topicNumber:number)=>{
+ const prefix='T'+String(topicNumber).padStart(2,'0');
+ const current={topicNumber,topicId:'topic-'+topicNumber,versionId:'manual-'+topicNumber};
+ return {manual:current,row:row({study_topic_id:current.topicId},{release:'GOLD-FAMILIES-'+prefix+'-0.1.0',source_version_id:current.versionId,canonical_family_key:'GF-'+prefix+'-SYNTHETIC',rule_id:prefix+'-E01-R001'})};
+};
 const eligible=(id:string,family='GF-T11-SYNTHETIC'):GoldEligible=>({...goldEligibleRow(row({id}),manual,new Set())!,family});
 const q=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
 const now=Date.parse('2026-12-03T12:00:00Z'),day=86400000;
@@ -13,7 +18,18 @@ describe('GL-04 guarded adapter',()=>{
  it('rejects private, wrong opposition, unapproved and outside topic rows',()=>{
   for(const patch of [{private_owner_user_id:'another-user'},{opposition_id:'wrong'},{audit_status:'pending'},{study_topic_id:'wrong'},{curriculum_key:'other'}])
    expect(goldEligibleRow(row(patch),manual,new Set())).toBeNull();
-  expect(goldEligibleRow(row(),{...manual,topicNumber:12},new Set())).toBeNull();
+  for(const topic of [0,35,12.5,NaN]){
+   const fixture=topicFixture(topic);
+   expect(goldEligibleRow(fixture.row,fixture.manual,new Set())).toBeNull();
+  }
+ });
+ it.each([12,24,25,26,33,34])('admits topic %i only with its own release, family and published manual version',topic=>{
+  const fixture=topicFixture(topic),prefix='T'+String(topic).padStart(2,'0');
+  const item=goldEligibleRow(fixture.row,fixture.manual,new Set());
+  expect(item).toMatchObject({topicNumber:topic,family:'GF-'+prefix+'-SYNTHETIC',manualAnchor:prefix+'-E01-R001',versionId:fixture.manual.versionId});
+  expect(goldEligibleRow(fixture.row,{...fixture.manual,versionId:'old'},new Set())).toBeNull();
+  expect(goldEligibleRow({...fixture.row,audit_metadata:{gold_families_v1:g}},fixture.manual,new Set())).toBeNull();
+  expect(goldEligibleRow(fixture.row,fixture.manual,new Set(['1']))).toBeNull();
  });
  it('rejects stale map, manual version, release and invalid anchor',()=>{
   for(const patch of [{map_version:'old'},{source_version_id:'old'},{release:'other'},{rule_id:'T10-E01-R001'},{link_status:'partial'}])
@@ -30,6 +46,24 @@ describe('GL-04 guarded adapter',()=>{
   expect(hasGoldManualAnchor('### Título <a id="T11-E01-R001"></a>','T11-E01-R001')).toBe(true);
   expect(hasGoldManualAnchor('text <a id="T11-E01-R001"></a>','T11-E01-R001')).toBe(false);
   expect(hasGoldManualAnchor('### Título <a id="T11-E01-R002"></a>','T11-E01-R001')).toBe(false);
+ });
+ it.each([
+  ['T33-E01-R069','Art.59 Ley3/2022 — actos y recursos (nueva regla R069)',''],
+  ['T33-E02-R070','Tramitación de revisión (apoyo didáctico, R070)',''],
+  ['T33-E02-R071','Funcionamiento consultivo (Ley9/2004, arts.26–27, R071)',''],
+  ['T34-E02-R073','Acción de regreso: garantías de decisión (R073)','`R073`'],
+ ])('accepts the exact immutable bold title for %s', (anchor,title,code)=>{
+  const body='Texto anterior.\r\n\r\n**'+title+'** <a id="'+anchor+'"></a>'+code+'\r\n\r\nContenido.';
+  expect(hasGoldManualAnchor(body,anchor)).toBe(true);
+  expect(goldManualHeading(body,anchor)).toBe(title);
+ });
+ it('rejects duplicate anchors, ordinary paragraphs, inline emphasis and mismatched rule codes',()=>{
+  const anchor='T34-E02-R073',tag='<a id="'+anchor+'"></a>',heading='### Título '+tag;
+  for(const body of [heading+'\n'+heading,heading+'\nTexto '+tag,'Texto '+tag,'Texto **Título** '+tag,
+   '**Título** '+tag+' texto adicional','**Título** '+tag+'`R072`','**   ** '+tag,'**Título** '+tag+tag]){
+   expect(hasGoldManualAnchor(body,anchor)).toBe(false);
+   expect(goldManualHeading(body,anchor)).toBeNull();
+  }
  });
  it('uses only authorized IDs and builds an executable theory plan',()=>{
   const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1'),eligible('2'),eligible('3','other')],[],10,now);

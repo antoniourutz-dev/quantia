@@ -2,6 +2,7 @@ import type {ScoredActivity} from './c1CaseProgress';
 import {buildGoldKnowledgeProfile} from './goldKnowledgeProfile';
 import {buildGoldStudyPriority, type PriorityCandidate, type PriorityQuestion} from './goldStudyPriority';
 import {goldStudyDay} from './goldStudyDay';
+import {GOLD_TOPIC_NUMBERS, isGoldTopicNumber} from './goldCurriculum';
 
 export type GoldPlannerLane = 'review' | 'repair' | 'advance';
 export type GoldPlannerQuestion = PriorityQuestion & {topicNumber: number};
@@ -42,7 +43,7 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
   const budget = Math.max(5, Math.min(60, Math.round(minutes)));
   const day = goldStudyDay(now);
   const pool = [...new Map(questions.filter(q => q.id && q.family && q.direct && !q.reserved && !q.inCase && !q.assessment &&
-    Number.isInteger(q.topicNumber) && q.topicNumber >= 1 && q.topicNumber <= 11).map(q => [q.id, q])).values()];
+    isGoldTopicNumber(q.topicNumber)).map(q => [q.id, q])).values()];
   const byId = new Map(pool.map(q => [q.id, q]));
   // An event retry is not more work. Distinct sessions remain distinct attempts.
   const events = new Map<string, ScoredActivity>();
@@ -77,8 +78,8 @@ export function buildGoldDailyPlan({questions, activity, minutes, now, deferredF
   const groups: Record<GoldPlannerLane, PriorityCandidate[]> = {review: [], repair: [], advance: []};
   for (const c of candidates) groups[familyLane.get(c.family)!].push(c);
 
-  const topics = Array.from({length: 11}, (_, i) => {
-    const topicNumber = i + 1, families = new Set(pool.filter(q => q.topicNumber === topicNumber).map(q => q.family));
+  const topics = GOLD_TOPIC_NUMBERS.map(topicNumber => {
+    const families = new Set(pool.filter(q => q.topicNumber === topicNumber).map(q => q.family));
     const observed = profile.filter(f => families.has(f.family) && f.state !== 'unseen');
     const history = valid.filter(e => byId.get(e.questionId)!.topicNumber === topicNumber);
     return {topicNumber, availableFamilies: families.size, seenFamilies: observed.length,

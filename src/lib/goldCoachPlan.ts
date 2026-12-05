@@ -5,6 +5,7 @@ import type {CoachTodayPlan} from './c1PersonalCoach';
 import {buildGoldKnowledgeProfile,summarizeGoldKnowledge,type GoldKnowledgeSummary} from './goldKnowledgeProfile';
 import {buildGoldDailyPlan,type GoldDailyPlan} from './goldDailyPlanner';
 import {goldStudyDay} from './goldStudyDay';
+import {isGoldTopicNumber} from './goldCurriculum';
 import {diagnoseGoldTeachingDemand,type GoldTeachingDiagnosis} from './goldTeaching';
 import {buildGoldStudyPriority,classifyIvapSignal,findGoldStudyIntervention,type PriorityQuestion,type PriorityReason} from './goldStudyPriority';
 export const GOLD_CURRICULUM='gv_adm_c1_2026';
@@ -28,7 +29,7 @@ export function goldEligibleRow(row:GoldRow,manual:GoldManual,practicalIds:Reado
  const a=object(row.audit_metadata),g=object(a.gold_families_v1);
  const id=String(row.id??''),topic=manual.topicNumber;
  const prefix='T'+String(topic).padStart(2,'0');
- if(!Number.isInteger(topic)||topic<1||topic>11||!(/^[1-9]\d*$/.test(id))||row.study_topic_id!==manual.topicId||
+ if(!isGoldTopicNumber(topic)||!(/^[1-9]\d*$/.test(id))||row.study_topic_id!==manual.topicId||
  row.curriculum_key!==GOLD_CURRICULUM||row.opposition_id!==GOLD_OPPOSITION||row.audit_status!=='approved'||row.private_owner_user_id!==null||
  !['own','academy','official'].includes(String(row.question_origin))||practicalIds.has(id)||
  g.release!=='GOLD-FAMILIES-'+prefix+'-0.1.0'||g.map_version!=='GOLD-MAP-0.5.0'||g.activation_status!=='staged'||
@@ -43,15 +44,26 @@ export function goldEligibleRow(row:GoldRow,manual:GoldManual,practicalIds:Reado
  direct:true,reserved:false,inCase:false,assessment:false,historicalSignal:classifyIvapSignal(a),
  manualAnchor:g.rule_id,topicNumber:topic,versionId:manual.versionId};
 }
-// Only a heading containing the explicit anchor is accepted by the reader.
+// Published manuals also have standalone bold titles. Accept only that exact
+// title shape, never an anchor attached to ordinary prose or a guessed section.
+// Keep this contract aligned with the server's published-anchor predicate.
+function goldManualAnchorLine(body:string,anchor:string):string|null{
+ if(!/^T\d{2}-E\d{2}-R\d{3}$/.test(anchor))return null;
+ const tag='<a id="'+anchor+'"></a>';
+ if(body.split(tag).length!==2)return null;
+ const line=body.split(/\r?\n/).find(candidate=>candidate.includes(tag));
+ if(!line)return null;
+ if(/^#{1,6}\s/.test(line))return line;
+ const bold=line.match(/^\*\*([^*<>`\r\n]+)\*\*[ \t]+<a id="(T\d{2}-E\d{2}-R\d{3})"><\/a>(?:[ \t]*`(R\d{3})`)?[ \t]*$/);
+ return bold&&bold[1].trim()&&bold[2]===anchor&&(!bold[3]||bold[3]===anchor.slice(-4))?line:null;
+}
 export function hasGoldManualAnchor(body:string,anchor:string):boolean{
- if(!/^T\d{2}-E\d{2}-R\d{3}$/.test(anchor))return false;
- return body.split(/\r?\n/).some(line=>/^#{1,6}\s/.test(line)&&line.includes('<a id="'+anchor+'"></a>'));
+ return goldManualAnchorLine(body,anchor)!==null;
 }
 // Use the exact published heading, not a guessed concept or a question answer.
 export function goldManualHeading(body:string,anchor:string):string|null{
- if(!hasGoldManualAnchor(body,anchor))return null;
- const line=body.split(/\r?\n/).find(l=>/^#{1,6}\s/.test(l)&&l.includes('<a id="'+anchor+'"></a>'));
+ const line=goldManualAnchorLine(body,anchor);
+ if(!line)return null;
  const label=line?.replace(/^#{1,6}\s+/,'').replace(/<[^>]*>/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*_`]/g,'').replace(/\s+#+\s*$/,'').replace(/\s+/g,' ').trim();
  const suffix=' '+anchor.slice(-4);
  const readable=label?.endsWith(suffix)?label.slice(0,-suffix.length).trim():label;

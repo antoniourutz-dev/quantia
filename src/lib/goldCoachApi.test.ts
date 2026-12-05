@@ -15,6 +15,12 @@ const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,option
 const row=(id:number,extra:Record<string,unknown>={})=>({id,curriculum_key:GOLD_CURRICULUM,opposition_id:GOLD_OPPOSITION,study_topic_id:'topic-11',audit_status:'approved',private_owner_user_id:null,question_origin:'own',audit_metadata:{gold_families_v1:{release:'GOLD-FAMILIES-T11-0.1.0',map_version:'GOLD-MAP-0.5.0',activation_status:'staged',link_status:'direct',source_version_id:versionId,canonical_family_key:'GF-T11-SYNTHETIC',rule_id:anchor}},...extra});
 const now=Date.parse('2026-12-05T12:00:00Z'),day=86400000;
 const familyRow=(id:number,family='GF-T11-F'+id,rule=anchor)=>row(id,{audit_metadata:{gold_families_v1:{...row(id).audit_metadata.gold_families_v1,canonical_family_key:family,rule_id:rule}}});
+const topicCatalog=(topic:number)=>({id:'topic-'+topic,topicNumber:topic,status:'published',documents:[{kind:'manual',current:{id:'manual-'+topic,status:'published'}}]});
+const topicRow=(id:number,topic:number)=>{
+ const prefix='T'+String(topic).padStart(2,'0');
+ return row(id,{study_topic_id:'topic-'+topic,audit_metadata:{gold_families_v1:{...row(id).audit_metadata.gold_families_v1,
+  release:'GOLD-FAMILIES-'+prefix+'-0.1.0',source_version_id:'manual-'+topic,canonical_family_key:'GF-'+prefix+'-F'+id,rule_id:prefix+'-E01-R001'}}});
+};
 const answer=(questionId:string,days:number,isCorrect:boolean,sessionId:string)=>({questionId,sessionId,isCorrect,answeredAt:new Date(now-days*day).toISOString()});
 beforeEach(()=>{
  vi.resetAllMocks();
@@ -49,6 +55,50 @@ describe('GL-04 authenticated loader contract',()=>{
    expect(mocks.access).toHaveBeenCalledTimes(2);
    expect(p.gold.eligible).toBe(2);expect(p.theory).toHaveLength(1);
    expect(p.gold.manual).toEqual({topicNumber:11,anchor,versionId});
+ });
+ it.each([12,24,25,26,33,34])('loads an executable plan and exact manual for topic %i',async topic=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(topic)]);
+   mocks.range.mockResolvedValue({data:[topicRow(1,topic)],error:null,count:1});
+   const rule='T'+String(topic).padStart(2,'0')+'-E01-R001';
+   mocks.body.mockResolvedValue('### Título <a id="'+rule+'"></a>');
+   const p=await loadGoldPersonalCoach(user,20);
+   expect(p.kind).toBe('practice');expect(p.theory.map(q=>q.id)).toEqual(['1']);
+   expect(p.gold.manual).toEqual({topicNumber:topic,anchor:rule,versionId:'manual-'+topic});
+   expect(p.gold.planner?.topics.find(t=>t.topicNumber===topic)).toMatchObject({availableFamilies:1,plannedQuestions:1});
+   expect(mocks.access).toHaveBeenCalledTimes(2);
+ });
+ it('reads the complete protected pool beyond 1000 rows and includes every topic',async()=>{
+   mocks.catalog.mockResolvedValue(Array.from({length:34},(_,i)=>topicCatalog(i+1)));
+   const rows=Array.from({length:1506},(_,i)=>topicRow(i+1,i%34+1));
+   mocks.range.mockImplementation(async(start:number,end:number)=>({data:rows.slice(start,end+1),error:null,count:rows.length}));
+   mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
+   const p=await loadGoldPersonalCoach(user,20);
+   expect(mocks.range.mock.calls).toEqual([[0,499],[500,999],[1000,1499],[1500,1999]]);
+   expect(p.gold.eligible).toBe(1506);expect(p.gold.families).toBe(1506);
+   expect(p.gold.planner?.topics).toHaveLength(34);
+   expect(p.gold.planner?.topics.every(topic=>topic.availableFamilies>=44)).toBe(true);
+   expect(p.gold.planner?.topics.reduce((total,t)=>total+t.availableFamilies,0)).toBe(1506);
+   expect(mocks.questions).not.toHaveBeenCalled();
+ });
+ it('rejects a later page error without returning a partial plan or using the ordinary bank',async()=>{
+   const first=Array.from({length:500},(_,i)=>familyRow(i+1));
+   mocks.range.mockResolvedValueOnce({data:first,error:null,count:1001})
+    .mockResolvedValueOnce({data:null,error:Error('later page unavailable'),count:null});
+   await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('later page unavailable');
+   expect(mocks.questions).not.toHaveBeenCalled();
+ });
+ it('excludes unpublished manuals, topics outside the syllabus and reserved or case questions from the expanded pool',async()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(34),topicCatalog(35),{...topicCatalog(12),status:'draft'},
+    {...topicCatalog(24),documents:[{kind:'manual',current:{id:'manual-24',status:'draft'}}]}]);
+   const reserved=topicRow(2,34),privateRow=topicRow(3,34);
+   const rows=[topicRow(1,34),{...reserved,audit_metadata:{...reserved.audit_metadata,normative_reservations:['pending']}},
+    {...privateRow,private_owner_user_id:user},topicRow(4,34),topicRow(5,35),topicRow(6,12),topicRow(7,24)];
+   mocks.practical.mockResolvedValue(new Set(['4']));
+   mocks.range.mockResolvedValue({data:rows,error:null,count:rows.length});
+   mocks.body.mockResolvedValue('### Título <a id="T34-E01-R001"></a>');
+   const p=await loadGoldPersonalCoach(user,20);
+   expect(p.gold.eligible).toBe(1);expect(p.theory.map(q=>q.id)).toEqual(['1']);
+   expect(p.gold.manual?.topicNumber).toBe(34);
  });
  it('rejects another authenticated user before querying',async()=>{
    await expect(loadGoldPersonalCoach('other',20)).rejects.toThrow();

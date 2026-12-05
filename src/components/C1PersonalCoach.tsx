@@ -9,6 +9,7 @@ import { getSafeSupabaseSession } from '../lib/supabaseClient';
 import GoldPilotCoach from './GoldPilotCoach';
 import {readGoldChoice,saveGoldChoice,type GoldLaunchCallback} from '../lib/goldJourneyApi';
 import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
+import {GOLD_TOPIC_COUNT} from '../lib/goldCurriculum';
 
 function OrdinaryC1PersonalCoach({
   userId,
@@ -299,7 +300,7 @@ export default function C1PersonalCoach(props:CoachProps){
    </div>}
    {experimental?<GoldPilotCoach key={userId} {...props} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
    {experimental&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">
-     <p className="text-xs">Modo piloto · Teoría validada de los temas 1–11.</p>
+     <p className="text-xs">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>
      <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={true} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-4 w-4 accent-indigo-600"/> Usar profesor GOLD</label>
    </div>}
    {children&&(experimental?<section className="rounded-2xl border border-slate-200 bg-white p-4">

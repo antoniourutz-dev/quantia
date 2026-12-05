@@ -13,7 +13,7 @@ const q = (id: string, topicNumber = 1, family = `GF-T${String(topicNumber).padS
 const e = (questionId: string, at: number, isCorrect = true, sessionId = `s-${questionId}-${at}`): ScoredActivity => ({
   questionId, sessionId, answeredAt: new Date(at).toISOString(), isCorrect,
 });
-const bank = (prefix: string, count: number) => Array.from({length: count}, (_, i) => q(`${prefix}-${i}`, i % 11 + 1));
+const bank = (prefix: string, count: number) => Array.from({length: count}, (_, i) => q(`${prefix}-${i}`, i % 34 + 1));
 const ids = (plan: GoldDailyPlan) => plan.blocks.flatMap(b => b.questionIds);
 const lane = (plan: GoldDailyPlan, kind: GoldPlannerLane) => plan.lanes.find(l => l.kind === kind)!;
 const assertBudget = (plan: GoldDailyPlan) => {
@@ -178,21 +178,21 @@ describe('GOLD-PLANNER daily allocation and progression', () => {
     assertBudget(tomorrow);
   });
 
-  it('rotates through all eleven topics over daily sessions while old work becomes due', () => {
-    const questions = bank('rotation', 55), activity: ScoredActivity[] = [];
+  it('rotates through all 34 topics over daily sessions while old work becomes due', () => {
+    const questions = bank('rotation', 136), activity: ScoredActivity[] = [];
     const visited = new Set<number>();
-    for (let d = 0; d < 4; d++) {
+    for (let d = 0; d < 12; d++) {
       const at = now + d * day;
       const plan = buildGoldDailyPlan({questions, activity, minutes: 20, now: at});
       for (const block of plan.blocks) {
         for (const topic of block.topicNumbers) visited.add(topic);
         for (const id of block.questionIds) activity.push(e(id, at, true, `day-${d}-${block.id}`));
       }
-      expect(plan.topics).toHaveLength(11);
+      expect(plan.topics).toHaveLength(34);
       assertBudget(plan);
     }
-    expect([...visited].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-    const progress = buildGoldDailyPlan({questions, activity, minutes: 20, now: now + 4 * day});
+    expect([...visited].sort((a, b) => a - b)).toEqual(Array.from({length:34},(_,i)=>i+1));
+    const progress = buildGoldDailyPlan({questions, activity, minutes: 20, now: now + 12 * day});
     expect(progress.topics.every(t => t.seenFamilies > 0)).toBe(true);
   });
 
@@ -275,12 +275,13 @@ describe('GOLD-PLANNER daily allocation and progression', () => {
   });
 
   it('excludes unauthorized and malformed material and ignores future activity', () => {
-    const valid = q('valid'), questions = [valid, q('reserved', 1, undefined, {reserved: true}),
-      q('assessment', 1, undefined, {assessment: true}), q('practical', 1, undefined, {inCase: true}),
-      q('indirect', 1, undefined, {direct: false}), q('outside', 12)];
+    const valid = q('valid', 34), questions = [valid, q('reserved', 34, undefined, {reserved: true}),
+      q('assessment', 34, undefined, {assessment: true}), q('practical', 34, undefined, {inCase: true}),
+      q('indirect', 34, undefined, {direct: false}), q('outside', 35), q('zero', 0), q('fractional', 12.5)];
     const plan = buildGoldDailyPlan({questions, activity: [e('valid', now + day), {...e('valid', now), sessionId: ''}], minutes: 20, now});
     expect(ids(plan)).toEqual(['valid']);
     expect(plan.answeredToday).toBe(0);
+    expect(plan.topics.find(topic=>topic.topicNumber===34)).toMatchObject({availableFamilies:1,plannedQuestions:1});
     expect(plan.topics.reduce((sum, t) => sum + t.availableFamilies, 0)).toBe(1);
     assertBudget(plan);
   });

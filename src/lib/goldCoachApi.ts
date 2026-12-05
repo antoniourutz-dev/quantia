@@ -7,6 +7,7 @@ import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginP
 import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
+import {isGoldTopicNumber} from './goldCurriculum';
 import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
@@ -29,7 +30,7 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
  const manuals=new Map<string,GoldManual>();
  for(const t of catalog){
    const version=t.documents.find(d=>d.kind==='manual')?.current;
-   if(t.status==='published'&&t.topicNumber>=1&&t.topicNumber<=11&&version?.status==='published'){
+   if(t.status==='published'&&isGoldTopicNumber(t.topicNumber)&&version?.status==='published'){
      manuals.set(t.id,{topicId:t.id,topicNumber:t.topicNumber,versionId:version.id});
    }
  }
