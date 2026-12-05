@@ -3,6 +3,7 @@ import type {Question} from '../types';
 import type {ScoredActivity} from './c1CaseProgress';
 import type {CoachTodayPlan} from './c1PersonalCoach';
 import {buildGoldKnowledgeProfile,summarizeGoldKnowledge,type GoldKnowledgeSummary} from './goldKnowledgeProfile';
+import {diagnoseGoldTeachingDemand,type GoldTeachingDiagnosis} from './goldTeaching';
 import {buildGoldStudyPriority,classifyIvapSignal,findGoldStudyIntervention,type PriorityQuestion,type PriorityReason} from './goldStudyPriority';
 export const GOLD_CURRICULUM='gv_adm_c1_2026';
 export const GOLD_OPPOSITION='d6414eb0-9de5-4180-a01f-ad2ce932166f';
@@ -10,7 +11,7 @@ export type GoldManual={topicId:string;topicNumber:number;versionId:string};
 export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
-export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors'};
+export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors';diagnosis?:GoldTeachingDiagnosis};
 export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
@@ -100,5 +101,5 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  description:pending.basis==='family_errors'?'Hay errores recientes en '+pending.failures+' variantes independientes del mismo conocimiento. Revisa el apartado del Tema '+focus.topicNumber+' y después comprueba tu comprensión.':'Has fallado la misma pregunta en '+pending.failures+' sesiones consecutivas. Revisa el apartado del Tema '+focus.topicNumber+'; después comprueba lo aprendido con preguntas.',
  study:{topicNumber:targetManual.topicNumber,anchor:targetManual.anchor},
  estimatedMinutes:0,
- gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis}}};
+ gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis,diagnosis:diagnoseGoldTeachingDemand(byId.get(focus.id)!.text,focus.operation)}}};
 }

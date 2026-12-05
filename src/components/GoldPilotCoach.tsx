@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowRight,BookOpen,Brain,CalendarClock,CheckCircle2,Circle,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import {goldJourneySteps} from '../lib/goldJourneyPresentation';
+import GoldTeachingSupport from './GoldTeachingSupport';
 import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
 import type {DailyDuration} from '../lib/dailyDuration';
 import type {Question} from '../types';
@@ -154,6 +155,8 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
          {reading?<button type="button" disabled={blocked} aria-label="He revisado el apartado · Comprobar aprendizaje" onClick={()=>void act('review')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy||refreshing?'Preparando…':'Comprobar aprendizaje'}<ArrowRight size={14} aria-hidden="true"/></button>:<button type="button" disabled={blocked} onClick={()=>void act('launch')} className="min-h-10 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Continuar práctica</button>}
          {reading&&<button type="button" disabled={blocked} onClick={()=>void act('defer')} className="min-h-9 px-1 text-xs text-[color:var(--sr-muted)] hover:underline">Aplazar lectura y practicar</button>}
        </div>
+       {reading&&journey.round>=2&&<p className="w-full text-xs font-medium">Esta vez, intenta recuperar la regla de memoria antes de releerla.</p>}
+       {reading&&<GoldTeachingSupport key={userId+':'+journey.id+':reading'} userId={userId} journeyId={journey.id} phase="reading" round={journey.round} disabled={blocked} compact/>}
        {(error||locateFailed)&&<div className="flex w-full items-center gap-2 text-xs" role="alert"><span>{locateFailed?'No se ha localizado el apartado recomendado.':'No se ha podido continuar. Tu itinerario sigue guardado.'}</span>{error&&<button type="button" disabled={blocked} onClick={()=>void act('refresh')} className="font-bold underline">Reintentar</button>}</div>}
      </div>
    </section>;
@@ -194,6 +197,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
         <h3 className="text-xl font-black tracking-tight sm:text-2xl">{targetLabel??(target?'Reforzar el apartado recomendado del tema '+target.topicNumber:heading)}</h3>
         {target&&journey?.kind==='focus'&&<p className={'text-xs '+muted}>Refuerzo {journey.round}/2</p>}
         {plan?.kind==='study'&&plan.gold.intervention&&<p className={'max-w-3xl text-sm leading-relaxed '+muted}>{plan.gold.intervention.basis==='family_errors'?'He detectado errores recientes en '+plan.gold.intervention.failures+' variantes independientes del mismo conocimiento.':'He detectado una dificultad recurrente: la misma pregunta se ha respondido incorrectamente en '+plan.gold.intervention.failures+' sesiones consecutivas.'} Revisaremos el conocimiento y después comprobaremos tu comprensión.</p>}
+        {plan?.kind==='study'&&plan.gold.intervention?.diagnosis&&<p className={'text-sm '+muted}><strong>{plan.gold.intervention.diagnosis.label}.</strong> {plan.gold.intervention.diagnosis.instruction}</p>}
         {plan?.kind==='practice'&&<p className={'text-sm '+muted}>{plan.description} · {plan.theory.length} preguntas propuestas</p>}
        </div>
        <div className={dark?'rounded-2xl border border-white/10 bg-white/[0.04] p-4':'rounded-xl border border-indigo-200 bg-white p-3'}>
@@ -229,6 +233,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
           <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
           <p className={'text-xs '+muted}>{journey.answered_count??0} respuestas guardadas de {journey.question_ids.length} asignadas.</p>
           <p className="text-sm">{feedbackText}</p>
+          {journey.kind==='focus'&&journey.evidence?.some(e=>e.correct===false)&&<GoldTeachingSupport key={userId+':'+journey.id+':feedback'} userId={userId} journeyId={journey.id} phase="feedback" round={journey.round} disabled={blocked}/>}
           {journey.kind==='focus'&&journey.revisit_after&&(allCorrect||journey.round>=2)&&<p className={'text-xs '+muted}>Revisión prevista: {new Date(journey.revisit_after).toLocaleDateString('es-ES')}.</p>}
           {journey.kind==='focus'&&focusIds&&focusIds.length<journey.question_ids.length&&<div className="space-y-1 rounded-lg border border-current/10 p-2 text-xs">
             <p><strong>Conocimiento objetivo:</strong> {focusCorrect===undefined?focusIds.length+' preguntas':focusCorrect+'/'+focusIds.length+' aciertos'}</p>
