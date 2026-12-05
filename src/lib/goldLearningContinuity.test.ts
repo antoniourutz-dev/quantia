@@ -1,0 +1,26 @@
+import {describe,it,expect,vi} from 'vitest';
+import {GoldLearningContinuity} from './goldLearningContinuity';
+import type {GoldJourney} from './goldJourneyApi';
+const j:GoldJourney={id:'j',kind:'focus',phase:'reading',focus_question_id:1,family:'GF-T01-test',topic_number:1,manual_version_id:'v',manual_anchor:'T01-E01-R001',question_ids:[1],round:1,reviewed_at:null,deferred_at:null,session_id:null,launched_at:null,answered_count:null,correct_count:null,revisit_after:null,objective_label:'Objetivo'};
+describe('GOLD authenticated-shell continuity',()=>{
+ it('preserves the current itinerary across surfaces, retaining its exact published label',()=>{
+  const c=new GoldLearningContinuity();c.remember(j);c.remember({...j,phase:'ready',objective_label:undefined});
+  expect(c.snapshot()).toMatchObject({id:'j',phase:'ready',objective_label:'Objetivo'});
+ });
+ it('does not reuse a label from a different anchor or version',()=>{
+  const c=new GoldLearningContinuity();c.remember(j);
+  expect(c.remember({...j,manual_anchor:'T01-E01-R002',objective_label:undefined})?.objective_label).toBeUndefined();
+ });
+ it('isolates controller scopes and rejects obsolete updates after clear',()=>{
+  const c=new GoldLearningContinuity(),other=new GoldLearningContinuity(),g=c.generation();c.remember(j,g);c.clear();
+  expect(c.remember(j,g)).toBeNull();expect(c.snapshot()).toBeNull();expect(other.snapshot()).toBeNull();
+ });
+ it('coalesces repeated module preparation',async()=>{
+  const c=new GoldLearningContinuity(),load=vi.fn().mockResolvedValue({});
+  await Promise.all([c.prepare('manual',load),c.prepare('manual',load)]);await c.prepare('manual',load);expect(load).toHaveBeenCalledTimes(1);
+ });
+ it('retries failed imports instead of keeping a rejected promise',async()=>{
+  const c=new GoldLearningContinuity(),load=vi.fn().mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce({});
+  await expect(c.prepare('practice',load)).rejects.toThrow('offline');await expect(c.prepare('practice',load)).resolves.toBeUndefined();expect(load).toHaveBeenCalledTimes(2);
+ });
+});

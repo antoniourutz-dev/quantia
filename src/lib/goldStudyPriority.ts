@@ -1,5 +1,6 @@
 // GL-03: experimental priority layer. No writes, no global score, no exam forecast.
-import { buildGoldFamilyEvidence, type FamilyQuestion } from './goldFamilyEvidence';
+import type { FamilyQuestion } from './goldFamilyEvidence';
+import {buildGoldKnowledgeProfile} from './goldKnowledgeProfile';
 import { buildC1MasteryMission } from './c1MasteryMission';
 import type { ScoredActivity } from './c1CaseProgress';
 
@@ -8,7 +9,7 @@ export type PriorityReason = 'repair'|'confirm'|'discover'|'retention';
 export type PriorityQuestion = FamilyQuestion & { historicalSignal: HistoricalSignal };
 export type PriorityCandidate = {
   family:string; questionId:string; reason:PriorityReason; historicalSignal:HistoricalSignal;
-  lastAnsweredAt:number|null; manualAnchor?:string; failureStreak?:number;
+  lastAnsweredAt:number|null; manualAnchor?:string; failureStreak?:number; reviewDueAt?:number;
 };
 const signalRank:Record<HistoricalSignal,number>={direct_candidate:0,thematic_candidate:1,ivap_origin:2,unknown:3};
 const isCandidateArray=(v:unknown):boolean=>Array.isArray(v)&&v.some(x=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0);
@@ -36,6 +37,7 @@ export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit
  const review=candidates.filter(c=>c.reason==='repair'||c.reason==='confirm').sort((a,b)=>order[a.reason]-order[b.reason]||(b.failureStreak??0)-(a.failureStreak??0)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||compareAge(a,b)||stable(a,b));
  const retention=candidates.filter(c=>c.reason==='retention').sort((a,b)=>compareAge(a,b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b));
  const discovery=candidates.filter(c=>c.reason==='discover');
+ const due=candidates.filter(c=>Number.isFinite(c.reviewDueAt)).sort((a,b)=>a.reviewDueAt!-b.reviewDueAt!||order[a.reason]-order[b.reason]||stable(a,b));
  const result:PriorityCandidate[]=[],families=new Set<string>(),ids=new Set<string>();
  const counts=new Map<string,number>(),totals=new Map<string,number>();
  const distinct=new Set<string>();
@@ -52,7 +54,8 @@ export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit
    const preferred=cycle[i%cycle.length];
    const r=review.find(available),t=retention.find(available);
    const d=discovery.filter(available).sort((a,b)=>ratio(a)-ratio(b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b))[0];
-   const c=(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
+   // Give a due review the first slot, while preserving the discovery quota.
+   const c=(i===0?due.find(available):undefined)??(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
    if(!c)break;
    result.push(c);families.add(c.family);ids.add(c.questionId);
    if(c.reason==='discover'){const k=goldTopicKey(c.family);counts.set(k,(counts.get(k)??0)+1);}
@@ -60,7 +63,7 @@ export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit
  return result;
 }
 
-export type GoldStudyIntervention={family:string;questionId:string;failures:number;lastErrorAt:number;manualAnchor:string};
+export type GoldStudyIntervention={family:string;questionId:string;failures:number;lastErrorAt:number;manualAnchor:string;basis?:'item_streak'|'family_errors'};
 // Count consecutive failed sessions for the SAME item. Distinct event IDs
 // or multiple attempts within a session do not establish persistent error.
 // An intervening correct response resets that item's streak.
@@ -87,11 +90,38 @@ export function goldFailureStreaks(questions:readonly PriorityQuestion[],activit
 export function findGoldStudyIntervention(questions:readonly PriorityQuestion[],activity:readonly ScoredActivity[],now:number):GoldStudyIntervention|null{
  if(!Number.isFinite(now))return null;
  const streaks=goldFailureStreaks(questions,activity,now);
- return questions.flatMap(q=>{
+ const candidates:GoldStudyIntervention[]=questions.flatMap(q=>{
    const s=streaks.get(q.id);
    return q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.family&&q.manualAnchor&&s&&s.failures>=2?
-      [{family:q.family,questionId:q.id,failures:s.failures,lastErrorAt:s.lastErrorAt,manualAnchor:q.manualAnchor}]:[];
- }).sort((a,b)=>b.failures-a.failures||b.lastErrorAt-a.lastErrorAt||a.family.localeCompare(b.family)||a.questionId.localeCompare(b.questionId))[0]??null;
+      [{family:q.family,questionId:q.id,failures:s.failures,lastErrorAt:s.lastErrorAt,manualAnchor:q.manualAnchor,basis:'item_streak' as const}]:[];
+ });
+ // A persistent difficulty may involve distinct questions, not just repetition.
+ // Require two independent wrong units in separate sessions, in the same anchored
+ // section, with the most recent result for each item still wrong.
+ const valid=questions.filter(q=>q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.family&&q.manualAnchor);
+ const latest=new Map<string,ScoredActivity>(),ids=new Set(valid.map(q=>q.id));
+ for(const e of activity){
+   const at=Date.parse(e.answeredAt),old=latest.get(e.questionId);
+   if(!ids.has(e.questionId)||!e.sessionId||typeof e.isCorrect!=='boolean'||!Number.isFinite(at)||at>now)continue;
+   if(!old||at>Date.parse(old.answeredAt)||(at===Date.parse(old.answeredAt)&&!e.isCorrect))latest.set(e.questionId,e);
+ }
+ const groups=new Map<string,PriorityQuestion[]>();
+ for(const q of valid){
+   const e=latest.get(q.id);
+   if(!e||e.isCorrect||now-Date.parse(e.answeredAt)>14*86400000)continue;
+   const key=JSON.stringify([q.family,q.manualAnchor]),g=groups.get(key)??[];g.push(q);groups.set(key,g);
+ }
+ for(const group of groups.values()){
+   const independent=(q:PriorityQuestion)=>q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id;
+   const units=new Set(group.map(independent)),sessions=new Set(group.map(q=>latest.get(q.id)!.sessionId));
+   if(units.size<2||sessions.size<2)continue;
+   // At least one pair must establish both independence conditions together.
+   if(!group.some(a=>group.some(b=>independent(a)!==independent(b)&&latest.get(a.id)!.sessionId!==latest.get(b.id)!.sessionId)))continue;
+   const focus=[...group].sort((a,b)=>Date.parse(latest.get(b.id)!.answeredAt)-Date.parse(latest.get(a.id)!.answeredAt)||a.id.localeCompare(b.id))[0];
+   if(candidates.some(c=>c.family===focus.family&&c.manualAnchor===focus.manualAnchor))continue;
+   candidates.push({family:focus.family,questionId:focus.id,failures:units.size,lastErrorAt:Date.parse(latest.get(focus.id)!.answeredAt),manualAnchor:focus.manualAnchor!,basis:'family_errors'});
+ }
+ return candidates.sort((a,b)=>b.failures-a.failures||b.lastErrorAt-a.lastErrorAt||a.family.localeCompare(b.family)||a.questionId.localeCompare(b.questionId))[0]??null;
 }
 
 // Reuses existing C1 readiness/cooldown and owner-scoped scored activity.
@@ -111,7 +141,7 @@ export function buildGoldStudyPriority(
   for(const e of valid)last.set(e.questionId,Math.max(last.get(e.questionId)??-Infinity,Date.parse(e.answeredAt)));
   // GL-04 pilot: re-open retained items after seven days without a family answer.
   // This is a conservative experimental interval, not a mastery claim.
-  const evidence=buildGoldFamilyEvidence(eligible,valid,now);
+  const evidence=buildGoldKnowledgeProfile(eligible,valid,now);
   const candidates:PriorityCandidate[]=[];
   const streaks=goldFailureStreaks(eligible,valid,now);
   const coverage=new Map<string,TopicCoverage>();
@@ -132,7 +162,7 @@ export function buildGoldStudyPriority(
     const reason:PriorityReason=f.state==='reinforce'?'repair':f.state==='unseen'?'discover':independentVariant?'confirm':'retention';
     const historicalSignal=members.reduce<HistoricalSignal>((best,q)=>signalRank[q.historicalSignal]<signalRank[best]?q.historicalSignal:best,'unknown');
     const lastAnsweredAt=members.reduce<number|null>((v,q)=>last.has(q.id)?Math.max(v??-Infinity,last.get(q.id)!):v,null);
-    candidates.push({family:f.family,questionId:question.id,reason,historicalSignal,lastAnsweredAt,manualAnchor:question.manualAnchor,failureStreak:Math.max(0,...members.map(q=>streaks.get(q.id)?.failures??0))});
+    candidates.push({family:f.family,questionId:question.id,reason,historicalSignal,lastAnsweredAt,manualAnchor:question.manualAnchor,failureStreak:Math.max(0,...members.map(q=>streaks.get(q.id)?.failures??0)),reviewDueAt:f.reviewDue?f.suggestedReviewAt??undefined:undefined});
   }
   return rankGoldCandidates(candidates,limit,coverage);
 }

@@ -54,6 +54,7 @@ import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
 import GoldPilotCoach from '../GoldPilotCoach';
 import {readGoldChoice,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
+import {GoldLearningContinuity,type GoldSurface} from '../../lib/goldLearningContinuity';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -188,6 +189,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     readCustomPracticeSupport(session.user.id),
   );
   const [questionOriginPreference, setQuestionOriginPreference] = useState(() => readQuestionOriginPreference(session.user.id));
+  const goldContinuity=useMemo(()=>new GoldLearningContinuity(),[session.user.id,curriculum,questionOriginPreference]);
+  const goldNavRef=useRef<View|null>(null);
+  const prepareGoldSurface=useCallback((surface:GoldSurface)=>goldContinuity.prepare(surface,()=>{
+    if(surface==='manual')return Promise.all([loadStudyTopicsLibrary(),import('../../features/studyTopics/StudyTopicReader')]);
+    if(surface==='practice')return loadTestInterface();
+    if(surface==='results')return loadPostTestStats();
+    return loadTestSelection();
+  }),[goldContinuity]);
+  useEffect(()=>()=>goldContinuity.clear(),[goldContinuity]);
   const [penaltyRule, setPenaltyRule] = useState<PenaltyRuleId>(() =>
     readPenaltyRule(session.user.id),
   );
@@ -1196,6 +1206,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     };
 
+    const guided=goldNavRef.current===currentView||Boolean(activeSession?.goldJourneyId&&['test-active','test-results'].includes(currentView));
+    goldNavRef.current=null;
+    if(guided){
+      // The manual controls its own exact anchor. Other guided views reset only
+      // their scroll container once, never a delayed second window scroll.
+      if(currentView!=='study-topics'&&node)node.scrollTop=0;
+      return;
+    }
     resetScroll();
     const frame = window.requestAnimationFrame(resetScroll);
     return () => window.cancelAnimationFrame(frame);
@@ -1209,18 +1227,24 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
   const openGoldStudy=(topicNumber:number,anchor:string)=>{
+    goldNavRef.current='study-topics';
     setActiveSession(null);setLastTestPayload(null);
     openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
   };
   const returnToGold=()=>{
+    goldNavRef.current='test-selection';
     setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
     setCurrentView('test-selection');
   };
-  const startGold=(launch:GoldLaunch)=>handleStartChallenge(launch.questions,launch.title,undefined,'coach',launch);
+  const startGold=(launch:GoldLaunch)=>{
+    goldNavRef.current='test-active';
+    void prepareGoldSurface('results').catch(()=>{/* fallback remains available */});
+    handleStartChallenge(launch.questions,launch.title,undefined,'coach',launch);
+  };
   const goldReaderContinuation=goldSurfaceEnabled&&readGoldChoice(session.user.id)?(manual:GoldReaderContext)=>
     <GoldPilotCoach key={session.user.id+':reader:'+manual.anchor+':'+manual.versionId} userId={session.user.id} minutes={dailyDuration??20}
-      disabled={syncingSession} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
+      disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
   const testSelectionPanel = (
   <Suspense fallback={screenLoader}>
     <TestSelection
@@ -1287,6 +1311,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       examNear={examStrategy.daysRemaining !== null && examStrategy.daysRemaining >= 0 && examStrategy.daysRemaining <= 7}
       onStart={(questions, title) => handleStartChallenge(questions, title, undefined, 'coach')}
       onGoldStart={startGold}
+      onGoldStudy={openGoldStudy}
+      continuity={goldContinuity}
+      prepareSurface={prepareGoldSurface}
       onStudy={(topicNumber, anchor) => {
         openStudyRoute({ topicNumber, kind: 'manual', anchor, annotationId: null });
         setCurrentView('study-topics');
@@ -1949,7 +1976,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
                 returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
-                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
+                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
                 onOpenStats={() => {
                   setActiveSession(null);
                   setLastTestPayload(null);

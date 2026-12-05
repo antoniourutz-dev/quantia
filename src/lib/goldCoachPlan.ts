@@ -2,6 +2,7 @@
 import type {Question} from '../types';
 import type {ScoredActivity} from './c1CaseProgress';
 import type {CoachTodayPlan} from './c1PersonalCoach';
+import {buildGoldKnowledgeProfile,summarizeGoldKnowledge,type GoldKnowledgeSummary} from './goldKnowledgeProfile';
 import {buildGoldStudyPriority,classifyIvapSignal,findGoldStudyIntervention,type PriorityQuestion,type PriorityReason} from './goldStudyPriority';
 export const GOLD_CURRICULUM='gv_adm_c1_2026';
 export const GOLD_OPPOSITION='d6414eb0-9de5-4180-a01f-ad2ce932166f';
@@ -9,8 +10,8 @@ export type GoldManual={topicId:string;topicNumber:number;versionId:string};
 export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
-export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget};
-export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null}};
+export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors'};
+export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
@@ -71,6 +72,7 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  // the same family immediately while its server-recorded review is deferred.
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
  const available=pool.filter(q=>!deferredFamilies.has(q.family));
+ const knowledge=summarizeGoldKnowledge(buildGoldKnowledgeProfile(pool,activity,now),deferredFamilies);
  const queue=buildGoldStudyPriority(available,activity,budget,now);
  const reasons:Record<PriorityReason,number>={repair:0,confirm:0,discover:0,retention:0};
  for(const c of queue)reasons[c.reason]++;
@@ -85,7 +87,7 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  const base:GoldCoachPlan={kind:theory.length?'practice':pool.length?'waiting':'empty',title:theory.length?'Aprendizaje dirigido':pool.length?'Sin preguntas pendientes en el piloto':'Piloto sin material disponible',
  description:theory.length?desc:'Puedes volver al entrenador habitual. No se añadirán preguntas fuera del piloto.',
  theory,case:null,caseQuestionCount:0,study:null,todayCount,budget,estimatedMinutes:theory.length,practicalUnavailable:false,
- gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null}};
+ gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null,knowledge}};
  const pending=findGoldStudyIntervention(available,activity,now);
  const focus=pending?pool.find(q=>q.id===pending.questionId):undefined;
  if(!pending||!focus||!focus.manualAnchor)return base;
@@ -95,8 +97,8 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  if(deferred.has(key))return base;
  const targetManual={topicNumber:focus.topicNumber,anchor:focus.manualAnchor,versionId:focus.versionId};
  return {...base,kind:'study',title:'Repasa antes de practicar',
- description:'Has fallado la misma pregunta en '+pending.failures+' sesiones consecutivas. Revisa el apartado del Tema '+focus.topicNumber+'; después comprueba lo aprendido con preguntas.',
+ description:pending.basis==='family_errors'?'Hay errores recientes en '+pending.failures+' variantes independientes del mismo conocimiento. Revisa el apartado del Tema '+focus.topicNumber+' y después comprueba tu comprensión.':'Has fallado la misma pregunta en '+pending.failures+' sesiones consecutivas. Revisa el apartado del Tema '+focus.topicNumber+'; después comprueba lo aprendido con preguntas.',
  study:{topicNumber:targetManual.topicNumber,anchor:targetManual.anchor},
  estimatedMinutes:0,
- gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual}}};
+ gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis}}};
 }

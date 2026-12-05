@@ -1204,8 +1204,12 @@ export function usePracticeSessionHandlers(params: {
               curriculumSnapshot,
               userIdSnapshot,
             );
-            if(sessionSnapshot.goldJourneyId&&persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);
-            await refreshDashboardSilently();
+            if(sessionSnapshot.goldJourneyId){
+              if(persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);
+              // The practice has been committed. Dashboard refresh is unrelated
+              // to verifying GOLD evidence and must not block its continuation.
+              void refreshDashboardSilently().catch(()=>{/* dashboard can refresh later */});
+            }else await refreshDashboardSilently();
           } catch (error) {
             console.error('Session sync failed:', error);
             captureClientException(error, {

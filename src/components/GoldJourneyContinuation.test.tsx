@@ -1,6 +1,7 @@
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import GoldPilotCoach from './GoldPilotCoach';
+import {GoldLearningContinuity} from '../lib/goldLearningContinuity';
 import type {GoldJourney,GoldLaunch} from '../lib/goldJourneyApi';
 const m=vi.hoisted(()=>({get:vi.fn(),load:vi.fn(),review:vi.fn(),verify:vi.fn(),launch:vi.fn(),advance:vi.fn(),begin:vi.fn(),retry:vi.fn()}));
 const manual={topicNumber:11,versionId:'v1',anchor:'T11-E01-R001'};
@@ -19,6 +20,25 @@ beforeEach(()=>{m.get.mockResolvedValue(state(reading));m.verify.mockResolvedVal
 afterEach(()=>{cleanup();vi.resetAllMocks();});
 function props(){return {userId:'u1',minutes:20 as const,disabled:false,onGoldStart:vi.fn(),onStudy:vi.fn(),onReturn:vi.fn()};}
 describe('Gold guided continuation',()=>{
+ it('renders the compact itinerary immediately from a same-shell snapshot but requires a fresh server response before acting',async()=>{
+  const continuity=new GoldLearningContinuity();continuity.remember(reading);
+  let resolve!: (value:ReturnType<typeof state>)=>void;
+  m.get.mockImplementation(()=>new Promise(r=>{resolve=r;}));
+  render(<GoldPilotCoach {...props()} surface="manual" manual={manual} continuity={continuity}/>);
+  const button=screen.getByRole('button',{name:/He revisado el apartado/});
+  expect(button).toBeDisabled();fireEvent.click(button);expect(m.review).not.toHaveBeenCalled();
+  resolve(state(reading));await waitFor(()=>expect(button).toBeEnabled());
+ });
+ it('does not navigate to practice before the destination is prepared',async()=>{
+  const p=props();let release!:()=>void;
+  const prepare=vi.fn(()=>new Promise<void>(r=>{release=r;}));
+  render(<GoldPilotCoach {...p} surface="manual" manual={manual} prepareSurface={prepare}/>);
+  fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));
+  await waitFor(()=>expect(m.launch).toHaveBeenCalled());expect(p.onGoldStart).not.toHaveBeenCalled();
+  // Both speculative and explicit calls share the real controller promise.
+  release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+ });
+
  it('opens the same protected test directly from the matching manual after explicit reading confirmation',async()=>{
   const p=props();render(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
   fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));

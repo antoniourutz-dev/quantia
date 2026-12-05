@@ -8,6 +8,7 @@ import { startCaseQuestions } from '../lib/practicalCases';
 import { getSafeSupabaseSession } from '../lib/supabaseClient';
 import GoldPilotCoach from './GoldPilotCoach';
 import {readGoldChoice,saveGoldChoice,type GoldLaunchCallback} from '../lib/goldJourneyApi';
+import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
 
 function OrdinaryC1PersonalCoach({
   userId,
@@ -258,12 +259,12 @@ function OrdinaryC1PersonalCoach({
   );
 }
 
-type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode};
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string)=>void;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
 
 // Preserve the production coach unchanged. The experimental mode is separate
 // and is not mounted without a fresh, server-approved individual authorization.
 export default function C1PersonalCoach(props:CoachProps){
- const {userId,disabled,children}=props;
+ const {userId,disabled,children,continuity}=props;
  const [showConventional,setShowConventional]=useState(false);
  const conventionalId=useId();
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
@@ -276,23 +277,27 @@ export default function C1PersonalCoach(props:CoachProps){
      const seq=++request;
      let permitted=false;
      try{permitted=await import('../lib/goldCoachApi').then(api=>api.checkGoldPilotAccess(userId));}catch{/* fail closed */}
-     if(active&&seq===request)setAccess({userId,allowed:permitted});
+     if(active&&seq===request){if(!permitted)continuity?.clear();setAccess({userId,allowed:permitted});}
    };
    void refresh();
    window.addEventListener('focus',refresh);
    return()=>{active=false;window.removeEventListener('focus',refresh);};
- },[userId]);
+ },[userId,continuity]);
  const toggleMode=(value:boolean)=>{
    if(disabled||!allowed)return;
    setChoice({userId,value});
    setShowConventional(false);
    saveGoldChoice(userId,value);
+   if(!value)continuity?.clear();
  };
+ if(access?.userId!==userId&&(choice.userId===userId?choice.value:readGoldChoice(userId))){
+   return <section className="min-h-[160px] rounded-2xl bg-[#101123] p-5 text-white" role="status"><p className="font-bold">GOLD-LEARNING</p><p className="mt-2 text-sm text-slate-300">Comprobando acceso a tu itinerario…</p></section>;
+ }
  return <>
    {allowed&&!experimental&&<div className="mb-3 rounded-2xl border border-indigo-200 bg-white p-3 text-slate-900">
      <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-700">Experimental</span></span><input type="checkbox" checked={false} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
    </div>}
-   {experimental?<GoldPilotCoach key={userId} {...props}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
+   {experimental?<GoldPilotCoach key={userId} {...props} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
    {experimental&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">
      <p className="text-xs">Modo piloto · Teoría validada de los temas 1–11.</p>
      <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={true} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-4 w-4 accent-indigo-600"/> Usar profesor GOLD</label>
