@@ -31,12 +31,15 @@ describe('Gold guided continuation',()=>{
  });
  it('does not navigate to practice before the destination is prepared',async()=>{
   const p=props();let release!:()=>void;
-  const prepare=vi.fn(()=>new Promise<void>(r=>{release=r;}));
-  render(<GoldPilotCoach {...p} surface="manual" manual={manual} prepareSurface={prepare}/>);
+  const continuity=new GoldLearningContinuity();
+  const pending=new Promise<void>(r=>{release=r;});
+  const load=vi.fn(()=>pending);
+  const prepare=vi.fn((surface:Parameters<GoldLearningContinuity['prepare']>[0])=>continuity.prepare(surface,load));
+  render(<GoldPilotCoach {...p} surface="manual" manual={manual} continuity={continuity} prepareSurface={prepare}/>);
   fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));
   await waitFor(()=>expect(m.launch).toHaveBeenCalled());expect(p.onGoldStart).not.toHaveBeenCalled();
   // Both speculative and explicit calls share the real controller promise.
-  release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+  release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));expect(load).toHaveBeenCalledTimes(1);
  });
 
  it('opens the same protected test directly from the matching manual after explicit reading confirmation',async()=>{
