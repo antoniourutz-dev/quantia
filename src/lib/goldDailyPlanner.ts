@@ -3,6 +3,7 @@ import {buildGoldKnowledgeProfile} from './goldKnowledgeProfile';
 import {buildGoldStudyPriority, type PriorityCandidate, type PriorityQuestion} from './goldStudyPriority';
 import {goldStudyDay} from './goldStudyDay';
 import {GOLD_TOPIC_NUMBERS, isGoldTopicNumber} from './goldCurriculum';
+import type {GoldLearningRoute} from './goldCoachPlan';
 
 export type GoldPlannerLane = 'review' | 'repair' | 'advance';
 export type GoldPlannerQuestion = PriorityQuestion & {topicNumber: number};
@@ -23,6 +24,7 @@ export type GoldDailyPlan = {
   advanceReservedMinutes: number; repairCapMinutes: number; signature: string;
   /** Optional rolling workload window, never a new daily goal. */
   additionalMode?: boolean;
+  learningRoute?:GoldLearningRoute;
 };
 
 // Pilot planning estimates, not measured study time or calibrated learning rates.

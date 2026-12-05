@@ -1,5 +1,9 @@
 # GOLD-PLANNER — planificación diaria del piloto
 
+> La propuesta activa del alumno utiliza ahora la [ruta guiada por apartados](gold-guided-route.md).
+> El reparto adaptativo descrito aquí se conserva para el cómputo y sus pruebas,
+> pero ya no decide qué apartado nuevo debe abrir el alumno ni se muestra como progreso.
+
 ## Resultado
 
 GOLD prepara una jornada con bloques ejecutables de repaso, corrección y avance.
@@ -42,8 +46,8 @@ respuestas, y leer no acredita aprendizaje.
   ronda de un itinerario docente ya iniciado conserva su límite del servidor.
 - Las revisiones futuras y los aplazamientos del itinerario prevalecen. No se
   rellenan minutos con material excluido, familias repetidas o repasos anticipados.
-- Al cubrir el objetivo estimado, termina la recomendación automática del día.
-  El alumno puede elegir un objetivo mayor. Si antes se agota el material válido,
+- El objetivo estimado es orientativo: alcanzarlo no impide continuar ni exige
+  aumentar el objetivo guardado. Si se agota el material válido,
   se explica que no hay bloques disponibles y se muestra la próxima revisión
   calculada cuando existe.
 

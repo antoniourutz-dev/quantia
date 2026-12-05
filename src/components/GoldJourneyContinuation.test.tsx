@@ -3,12 +3,13 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import GoldPilotCoach from './GoldPilotCoach';
 import {GoldLearningContinuity} from '../lib/goldLearningContinuity';
 import {buildGoldCoachPlan,type GoldEligible} from '../lib/goldCoachPlan';
+import {buildGoldGuidedRoutePlan} from '../lib/goldGuidedRoute';
 import type {Question} from '../types';
 import type {GoldJourney,GoldLaunch} from '../lib/goldJourneyApi';
 const m=vi.hoisted(()=>({get:vi.fn(),load:vi.fn(),review:vi.fn(),verify:vi.fn(),launch:vi.fn(),advance:vi.fn(),begin:vi.fn(),retry:vi.fn()}));
 const manual={topicNumber:11,versionId:'v1',anchor:'T11-E01-R001'};
 vi.mock('../lib/goldJourneyApi',()=>({
- getGoldJourney:m.get,loadGuidedGoldCoach:m.load,beginGoldJourney:m.begin,verifyGoldManual:m.verify,reviewGoldJourney:m.review,launchGoldJourney:m.launch,advanceGoldJourney:m.advance,
+ getGoldJourney:m.get,loadGuidedGoldCoach:m.load,beginGoldJourney:m.begin,verifyGoldManual:m.verify,verifyGoldRouteManual:m.verify,reviewGoldJourney:m.review,launchGoldJourney:m.launch,advanceGoldJourney:m.advance,
  journeyManual:(j:GoldJourney)=>j.kind==='focus'?{topicNumber:j.topic_number,versionId:j.manual_version_id,anchor:j.manual_anchor}:null,
  sameGoldManual:(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 }));
@@ -29,6 +30,34 @@ const planned=(minutes:number,done=0)=>{
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();m.get.mockResolvedValue(state(reading));m.verify.mockResolvedValue(manual);m.review.mockResolvedValue({...reading,phase:'ready'});m.launch.mockResolvedValue({journey:practicing,launch});m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));m.retry.mockResolvedValue({synced:1,pending:0});});
 afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();sessionStorage.clear();});
 function props(){return {userId:'u1',minutes:20 as const,disabled:false,onGoldStart:vi.fn(),onStudy:vi.fn(),onReturn:vi.fn()};}
+function guided(deferred=false){
+ const metadata:GoldEligible[]=[10,11].map(id=>({id:String(id),family:'F1',topicNumber:11,versionId:'v1',manualAnchor:manual.anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+ const questions:Question[]=metadata.map(q=>({id:q.id,number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
+ const now=Date.parse('2026-12-05T10:00:00Z'),base=buildGoldCoachPlan(questions,metadata,[],20,now);
+ const result=buildGoldGuidedRoutePlan(base,questions,metadata,[],now,deferred?new Set(['10']):new Set());
+ result.gold.planner!.estimatedCompletedMinutes=100;return result;
+}
+describe('Ordered guided route UI',()=>{
+ it('keeps main progress compact even when the last activity is awaiting continuation',async()=>{
+  const plan=guided();m.load.mockResolvedValue({journey:feedback,plan:null,dailyPlan:plan.gold.planner});
+  render(<GoldPilotCoach {...props()}/>);await screen.findByRole('button',{name:'Reforzar este conocimiento'});
+  expect(screen.queryByText(/aciertos confirmados/)).toBeNull();expect(screen.getByRole('region',{name:'Tu progreso de aprendizaje'}).querySelectorAll('dt')).toHaveLength(2);
+ });
+ it('opens the saved manual first even after the daily goal, then requires explicit reading confirmation before practice',async()=>{
+  const plan=guided(),p=props();m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});m.begin.mockResolvedValue(reading);
+  const view=render(<GoldPilotCoach {...p}/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Estudiar este apartado'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor));expect(m.begin).toHaveBeenCalledWith('u1',plan);expect(p.onGoldStart).not.toHaveBeenCalled();
+  view.rerender(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
+  fireEvent.click(await screen.findByRole('button',{name:/He revisado el apartado/}));
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));expect(m.review).toHaveBeenCalledWith('u1','j1',true);
+ });
+ it('keeps reading available for a deferred section without creating a test or changing topic',async()=>{
+  const plan=guided(true),p=props();m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});
+  render(<GoldPilotCoach {...p}/>);fireEvent.click(await screen.findByRole('button',{name:'Seguir estudiando este apartado'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor));expect(m.begin).not.toHaveBeenCalled();expect(m.launch).not.toHaveBeenCalled();expect(m.verify).toHaveBeenCalledWith('u1',plan.gold.manual);
+ });
+});
 describe('Gold guided continuation',()=>{
  it('renders the compact itinerary immediately from a same-shell snapshot but requires a fresh server response before acting',async()=>{
   const continuity=new GoldLearningContinuity();continuity.remember(reading);
@@ -61,7 +90,7 @@ describe('Gold guided continuation',()=>{
   const locate=vi.fn(()=>true);render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,onLocate:locate}}/>);
   expect(await screen.findByTestId('gold-reader-bar')).toBeInTheDocument();expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Ir al apartado'}));expect(locate).toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
-  expect(screen.queryByRole('region',{name:'Plan diario GOLD-PLANNER'})).toBeNull();
+  expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
  });
  it('continues a saved session without creating a replacement when its optional daily overview is unavailable',async()=>{
   m.load.mockResolvedValue({journey:practicing,plan:null});
@@ -69,21 +98,21 @@ describe('Gold guided continuation',()=>{
   fireEvent.click(await screen.findByRole('button',{name:'Continuar práctica'}));
   await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
   expect(m.launch).toHaveBeenCalledWith('u1',practicing);expect(m.begin).not.toHaveBeenCalled();
-  expect(screen.queryByRole('region',{name:'Plan diario GOLD-PLANNER'})).toBeNull();
+  expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
  });
  it('replaces the daily proposal after a budget change and blocks the old proposal while reloading',async()=>{
   const initial=planned(20),longer=planned(30),p={...props(),onMinutes:vi.fn()};
   m.load.mockResolvedValue({journey:null,plan:initial,dailyPlan:initial.gold.planner});
   render(<GoldPilotCoach {...p} surface="coach"/>);
-  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   let resolve!:(model:{journey:null;plan:ReturnType<typeof planned>;dailyPlan:ReturnType<typeof planned>['gold']['planner']})=>void;
   m.load.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'30'}});
-  expect(screen.queryByText('Objetivo: 20 min estimados')).toBeNull();
+  expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
   expect(screen.queryByRole('button',{name:'Comenzar bloque'})).toBeNull();
   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',30));
   resolve({journey:null,plan:longer,dailyPlan:longer.gold.planner});
-  expect(await screen.findByText('Objetivo: 30 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.begin).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
   expect(p.onMinutes).not.toHaveBeenCalled();
  });
@@ -92,22 +121,22 @@ describe('Gold guided continuation',()=>{
    const plan=planned(minutes);return {journey:null,plan,dailyPlan:plan.gold.planner};
   });
   const p={...props(),onMinutes:vi.fn()},first=render(<GoldPilotCoach {...p} surface="coach"/>);
-  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'10'}});
-  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.load).toHaveBeenLastCalledWith('u1',10);
   expect(screen.getByText('Objetivo guardado en este navegador.')).toBeInTheDocument();
   first.unmount();
   const second=render(<GoldPilotCoach {...p} minutes={20} surface="coach"/>);
-  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('10');
   expect(m.load).toHaveBeenLastCalledWith('u1',10);
   second.rerender(<GoldPilotCoach {...p} userId="u2" minutes={20} surface="coach"/>);
-  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('20');
   expect(m.load).toHaveBeenLastCalledWith('u2',20);
   second.rerender(<GoldPilotCoach {...p} userId="u1" minutes={20} surface="coach"/>);
-  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.load).toHaveBeenLastCalledWith('u1',10);
   expect(p.onMinutes).not.toHaveBeenCalled();
   expect(m.begin).not.toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
@@ -118,7 +147,7 @@ describe('Gold guided continuation',()=>{
  });
  it('does not claim the manual was read when opened or deliberately deferred',async()=>{
   const p=props();render(<GoldPilotCoach {...p} surface="manual" manual={manual}/>);
-  await screen.findByText(/Paso 2 · Estudio dirigido/);expect(m.review).not.toHaveBeenCalled();
+  await screen.findByText(/Lectura guiada/);expect(m.review).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button',{name:'Aplazar lectura y practicar'}));await waitFor(()=>expect(m.review).toHaveBeenCalledWith('u1','j1',false));
  });
  it('never shows the continuation on another manual or version',async()=>{
@@ -194,8 +223,8 @@ describe('Continuar aprendiendo after the daily goal',()=>{
   for(const detail of disclosures)expect(detail).not.toHaveAttribute('open');
   expect(button.compareDocumentPosition(disclosures[0])&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText('Objetivo de hoy cumplido')).toBeInTheDocument();
-  expect(screen.getByRole('list',{name:'Fases de tu itinerario'}).closest('details')).toBe(disclosures[0]);
-  expect(screen.getByRole('region',{name:'Plan diario GOLD-PLANNER'}).closest('details')).toBe(disclosures[0]);
+  expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();
+  expect(screen.getByRole('region',{name:'Tu progreso de aprendizaje'}).closest('details')).toBe(disclosures[0]);
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'}).closest('details')).not.toHaveAttribute('open');
   fireEvent.click(disclosures[0].querySelector('summary')!);
   expect(disclosures[0]).toHaveAttribute('open');
@@ -208,8 +237,8 @@ describe('Continuar aprendiendo after the daily goal',()=>{
   m.begin.mockResolvedValue(ready);
   render(<GoldPilotCoach {...p}/>);
   const button=await screen.findByRole('button',{name:'Continuar aprendiendo'});
-  expect(screen.getByText('Objetivo: '+minutes+' min estimados')).toBeInTheDocument();
-  expect(screen.getByText(/52 min estimados adicionales realizados|12 min estimados adicionales realizados/)).toBeInTheDocument();
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toBeInTheDocument();
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue(String(minutes));
   fireEvent.click(button);fireEvent.click(button);
   await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
   expect(m.begin).toHaveBeenCalledTimes(1);expect(m.begin).toHaveBeenCalledWith('u1',plan);

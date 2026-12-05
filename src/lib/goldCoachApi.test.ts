@@ -8,7 +8,7 @@ vi.mock('./c1QuestionKind',()=>({loadC1PracticalQuestionIds:mocks.practical}));
 vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:mocks.origin,allowedQuestionOrigins:mocks.origins}));
 vi.mock('../features/studyTopics/studyTopicsApi',()=>({listStudyTopics:mocks.catalog,getStudyVersionBody:mocks.body}));
 vi.mock('./quantiaMappers',()=>({mapQuestion:mocks.map}));
-import {checkGoldPilotAccess,loadGoldPersonalCoach} from './goldCoachApi';
+import {checkGoldPilotAccess,loadGoldPersonalCoach,loadGoldSequentialCoach} from './goldCoachApi';
 import {GOLD_CURRICULUM,GOLD_OPPOSITION} from './goldCoachPlan';
 const user='test-user',anchor='T11-E01-R001',versionId='manual-v1';
 const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[{id:'a',text:'A'},{id:'b',text:'B'}],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
@@ -46,6 +46,21 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.restoreAllMocks();});
 describe('GL-04 authenticated loader contract',()=>{
+ it('loads the ordered guided route through the protected bank without requiring previous failures',async()=>{
+  const p=await loadGoldSequentialCoach(user,20);
+  expect(p.kind).toBe('study');expect(p.gold.route).toMatchObject({stage:'learning',topicNumber:11,checkedSections:0});
+  expect(p.gold.objectiveLabel).toBe('Título');expect(p.theory.map(q=>q.id)).toEqual(['2','1']);
+  expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
+ });
+ it('does not replace a missing guided manual with practice or a different topic',async()=>{
+  mocks.body.mockResolvedValue('### Otro apartado');
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('No se puede verificar el apartado');
+ });
+ it('does not move a missing first section behind a later valid heading',async()=>{
+  mocks.range.mockResolvedValue({data:[familyRow(1,'GF-T11-F1'),familyRow(2,'GF-T11-F2','T11-E02-R002')],error:null,count:2});
+  mocks.body.mockResolvedValue('### Segundo apartado <a id="T11-E02-R002"></a>');
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('No se puede verificar el apartado');
+ });
  it('uses the owner-scoped activity reader and a confirmed reader heading',async()=>{
    const p=await loadGoldPersonalCoach(user,20);
    expect(mocks.activity).toHaveBeenCalledWith(user,{confirmedOnly:true});

@@ -1,6 +1,6 @@
 import {getSafeSupabaseSession,supabase} from './supabaseClient';
 import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginPreference';
-import {checkGoldPilotAccess,loadGoldPersonalCoach} from './goldCoachApi';
+import {checkGoldPilotAccess,loadGoldSequentialCoach as loadGoldPersonalCoach} from './goldCoachApi';
 import type {GoldCoachPlan,GoldManualTarget} from './goldCoachPlan';
 import type {GoldDailyPlan} from './goldDailyPlanner';
 import {getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
@@ -107,6 +107,13 @@ export async function reviewGoldJourney(userId:string,id:string,reviewed:boolean
  const state=await rpc(userId,'review',{p_journey_id:id,p_reviewed:reviewed});
  if(!state.journey||state.journey.id!==id||state.journey.phase!=='ready')throw Error('El itinerario ha cambiado.');
  return state.journey;
+}
+export async function verifyGoldRouteManual(userId:string,manual:GoldManualTarget){
+ if(!await checkGoldPilotAccess(userId))throw Error('El apartado no está disponible.');
+ if(!hasGoldManualAnchor(await getStudyVersionBody(manual.versionId),manual.anchor))throw Error('El apartado ha cambiado.');
+ await context(userId);
+ if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
+ return manual;
 }
 export async function launchGoldJourney(userId:string,j:GoldJourney):Promise<{journey:GoldJourney;launch:GoldLaunch|null}>{
  const before=await context(userId);

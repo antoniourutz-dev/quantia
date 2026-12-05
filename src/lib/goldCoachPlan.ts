@@ -15,7 +15,8 @@ export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
 export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors';diagnosis?:GoldTeachingDiagnosis};
-export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
+export type GoldLearningRoute={stage:'learning'|'review'|'waiting'|'complete'|'unavailable';checkedSections:number;totalSections:number;position:number;topicNumber:number|null;anchor:string|null;versionId:string|null;pendingFamilies:number};
+export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{

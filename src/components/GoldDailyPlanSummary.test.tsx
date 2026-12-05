@@ -1,5 +1,5 @@
 import {afterEach,describe,it,expect} from 'vitest';
-import {cleanup,render,screen,within} from '@testing-library/react';
+import {cleanup,render,screen} from '@testing-library/react';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 
@@ -21,75 +21,27 @@ const sample=():GoldDailyPlan=>({
 });
 afterEach(cleanup);
 
-describe('GOLD daily plan summary',()=>{
- it('shows the allocation, estimated progress and executable next block without a timer',()=>{
-  render(<GoldDailyPlanSummary plan={sample()}/>);
-  expect(screen.getByRole('heading',{name:'Plan de hoy'})).toBeInTheDocument();
-  const lanes=screen.getByRole('list',{name:'Reparto del tiempo'});
-  expect(within(lanes).getAllByRole('listitem')).toHaveLength(3);
-  for(const name of ['Repasar','Corregir','Avanzar'])expect(within(lanes).getByRole('heading',{name})).toBeInTheDocument();
-  expect(screen.getByText('Objetivo: 20 min estimados')).toBeInTheDocument();
-  expect(screen.getByText(/4 min de trabajo estimado hoy · 3 respuestas sincronizadas/)).toBeInTheDocument();
-  expect(screen.queryByText(/^Siguiente:/)).toBeNull();
-  expect(screen.getByText(/1. Repasar · 4 min estimados · Temas 2, 5/)).toBeInTheDocument();
-  expect(screen.getByText(/no miden el tiempo real de estudio/)).toBeInTheDocument();
-  expect(screen.queryByRole('progressbar')).toBeNull();
- });
- it('keeps all 34 topics collapsed and distinguishes evidence, pending work and unavailable material',()=>{
-  const {container}=render(<GoldDailyPlanSummary plan={sample()}/>);
-  const disclosure=container.querySelector('details');
-  expect(disclosure).not.toHaveAttribute('open');
-  disclosure?.setAttribute('open','');
-  const topics=screen.getByRole('list',{name:'Estado de los 34 temas'});
-  expect(within(topics).getAllByRole('listitem')).toHaveLength(34);
-  for(let n=1;n<=34;n++)expect(within(topics).getByText('Tema '+n,{exact:true})).toBeInTheDocument();
-  expect(within(topics).getByText('2 de 8 familias con evidencia')).toBeInTheDocument();
-  const lastTopic=within(topics).getByText('Tema 34',{exact:true}).closest('li')!;
-  expect(within(lastTopic).getByText('3 de 8 familias con evidencia')).toBeInTheDocument();
-  expect(within(lastTopic).getByText('1 preguntas previstas')).toBeInTheDocument();
-  expect(within(topics).getAllByText('Pendiente de evaluar')).toHaveLength(31);
-  expect(within(topics).getByText('Sin material disponible')).toBeInTheDocument();
-  expect(screen.getByText(/Tener evidencia de un tema no acredita su dominio/)).toBeInTheDocument();
-  expect(container.textContent).not.toMatch(/dominado|tema[s]? completado|100\s*%/i);
- });
- it('preserves the current journey and avoids presenting a new block as the active task',()=>{
-  render(<GoldDailyPlanSummary plan={sample()} active/>);
-  expect(screen.getByText('Continúa tu bloque guardado; reajustaremos el siguiente al sincronizar.')).toBeInTheDocument();
-  expect(screen.queryByText(/^Siguiente:/)).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
- });
- it('labels budget completion as an estimated workload goal, not completed learning',()=>{
-  const plan=sample();plan.state='complete';plan.estimatedCompletedMinutes=20;plan.remainingMinutes=0;plan.blocks=[];plan.nextBlockId=null;
-  render(<GoldDailyPlanSummary plan={plan}/>);
-  expect(screen.getByText(/Objetivo orientativo de hoy cubierto/)).toBeInTheDocument();
-  expect(screen.queryByText(/^Siguiente:/)).toBeNull();
-  expect(screen.getByText(/no acredita su dominio/)).toBeInTheDocument();
- });
- it('shows missing material without inventing activities or topic progress',()=>{
-  const plan=sample();plan.state='empty';plan.blocks=[];plan.nextBlockId=null;plan.topics=[];plan.answeredToday=0;plan.estimatedCompletedMinutes=0;plan.remainingMinutes=20;
-  const {container}=render(<GoldDailyPlanSummary plan={plan}/>);
-  expect(screen.getByText('Todavía no hay material disponible para planificar.')).toBeInTheDocument();
-  container.querySelector('details')?.setAttribute('open','');
-  const topics=screen.getByRole('list',{name:'Estado de los 34 temas'});
-  expect(within(topics).getAllByText('Sin material disponible')).toHaveLength(34);
-  expect(screen.queryByRole('list',{name:'Bloques previstos'})).toBeNull();
- });
- it('shows the next review in the plan timezone when no block is available',()=>{
-  const plan=sample();plan.state='waiting';plan.blocks=[];plan.nextBlockId=null;plan.nextReviewAt=Date.parse('2026-12-05T23:30:00Z');
-  render(<GoldDailyPlanSummary plan={plan}/>);
-  expect(screen.getByText('Próxima revisión calculada: 6 de diciembre.')).toBeInTheDocument();
-  expect(screen.queryByText(/^Siguiente:/)).toBeNull();
- });
-});
 
-describe('Extra study summary',()=>{
- it('shows the original goal, completed extra work and the next proposed block separately',()=>{
-  const plan=sample();plan.estimatedCompletedMinutes=72;plan.answeredToday=40;plan.remainingMinutes=0;plan.additionalMode=true;
-  render(<GoldDailyPlanSummary plan={plan}/>);
-  expect(screen.getByText('Objetivo: 20 min estimados')).toBeInTheDocument();
-  expect(screen.getByText(/72 min de trabajo estimado hoy · 40 respuestas sincronizadas/)).toBeInTheDocument();
-  expect(screen.getByText(/52 min estimados adicionales realizados/)).toBeInTheDocument();
-  expect(screen.queryByText(/^Siguiente bloque adicional:/)).toBeNull();
-  expect(screen.getByText(/1. Repasar · 4 min estimados · Temas 2, 5/)).toBeInTheDocument();
+describe('Student progress',()=>{
+ it('shows only today and a cautious coverage summary, without planner internals',()=>{
+  const {container}=render(<GoldDailyPlanSummary plan={sample()}/>);
+  expect(screen.getByText('3 preguntas')).toBeInTheDocument();expect(screen.getByText('2 de 34')).toBeInTheDocument();
+  expect(container.querySelectorAll('dt')).toHaveLength(2);
+  expect(container.textContent).not.toMatch(/GOLD-PLANNER|minutos|min |familias|repasos vencidos|Reparto|5 fases|dominado|100\s*%/i);
+  expect(screen.getByText(/no significa haberlo consolidado/)).toBeInTheDocument();
+ });
+ it('reports initial section checks rather than claiming mastery of entire topics',()=>{
+  const p=sample();p.learningRoute={stage:'learning',checkedSections:2,totalSections:10,position:3,topicNumber:1,anchor:'T01-E01-R003',versionId:'v1',pendingFamilies:2};
+  render(<GoldDailyPlanSummary plan={p}/>);expect(screen.getByText('Apartados comprobados')).toBeInTheDocument();expect(screen.getByText('2 de 10')).toBeInTheDocument();expect(screen.getByText(/Comprobación inicial del material disponible/)).toBeInTheDocument();
+ });
+ it('keeps ongoing activity visible without presenting a replacement plan',()=>{
+  render(<GoldDailyPlanSummary plan={sample()} active/>);expect(screen.getByText('Tu actividad sigue guardada.')).toBeInTheDocument();expect(screen.queryByRole('button')).toBeNull();
+ });
+ it('does not turn estimated time or a reached goal into elapsed time or mastery',()=>{
+  const p=sample();p.estimatedCompletedMinutes=100;p.answeredToday=59;p.additionalMode=true;
+  const {container}=render(<GoldDailyPlanSummary plan={p}/>);expect(screen.getByText('59 preguntas')).toBeInTheDocument();expect(container.textContent).not.toMatch(/100|80|min|objetivo|dominado/i);
+ });
+ it('does not invent coverage when no material was supplied',()=>{
+  const p=sample();p.topics=[];p.answeredToday=0;render(<GoldDailyPlanSummary plan={p}/>);expect(screen.getByText('0 de 0')).toBeInTheDocument();expect(screen.getByText('0 preguntas')).toBeInTheDocument();
  });
 });

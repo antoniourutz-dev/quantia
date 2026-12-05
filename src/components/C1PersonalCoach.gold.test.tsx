@@ -34,15 +34,15 @@ async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name
 describe('FF-04 guided protected coach',()=>{
  it('makes the guided itinerary the primary experience and collapses ordinary tests until explicitly opened',async()=>{
   setup(<div>Tests convencionales</div>);await screen.findByText('Entrenador habitual');expect(screen.getByText('Tests convencionales')).toBeInTheDocument();
-  await toggle();await screen.findByRole('list',{name:'Fases de tu itinerario'});expect(screen.queryByText('Tests convencionales')).toBeNull();
+  await toggle();await screen.findByRole('button',{name:'Empezar'});expect(screen.queryByText('Tests convencionales')).toBeNull();
   const other=screen.getByRole('button',{name:/Otros modos de práctica/});expect(other).toHaveAttribute('aria-expanded','false');
   fireEvent.click(other);expect(screen.getByText('Tests convencionales')).toBeInTheDocument();expect(other).toHaveAttribute('aria-expanded','true');
   fireEvent.click(other);expect(screen.queryByText('Tests convencionales')).toBeNull();await toggle();expect(await screen.findByText('Tests convencionales')).toBeInTheDocument();
  });
  it('presents the actual objective and upcoming phases without claiming it is already saved',async()=>{
   m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,objectiveLabel:'Derechos fundamentales'}}});setup();await toggle();
-  expect(await screen.findByRole('heading',{name:'Derechos fundamentales'})).toBeInTheDocument();expect(screen.getByText(/Propuesta · se guardará/)).toBeInTheDocument();
-  expect(screen.getByRole('listitem',{current:'step'})).toHaveTextContent('Estudio dirigido');expect(m.begin).not.toHaveBeenCalled();
+  expect(await screen.findByRole('heading',{name:'Derechos fundamentales'})).toBeInTheDocument();expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();
+  expect(screen.getByRole('button',{name:'Empezar lectura'})).toBeInTheDocument();expect(m.begin).not.toHaveBeenCalled();
  });
  it('hides the experimental switch and ignores persisted preference without authorization',async()=>{
   localStorage.setItem('kuantia.gold-learning.pilot:test-user','1');m.access.mockResolvedValue(false);setup();
@@ -72,7 +72,7 @@ describe('FF-04 guided protected coach',()=>{
   expect(m.begin).toHaveBeenCalledWith('test-user',plan);expect(guided).not.toHaveBeenCalled();
  });
  it('does not silently skip a newly selected intervention',async()=>{
-  m.load.mockResolvedValue({journey:null,plan:studyGold});const {guided,study}=setup();await toggle();await screen.findByText('Repasa antes de practicar');
+  m.load.mockResolvedValue({journey:null,plan:studyGold});const {guided,study}=setup();await toggle();await screen.findByRole('button',{name:'Empezar lectura'});
   m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,intervention:{...studyGold.gold.intervention!,key:'episode-2'}}}});
   fireEvent.click(screen.getByRole('button',{name:'Empezar lectura'}));
   await waitFor(()=>expect(m.load).toHaveBeenCalledTimes(2));expect(m.begin).not.toHaveBeenCalled();expect(guided).not.toHaveBeenCalled();expect(study).not.toHaveBeenCalled();
@@ -81,10 +81,10 @@ describe('FF-04 guided protected coach',()=>{
   const plan=dailyGold(),block=plan.gold.planner!.blocks[0];
   m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});
   const {guided}=setup();await toggle();
-  const summary=await screen.findByRole('region',{name:'Plan diario GOLD-PLANNER'});
-  expect(within(summary).getByRole('heading',{name:'Plan de hoy'})).toBeInTheDocument();
-  expect(within(summary).getByRole('list',{name:'Reparto del tiempo'})).toBeInTheDocument();
-  expect(summary.querySelector('details')).not.toHaveAttribute('open');
+  const summary=await screen.findByRole('region',{name:'Tu progreso de aprendizaje'});
+  expect(within(summary).getByRole('heading',{name:'Tu recorrido'})).toBeInTheDocument();
+  expect(within(summary).queryByRole('list',{name:'Reparto del tiempo'})).toBeNull();
+  expect(summary.closest('details')).not.toHaveAttribute('open');
   expect(within(summary).queryByRole('button')).toBeNull();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toBeEnabled();
   fireEvent.click(screen.getByRole('button',{name:'Empezar'}));
@@ -108,11 +108,11 @@ describe('FF-04 guided protected coach',()=>{
   expect(m.begin).toHaveBeenCalledTimes(1);
  });
  it('does not launch if authorization is revoked after rendering',async()=>{
-  const {guided}=setup();await toggle();await screen.findByText('Aprendizaje dirigido');m.load.mockRejectedValue(Error('Acceso denegado'));
+  const {guided}=setup();await toggle();await screen.findByText('Tu próxima práctica');m.load.mockRejectedValue(Error('Acceso denegado'));
   fireEvent.click(screen.getByRole('button',{name:'Empezar'}));await screen.findByRole('alert');expect(guided).not.toHaveBeenCalled();
  });
  it('refreshes permission on focus and removes the guided UI after revocation',async()=>{
-  setup();await toggle();await screen.findByText('Aprendizaje dirigido');m.access.mockResolvedValue(false);fireEvent(window,new Event('focus'));
+  setup();await toggle();await screen.findByText('Tu próxima práctica');m.access.mockResolvedValue(false);fireEvent(window,new Event('focus'));
   await waitFor(()=>expect(screen.queryByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeNull());await screen.findByText('Entrenador habitual');
  });
  it('does not silently fall back to ordinary questions on guided error',async()=>{
@@ -130,13 +130,13 @@ describe('FF-04 guided protected coach',()=>{
   const pending={...j,phase:'practicing' as const,session_id:launch.sessionId},dailyPlan=dailyGold().gold.planner;
   m.load.mockResolvedValue({journey:pending,plan:null,dailyPlan});
   const {guided}=setup();
-  const summary=await screen.findByRole('region',{name:'Plan diario GOLD-PLANNER'});
-  expect(within(summary).getByText(/Continúa tu bloque guardado/)).toBeInTheDocument();
+  const summary=await screen.findByRole('region',{name:'Tu progreso de aprendizaje'});
+  expect(within(summary).getByText(/Tu actividad sigue guardada/)).toBeInTheDocument();
   expect(within(summary).queryByText(/^Siguiente:/)).toBeNull();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toBeDisabled();
   fireEvent.click(screen.getByRole('button',{name:'Continuar práctica'}));
   await waitFor(()=>expect(guided).toHaveBeenCalledWith(launch));
-  expect(screen.getByRole('region',{name:'Plan diario GOLD-PLANNER'})).toBeInTheDocument();
+  expect(screen.getByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.begin).not.toHaveBeenCalled();
  });
  it('keeps the daily goal separate from the conventional trainer when switching between modes',async()=>{
@@ -146,18 +146,18 @@ describe('FF-04 guided protected coach',()=>{
   const {onMinutes}=setup();
   expect(await screen.findByRole('combobox',{name:'Tiempo por sesión'})).toHaveValue('20');
   await toggle();
-  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'10'}});
-  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.load).toHaveBeenLastCalledWith('test-user',10);expect(onMinutes).not.toHaveBeenCalled();
   await toggle();
   expect(await screen.findByRole('combobox',{name:'Tiempo por sesión'})).toHaveValue('20');
   await toggle();
-  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.load).toHaveBeenLastCalledWith('test-user',10);expect(onMinutes).not.toHaveBeenCalled();
   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
  });
  it('can return to the ordinary coach without modifying the saved itinerary',async()=>{
-  setup();await toggle();await screen.findByText('Aprendizaje dirigido');await toggle();await screen.findByText('Entrenador habitual');expect(m.advance).not.toHaveBeenCalled();
+  setup();await toggle();await screen.findByText('Tu próxima práctica');await toggle();await screen.findByText('Entrenador habitual');expect(m.advance).not.toHaveBeenCalled();
  });
 });

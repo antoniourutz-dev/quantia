@@ -5,10 +5,10 @@ import type {Question} from '../types';
 const m=vi.hoisted(()=>({rpc:vi.fn(),from:vi.fn(),session:vi.fn(),origin:vi.fn(),access:vi.fn(),plan:vi.fn(),rows:vi.fn(),body:vi.fn(),map:vi.fn()}));
 vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:m.session,supabase:{rpc:m.rpc,from:m.from}}));
 vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:m.origin,allowedQuestionOrigins:()=>['own']}));
-vi.mock('./goldCoachApi',()=>({checkGoldPilotAccess:m.access,loadGoldPersonalCoach:m.plan}));
+vi.mock('./goldCoachApi',()=>({checkGoldPilotAccess:m.access,loadGoldSequentialCoach:m.plan}));
 vi.mock('../features/studyTopics/studyTopicsApi',()=>({getStudyVersionBody:m.body}));
 vi.mock('./quantiaMappers',()=>({mapQuestion:m.map}));
-import {getGoldJourney,loadGuidedGoldCoach,launchGoldJourney,reviewGoldJourney,verifyGoldManual,beginGoldJourney} from './goldJourneyApi';
+import {getGoldJourney,loadGuidedGoldCoach,launchGoldJourney,reviewGoldJourney,verifyGoldManual,verifyGoldRouteManual,beginGoldJourney} from './goldJourneyApi';
 const j:GoldJourney={id:'j1',kind:'focus',phase:'practicing',focus_question_id:2,family:'GF-T11-TEST',topic_number:11,manual_version_id:'v1',manual_anchor:'T11-E01-R001',question_ids:[3,2],round:1,reviewed_at:null,deferred_at:null,session_id:'s1',launched_at:'2026-12-04T10:00:00Z',answered_count:null,correct_count:null,revisit_after:null};
 const row=(id:number)=>({id,audit_metadata:{gold_families_v1:{canonical_family_key:j.family,source_version_id:j.manual_version_id,rule_id:j.manual_anchor}}});
 const state=(journey:GoldJourney|null)=>({data:{journey,deferred_focus_ids:['5']},error:null});
@@ -24,6 +24,12 @@ beforeEach(()=>{
  const chain={select:vi.fn(),in:vi.fn()};chain.select.mockReturnValue(chain);chain.in.mockReturnValueOnce(chain).mockImplementation((field:string)=>field==='id'?chain:m.rows());m.from.mockReturnValue(chain);
 });
 describe('GOLD journey API',()=>{
+ it('verifies reading-only route targets against current publication and revocation without recording progress',async()=>{
+  const target={topicNumber:11,versionId:'v1',anchor:'T11-E01-R001'};
+  expect(await verifyGoldRouteManual('u1',target)).toEqual(target);expect(m.rpc).not.toHaveBeenCalled();
+  m.access.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  await expect(verifyGoldRouteManual('u1',target)).rejects.toThrow('no autorizado');expect(m.rpc).not.toHaveBeenCalled();
+ });
  it('restores the saved journey and adds the daily overview without proposing its active families again',async()=>{
   const plan=planned();m.plan.mockResolvedValue(plan);
   expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null,dailyPlan:plan.gold.planner});

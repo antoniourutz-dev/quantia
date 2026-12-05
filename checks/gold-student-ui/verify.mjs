@@ -31,8 +31,7 @@ for(const viewport of [{width:375,height:667},{width:390,height:844},{width:1280
   await page.screenshot({path:fileURLToPath(new URL(`${viewport.width}-${state}.png`,out)),fullPage:true});
   if(state==='extra'){
    await page.getByText('Ver mi progreso',{exact:true}).click();
-   await page.getByText(/Reparto y recorrido por los 34 temas/).click();
-   if(await page.getByRole('list',{name:'Estado de los 34 temas'}).getByRole('listitem').count()!==34)throw Error('Missing topics');
+   if(await page.getByRole('region',{name:'Tu progreso de aprendizaje'}).locator('dt').count()!==2)throw Error('Progress must stay compact');
    await page.getByText('Objetivo diario',{exact:true}).click();
    await page.getByRole('combobox',{name:'Tiempo del plan diario'}).selectOption('30');
    if(await page.getByRole('combobox',{name:'Tiempo del plan diario'}).inputValue()!=='30')throw Error('Goal cannot change');

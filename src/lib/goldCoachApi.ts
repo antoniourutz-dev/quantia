@@ -9,6 +9,7 @@ import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
 import {isGoldTopicNumber} from './goldCurriculum';
 import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import {buildGoldGuidedRoutePlan} from './goldGuidedRoute';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
  if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)return false;
@@ -20,7 +21,8 @@ async function assertGoldPilotAccess(userId:string){
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
 }
 
-export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):Promise<GoldCoachPlan>{
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set())=>loadGoldPersonalCoach(userId,minutes,deferred,deferredFocusIds,true);
+export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -62,13 +64,22 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
  }
  const planningNow=Date.now();
  let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,deferred,deferredFocusIds);
+ const adaptiveBase=plan;
+ if(sequential)plan=buildGoldGuidedRoutePlan(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds);
  const target=plan.gold.manual;
  if(target){
    try{
      const body=await getStudyVersionBody(target.versionId);
-     if(!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
-     if(plan.kind==='study'){const label=goldManualHeading(body,target.anchor);if(label)plan.gold.objectiveLabel=label;}
+     if(sequential&&!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
+     if(sequential){
+       const anchors=[...body.matchAll(/<a id="(T\d{2}-E\d{2}-R\d{3})"><\/a>/g)].map(m=>m[1]).filter(anchor=>hasGoldManualAnchor(body,anchor));
+       plan=buildGoldGuidedRoutePlan(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds,anchors);
+     }
+     const current=plan.gold.manual;
+     if(!current||!hasGoldManualAnchor(body,current.anchor))throw Error('Anclaje no disponible');
+     const label=goldManualHeading(body,current.anchor);if(label)plan.gold.objectiveLabel=label;
    }catch{
+     if(sequential)throw Error('No se puede verificar el apartado del recorrido. Reintenta sin cambiar de tema.');
      if(plan.gold.intervention)plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,new Set([...deferred,plan.gold.intervention.key]),deferredFocusIds);
      plan.gold.manual=null;
    }

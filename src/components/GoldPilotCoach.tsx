@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,BookOpen,Brain,CalendarClock,CheckCircle2,Circle,ClipboardCheck,Loader2,Target} from 'lucide-react';
-import {goldJourneySteps} from '../lib/goldJourneyPresentation';
+import {ArrowRight,Brain,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import GoldTeachingSupport from './GoldTeachingSupport';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
@@ -10,7 +9,7 @@ import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContin
 import type {DailyDuration} from '../lib/dailyDuration';
 import type {Question} from '../types';
 import type {GoldCoachPlan} from '../lib/goldCoachPlan';
-import {getGoldJourney,loadGuidedGoldCoach,beginGoldJourney,verifyGoldManual,reviewGoldJourney,launchGoldJourney,advanceGoldJourney,journeyManual,sameGoldManual,type GoldJourney,type GoldLaunchCallback,type GoldReaderContext} from '../lib/goldJourneyApi';
+import {getGoldJourney,loadGuidedGoldCoach,beginGoldJourney,verifyGoldManual,verifyGoldRouteManual,reviewGoldJourney,launchGoldJourney,advanceGoldJourney,journeyManual,sameGoldManual,type GoldJourney,type GoldLaunchCallback,type GoldReaderContext} from '../lib/goldJourneyApi';
 
 type Props={
  userId:string;minutes:DailyDuration;onMinutes?:(n:DailyDuration)=>void;disabled:boolean;
@@ -90,7 +89,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      else throw Error('Práctica guiada no disponible.');
    }
  };
- const act=async(action:'begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh')=>{
+ const act=async(action:'begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read')=>{
    if(disabled||lock.current||(action!=='refresh'&&(!model||refreshing||validatedKey!==contextKey)))return;
    lock.current=true;setBusy(true);setError(false);
    try{
@@ -99,13 +98,17 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        if(live()){setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);}
        return;
      }
-     if(action==='begin'&&plan){
+     if((action==='begin'||action==='read')&&plan){
        // Re-evaluate the recommendation before accepting it; no hidden change of objective.
        const fresh=await loadGuidedGoldCoach(userId,minutes);
        if(!live())return;
        if(fresh.journey){update(fresh.journey);return;}
        if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key||fresh.plan.gold.planner?.signature!==plan.gold.planner?.signature){
          update(null,fresh.plan);return;
+       }
+       if(action==='read'&&fresh.plan.gold.manual){
+         const target=await verifyGoldRouteManual(userId,fresh.plan.gold.manual);
+         await prepareSurface?.('manual');if(live())onStudy(target.topicNumber,target.anchor);return;
        }
        const j=await beginGoldJourney(userId,fresh.plan);
        if(!live())return;
@@ -153,8 +156,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    return <section aria-label="Continuación GOLD-LEARNING" data-testid="gold-reader-bar" className="study-reader-chrome z-20 shrink-0 border-t border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] text-[color:var(--sr-text)] shadow-[0_-5px_20px_-14px_rgba(15,23,42,0.4)]">
      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5 sm:py-2" style={{paddingBottom:'max(0.375rem, env(safe-area-inset-bottom))'}}>
        <div className="min-w-0 flex-1 basis-full sm:basis-0">
-         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>GOLD · {reading?'Paso 2 · Estudio dirigido':'Paso 3 · Práctica'}</span><span className="sr-only"> de 5</span>
-           <span aria-hidden="true" className="ml-1 flex gap-0.5">{[1,2,3,4,5].map(n=><span key={n} className={'h-1 w-3 rounded-full '+(n<=(reading?2:3)?'bg-indigo-500':'bg-slate-400/40')}/>)}</span>
+         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>GOLD · {reading?'Lectura guiada':'Práctica'}</span><span className="sr-only"> · Paso {reading?1:2} de 3</span>
+           <span aria-hidden="true" className="ml-1 flex gap-0.5">{[1,2,3].map(n=><span key={n} className={'h-1 w-3 rounded-full '+(n<=(reading?1:2)?'bg-indigo-500':'bg-slate-400/40')}/>)}</span>
          </div>
          <p title={label} className="mt-0.5 truncate text-xs text-[color:var(--sr-muted)]">{label}</p>
        </div>
@@ -177,15 +180,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const focusCorrect=journey?.evidence?.filter(e=>focusSet.has(String(e.question_id))&&e.correct===true).length;
  const complementaryCorrect=journey?.evidence?.filter(e=>!focusSet.has(String(e.question_id))&&e.correct===true).length;
  const feedbackText=allCorrect?'Has respondido correctamente todas las preguntas de este bloque. Es una evidencia favorable, no una certificación de dominio.': 'Todavía quedan dificultades o preguntas sin responder. El resultado orientará el próximo refuerzo.';
- const steps=goldJourneySteps(journey,plan,surface);
  const target=journey?journeyManual(journey):plan?.kind==='study'?plan.gold.manual:null;
- const targetLabel=journey?.objective_label??plan?.gold.objectiveLabel;
  const dark=surface==='coach'||surface==='results';
  const muted=dark?'text-slate-300':'text-slate-600';
- const heading=journey?.phase==='reading'?'Tu conocimiento pendiente':journey?.phase==='ready'||journey?.phase==='practicing'?'Continúa con tu práctica':feedback?'Tu resultado':plan?.kind==='practice'?'Práctica adaptada a tu historial':'Tu itinerario';
  const dailyPlan=model?.dailyPlan??plan?.gold.planner;
  const nextBlock=dailyPlan?.blocks.find(block=>block.id===dailyPlan.nextBlockId);
- const showSteps=steps.length>0&&(surface!=='results'||matchingResult);
  const feedbackDetails=feedback&&journey?<>
           <h3 className="font-bold">Paso 4 · Comprobación del aprendizaje</h3>
           <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
@@ -200,32 +199,6 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           </div>}
           {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
 </>:null;
- const itinerary=<>
-     {showSteps&&<>
-       <div className="space-y-2">
-        <p className={'flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><Target size={15} aria-hidden="true"/> {target?'Objetivo de aprendizaje · Tema '+target.topicNumber:'Objetivo de aprendizaje'}</p>
-        <h3 className="text-xl font-black tracking-tight sm:text-2xl">{targetLabel??plan?.title??(target?'Reforzar el apartado recomendado del tema '+target.topicNumber:heading)}</h3>
-        {target&&journey?.kind==='focus'&&<p className={'text-xs '+muted}>Refuerzo {journey.round}/2</p>}
-        {plan?.kind==='study'&&plan.gold.intervention&&<p className={'max-w-3xl text-sm leading-relaxed '+muted}>{plan.gold.intervention.basis==='family_errors'?'He detectado errores recientes en '+plan.gold.intervention.failures+' variantes independientes del mismo conocimiento.':'He detectado una dificultad recurrente: la misma pregunta se ha respondido incorrectamente en '+plan.gold.intervention.failures+' sesiones consecutivas.'} Revisaremos el conocimiento y después comprobaremos tu comprensión.</p>}
-        {plan?.kind==='study'&&plan.gold.intervention?.diagnosis&&<p className={'text-sm '+muted}><strong>{plan.gold.intervention.diagnosis.label}.</strong> {plan.gold.intervention.diagnosis.instruction}</p>}
-        {!dark&&plan?.kind==='practice'&&<p className={'text-sm '+muted}>{plan.description} · {plan.theory.length} preguntas propuestas</p>}
-       </div>
-       <div className={dark?'rounded-2xl border border-white/10 bg-white/[0.04] p-4':'rounded-xl border border-indigo-200 bg-white p-3'}>
-         <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold uppercase tracking-wider">Tu itinerario personalizado</p><p className={'text-xs '+muted}>{journey?'Guardado en tu cuenta':'Propuesta · se guardará al empezar'}</p></div>
-         <ol aria-label="Fases de tu itinerario" className={dark?'grid gap-2 sm:grid-cols-5':'space-y-1.5'}>
-          {steps.map((step,i)=>{
-           const current=step.status==='current',done=step.status==='done',scheduled=step.status==='scheduled';
-           const Icon=done?CheckCircle2:scheduled?CalendarClock:current?Target:Circle;
-           return <li key={step.label} aria-current={current?'step':undefined} className={'flex items-start gap-2 rounded-xl p-2.5 '+(dark?'sm:flex-col ':'')+(current?(dark?'border border-indigo-400/50 bg-indigo-400/15':'border border-indigo-300 bg-indigo-50'):(dark?'border border-white/5':'border border-transparent'))}>
-            <Icon size={18} aria-hidden="true" className={'mt-0.5 shrink-0 '+(done?(dark?'text-emerald-300':'text-emerald-700'):current||scheduled?(dark?'text-indigo-200':'text-indigo-700'):muted)}/>
-            <div className="min-w-0"><p className="text-xs font-semibold">{i+1}. {step.label}</p><p className={'mt-1 text-[11px] leading-snug '+muted}>{step.detail}</p></div>
-           </li>;
-          })}
-         </ol>
-         <p className={'mt-3 text-[11px] '+muted}>Estas fases indican el recorrido de la sesión, no un porcentaje de dominio del temario.</p>
-       </div>
-     </>}
-</>;
  return <section aria-label={dark?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={dark?'overflow-hidden rounded-3xl border border-indigo-400/20 bg-[#101123] text-white shadow-sm':'rounded-2xl border border-indigo-200 bg-indigo-50/80 text-slate-900'}>
    <div className={dark?'border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-5':'border-b border-indigo-200 px-4 py-3'}>
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -245,7 +218,6 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
     model&&!error?<>
      {surface==='results'&&feedback&&<p role="status" className="text-xs text-slate-300">Respuestas confirmadas</p>}
      {dark&&dailyPlan&&<p role="status" className="text-xs text-slate-300">{dailyPlan.estimatedCompletedMinutes>=dailyPlan.budgetMinutes?'Objetivo de hoy cumplido':'Hoy seguimos avanzando'}</p>}
-     {!dark&&itinerary}
      <div className={dark?'rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5':'space-y-2'}>
        <p className={'mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><ClipboardCheck size={15} aria-hidden="true"/>Tu siguiente paso</p>
        {journey?<div className="space-y-3">
@@ -266,34 +238,22 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
        </div>:plan&&<div className="space-y-3">
-        <h3 className="text-xl font-bold sm:text-2xl">{dark&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
-        <p className={'text-sm '+muted}>{plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
+        <h3 title={plan.gold.objectiveLabel??plan.title} className="line-clamp-2 text-xl font-bold sm:text-2xl">{plan.gold.objectiveLabel?plan.gold.objectiveLabel:plan.gold.route?plan.title:dark&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
+        <p className={'text-sm '+muted}>{plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
         {dark&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-300">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
-        {plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
+        {plan.gold.route&&<p aria-label="Tu ruta de aprendizaje" className="text-xs text-indigo-200">Leer → Practicar → Comprobar{plan.gold.route.stage==='review'?' · Repaso de un apartado anterior':''}</p>}
+        {plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
           {btn('Continuar aprendiendo','begin')}
          </>:plan.kind==='study'?btn(dark?'Empezar lectura':'Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(dark?'Empezar':plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
         {!dark&&['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>
 
-     {dark?<details className="rounded-xl border border-white/10">
+     {dark&&(dailyPlan||(surface==='results'&&feedback))?<details className="rounded-xl border border-white/10">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-white/10 p-3 sm:p-4">
          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
-{itinerary}
-         {feedback&&feedbackDetails}
-     {dark&&plan?.gold.knowledge&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="Estado de tus conocimientos">
-       <span>{plan.gold.knowledge.difficulty} con dificultades</span><span>{plan.gold.knowledge.reviewDue} repasos vencidos según tu historial</span><span>{plan.gold.knowledge.unseen} sin evaluar</span>
-       <span title="Evidencias independientes de reconocimiento y aplicación separadas en el tiempo; no certifican dominio">{plan.gold.knowledge.variedSpaced} con evidencia variada y espaciada</span>
-     </div>}
-     {dark&&plan?.gold.memory&&<div className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300" aria-label="Memoria de aprendizaje">
-       <p className="font-semibold text-indigo-200">Memoria de aprendizaje</p>
-       <p>{plan.gold.memory.due} familias pendientes de repaso · {plan.gold.memory.scheduled} con revisión futura · {plan.gold.memory.deferred} aplazadas por el itinerario.</p>
-       {plan.kind==='practice'&&plan.gold.memory.selectedDue>0&&<p className="mt-1">Este bloque incluye {plan.gold.memory.selectedDue} repasos vencidos.</p>}
-       {plan.gold.memory.nextReviewAt!==null&&<p className="mt-1">Próxima revisión calculada: {new Date(plan.gold.memory.nextReviewAt).toLocaleDateString('es-ES')}.</p>}
-       <p className="mt-1 opacity-80">Basado en respuestas sincronizadas. No certifica dominio.</p>
-     </div>}
-     {dark&&journey&&<p className={'flex items-center gap-2 text-xs '+muted}><BookOpen size={15} aria-hidden="true"/> Tu objetivo seguirá guardado aunque cambies de pantalla o vuelvas al entrenador habitual.</p>}
+         {surface==='results'&&feedback&&feedbackDetails}
 
        </div>
      </details>:null}

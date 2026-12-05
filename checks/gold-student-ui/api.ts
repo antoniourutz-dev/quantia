@@ -12,3 +12,4 @@ export const journeyManual=(j:GoldJourney)=>j.kind==='focus'?{topicNumber:j.topi
 export const sameGoldManual=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const noWrite=async()=>{throw Error('Fixture: no se realizan escrituras');};
 export const beginGoldJourney=noWrite,verifyGoldManual=noWrite,reviewGoldJourney=noWrite,launchGoldJourney=noWrite,advanceGoldJourney=noWrite;
+export const verifyGoldRouteManual=noWrite;
