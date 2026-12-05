@@ -1,0 +1,401 @@
+{
+  "fixture": "Synthetic session; real PostTestStats + GoldPilotCoach; mocked journey API and annotations; no database writes",
+  "results": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "success",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "reinforce",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "partial",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "syncing",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "sync-error",
+      "ctaBottom": 379.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "empty",
+      "ctaBottom": 379.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "error",
+      "ctaBottom": 283,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "stale",
+      "ctaBottom": 278,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "reading",
+      "ctaBottom": 387.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "closed",
+      "ctaBottom": 343.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "advance-error",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "success",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "reinforce",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "partial",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "syncing",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "sync-error",
+      "ctaBottom": 379.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "empty",
+      "ctaBottom": 379.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "error",
+      "ctaBottom": 283,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "stale",
+      "ctaBottom": 278,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "reading",
+      "ctaBottom": 387.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "closed",
+      "ctaBottom": 343.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "advance-error",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "success",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "reinforce",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "partial",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "syncing",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "sync-error",
+      "ctaBottom": 383.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "empty",
+      "ctaBottom": 363.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "error",
+      "ctaBottom": 283,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "stale",
+      "ctaBottom": 278,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "reading",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "closed",
+      "ctaBottom": 327.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "advance-error",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    }
+  ]
+}

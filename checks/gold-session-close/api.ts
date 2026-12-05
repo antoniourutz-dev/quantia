@@ -1,0 +1,10 @@
+export * from '../gold-student-ui/api';
+import type {GoldJourney} from '../../src/lib/goldJourneyApi';
+import {retryCount} from './retry';
+const state=new URLSearchParams(location.search).get('state')??'success';
+const focused=['reinforce','partial','reading'].includes(state);
+const phase=state==='reading'?'reading':state==='closed'?'closed':['sync-error','empty'].includes(state)?'practicing':'feedback';
+const journey:GoldJourney={id:'synthetic',kind:focused?'focus':'mixed',phase,focus_question_id:focused?1:null,family:focused?'synthetic':null,topic_number:focused?1:null,manual_version_id:focused?'synthetic':null,manual_anchor:focused?'T01-E01-R001':null,question_ids:[1,2,3],round:1,reviewed_at:null,deferred_at:null,session_id:'s1',launched_at:'2026-12-05T10:00:00Z',answered_count:state==='partial'?1:3,correct_count:focused?1:3,revisit_after:null};
+export const getGoldJourney=async()=>{if(state==='loading')await new Promise(()=>{});if(state==='error')throw Error('Synthetic read failure');return {journey:state==='sync-error'&&retryCount?{...journey,phase:'feedback' as const}:journey};};
+export const advanceGoldJourney=async()=>{if(state==='advance-error')throw Error('Synthetic advance failure');return {journey:focused?{...journey,phase:'reading' as const}:null};};
+export const verifyGoldManual=async()=>({topicNumber:1,versionId:'synthetic',anchor:'T01-E01-R001'});

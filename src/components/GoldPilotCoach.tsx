@@ -180,7 +180,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const steps=goldJourneySteps(journey,plan,surface);
  const target=journey?journeyManual(journey):plan?.kind==='study'?plan.gold.manual:null;
  const targetLabel=journey?.objective_label??plan?.gold.objectiveLabel;
- const dark=surface==='coach';
+ const dark=surface==='coach'||surface==='results';
  const muted=dark?'text-slate-300':'text-slate-600';
  const heading=journey?.phase==='reading'?'Tu conocimiento pendiente':journey?.phase==='ready'||journey?.phase==='practicing'?'Continúa con tu práctica':feedback?'Tu resultado':plan?.kind==='practice'?'Práctica adaptada a tu historial':'Tu itinerario';
  const dailyPlan=model?.dailyPlan??plan?.gold.planner;
@@ -236,13 +236,14 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
 
     </div>
    </div>
-   <div className={dark?'space-y-3 p-4 sm:p-5':surface==='results'?'min-h-[170px] space-y-3 p-4':'space-y-3 p-4'}>
+   <div className={dark?'space-y-3 p-4 sm:p-5':'space-y-3 p-4'}>
    {busy&&<p role="status" className={'text-xs '+muted}>Preparando el siguiente paso…</p>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
     !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
+     {surface==='results'&&feedback&&<p role="status" className="text-xs text-slate-300">Respuestas confirmadas</p>}
      {dark&&dailyPlan&&<p role="status" className="text-xs text-slate-300">{dailyPlan.estimatedCompletedMinutes>=dailyPlan.budgetMinutes?'Objetivo de hoy cumplido':'Hoy seguimos avanzando'}</p>}
      {!dark&&itinerary}
      <div className={dark?'rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5':'space-y-2'}>
@@ -260,10 +261,10 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           <div className="flex flex-wrap gap-2">{surface!=='results'||emptySubmission?btn('Continuar práctica','launch'):btn(syncFailed?'Reintentar sincronización':'Comprobar resultados guardados','refresh')}{surface!=='results'&&journey.phase==='practicing'&&btn('Comprobar resultados guardados','refresh',true)}</div>
         </>}
         {feedback&&<>
-          {dark?<><h3 className="text-xl font-bold">Sigamos con tu aprendizaje</h3><p className="text-sm text-slate-300">Tus respuestas nos ayudan a preparar el siguiente paso.</p></>:feedbackDetails}
-          {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):'Siguiente objetivo','advance')}
+          {dark?<><h3 className="text-xl font-bold">{surface==='results'?'Seguimos aprendiendo':'Sigamos con tu aprendizaje'}</h3><p className="text-sm text-slate-300">{journey.kind==='focus'&&!allCorrect&&journey.round===1?'Vamos a reforzar lo que todavía necesita práctica.':'Tus respuestas nos ayudan a preparar el siguiente paso.'}</p></>:feedbackDetails}
+          {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):surface==='results'?'Continuar aprendiendo':'Siguiente objetivo','advance')}
         </>}
-        {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{dark?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
+        {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
        </div>:plan&&<div className="space-y-3">
         <h3 className="text-xl font-bold sm:text-2xl">{dark&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
         <p className={'text-sm '+muted}>{plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
@@ -276,7 +277,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      </div>
 
      {dark?<details className="rounded-xl border border-white/10">
-       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">Ver mi progreso</summary>
+       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-white/10 p-3 sm:p-4">
          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
 {itinerary}

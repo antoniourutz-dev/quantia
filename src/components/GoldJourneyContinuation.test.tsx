@@ -141,7 +141,7 @@ describe('Gold guided continuation',()=>{
  it('advances to the next objective without claiming mastery',async()=>{
   m.get.mockResolvedValue(state({...feedback,correct_count:2}));m.advance.mockResolvedValue(state(null));const p=props();
   render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
-  expect(await screen.findByText(/no una certificación de dominio/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Siguiente objetivo'}));
+  expect(await screen.findByText(/no una certificación de dominio/)).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Continuar aprendiendo'}));
   await waitFor(()=>expect(p.onReturn).toHaveBeenCalledTimes(1));
  });
  it('reports the original family separately from complementary section questions',async()=>{
@@ -162,6 +162,24 @@ describe('Gold guided continuation',()=>{
  it('never advances another session from stale results',async()=>{
   m.get.mockResolvedValue(state(feedback));render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="stale"/>);
   await screen.findByRole('button',{name:'Volver a mi aprendizaje'});expect(screen.queryByRole('button',{name:'Reforzar este conocimiento'})).toBeNull();
+ });
+ it.each(['closed','invalidated'] as const)('returns to GOLD from a %s result without retrying the same closed journey',async phase=>{
+  m.get.mockResolvedValue(state({...feedback,phase}));const p=props();
+  render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Volver a mi aprendizaje'}));
+  expect(p.onReturn).toHaveBeenCalledOnce();expect(m.advance).not.toHaveBeenCalled();expect(m.get).toHaveBeenCalledOnce();
+ });
+ it('keeps the confirmed result and phases behind a disclosure after finishing a block',async()=>{
+  m.get.mockResolvedValue(state({...feedback,correct_count:2}));
+  const {container}=render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  const button=await screen.findByRole('button',{name:'Continuar aprendiendo'});
+  const detail=container.querySelector('details')!;
+  expect(detail).not.toHaveAttribute('open');
+  expect(detail.querySelector('summary')).toHaveTextContent('Ver seguimiento del aprendizaje');
+  expect(screen.getByText('2/2 aciertos confirmados').closest('details')).toBe(detail);
+  expect(button.compareDocumentPosition(detail)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(detail.querySelector('summary')!);
+  expect(detail).toHaveAttribute('open');expect(m.advance).not.toHaveBeenCalled();
  });
 });
 

@@ -489,8 +489,7 @@ export default function PostTestStats({
       : []),
   ];
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-4 animate-in fade-in duration-150 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8">
+  const resultDetails=<>
       <div className="flex flex-col overflow-hidden rounded-[1.75rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-8">
         {/* TOP ROW: Score Badge + Continuity */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -564,7 +563,7 @@ export default function PostTestStats({
               </>
             )}
           </div>
-          {sessionEnd.continuityLine ? (
+          {!goldContinuation&&sessionEnd.continuityLine ? (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-bold text-indigo-700">
               {sessionEnd.continuityLine}
             </div>
@@ -573,7 +572,7 @@ export default function PostTestStats({
 
         <div className="mb-4 space-y-2">
           <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
-            {dailySummary.length > 0 && !mostlyBlank ? (isBasque ? 'Entrenamendua amaituta' : 'Entrenamiento finalizado') : displayHeadline}
+            {goldContinuation?'Resultado de este bloque':dailySummary.length > 0 && !mostlyBlank ? (isBasque ? 'Entrenamendua amaituta' : 'Entrenamiento finalizado') : displayHeadline}
           </h2>
           {dailySummary.length > 0 ? (
             <div data-testid="daily-practice-summary" className="space-y-2">
@@ -596,8 +595,8 @@ export default function PostTestStats({
               ) : null}
               {mostlyBlank ? <p className="text-xs text-slate-600">{displaySummary}</p> : null}
             </div>
-          ) : <p className="text-sm font-medium leading-relaxed text-slate-600">{displaySummary}</p>}
-          {dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
+          ) : !goldContinuation&&<p className="text-sm font-medium leading-relaxed text-slate-600">{displaySummary}</p>}
+          {!goldContinuation&&dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
             <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5">
               <Zap size={16} className="mt-0.5 shrink-0 text-emerald-600" />
               <div className="text-xs leading-snug">
@@ -685,10 +684,10 @@ export default function PostTestStats({
         ) : null}
 
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
-        <div className="space-y-3">
+        {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
-          {goldContinuation??topicReview}
-          {goldContinuation? (reviewableCount>0?<button type="button" className="w-full rounded-xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-800" onClick={()=>openMistakeReview()}>Revisar respuestas</button>:null) :simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {topicReview}
+          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&
@@ -753,7 +752,7 @@ export default function PostTestStats({
               {reviewButtonLabel}
             </button>
           ) : null}
-        </div>
+        </div>}
       </div>
 
       {/* Collapsible visual breakdown (hidden by default to keep long tests clean) */}
@@ -795,7 +794,7 @@ export default function PostTestStats({
                   {topicBreakdownSummary.strong > 0 ? (
                     <span className="inline-flex items-center gap-1 text-emerald-700">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      {topicBreakdownSummary.strong} {isBasque ? 'menderatuta' : 'dominados'}
+                      {topicBreakdownSummary.strong} {goldContinuation?'con más aciertos':isBasque ? 'menderatuta' : 'dominados'}
                     </span>
                   ) : null}
                 </div>
@@ -844,7 +843,7 @@ export default function PostTestStats({
                         id: 'strong',
                         label: isBasque
                           ? `Menderatuak (${topicBreakdownSummary.strong})`
-                          : `Dominados (${topicBreakdownSummary.strong})`,
+                          : `${goldContinuation?'Con más aciertos':'Dominados'} (${topicBreakdownSummary.strong})`,
                       },
                     ] as Array<{ id: 'all' | 'weak' | 'strong'; label: string }>
                   ).map((option) => (
@@ -1022,6 +1021,25 @@ export default function PostTestStats({
           ) : null}
         </div>
       ) : null}
+
+  </>;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4 animate-in fade-in duration-150 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8">
+      {goldContinuation ? <>
+        {goldContinuation}
+        <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':'Revisar respuestas'}</button>}
+          <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
+        </nav>
+        <details className="rounded-2xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver resultado del bloque</summary>
+          <div className="space-y-4 border-t border-slate-100 p-3 sm:p-4">
+            {resultDetails}
+            {onOpenStats&&<button type="button" onClick={onOpenStats} className="min-h-11 rounded-lg px-2 py-2 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver mis estadísticas</button>}
+          </div>
+        </details>
+      </> : resultDetails}
 
       {showReview ? (
         <div id="session-end-review" className="space-y-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:space-y-8 sm:rounded-[2.5rem] sm:p-10">
@@ -1239,7 +1257,7 @@ export default function PostTestStats({
                           <button
                             type="button"
                             onClick={() => setShowReviewExplanation(false)}
-                            className="text-[10px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:text-indigo-600"
+                            className={'text-[10px] font-black uppercase tracking-widest transition-colors hover:text-indigo-600 '+(goldContinuation?'text-slate-600':'text-slate-500')}
                           >
                             {isBasque ? 'Itxi' : 'Cerrar'}
                           </button>
@@ -1302,7 +1320,7 @@ export default function PostTestStats({
         </div>
       ) : null}
 
-      <div
+      {!goldContinuation&&<div
         className={`grid grid-cols-1 gap-3 pt-2 pb-6 ${
           homeVariant === 'dashboard' || onOpenStats ? 'sm:grid-cols-2' : ''
         }`}
@@ -1349,7 +1367,7 @@ export default function PostTestStats({
               ? 'Panel nagusira itzuli'
               : 'Volver al panel principal'}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
