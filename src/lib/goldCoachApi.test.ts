@@ -67,17 +67,17 @@ describe('GL-04 authenticated loader contract',()=>{
    expect(p.gold.planner?.topics.find(t=>t.topicNumber===topic)).toMatchObject({availableFamilies:1,plannedQuestions:1});
    expect(mocks.access).toHaveBeenCalledTimes(2);
  });
- it('reads the complete protected pool beyond 1000 rows and includes every topic',async()=>{
+ it.each([1506,1971])('reads all %i protected rows beyond 1000 and includes every topic',async count=>{
    mocks.catalog.mockResolvedValue(Array.from({length:34},(_,i)=>topicCatalog(i+1)));
-   const rows=Array.from({length:1506},(_,i)=>topicRow(i+1,i%34+1));
+   const rows=Array.from({length:count},(_,i)=>topicRow(i+1,i%34+1));
    mocks.range.mockImplementation(async(start:number,end:number)=>({data:rows.slice(start,end+1),error:null,count:rows.length}));
    mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
    const p=await loadGoldPersonalCoach(user,20);
    expect(mocks.range.mock.calls).toEqual([[0,499],[500,999],[1000,1499],[1500,1999]]);
-   expect(p.gold.eligible).toBe(1506);expect(p.gold.families).toBe(1506);
+   expect(p.gold.eligible).toBe(count);expect(p.gold.families).toBe(count);
    expect(p.gold.planner?.topics).toHaveLength(34);
-   expect(p.gold.planner?.topics.every(topic=>topic.availableFamilies>=44)).toBe(true);
-   expect(p.gold.planner?.topics.reduce((total,t)=>total+t.availableFamilies,0)).toBe(1506);
+   expect(p.gold.planner?.topics.every(topic=>topic.availableFamilies>=Math.floor(count/34))).toBe(true);
+   expect(p.gold.planner?.topics.reduce((total,t)=>total+t.availableFamilies,0)).toBe(count);
    expect(mocks.questions).not.toHaveBeenCalled();
  });
  it('rejects a later page error without returning a partial plan or using the ordinary bank',async()=>{

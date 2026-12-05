@@ -36,26 +36,55 @@ export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit
  const compareAge=(a:PriorityCandidate,b:PriorityCandidate)=>(a.lastAnsweredAt??-Infinity)-(b.lastAnsweredAt??-Infinity);
  const review=candidates.filter(c=>c.reason==='repair'||c.reason==='confirm').sort((a,b)=>order[a.reason]-order[b.reason]||(b.failureStreak??0)-(a.failureStreak??0)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||compareAge(a,b)||stable(a,b));
  const retention=candidates.filter(c=>c.reason==='retention').sort((a,b)=>compareAge(a,b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b));
- const discovery=candidates.filter(c=>c.reason==='discover');
  const due=candidates.filter(c=>Number.isFinite(c.reviewDueAt)).sort((a,b)=>a.reviewDueAt!-b.reviewDueAt!||order[a.reason]-order[b.reason]||stable(a,b));
  const result:PriorityCandidate[]=[],families=new Set<string>(),ids=new Set<string>();
  const counts=new Map<string,number>(),totals=new Map<string,number>();
  const distinct=new Set<string>();
  for(const c of candidates){if(distinct.has(c.family))continue;distinct.add(c.family);const k=goldTopicKey(c.family);totals.set(k,(totals.get(k)??0)+1);}
  const available=(c:PriorityCandidate)=>!families.has(c.family)&&!ids.has(c.questionId);
- const ratio=(c:PriorityCandidate)=>{
-   const k=goldTopicKey(c.family),v=coverage.get(k);
+ const ratio=(k:string)=>{
+   const v=coverage.get(k);
    return ((v?.seen??0)+(counts.get(k)??0))/Math.max(1,v?.total??totals.get(k)??1);
+ };
+ // Availability only decreases. Each ordered lane can therefore skip consumed
+ // families/IDs once, including discoveries selected through the due lane.
+ const head=(items:readonly PriorityCandidate[])=>{
+   let index=0;
+   return ()=>{while(index<items.length&&!available(items[index]))index++;return items[index];};
+ };
+ const nextReview=head(review),nextRetention=head(retention),nextDue=head(due);
+ type DiscoveryEntry={candidate:PriorityCandidate;index:number};
+ const discovery=new Map<string,{items:DiscoveryEntry[];position:number}>();
+ const compareDiscovery=(a:DiscoveryEntry,b:DiscoveryEntry)=>
+   signalRank[a.candidate.historicalSignal]-signalRank[b.candidate.historicalSignal]||
+   stable(a.candidate,b.candidate)||a.index-b.index;
+ for(const [index,candidate] of candidates.entries())if(candidate.reason==='discover'){
+   const topic=goldTopicKey(candidate.family),queue=discovery.get(topic)??{items:[],position:0};
+   queue.items.push({candidate,index});discovery.set(topic,queue);
+ }
+ for(const queue of discovery.values())queue.items.sort(compareDiscovery);
+ const nextDiscovery=()=>{
+   let best:DiscoveryEntry|undefined,bestRatio=0;
+   // Every item in one topic has the same changing coverage ratio. Only its
+   // first available item can win; sorting the entire remaining pool per slot
+   // made a complete 34-topic plan quadratic in its number of families.
+   for(const [topic,queue] of discovery){
+     while(queue.position<queue.items.length&&!available(queue.items[queue.position].candidate))queue.position++;
+     const entry=queue.items[queue.position];
+     if(!entry)continue;
+     const value=ratio(topic);
+     if(!best||(value-bestRatio||compareDiscovery(entry,best))<0){best=entry;bestRatio=value;}
+   }
+   return best?.candidate;
  };
  // 3 review, 1 discovery, 1 retention per five slots, with fallback
  // to available work. Coverage is adjusted after each discovery.
  const cycle=['review','review','discovery','retention','review'] as const;
  for(let i=0;i<size;i++){
    const preferred=cycle[i%cycle.length];
-   const r=review.find(available),t=retention.find(available);
-   const d=discovery.filter(available).sort((a,b)=>ratio(a)-ratio(b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b))[0];
+   const r=nextReview(),t=nextRetention(),d=nextDiscovery();
    // Give a due review the first slot, while preserving the discovery quota.
-   const c=(i%5===0||preferred==='retention'?due.find(available):undefined)??(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
+   const c=(i%5===0||preferred==='retention'?nextDue():undefined)??(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
    if(!c)break;
    result.push(c);families.add(c.family);ids.add(c.questionId);
    if(c.reason==='discover'){const k=goldTopicKey(c.family);counts.set(k,(counts.get(k)??0)+1);}

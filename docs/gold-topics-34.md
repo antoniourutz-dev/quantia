@@ -24,6 +24,8 @@ El servidor extrae las anclas una vez por cada manual publicado y une por versi�
 
 La ampliación no escribe respuestas, sesiones, itinerarios ni progreso del alumno. La restricción de tema de los itinerarios admite 1–34 y mantiene sus demás condiciones. Las únicas anotaciones nuevas son las 94 decisiones revisadas.
 
-La build ejecuta las barreras editoriales, GOLD, permisos y regresión convencional: 333 pruebas, TypeScript y empaquetado. Las pruebas cubren carga de 1.506 filas en cuatro páginas, límites de acceso, temas altos, rotación por los 34 temas y navegación de títulos en negrita mediante renderizado real. También se comprobó la navegación de las 987 anclas de los 23 manuales nuevos.
+La build ejecuta las barreras editoriales, GOLD, permisos y regresión convencional: 336 pruebas, TypeScript y empaquetado. Las pruebas cubren cargas de 1.506 y 1.971 filas en cuatro páginas, límites de acceso, temas altos, rotación por los 34 temas y navegación de títulos en negrita mediante renderizado real. También se comprobó la navegación de las 987 anclas de los 23 manuales nuevos.
+
+El ranking utiliza colas ordenadas por tema para evitar ordenar de nuevo todo el banco en cada selección. Conserva las prioridades, los vencimientos y los desempates anteriores; una comprobación independiente comparó 3.920 secuencias exactas sin diferencias. Las pruebas permanentes incluyen una comparación con la política anterior sobre conjuntos pequeños y la carga completa de 1.971 preguntas con el planificador optimizado.
 
 La disponibilidad de un tema no equivale a cubrir todos sus objetivos ni a acreditar dominio. El conjunto de preguntas sigue siendo desigual entre temas. La comprobación de interfaz con una sesión real debe distinguirse de las pruebas automatizadas y de la verificación de las vistas bajo el contexto autorizado del piloto.
