@@ -37,7 +37,7 @@ beforeEach(()=>{
 describe('GL-04 authenticated loader contract',()=>{
  it('uses the owner-scoped activity reader and a confirmed reader heading',async()=>{
    const p=await loadGoldPersonalCoach(user,20);
-   expect(mocks.activity).toHaveBeenCalledWith(user);
+   expect(mocks.activity).toHaveBeenCalledWith(user,{confirmedOnly:true});
    expect(mocks.questions).not.toHaveBeenCalled();
    expect(mocks.from).toHaveBeenCalledWith('gold_training_questions_v1');
    expect(mocks.from).not.toHaveBeenCalledWith('preguntas');

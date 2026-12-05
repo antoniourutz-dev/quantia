@@ -19,7 +19,7 @@ describe('GL-03 source signals',()=>{
  it('empty arrays and malformed provenance stay unknown',()=>{expect(classifyIvapSignal({historic_direct_rule_candidates:[],historic_battery_related:['foo']})).toBe('unknown');expect(classifyIvapSignal(null)).toBe('unknown');});
 });
 describe('GL-03 existing coach integration contract',()=>{
- it('offers another family variant despite repeated correct item',()=>expect(buildGoldStudyPriority([q('a','f'),q('b','f')],[e('a',3,true,'1'),e('a',1,true,'2')],5,now)).toMatchObject([{family:'f',questionId:'b',reason:'confirm'}]));
+ it('offers another family variant despite repeated correct item',()=>expect(buildGoldStudyPriority([q('a','f'),q('b','f')],[e('a',6,true,'1'),e('a',3,true,'2')],5,now)).toMatchObject([{family:'f',questionId:'b',reason:'confirm'}]));
  it('defers a family answered today',()=>expect(buildGoldStudyPriority([q('a','f'),q('b','f')],[e('a',0,false)],5,now)).toEqual([]));
  it('excludes incomplete, reserved, case and assessment rows',()=>expect(buildGoldStudyPriority([q('a','a',{direct:false}),q('b','b',{reserved:true}),q('c','c',{inCase:true}),q('d','d',{assessment:true}),q('e','e')],[],10,now).map(x=>x.questionId)).toEqual(['e']));
  it('chooses fresh independent variant after a prior failure',()=>expect(buildGoldStudyPriority([q('a','f'),q('b','f')],[e('a',1,false)],5,now)).toMatchObject([{questionId:'b',reason:'repair'}]));

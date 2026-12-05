@@ -1,5 +1,6 @@
 import {buildGoldFamilyEvidence,type FamilyEvidence,type FamilyQuestion} from './goldFamilyEvidence';
 import type {ScoredActivity} from './c1CaseProgress';
+import {buildGoldMemory,type GoldMemoryEntry} from './goldMemory';
 
 export type GoldKnowledgeStatus='unseen'|'difficulty'|'initial'|'needs_confirmation'|'varied_spaced';
 export type GoldKnowledgeEntry=FamilyEvidence&{
@@ -10,12 +11,12 @@ export type GoldKnowledgeEntry=FamilyEvidence&{
  lastEvidenceAt:number|null;
  suggestedReviewAt:number|null;
  reviewDue:boolean;
+ memory?:GoldMemoryEntry;
 };
 export type GoldKnowledgeSummary={
  total:number;unseen:number;difficulty:number;initial:number;needsConfirmation:number;
  variedSpaced:number;reviewDue:number;deferred:number;
 };
-const DAY=86400000;
 const unit=(q:FamilyQuestion)=>q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id;
 /**
  * Rebuild the model from persisted, owner-scoped scored activity. No reading
@@ -32,14 +33,16 @@ export function buildGoldKnowledgeProfile(questions:readonly FamilyQuestion[],ac
    const item=observations.get(q.family)??{sessions:new Set<string>(),last:-Infinity};
    item.sessions.add(e.sessionId);item.last=Math.max(item.last,at);observations.set(q.family,item);
  }
+ const memory=buildGoldMemory([...pool.values()],activity,now);
  return buildGoldFamilyEvidence([...pool.values()],activity,now).map(f=>{
    const observed=observations.get(f.family),last=observed?.last??null;
    const status:GoldKnowledgeStatus=f.state==='reinforce'?'difficulty':f.state==='single_item'?'initial':f.state==='multiple_items'?'needs_confirmation':f.state;
-   const suggestedReviewAt=last===null?null:last+(status==='difficulty'?DAY:7*DAY);
+   const schedule=memory.get(f.family);
+   const suggestedReviewAt=schedule?.nextReviewAt??null;
    return {...f,status,availableIndependentUnits:new Set(f.questionIds.map(id=>unit(pool.get(id)!))).size,
     independentWrongUnits:new Set(f.incorrectIds.map(id=>unit(pool.get(id)!))).size,
     observedSessions:observed?.sessions.size??0,lastEvidenceAt:last,suggestedReviewAt,
-    reviewDue:suggestedReviewAt!==null&&suggestedReviewAt<=now};
+    reviewDue:suggestedReviewAt!==null&&suggestedReviewAt<=now,memory:schedule};
  });
 }
 export function summarizeGoldKnowledge(profile:readonly GoldKnowledgeEntry[],deferred:ReadonlySet<string>=new Set()):GoldKnowledgeSummary{

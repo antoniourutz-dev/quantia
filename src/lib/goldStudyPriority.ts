@@ -1,7 +1,6 @@
 // GL-03: experimental priority layer. No writes, no global score, no exam forecast.
 import type { FamilyQuestion } from './goldFamilyEvidence';
 import {buildGoldKnowledgeProfile} from './goldKnowledgeProfile';
-import { buildC1MasteryMission } from './c1MasteryMission';
 import type { ScoredActivity } from './c1CaseProgress';
 
 export type HistoricalSignal = 'direct_candidate'|'thematic_candidate'|'ivap_origin'|'unknown';
@@ -55,7 +54,7 @@ export function rankGoldCandidates(candidates:readonly PriorityCandidate[],limit
    const r=review.find(available),t=retention.find(available);
    const d=discovery.filter(available).sort((a,b)=>ratio(a)-ratio(b)||signalRank[a.historicalSignal]-signalRank[b.historicalSignal]||stable(a,b))[0];
    // Give a due review the first slot, while preserving the discovery quota.
-   const c=(i===0?due.find(available):undefined)??(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
+   const c=(i%5===0||preferred==='retention'?due.find(available):undefined)??(preferred==='review'?r:preferred==='retention'?t:d)??r??t??d;
    if(!c)break;
    result.push(c);families.add(c.family);ids.add(c.questionId);
    if(c.reason==='discover'){const k=goldTopicKey(c.family);counts.set(k,(counts.get(k)??0)+1);}
@@ -136,11 +135,9 @@ export function buildGoldStudyPriority(
   const valid=activity.filter(e=>byId.has(e.questionId)&&e.sessionId&&typeof e.isCorrect==='boolean'&&Number.isFinite(Date.parse(e.answeredAt))&&Date.parse(e.answeredAt)<=now);
   const start=new Date(now);start.setHours(0,0,0,0);
   const today=new Set(valid.filter(e=>Date.parse(e.answeredAt)>=start.getTime()).map(e=>e.questionId));
-  const ready=new Set(buildC1MasteryMission(eligible,valid,now,eligible.length).batch.filter(q=>!today.has(q.id)).map(q=>q.id));
   const last=new Map<string,number>();
   for(const e of valid)last.set(e.questionId,Math.max(last.get(e.questionId)??-Infinity,Date.parse(e.answeredAt)));
-  // GL-04 pilot: re-open retained items after seven days without a family answer.
-  // This is a conservative experimental interval, not a mastery claim.
+  // GOLD-MEMORY controls when an observed family is eligible again.
   const evidence=buildGoldKnowledgeProfile(eligible,valid,now);
   const candidates:PriorityCandidate[]=[];
   const streaks=goldFailureStreaks(eligible,valid,now);
@@ -148,9 +145,8 @@ export function buildGoldStudyPriority(
   for(const f of evidence){const key=goldTopicKey(f.family),entry=coverage.get(key)??{total:0,seen:0};entry.total++;if(f.state!=='unseen')entry.seen++;coverage.set(key,entry);}
   for(const f of evidence){
     const members=f.questionIds.map(id=>byId.get(id)!).filter(Boolean);
-    const lastFamilyAnswer=members.reduce<number|null>((v,q)=>last.has(q.id)?Math.max(v??-Infinity,last.get(q.id)!):v,null);
-    const longTermDue=lastFamilyAnswer!==null&&now-lastFamilyAnswer>=7*86400000;
-    const available=members.filter(q=>ready.has(q.id)||(longTermDue&&last.has(q.id)));
+    if(f.state!=='unseen'&&!f.reviewDue)continue;
+    const available=members;
     if(!available.length)continue;
     const preferred=f.nextAction&&available.find(q=>q.id===f.nextAction?.questionId);
     // If the family has a wrong answer today, defer the whole family until a new day.

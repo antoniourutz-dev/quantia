@@ -12,7 +12,7 @@ export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
 export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors';diagnosis?:GoldTeachingDiagnosis};
-export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary}};
+export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null}}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
@@ -73,11 +73,15 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  // the same family immediately while its server-recorded review is deferred.
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
  const available=pool.filter(q=>!deferredFamilies.has(q.family));
- const knowledge=summarizeGoldKnowledge(buildGoldKnowledgeProfile(pool,activity,now),deferredFamilies);
+ const profile=buildGoldKnowledgeProfile(pool,activity,now);
+ const knowledge=summarizeGoldKnowledge(profile,deferredFamilies);
  const queue=buildGoldStudyPriority(available,activity,budget,now);
  const reasons:Record<PriorityReason,number>={repair:0,confirm:0,discover:0,retention:0};
  for(const c of queue)reasons[c.reason]++;
- const first=queue.find(c=>c.reason==='repair'||c.reason==='confirm')??queue[0];
+ const scheduled=profile.filter(f=>!deferredFamilies.has(f.family)&&f.suggestedReviewAt!==null&&!f.reviewDue);
+ const memory={due:knowledge.reviewDue,selectedDue:queue.filter(c=>c.reviewDueAt!==undefined).length,
+  scheduled:scheduled.length,deferred:knowledge.deferred,nextReviewAt:scheduled.length?Math.min(...scheduled.map(f=>f.suggestedReviewAt!)):null};
+ const first=queue[0];
  const target=first?pool.find(q=>q.id===first.questionId):undefined;
  const manual=target?.manualAnchor?{topicNumber:target.topicNumber,anchor:target.manualAnchor,versionId:target.versionId}:null;
  const theory=queue.map(c=>byId.get(c.questionId)!).filter(Boolean);
@@ -88,10 +92,13 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  const base:GoldCoachPlan={kind:theory.length?'practice':pool.length?'waiting':'empty',title:theory.length?'Aprendizaje dirigido':pool.length?'Sin preguntas pendientes en el piloto':'Piloto sin material disponible',
  description:theory.length?desc:'Puedes volver al entrenador habitual. No se añadirán preguntas fuera del piloto.',
  theory,case:null,caseQuestionCount:0,study:null,todayCount,budget,estimatedMinutes:theory.length,practicalUnavailable:false,
- gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null,knowledge}};
+ gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null,knowledge,memory}};
  const pending=findGoldStudyIntervention(available,activity,now);
  const focus=pending?pool.find(q=>q.id===pending.questionId):undefined;
  if(!pending||!focus||!focus.manualAnchor)return base;
+ // A new study recommendation must not perpetually displace overdue retrieval.
+ // If the oldest eligible review is another family, deliver the mixed block.
+ if(first?.reviewDueAt!==undefined&&first.family!==pending.family)return base;
  const key=goldInterventionKey(focus,pending.lastErrorAt);
  // Defer only the highest-priority episode. Do not cascade into a chain
  // of mandatory manuals before the learner can start a practice session.
@@ -101,5 +108,5 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
  description:pending.basis==='family_errors'?'Hay errores recientes en '+pending.failures+' variantes independientes del mismo conocimiento. Revisa el apartado del Tema '+focus.topicNumber+' y después comprueba tu comprensión.':'Has fallado la misma pregunta en '+pending.failures+' sesiones consecutivas. Revisa el apartado del Tema '+focus.topicNumber+'; después comprueba lo aprendido con preguntas.',
  study:{topicNumber:targetManual.topicNumber,anchor:targetManual.anchor},
  estimatedMinutes:0,
- gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis,diagnosis:diagnoseGoldTeachingDemand(byId.get(focus.id)!.text,focus.operation)}}};
+ gold:{...base.gold,memory:{...memory,selectedDue:0},manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis,diagnosis:diagnoseGoldTeachingDemand(byId.get(focus.id)!.text,focus.operation)}}};
 }

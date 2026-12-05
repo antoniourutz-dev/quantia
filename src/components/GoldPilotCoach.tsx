@@ -254,8 +254,15 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
        </div>}
      </div>
      {dark&&plan?.gold.knowledge&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="Estado de tus conocimientos">
-       <span>{plan.gold.knowledge.difficulty} con dificultades</span><span>{plan.gold.knowledge.reviewDue} revisiones sugeridas pendientes</span><span>{plan.gold.knowledge.unseen} sin evaluar</span>
+       <span>{plan.gold.knowledge.difficulty} con dificultades</span><span>{plan.gold.knowledge.reviewDue} repasos vencidos según tu historial</span><span>{plan.gold.knowledge.unseen} sin evaluar</span>
        <span title="Evidencias independientes de reconocimiento y aplicación separadas en el tiempo; no certifican dominio">{plan.gold.knowledge.variedSpaced} con evidencia variada y espaciada</span>
+     </div>}
+     {dark&&plan?.gold.memory&&<div className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300" aria-label="Memoria de aprendizaje">
+       <p className="font-semibold text-indigo-200">Memoria de aprendizaje</p>
+       <p>{plan.gold.memory.due} familias pendientes de repaso · {plan.gold.memory.scheduled} con revisión futura · {plan.gold.memory.deferred} aplazadas por el itinerario.</p>
+       {plan.kind==='practice'&&plan.gold.memory.selectedDue>0&&<p className="mt-1">Este bloque incluye {plan.gold.memory.selectedDue} repasos vencidos.</p>}
+       {plan.gold.memory.nextReviewAt!==null&&<p className="mt-1">Próxima revisión calculada: {new Date(plan.gold.memory.nextReviewAt).toLocaleDateString('es-ES')}.</p>}
+       <p className="mt-1 opacity-80">Basado en respuestas sincronizadas. No certifica dominio.</p>
      </div>}
      {dark&&journey&&<p className={'flex items-center gap-2 text-xs '+muted}><BookOpen size={15} aria-hidden="true"/> Tu objetivo seguirá guardado aunque cambies de pantalla o vuelvas al entrenador habitual.</p>}
     </>:null}

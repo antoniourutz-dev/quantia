@@ -24,7 +24,7 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
  const [activity,catalog,practicalIds]=await Promise.all([
-   loadC1ConceptActivity(userId),listStudyTopics(GOLD_CURRICULUM),loadC1PracticalQuestionIds(),
+   loadC1ConceptActivity(userId,{confirmedOnly:true}),listStudyTopics(GOLD_CURRICULUM),loadC1PracticalQuestionIds(),
  ]);
  const manuals=new Map<string,GoldManual>();
  for(const t of catalog){

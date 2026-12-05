@@ -48,14 +48,24 @@ describe('GL-04 guarded adapter',()=>{
   expect(plan.kind).toBe('study');
   expect(plan.gold.intervention).toMatchObject({questionId:'1',diagnosis:{kind:'competence'}});
  });
+ it('prioritizes an older due family instead of repeatedly recommending another manual',()=>{
+  const questions=[q('1'),q('2')];
+  const items=[eligible('1','GF-T11-A'),eligible('2','GF-T11-B')];
+  const plan=buildGoldCoachPlan(questions,items,[e('1',2,false,'a'),e('1',1,false,'b'),e('2',10,true,'c')],10,now);
+  expect(plan.kind).toBe('practice');expect(plan.theory[0].id).toBe('2');expect(plan.gold.memory?.selectedDue).toBe(2);
+ });
+ it('keeps server-deferred families out of the block even when the memory schedule is due',()=>{
+  const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1','GF-T11-A'),eligible('2','GF-T11-B')],[e('1',5,false,'a')],10,now,new Set(),new Set(['1']));
+  expect(plan.theory.map(q=>q.id)).toEqual(['2']);expect(plan.gold.memory).toMatchObject({due:0,selectedDue:0,deferred:1});
+ });
  it('never pads with excluded or unclassified items',()=>{
   const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1')],[e('1',0,true)],10,now);
   expect(plan.kind).toBe('waiting');expect(plan.theory).toEqual([]);
   expect(buildGoldCoachPlan([q('1')],[],[],10,now).kind).toBe('empty');
  });
- it('reopens long-term retention after seven days without changing conventional stats',()=>{
-  const plan=buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',10,true,'a'),e('1',7,true,'b')],10,now);
+ it('reopens repeated-item retention after three days without changing conventional stats',()=>{
+  const plan=buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',6,true,'a'),e('1',3,true,'b')],10,now);
   expect(plan.theory.map(q=>q.id)).toEqual(['1']);expect(plan.gold.reasons.retention).toBe(1);
-  expect(buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',10,true,'a'),e('1',6,true,'b')],10,now).theory).toEqual([]);
+  expect(buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',6,true,'a'),e('1',2,true,'b')],10,now).theory).toEqual([]);
  });
 });

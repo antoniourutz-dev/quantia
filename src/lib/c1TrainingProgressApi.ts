@@ -102,7 +102,7 @@ const mergePendingScoredActivity = (
 
 // Fresh, owner-scoped read sharing the deduplicated cloud activity cache; merges
 // pending local events by event ID so offline activity and synced rows never double-count.
-async function loadScoredActivity(curriculum: string, userId: string): Promise<ScoredActivity[]> {
+async function loadScoredActivity(curriculum: string, userId: string, confirmedOnly=false): Promise<ScoredActivity[]> {
   if (curriculum !== 'gv_adm_c1_2026' || !userId || (await getSafeSupabaseSession())?.user.id !== userId) {
     throw new Error('Contexto de estudio no válido.');
   }
@@ -110,6 +110,7 @@ async function loadScoredActivity(curriculum: string, userId: string): Promise<S
   const cloudRows = await getCloudQuestionActivityRows(curriculum, userId);
   for (const row of cloudRows) {
     if (String(row.surface ?? '') !== 'test' || typeof row.is_correct !== 'boolean' || !row.answered_at) continue;
+    if(confirmedOnly&&(String(row.user_id)!==userId||!row.event_id||!row.session_id||!row.question_id))continue;
     events.set(String(row.event_id), {
       sessionId: String(row.session_id),
       questionId: String(row.question_id),
@@ -117,13 +118,13 @@ async function loadScoredActivity(curriculum: string, userId: string): Promise<S
       isCorrect: row.is_correct,
     });
   }
-  const merged = mergePendingScoredActivity(events, userId, curriculum);
+  const merged = confirmedOnly?[...events.values()]:mergePendingScoredActivity(events, userId, curriculum);
   if ((await getSafeSupabaseSession())?.user.id !== userId) throw new Error('El usuario activo ha cambiado.');
   return merged;
 }
 
-export async function loadC1ConceptActivity(userId: string) {
-  return loadScoredActivity('gv_adm_c1_2026', userId);
+export async function loadC1ConceptActivity(userId: string, options?:{confirmedOnly?:boolean}) {
+  return loadScoredActivity('gv_adm_c1_2026', userId, options?.confirmedOnly===true);
 }
 
 export async function loadC1CaseProgress(curriculum: string, userId: string, cases: PracticalCase[]) {
