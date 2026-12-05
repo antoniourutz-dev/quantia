@@ -38,12 +38,12 @@ export function buildGoldFamilyEvidence(
     if(!pool.has(e.questionId)||!e.sessionId||!Number.isFinite(ts)||ts>now||typeof e.isCorrect!=='boolean')continue;
     const k=JSON.stringify([e.questionId,e.sessionId]);
     const old=sessions.get(k);
-    if(!old||ts>=Date.parse(old.answeredAt))sessions.set(k,e);
+    if(!old||ts>Date.parse(old.answeredAt)||(ts===Date.parse(old.answeredAt)&&!e.isCorrect))sessions.set(k,e);
   }
   const latest = new Map<string,ScoredActivity>();
   for(const e of sessions.values()){
     const old=latest.get(e.questionId);
-    if(!old||Date.parse(e.answeredAt)>=Date.parse(old.answeredAt))latest.set(e.questionId,e);
+    if(!old||Date.parse(e.answeredAt)>Date.parse(old.answeredAt)||(Date.parse(e.answeredAt)===Date.parse(old.answeredAt)&&!e.isCorrect))latest.set(e.questionId,e);
   }
   const families = new Map<string,FamilyQuestion[]>();
   for(const q of pool.values()){
@@ -57,7 +57,7 @@ export function buildGoldFamilyEvidence(
     const unanswered=qs.filter(q=>!latest.has(q.id));
     const units=new Set(correct.map(unit));
     const varied=correct.some(a=>a.operation==='reconocimiento'&&correct.some(b=>
-      b.operation==='aplicacion'&&unit(a)!==unit(b)&&
+      b.operation==='aplicacion'&&unit(a)!==unit(b)&&latest.get(a.id)!.sessionId!==latest.get(b.id)!.sessionId&&
       Math.abs(Date.parse(latest.get(a.id)!.answeredAt)-Date.parse(latest.get(b.id)!.answeredAt))>=DAY));
     const state:FamilyState=incorrect.length?'reinforce':!correct.length?'unseen':units.size<2?'single_item':varied?'varied_spaced':'multiple_items';
     // Unanswered means no scored response in the supplied history, not proven novelty.

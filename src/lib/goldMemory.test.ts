@@ -36,6 +36,22 @@ describe('GOLD-MEMORY experimental review ladder',()=>{
   expect(model([q('a'),q('b')],events,12)).toMatchObject({intervalDays:1,successfulRetrievals:0,unresolvedErrors:1});
   expect(model([q('a'),q('b')],[...events,a('a','6',13)],13)).toMatchObject({intervalDays:1,successfulRetrievals:1,unresolvedErrors:0});
  });
+ it('keeps unresolved errors overdue when other items are answered correctly',()=>{
+  const qs=[q('a'),q('b'),q('c')],events=[a('a','1',0,false),a('b','2',1),a('c','3',2)];
+  expect(model(qs,events,2)).toMatchObject({nextReviewAt:start+day,due:true,successfulRetrievals:0,unresolvedErrors:1});
+  expect(model(qs,[...events,a('a','4',2.5)],2.5)).toMatchObject({nextReviewAt:start+3.5*day,due:false,successfulRetrievals:1,unresolvedErrors:0});
+ });
+ it('does not resurrect a corrected error when an older session resumes',()=>{
+  const events=[a('a','old-session',0,false),a('a','new-session',1),a('b','old-session',2)];
+  const expected={nextReviewAt:start+2*day,successfulRetrievals:1,unresolvedErrors:0,due:true};
+  expect(model([q('a'),q('b')],events,2)).toMatchObject(expected);
+  expect(model([q('a'),q('b')],[...events].reverse(),2)).toMatchObject(expected);
+ });
+ it('does not credit answers before the due date when a session crosses it',()=>{
+  const qs=[q('a',{operation:'reconocimiento'}),q('b',{operation:'aplicacion'})];
+  const events=[a('a','first',0),a('b','crossing',0.5),a('a','crossing',1)];
+  expect(model(qs,events,1)).toMatchObject({successfulRetrievals:2,independentUnits:1,variedAcrossSessions:false,intervalDays:3});
+ });
  it('ignores future, invalid, excluded and unobserved evidence',()=>{
   const qs=[q('a'),q('b',{reserved:true}),q('c',{assessment:true})];
   expect(model(qs,[a('a','1',2),a('a','',0),a('b','2',0),a('c','3',0)],1)).toBeUndefined();

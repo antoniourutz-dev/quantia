@@ -2,6 +2,9 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowRight,BookOpen,Brain,CalendarClock,CheckCircle2,Circle,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import {goldJourneySteps} from '../lib/goldJourneyPresentation';
 import GoldTeachingSupport from './GoldTeachingSupport';
+import GoldDailyPlanSummary from './GoldDailyPlanSummary';
+import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
+import {readGoldPlannerGoal,saveGoldPlannerGoal} from '../lib/goldPlannerGoal';
 import {goldConfirmedFocusOutcome} from '../lib/goldTeaching';
 import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
 import type {DailyDuration} from '../lib/dailyDuration';
@@ -17,11 +20,15 @@ type Props={
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;
 };
-type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null};
+type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
 const primary='inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50';
 const secondary='inline-flex min-h-10 items-center justify-center rounded-xl border border-current/20 px-3 py-2 text-xs font-semibold text-inherit disabled:opacity-50';
 
-export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface}:Props){
+export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface}:Props){
+ const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
+ const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
+ const [goalStored,setGoalStored]=useState(true);
+ useEffect(()=>{if(surface==='coach')setGoalStored(saveGoldPlannerGoal(userId,minutes));},[userId,minutes,surface]);
  const contextKey=JSON.stringify([userId,minutes,surface,manual?.topicNumber,manual?.versionId,manual?.anchor,expectedJourneyId,expectedSessionId]);
  const contextRef=useRef(contextKey);contextRef.current=contextKey;
  const continuityRef=useRef(continuity);continuityRef.current=continuity;
@@ -46,7 +53,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
      if(!active)return;
      if(continuity&&continuity.generation()!==generation){setLoaded(null);setError(true);setRefreshing(false);return;}
      const j=continuity?continuity.remember(m.journey,generation):m.journey;
-     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan}});setValidatedKey(contextKey);setRefreshing(false);
+     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:'dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner}});setValidatedKey(contextKey);setRefreshing(false);
    },()=>{
      if(!active)return;
      continuity?.clear();setLoaded(null);setError(true);setRefreshing(false);
@@ -56,7 +63,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
  const renderGeneration=continuity?.generation();
  const live=()=>alive.current&&contextRef.current===contextKey&&continuityRef.current===continuity&&continuity?.generation()===renderGeneration;
  const update=(j:GoldJourney|null,p:GoldCoachPlan|null=null)=>{
-   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p}});
+   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan}});
  };
  // Keep the next code module warm while the current activity is still visible.
  useEffect(()=>{
@@ -97,7 +104,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
        const fresh=await loadGuidedGoldCoach(userId,minutes);
        if(!live())return;
        if(fresh.journey){update(fresh.journey);return;}
-       if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key){
+       if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key||fresh.plan.gold.planner?.signature!==plan.gold.planner?.signature){
          update(null,fresh.plan);return;
        }
        const j=await beginGoldJourney(userId,fresh.plan);
@@ -184,7 +191,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
        <span className={dark?'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-400/15 text-indigo-200':'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700'}><Brain size={23} aria-hidden="true"/></span>
        <div><h2 className="text-base font-black tracking-tight sm:text-lg">GOLD-LEARNING</h2><p className={'text-xs '+muted}>Tu profesor personal · Aprendizaje guiado</p></div>
      </div>
-     {dark&&onMinutes&&<label className="flex items-center gap-2 text-xs text-slate-300">Tiempo por sesión <select aria-label="Tiempo por sesión" value={minutes} onChange={e=>onMinutes(Number(e.target.value) as DailyDuration)} disabled={blocked||!!journey} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>}
+     {dark&&onMinutes&&<div className="space-y-1"><label className="flex items-center gap-2 text-xs text-slate-300">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-400">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div>}
     </div>
    </div>
    <div className={dark?'space-y-5 p-5 sm:p-7':surface==='results'?'min-h-[170px] space-y-3 p-4':'space-y-3 p-4'}>
@@ -193,6 +200,7 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
     !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
+     {dark&&(model.dailyPlan??plan?.gold.planner)&&<GoldDailyPlanSummary plan={(model.dailyPlan??plan?.gold.planner)!} active={!!journey}/>}
      {showSteps&&<>
        <div className="space-y-2">
         <p className={'flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><Target size={15} aria-hidden="true"/> {target?'Objetivo de aprendizaje · Tema '+target.topicNumber:'Objetivo de aprendizaje'}</p>
@@ -249,8 +257,8 @@ export default function GoldPilotCoach({userId,minutes,onMinutes,disabled,onGold
        </div>:plan&&<div className="space-y-3">
         <h3 className="font-bold">{plan.title}</h3>
         <p className={'text-sm '+muted}>{plan.kind==='study'?'Lee el apartado recomendado; desde el propio manual podrás iniciar la práctica relacionada.':plan.kind==='practice'?'Comienza el bloque que he preparado para ti. Al finalizar, analizaremos tus respuestas y decidiremos cómo seguir.':plan.description}</p>
-        {plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn('Comenzar aprendizaje','begin'):btn('Actualizar recomendación','refresh',true)}
-        <p className={'text-xs '+muted}>El itinerario se guarda al comenzar. Podrás retomarlo aunque cierres la aplicación.</p>
+        {plan.kind==='study'?btn('Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Actualizar recomendación','refresh',true)}
+        {['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>
      {dark&&plan?.gold.knowledge&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="Estado de tus conocimientos">

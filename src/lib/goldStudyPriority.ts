@@ -1,6 +1,7 @@
 // GL-03: experimental priority layer. No writes, no global score, no exam forecast.
 import type { FamilyQuestion } from './goldFamilyEvidence';
 import {buildGoldKnowledgeProfile} from './goldKnowledgeProfile';
+import {goldStudyDay} from './goldStudyDay';
 import type { ScoredActivity } from './c1CaseProgress';
 
 export type HistoricalSignal = 'direct_candidate'|'thematic_candidate'|'ivap_origin'|'unknown';
@@ -133,8 +134,8 @@ export function buildGoldStudyPriority(
   const eligible=[...new Map(questions.filter(q=>q.id&&q.family&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment).map(q=>[q.id,q])).values()];
   const byId=new Map(eligible.map(q=>[q.id,q]));
   const valid=activity.filter(e=>byId.has(e.questionId)&&e.sessionId&&typeof e.isCorrect==='boolean'&&Number.isFinite(Date.parse(e.answeredAt))&&Date.parse(e.answeredAt)<=now);
-  const start=new Date(now);start.setHours(0,0,0,0);
-  const today=new Set(valid.filter(e=>Date.parse(e.answeredAt)>=start.getTime()).map(e=>e.questionId));
+  const start=goldStudyDay(now).start;
+  const today=new Set(valid.filter(e=>Date.parse(e.answeredAt)>=start).map(e=>e.questionId));
   const last=new Map<string,number>();
   for(const e of valid)last.set(e.questionId,Math.max(last.get(e.questionId)??-Infinity,Date.parse(e.answeredAt)));
   // GOLD-MEMORY controls when an observed family is eligible again.

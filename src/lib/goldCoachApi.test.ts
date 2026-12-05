@@ -1,4 +1,4 @@
-import {beforeEach,describe,it,expect,vi} from 'vitest';
+import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import type {Question} from '../types';
 const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn()}));
 vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:mocks.session,supabase:{from:mocks.from}}));
@@ -13,8 +13,12 @@ import {GOLD_CURRICULUM,GOLD_OPPOSITION} from './goldCoachPlan';
 const user='test-user',anchor='T11-E01-R001',versionId='manual-v1';
 const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[{id:'a',text:'A'},{id:'b',text:'B'}],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
 const row=(id:number,extra:Record<string,unknown>={})=>({id,curriculum_key:GOLD_CURRICULUM,opposition_id:GOLD_OPPOSITION,study_topic_id:'topic-11',audit_status:'approved',private_owner_user_id:null,question_origin:'own',audit_metadata:{gold_families_v1:{release:'GOLD-FAMILIES-T11-0.1.0',map_version:'GOLD-MAP-0.5.0',activation_status:'staged',link_status:'direct',source_version_id:versionId,canonical_family_key:'GF-T11-SYNTHETIC',rule_id:anchor}},...extra});
+const now=Date.parse('2026-12-05T12:00:00Z'),day=86400000;
+const familyRow=(id:number,family='GF-T11-F'+id,rule=anchor)=>row(id,{audit_metadata:{gold_families_v1:{...row(id).audit_metadata.gold_families_v1,canonical_family_key:family,rule_id:rule}}});
+const answer=(questionId:string,days:number,isCorrect:boolean,sessionId:string)=>({questionId,sessionId,isCorrect,answeredAt:new Date(now-days*day).toISOString()});
 beforeEach(()=>{
  vi.resetAllMocks();
+ vi.spyOn(Date,'now').mockReturnValue(now);
  mocks.session.mockResolvedValue({user:{id:user}});
  mocks.origin.mockResolvedValue({userId:user,preference:'own'});
  mocks.origins.mockReturnValue(['own']);
@@ -34,6 +38,7 @@ beforeEach(()=>{
  });
  mocks.range.mockResolvedValue({data:[row(1),row(2)],error:null,count:2});
 });
+afterEach(()=>{vi.restoreAllMocks();});
 describe('GL-04 authenticated loader contract',()=>{
  it('uses the owner-scoped activity reader and a confirmed reader heading',async()=>{
    const p=await loadGoldPersonalCoach(user,20);
@@ -91,6 +96,50 @@ describe('GL-04 authenticated loader contract',()=>{
  it('hides an unverified manual anchor without breaking the executable session',async()=>{
    mocks.body.mockResolvedValue('### Otro apartado');
    const p=await loadGoldPersonalCoach(user,20);expect(p.gold.manual).toBeNull();expect(p.theory).toHaveLength(1);
+ });
+ it('rebuilds the daily allocation when a teaching manual is unavailable instead of keeping its reserved rounds',async()=>{
+   const rows=[familyRow(1,'GF-T11-REPAIR'),familyRow(2,'GF-T11-REPAIR'),
+    ...Array.from({length:10},(_,i)=>familyRow(i+3,'GF-T11-NEW'+i,'T11-E02-R002'))];
+   mocks.range.mockResolvedValue({data:rows,error:null,count:rows.length});
+   mocks.activity.mockResolvedValue([answer('1',3,false,'failed-1'),answer('1',2,false,'failed-2')]);
+   const before=await loadGoldPersonalCoach(user,20);
+   expect(before.kind).toBe('study');
+   const initial=before.gold.planner!;
+   expect(initial.blocks[0].mode).toBe('study');
+   mocks.body.mockResolvedValue('### Otro apartado');
+   const after=await loadGoldPersonalCoach(user,20),replanned=after.gold.planner!;
+   expect(after.kind).toBe('practice');expect(after.gold.manual).toBeNull();expect(after.gold.intervention).toBeNull();
+   expect(replanned.blocks.every(block=>block.mode==='practice')).toBe(true);
+   expect(replanned.signature).not.toBe(initial.signature);
+   expect(replanned.lanes.find(l=>l.kind==='repair')!.plannedMinutes).toBeLessThan(initial.lanes.find(l=>l.kind==='repair')!.plannedMinutes);
+   expect(replanned.lanes.find(l=>l.kind==='advance')!.plannedMinutes).toBeGreaterThan(initial.lanes.find(l=>l.kind==='advance')!.plannedMinutes);
+   expect(replanned.plannedMinutes+replanned.estimatedCompletedMinutes).toBeLessThanOrEqual(20);
+   expect(after.theory.map(q=>q.id)).toEqual(replanned.blocks[0].questionIds);
+   expect(after.gold.memory?.selectedDue).toBe(1);
+ });
+ it('returns only the current block while retaining the rest of the daily proposal',async()=>{
+   const rows=Array.from({length:14},(_,i)=>familyRow(i+1));
+   mocks.range.mockResolvedValue({data:rows,error:null,count:rows.length});
+   const p=await loadGoldPersonalCoach(user,20),daily=p.gold.planner!;
+   expect(daily.blocks.length).toBeGreaterThan(1);
+   expect(p.theory.map(q=>q.id)).toEqual(daily.blocks.find(block=>block.id===daily.nextBlockId)!.questionIds);
+   expect(p.theory).toHaveLength(5);
+   expect(p.estimatedMinutes).toBe(10);
+   expect(new Set(p.theory.map(q=>q.id)).size).toBe(p.theory.length);
+ });
+ it('recomputes the remaining daily budget and resets accounting at the next study day',async()=>{
+   const rows=Array.from({length:14},(_,i)=>familyRow(i+1));
+   mocks.range.mockResolvedValue({data:rows,error:null,count:rows.length});
+   mocks.activity.mockResolvedValue([answer('1',0,true,'today')]);
+   const first=await loadGoldPersonalCoach(user,20),shorter=await loadGoldPersonalCoach(user,10);
+   expect(first.gold.planner).toMatchObject({budgetMinutes:20,estimatedCompletedMinutes:2,remainingMinutes:18,answeredToday:1});
+   expect(shorter.gold.planner).toMatchObject({budgetMinutes:10,estimatedCompletedMinutes:2,remainingMinutes:8});
+   expect(shorter.gold.planner!.signature).not.toBe(first.gold.planner!.signature);
+   vi.mocked(Date.now).mockReturnValue(now+day);
+   const tomorrow=await loadGoldPersonalCoach(user,20);
+   expect(tomorrow.gold.planner).toMatchObject({budgetMinutes:20,estimatedCompletedMinutes:0,remainingMinutes:20,answeredToday:0});
+   expect(tomorrow.gold.planner!.dayKey).not.toBe(first.gold.planner!.dayKey);
+   expect(tomorrow.gold.planner!.signature).not.toBe(first.gold.planner!.signature);
  });
  it('rejects an account or preference change during the read',async()=>{
    mocks.origin.mockResolvedValueOnce({userId:user,preference:'own'}).mockResolvedValueOnce({userId:user,preference:'all'});

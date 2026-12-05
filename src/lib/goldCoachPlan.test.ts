@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import type {Question} from '../types';
-import {goldEligibleRow,hasGoldManualAnchor,buildGoldCoachPlan,GOLD_CURRICULUM,GOLD_OPPOSITION,type GoldEligible,type GoldManual} from './goldCoachPlan';
+import {goldEligibleRow,hasGoldManualAnchor,goldTeachingSection,buildGoldCoachPlan,GOLD_CURRICULUM,GOLD_OPPOSITION,type GoldEligible,type GoldManual} from './goldCoachPlan';
 const manual:GoldManual={topicId:'topic-11',topicNumber:11,versionId:'manual-v1'};
 const g={release:'GOLD-FAMILIES-T11-0.1.0',map_version:'GOLD-MAP-0.5.0',activation_status:'staged',link_status:'direct',source_version_id:manual.versionId,canonical_family_key:'GF-T11-SYNTHETIC',rule_id:'T11-E01-R001'};
 const row=(patch:Record<string,unknown>={},gold:Record<string,unknown>={},audit:Record<string,unknown>={})=>({id:1,curriculum_key:GOLD_CURRICULUM,opposition_id:GOLD_OPPOSITION,study_topic_id:manual.topicId,audit_status:'approved',private_owner_user_id:null,question_origin:'own',...patch,audit_metadata:{...audit,gold_families_v1:{...g,...gold}}});
@@ -52,7 +52,7 @@ describe('GL-04 guarded adapter',()=>{
   const questions=[q('1'),q('2')];
   const items=[eligible('1','GF-T11-A'),eligible('2','GF-T11-B')];
   const plan=buildGoldCoachPlan(questions,items,[e('1',2,false,'a'),e('1',1,false,'b'),e('2',10,true,'c')],10,now);
-  expect(plan.kind).toBe('practice');expect(plan.theory[0].id).toBe('2');expect(plan.gold.memory?.selectedDue).toBe(2);
+  expect(plan.kind).toBe('practice');expect(plan.theory[0].id).toBe('2');expect(plan.gold.memory?.selectedDue).toBe(1);expect(plan.gold.planner?.blocks.some(b=>b.kind==='repair')).toBe(true);
  });
  it('keeps server-deferred families out of the block even when the memory schedule is due',()=>{
   const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1','GF-T11-A'),eligible('2','GF-T11-B')],[e('1',5,false,'a')],10,now,new Set(),new Set(['1']));
@@ -67,5 +67,23 @@ describe('GL-04 guarded adapter',()=>{
   const plan=buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',6,true,'a'),e('1',3,true,'b')],10,now);
   expect(plan.theory.map(q=>q.id)).toEqual(['1']);expect(plan.gold.reasons.retention).toBe(1);
   expect(buildGoldCoachPlan([q('1')],[eligible('1')],[e('1',6,true,'a'),e('1',2,true,'b')],10,now).theory).toEqual([]);
+ });
+ it('does not reopen a teaching intervention already answered today',()=>{
+  const plan=buildGoldCoachPlan([q('1'),q('2')],[eligible('1','GF-T11-A'),eligible('2','GF-T11-B')],
+   [e('1',2,false,'a'),e('1',1,false,'b'),e('1',0,false,'c')],10,now);
+  expect(plan.kind).toBe('practice');expect(plan.theory.map(q=>q.id)).toEqual(['2']);expect(plan.gold.intervention).toBeNull();
+ });
+ it('executes only the next planned block, preserving the rest for later',()=>{
+  const items=Array.from({length:12},(_,i)=>eligible(String(i+1),'GF-T11-'+i));
+  const plan=buildGoldCoachPlan(items.map(x=>q(x.id)),items,[],30,now);
+  expect(plan.gold.planner?.blocks.length).toBeGreaterThan(1);
+  expect(plan.theory.map(q=>q.id)).toEqual(plan.gold.planner?.blocks[0].questionIds);
+  expect(plan.theory.length).toBeLessThanOrEqual(5);expect(plan.estimatedMinutes).toBe(10);
+ });
+ it('reserves the same independent section shape as the server, with focus answered last',()=>{
+  const focus=eligible('10','GF-T11-A');
+  const items=[focus,eligible('2','GF-T11-A'),eligible('3','GF-T11-A'),eligible('4','GF-T11-A'),
+   eligible('5','GF-T11-B'),eligible('6','GF-T11-C'),eligible('7','GF-T11-D')];
+  expect(goldTeachingSection(items,focus)).toEqual(['2','3','5','6','10']);
  });
 });

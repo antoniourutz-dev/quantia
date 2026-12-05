@@ -12,7 +12,7 @@ export type GoldMemoryEntry={
 const unit=(q:FamilyQuestion)=>q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id;
 type Episode={sessionId:string;at:number;events:Map<string,ScoredActivity>};
 /**
- * Reconstruct a review schedule from confirmed activity without writing another
+ * Reconstruct a review schedule from synced activity without writing another
  * copy of the learner's history. A family/session is at most one episode.
  * Early repeats cannot extend the interval. Any error resets the ladder.
  * The server's existing journey deferrals remain an independent hard gate.
@@ -33,42 +33,61 @@ export function buildGoldMemory(questions:readonly FamilyQuestion[],activity:rea
  }
  for(const [family,sessions] of families){
    const failed=(e:Episode)=>[...e.events.values()].some(a=>!a.isCorrect);
-   const episodes=[...sessions.values()].sort((a,b)=>a.at-b.at||Number(failed(a))-Number(failed(b))||a.sessionId.localeCompare(b.sessionId));
+   // Sessions may overlap or resume later. Apply each answer at its own time,
+   // then credit an entirely correct session once, at its final observation.
+   // Ordering whole sessions by their end could resurrect an earlier error.
+   const timeline=new Map<number,{answers:ScoredActivity[];completed:Episode[]}>();
+   const tick=(at:number)=>{
+     const value=timeline.get(at)??{answers:[],completed:[]};
+     timeline.set(at,value);return value;
+   };
+   for(const ep of sessions.values()){
+     for(const e of ep.events.values())tick(Date.parse(e.answeredAt)).answers.push(e);
+     if(!failed(ep))tick(ep.at).completed.push(ep);
+   }
+   const moments=[...timeline].sort(([a],[b])=>a-b);
    let interval:GoldMemoryInterval=1,dueAt:number|null=null,successful=0,varied=false;
    const unresolved=new Set<string>(),credited=new Set<string>(),recognition=new Set<string>(),application=new Set<string>();
    let lastOutcome:GoldMemoryEntry['lastOutcome']='correct';
-   for(const ep of episodes){
-     // All latest answers within the family/session must be correct.
-     const events=[...ep.events.values()];
-     for(const e of events){if(e.isCorrect)unresolved.delete(e.questionId);else unresolved.add(e.questionId);}
-     lastOutcome=failed(ep)?'incorrect':'correct';
+   for(const [at,moment] of moments){
+     // A contradictory response at exactly the same instant remains an error.
+     for(const e of moment.answers.filter(e=>e.isCorrect))unresolved.delete(e.questionId);
+     for(const e of moment.answers.filter(e=>!e.isCorrect))unresolved.add(e.questionId);
+     lastOutcome=moment.answers.some(e=>!e.isCorrect)?'incorrect':'correct';
      if(lastOutcome==='incorrect'){
        successful=0;credited.clear();recognition.clear();application.clear();varied=false;
-       interval=1;dueAt=ep.at+DAY;continue;
+       interval=1;dueAt=at+DAY;continue;
      }
-     if(dueAt!==null&&ep.at<dueAt)continue;
-     // A successful answer to a different item does not erase unresolved errors.
-     if(unresolved.size){interval=1;dueAt=ep.at+DAY;continue;}
-     successful++;
-     const nextRecognition=new Set<string>(),nextApplication=new Set<string>();
-     for(const e of events){
-       const q=pool.get(e.questionId)!,u=unit(q);
-       credited.add(u);
-       if(q.operation==='reconocimiento')nextRecognition.add(u);
-       if(q.operation==='aplicacion')nextApplication.add(u);
+     // A successful answer to a different item does not erase unresolved errors
+     // or postpone their already-due review. The family stays pending until the
+     // original difficulty receives new evidence of its own.
+     if(unresolved.size){interval=1;continue;}
+     for(const ep of moment.completed.sort((a,b)=>a.sessionId.localeCompare(b.sessionId))){
+       if(dueAt!==null&&at<dueAt)continue;
+       // Earlier answers in a session crossing the due date cannot contribute
+       // evidence of spaced retrieval to the later credit.
+       const events=[...ep.events.values()].filter(e=>Date.parse(e.answeredAt)>=(dueAt??-Infinity));
+       successful++;
+       const nextRecognition=new Set<string>(),nextApplication=new Set<string>();
+       for(const e of events){
+         const q=pool.get(e.questionId)!,u=unit(q);
+         credited.add(u);
+         if(q.operation==='reconocimiento')nextRecognition.add(u);
+         if(q.operation==='aplicacion')nextApplication.add(u);
+       }
+       if([...nextRecognition].some(u=>[...application].some(v=>u!==v))||
+          [...nextApplication].some(u=>[...recognition].some(v=>u!==v)))varied=true;
+       for(const u of nextRecognition)recognition.add(u);
+       for(const u of nextApplication)application.add(u);
+       // At most 3 days for one repeated unit; at most 7 without varied,
+       // independent recognition/application across separate credited sessions.
+       const cap=credited.size<2?1:varied?4:2;
+       interval=GOLD_MEMORY_INTERVALS[Math.min(Math.max(0,successful-1),cap)];
+       dueAt=at+interval*DAY;
      }
-     if([...nextRecognition].some(u=>[...application].some(v=>u!==v))||
-        [...nextApplication].some(u=>[...recognition].some(v=>u!==v)))varied=true;
-     for(const u of nextRecognition)recognition.add(u);
-     for(const u of nextApplication)application.add(u);
-     // At most 3 days for one repeated unit; at most 7 without varied,
-     // independent recognition/application across separate credited sessions.
-     const cap=credited.size<2?1:varied?4:2;
-     interval=GOLD_MEMORY_INTERVALS[Math.min(Math.max(0,successful-1),cap)];
-     dueAt=ep.at+interval*DAY;
    }
    if(dueAt===null)continue;
-   result.set(family,{family,lastEvidenceAt:episodes[episodes.length-1].at,nextReviewAt:dueAt,intervalDays:interval,
+   result.set(family,{family,lastEvidenceAt:moments[moments.length-1][0],nextReviewAt:dueAt,intervalDays:interval,
      successfulRetrievals:successful,independentUnits:credited.size,variedAcrossSessions:varied,due:dueAt<=now,lastOutcome,unresolvedErrors:unresolved.size});
  }
  return result;

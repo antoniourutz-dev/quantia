@@ -1,5 +1,7 @@
 import {beforeEach,describe,it,expect,vi} from 'vitest';
 import type {GoldJourney} from './goldJourneyApi';
+import {buildGoldCoachPlan,type GoldEligible} from './goldCoachPlan';
+import type {Question} from '../types';
 const m=vi.hoisted(()=>({rpc:vi.fn(),from:vi.fn(),session:vi.fn(),origin:vi.fn(),access:vi.fn(),plan:vi.fn(),rows:vi.fn(),body:vi.fn(),map:vi.fn()}));
 vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:m.session,supabase:{rpc:m.rpc,from:m.from}}));
 vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:m.origin,allowedQuestionOrigins:()=>['own']}));
@@ -10,6 +12,11 @@ import {getGoldJourney,loadGuidedGoldCoach,launchGoldJourney,reviewGoldJourney,v
 const j:GoldJourney={id:'j1',kind:'focus',phase:'practicing',focus_question_id:2,family:'GF-T11-TEST',topic_number:11,manual_version_id:'v1',manual_anchor:'T11-E01-R001',question_ids:[3,2],round:1,reviewed_at:null,deferred_at:null,session_id:'s1',launched_at:'2026-12-04T10:00:00Z',answered_count:null,correct_count:null,revisit_after:null};
 const row=(id:number)=>({id,audit_metadata:{gold_families_v1:{canonical_family_key:j.family,source_version_id:j.manual_version_id,rule_id:j.manual_anchor}}});
 const state=(journey:GoldJourney|null)=>({data:{journey,deferred_focus_ids:['5']},error:null});
+const planned=()=>{
+ const metadata:GoldEligible[]=Array.from({length:12},(_,i)=>({id:String(i+10),family:'GF-T11-F'+i,topicNumber:11,versionId:'v1',manualAnchor:'T11-E01-R001',historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+ const questions:Question[]=metadata.map(({id})=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
+ return buildGoldCoachPlan(questions,metadata,[],20,Date.parse('2026-12-05T10:00:00Z'));
+};
 beforeEach(()=>{
  vi.resetAllMocks();localStorage.clear();m.session.mockResolvedValue({user:{id:'u1'}});m.origin.mockResolvedValue({userId:'u1',preference:'own'});m.access.mockResolvedValue(true);m.rpc.mockResolvedValue(state(j));
  m.plan.mockResolvedValue({kind:'practice'});m.body.mockResolvedValue('### Título <a id="T11-E01-R001"></a>');
@@ -17,8 +24,25 @@ beforeEach(()=>{
  const chain={select:vi.fn(),in:vi.fn()};chain.select.mockReturnValue(chain);chain.in.mockReturnValueOnce(chain).mockImplementation((field:string)=>field==='id'?chain:m.rows());m.from.mockReturnValue(chain);
 });
 describe('GOLD journey API',()=>{
- it('restores existing journey without rebuilding the question bank',async()=>{
-  expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null});expect(m.plan).not.toHaveBeenCalled();
+ it('restores the saved journey and adds the daily overview without proposing its active families again',async()=>{
+  const plan=planned();m.plan.mockResolvedValue(plan);
+  expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null,dailyPlan:plan.gold.planner});
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']));
+  expect(m.rpc).toHaveBeenCalledTimes(1);expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
+ });
+ it('keeps the existing session resumable when only the optional planning bank is unavailable',async()=>{
+  m.plan.mockRejectedValue(Error('bank unavailable'));
+  expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null});
+  expect(m.access).toHaveBeenCalledTimes(2);
+  expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
+ });
+ it('still rejects revocation or account change when the optional overview fails',async()=>{
+  m.plan.mockRejectedValue(Error('bank unavailable'));
+  m.access.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  await expect(loadGuidedGoldCoach('u1',20)).rejects.toThrow('no autorizado');
+  m.access.mockResolvedValue(true);
+  m.plan.mockImplementationOnce(()=>{m.origin.mockResolvedValue({userId:'other',preference:'own'});throw Error('bank unavailable');});
+  await expect(loadGuidedGoldCoach('u1',20)).rejects.toThrow('usuario activo ha cambiado');
  });
  it('applies server-persisted focus deferrals when choosing the next objective',async()=>{
   m.rpc.mockResolvedValue(state(null));await loadGuidedGoldCoach('u1',20);expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']));
@@ -45,6 +69,25 @@ describe('GOLD journey API',()=>{
  it('uses the section-aware begin action without sending arbitrary complementary question IDs',async()=>{
   await beginGoldJourney('u1',{kind:'study',gold:{intervention:{questionId:'2'}}} as Parameters<typeof beginGoldJourney>[1]);
   expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'begin_study_section',p_focus_id:2}));
+ });
+ it('starts and hydrates exactly the first executable daily block, not all questions reserved for the day',async()=>{
+  const plan=planned(),daily=plan.gold.planner!,block=daily.blocks.find(b=>b.id===daily.nextBlockId)!;
+  expect(daily.blocks.length).toBeGreaterThan(1);
+  expect(plan.theory.map(q=>q.id)).toEqual(block.questionIds);
+  expect(plan.theory.length).toBeLessThanOrEqual(5);
+  const ready:GoldJourney={...j,kind:'mixed',phase:'ready',focus_question_id:null,family:null,topic_number:null,manual_version_id:null,manual_anchor:null,question_ids:block.questionIds.map(Number),session_id:null,launched_at:null};
+  const started={...ready,phase:'practicing' as const,session_id:'planned-session',launched_at:'2026-12-05T10:01:00Z'};
+  m.rpc.mockResolvedValueOnce(state(ready)).mockResolvedValueOnce(state(started));
+  m.rows.mockResolvedValue({data:[...block.questionIds].reverse().map(id=>row(Number(id))),error:null});
+  const saved=await beginGoldJourney('u1',plan);
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',{
+   p_action:'begin_practice',p_origins:['own'],p_question_ids:block.questionIds.map(Number),
+  });
+  const sent=m.rpc.mock.calls[m.rpc.mock.calls.length-1][1].p_question_ids;
+  expect(sent).not.toContain(Number(daily.blocks[1].questionIds[0]));
+  const result=await launchGoldJourney('u1',saved);
+  expect(result.launch?.questions.map(q=>q.id)).toEqual(block.questionIds);
+  expect(result.launch?.sessionId).toBe('planned-session');
  });
  it('rejects incomplete or substituted protected questions',async()=>{
   m.rows.mockResolvedValue({data:[row(2)],error:null});await expect(launchGoldJourney('u1',j)).rejects.toThrow(/cambiado/);

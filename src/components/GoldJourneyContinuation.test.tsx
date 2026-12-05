@@ -2,6 +2,8 @@ import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import GoldPilotCoach from './GoldPilotCoach';
 import {GoldLearningContinuity} from '../lib/goldLearningContinuity';
+import {buildGoldCoachPlan,type GoldEligible} from '../lib/goldCoachPlan';
+import type {Question} from '../types';
 import type {GoldJourney,GoldLaunch} from '../lib/goldJourneyApi';
 const m=vi.hoisted(()=>({get:vi.fn(),load:vi.fn(),review:vi.fn(),verify:vi.fn(),launch:vi.fn(),advance:vi.fn(),begin:vi.fn(),retry:vi.fn()}));
 const manual={topicNumber:11,versionId:'v1',anchor:'T11-E01-R001'};
@@ -17,8 +19,13 @@ const practicing:GoldJourney={...reading,phase:'practicing',session_id:'s1',laun
 const feedback:GoldJourney={...practicing,phase:'feedback',correct_count:1,answered_count:2,revisit_after:'2026-12-05T10:00:00Z'};
 const launch:GoldLaunch={journeyId:'j1',sessionId:'s1',startedAt:practicing.launched_at!,questions:[],title:'GOLD-LEARNING · Comprobación dirigida'};
 const state=(journey:GoldJourney|null)=>({journey,deferred_focus_ids:[]});
-beforeEach(()=>{m.get.mockResolvedValue(state(reading));m.verify.mockResolvedValue(manual);m.review.mockResolvedValue({...reading,phase:'ready'});m.launch.mockResolvedValue({journey:practicing,launch});m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));m.retry.mockResolvedValue({synced:1,pending:0});});
-afterEach(()=>{cleanup();vi.resetAllMocks();});
+const planned=(minutes:number)=>{
+ const metadata:GoldEligible[]=Array.from({length:16},(_,i)=>({id:String(i+10),family:'GF-T11-F'+i,topicNumber:11,versionId:'v1',manualAnchor:manual.anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+ const questions:Question[]=metadata.map(({id})=>({id,number:null,text:'Pregunta '+id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
+ return buildGoldCoachPlan(questions,metadata,[],minutes,Date.parse('2026-12-05T10:00:00Z'));
+};
+beforeEach(()=>{localStorage.clear();sessionStorage.clear();m.get.mockResolvedValue(state(reading));m.verify.mockResolvedValue(manual);m.review.mockResolvedValue({...reading,phase:'ready'});m.launch.mockResolvedValue({journey:practicing,launch});m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));m.retry.mockResolvedValue({synced:1,pending:0});});
+afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();sessionStorage.clear();});
 function props(){return {userId:'u1',minutes:20 as const,disabled:false,onGoldStart:vi.fn(),onStudy:vi.fn(),onReturn:vi.fn()};}
 describe('Gold guided continuation',()=>{
  it('renders the compact itinerary immediately from a same-shell snapshot but requires a fresh server response before acting',async()=>{
@@ -52,6 +59,56 @@ describe('Gold guided continuation',()=>{
   const locate=vi.fn(()=>true);render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,onLocate:locate}}/>);
   expect(await screen.findByTestId('gold-reader-bar')).toBeInTheDocument();expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Ir al apartado'}));expect(locate).toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
+  expect(screen.queryByRole('region',{name:'Plan diario GOLD-PLANNER'})).toBeNull();
+ });
+ it('continues a saved session without creating a replacement when its optional daily overview is unavailable',async()=>{
+  m.load.mockResolvedValue({journey:practicing,plan:null});
+  const p=props();render(<GoldPilotCoach {...p} surface="coach"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar práctica'}));
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+  expect(m.launch).toHaveBeenCalledWith('u1',practicing);expect(m.begin).not.toHaveBeenCalled();
+  expect(screen.queryByRole('region',{name:'Plan diario GOLD-PLANNER'})).toBeNull();
+ });
+ it('replaces the daily proposal after a budget change and blocks the old proposal while reloading',async()=>{
+  const initial=planned(20),longer=planned(30),p={...props(),onMinutes:vi.fn()};
+  m.load.mockResolvedValue({journey:null,plan:initial,dailyPlan:initial.gold.planner});
+  render(<GoldPilotCoach {...p} surface="coach"/>);
+  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  let resolve!:(model:{journey:null;plan:ReturnType<typeof planned>;dailyPlan:ReturnType<typeof planned>['gold']['planner']})=>void;
+  m.load.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
+  fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'30'}});
+  expect(screen.queryByText('Objetivo: 20 min estimados')).toBeNull();
+  expect(screen.queryByRole('button',{name:'Comenzar bloque'})).toBeNull();
+  await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',30));
+  resolve({journey:null,plan:longer,dailyPlan:longer.gold.planner});
+  expect(await screen.findByText('Objetivo: 30 min estimados')).toBeInTheDocument();
+  expect(m.begin).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
+  expect(p.onMinutes).not.toHaveBeenCalled();
+ });
+ it('restores a selected ten-minute goal after remount and isolates it from another account and the ordinary session duration',async()=>{
+  m.load.mockImplementation(async(_userId:string,minutes:number)=>{
+   const plan=planned(minutes);return {journey:null,plan,dailyPlan:plan.gold.planner};
+  });
+  const p={...props(),onMinutes:vi.fn()},first=render(<GoldPilotCoach {...p} surface="coach"/>);
+  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'10'}});
+  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  expect(screen.getByText('Objetivo guardado en este navegador.')).toBeInTheDocument();
+  first.unmount();
+  const second=render(<GoldPilotCoach {...p} minutes={20} surface="coach"/>);
+  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('10');
+  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  second.rerender(<GoldPilotCoach {...p} userId="u2" minutes={20} surface="coach"/>);
+  expect(await screen.findByText('Objetivo: 20 min estimados')).toBeInTheDocument();
+  expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('20');
+  expect(m.load).toHaveBeenLastCalledWith('u2',20);
+  second.rerender(<GoldPilotCoach {...p} userId="u1" minutes={20} surface="coach"/>);
+  expect(await screen.findByText('Objetivo: 10 min estimados')).toBeInTheDocument();
+  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  expect(p.onMinutes).not.toHaveBeenCalled();
+  expect(m.begin).not.toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
  });
  it('does not record reading if the target is missing from the rendered document',async()=>{
   render(<GoldPilotCoach {...props()} surface="manual" manual={{...manual,hasRenderedTarget:()=>false}}/>);

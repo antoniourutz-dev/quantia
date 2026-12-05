@@ -7,7 +7,7 @@ import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginP
 import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
-import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,goldPracticeFallback,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
  if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)return false;
@@ -59,7 +59,8 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
    }
    if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
- let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,Date.now(),deferred,deferredFocusIds);
+ const planningNow=Date.now();
+ let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,deferred,deferredFocusIds);
  const target=plan.gold.manual;
  if(target){
    try{
@@ -67,7 +68,7 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
      if(!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
      if(plan.kind==='study'){const label=goldManualHeading(body,target.anchor);if(label)plan.gold.objectiveLabel=label;}
    }catch{
-     if(plan.gold.intervention)plan=goldPracticeFallback(plan);
+     if(plan.gold.intervention)plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,new Set([...deferred,plan.gold.intervention.key]),deferredFocusIds);
      plan.gold.manual=null;
    }
  }
