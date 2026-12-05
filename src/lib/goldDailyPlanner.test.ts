@@ -316,7 +316,7 @@ describe('GOLD voluntary continuation beyond the daily goal',()=>{
     const questions=[...reviews,...repairs,...advances,...fresh,deferred,future,reserved];
     const activity=[...reviews.map(x=>e(x.id,now-3*day)),...repairs.map(x=>e(x.id,now-3*day,false)),
       ...[...reviews,...repairs,...advances].map(x=>e(x.id,now-1000)),
-      e(deferred.id,now-5*day,false),e(future.id,now-0.5*day)];
+      e(deferred.id,now-5*day,false),e(future.id,now-0.8*day)];
     const plan=buildGoldDailyPlan({questions,activity,minutes,now,allowAdditional:true,deferredFamilies:new Set([deferred.family])});
     expect(plan).toMatchObject({state:'ready',budgetMinutes:minutes,estimatedCompletedMinutes:72,answeredToday:40,remainingMinutes:0,additionalMode:true});
     expect(plan.plannedMinutes).toBeGreaterThan(0);
@@ -346,7 +346,7 @@ describe('GOLD voluntary continuation beyond the daily goal',()=>{
   it('never fills an extra block with already served, deferred, premature or reserved items',()=>{
     const served=bank('served',12),future=q('future'),deferred=q('deferred'),reserved=q('reserved',1,undefined,{reserved:true});
     const questions=[...served,future,deferred,reserved];
-    const activity=[...served.map(x=>e(x.id,now-1000)),e(future.id,now-0.4*day),e(deferred.id,now-5*day,false)];
+    const activity=[...served.map(x=>e(x.id,now-1000)),e(future.id,now-0.8*day),e(deferred.id,now-5*day,false)];
     const plan=buildGoldDailyPlan({questions,activity,minutes:20,now,allowAdditional:true,deferredFamilies:new Set([deferred.family])});
     expect(plan).toMatchObject({state:'complete',budgetMinutes:20,estimatedCompletedMinutes:24,remainingMinutes:0,additionalMode:false});
     expect(plan.blocks).toEqual([]);
