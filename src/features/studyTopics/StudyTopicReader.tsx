@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
 import {goldReaderHeading,locateGoldReaderHeading} from './goldReaderAnchor';
+import StudyReaderPending from './StudyReaderPending';
 import { AudioTopicButton } from '../audio/AudioProvider';
 import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
@@ -473,21 +474,22 @@ export default function StudyTopicReader({
     };
   }, [flushProgress, persistDraft, draftKey]);
 
-  // After the body renders: table of contents, deep link, heading observer.
+  // Resolve the contents before paint; its columns can change the text geometry.
+  useLayoutEffect(()=>{
+    if(articleRef.current&&body!==null)setToc(readToc(articleRef.current));
+  },[body]);
+  // Align the target before paint, including the contents-column layout update.
   useLayoutEffect(() => {
     const root = articleRef.current;
     if (!root || body === null) return;
-    setToc(readToc(root));
     const container = scrollRef.current;
     if(goldAnchor&&container){
       const target=goldReaderHeading(root,goldAnchor);
       if(!target)return;
       locateGoldReaderHeading(root,container,goldAnchor);
-      // One final alignment after the initial layout, without repeated jumps while reading.
-      const frame=window.requestAnimationFrame(()=>locateGoldReaderHeading(root,container,goldAnchor));
       target.classList.add('sr-heading-flash');
       const timer=window.setTimeout(()=>target.classList.remove('sr-heading-flash'),1400);
-      return ()=>{window.cancelAnimationFrame(frame);window.clearTimeout(timer);target.classList.remove('sr-heading-flash');};
+      return ()=>{window.clearTimeout(timer);target.classList.remove('sr-heading-flash');};
     }
     if (anchor) {
       const target = root.querySelector<HTMLElement>(`[id="${CSS.escape(anchor)}"]`);
@@ -499,7 +501,7 @@ export default function StudyTopicReader({
     } else if (container) {
       container.scrollTop = 0;
     }
-  }, [body, anchor, goldAnchor]);
+  }, [body, anchor, goldAnchor, toc.length]);
 
   useEffect(() => {
     const root = articleRef.current;
@@ -1617,7 +1619,9 @@ export default function StudyTopicReader({
       role="dialog"
       aria-modal="true"
       aria-label={readerTitle}
+      aria-busy={body===null&&!loadError}
     >
+      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending/>}
       {/* Barra superior */}
       <header
         className="study-reader-chrome z-20 border-b border-[color:var(--sr-border)]"

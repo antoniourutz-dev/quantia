@@ -226,7 +226,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [session.user.id]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<View>('test-selection');
+  const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
   const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
   const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {

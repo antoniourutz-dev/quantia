@@ -76,18 +76,18 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const goStudy=async(j:GoldJourney)=>{
    const m=await verifyGoldManual(userId,j);
    await prepareSurface?.('manual');
-   if(live())onStudy(m.topicNumber,m.anchor);
+   if(live()){continuity?.remember(j);onStudy(m.topicNumber,m.anchor);}
  };
  const launch=async(j:GoldJourney)=>{
    const result=await launchGoldJourney(userId,j);
    if(!live())return;
-   update(result.journey);
+   continuity?.remember(result.journey);
    if(result.launch){
      await prepareSurface?.('practice');
      if(!live())return;
      if(onGoldStart)onGoldStart(result.launch);
      else throw Error('Práctica guiada no disponible.');
-   }
+   }else update(result.journey);
  };
  const act=async(action:'begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read')=>{
    if(disabled||lock.current||(action!=='refresh'&&(!model||refreshing||validatedKey!==contextKey)))return;
@@ -112,9 +112,10 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        const j=await beginGoldJourney(userId,fresh.plan);
        if(!live())return;
-       update(j);
+       continuity?.remember(j);
        if(j.phase==='reading')await goStudy(j);
        else if(j.phase==='ready')await launch(j);
+       else update(j);
        return;
      }
      if(!journey)return;
@@ -128,16 +129,16 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        const next=await reviewGoldJourney(userId,journey.id,action==='review');
        if(!live())return;
-       update(next);await launch(next);return;
+       continuity?.remember(next);await launch(next);return;
      }
      if(action==='launch'){await launch(journey);return;}
      if(action==='advance'){
        const state=await advanceGoldJourney(userId,journey.id);
        if(!live())return;
-       update(state.journey);
+       continuity?.remember(state.journey);
        if(state.journey?.phase==='reading'){await goStudy(state.journey);return;}
        if(surface==='results'&&onReturn){await prepareSurface?.('coach');if(live())onReturn();return;}
-       setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);
+       update(state.journey);setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);
      }
    }catch{if(live())setError(true);}
    finally{lock.current=false;if(live())setBusy(false);}
@@ -210,7 +211,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
     </div>
    </div>
    <div className={dark?'space-y-3 p-4 sm:p-5':'space-y-3 p-4'}>
-   {busy&&<p role="status" className={'text-xs '+muted}>Preparando el siguiente paso…</p>}
+   {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
     !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:

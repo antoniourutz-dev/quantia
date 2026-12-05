@@ -3,6 +3,9 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import AuthenticatedAppShell from './AuthenticatedAppShell';
 import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
+import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
+vi.mock('../../features/studyTopics/availability',()=>({fetchStudyTopicsAvailable:vi.fn(async()=>false),setStudyTopicsAvailable:vi.fn(),useStudyTopicsAvailable:()=>false}));
+vi.mock('../../features/studyTopics/StudyTopicsLibrary',()=>({default:()=> <div>StudyTopicsLibraryMock</div>}));
 
 const getRandomPracticeBatchMock = vi.fn();
 const loadDashboardPrimaryBundleMock = vi.fn();
@@ -98,6 +101,7 @@ const createStudentSession = (): Session =>
 
 describe('AuthenticatedAppShell (student)', () => {
   beforeEach(() => {
+    vi.mocked(fetchStudyTopicsAvailable).mockReset().mockResolvedValue(false);
     window.localStorage.clear();
     getRandomPracticeBatchMock.mockReset();
     loadDashboardPrimaryBundleMock.mockReset();
@@ -120,6 +124,16 @@ describe('AuthenticatedAppShell (student)', () => {
 
     expect(screen.getAllByText(/Realizar test/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Dashboard/i)).not.toBeInTheDocument();
+  });
+  it('opens a direct manual route without first rendering test selection',async()=>{
+    window.history.replaceState({},'','#temario/1/manual?ancla=T01-E01-R001');
+    vi.mocked(fetchStudyTopicsAvailable).mockImplementation(()=>new Promise(()=>{}));
+    try{
+      render(<AuthenticatedAppShell session={createStudentSession()}/>);
+      expect(screen.queryByText('TestSelectionMock')).toBeNull();
+      expect(await screen.findByText('StudyTopicsLibraryMock')).toBeInTheDocument();
+      expect(screen.queryByText('TestSelectionMock')).toBeNull();
+    }finally{window.history.replaceState({},'','/');}
   });
 
   it('hidrata el bundle en segundo plano al arrancar en test-selection y muestra Racha diaria + TodayPlanStrip', async () => {

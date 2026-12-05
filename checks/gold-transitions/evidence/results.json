@@ -1,0 +1,105 @@
+{
+  "fixture": "Real GOLD panels, library and reader; synthetic RPCs and practice destination; delays; no external writes",
+  "results": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mode": "complete",
+      "frames": 206,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mode": "direct-manual",
+      "frames": 86,
+      "stages": [
+        null,
+        "pending",
+        "manual"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mode": "reinforce",
+      "frames": 279,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mode": "complete",
+      "frames": 240,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 136,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mode": "direct-manual",
+      "frames": 95,
+      "stages": [
+        null,
+        "pending",
+        "manual"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mode": "reinforce",
+      "frames": 293,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 136,
+      "browserErrors": 0
+    }
+  ]
+}

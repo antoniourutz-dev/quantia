@@ -1,0 +1,13 @@
+export const delay=(ms=180)=>new Promise<void>(r=>setTimeout(r,ms));
+export const curriculumKeyCandidates=(key:string)=>[key];
+export const clearStudyTopicBodyCache=()=>{};
+export const topic={id:'topic-1',code:'DEMO-T01',topicNumber:1,title:'Manual sintético',status:'published',documents:[{id:'doc-1',kind:'manual',title:'Manual',sortOrder:1,current:{id:'v1',version:'1.0',versionDate:null,status:'published',wordCount:600,normativeNote:null,sourcesNote:null}}]};
+const body='## Introducción\n\n'+('Párrafo previo para comprobar el desplazamiento al destino.\n\n'.repeat(30))+'## Apartado de destino <a id="T01-E01-R001"></a>\n\nTexto del apartado guiado.\n\n'+('Contenido de lectura sintético.\n\n'.repeat(30));
+export const listStudyTopics=async()=>{await delay(350);return [topic];};
+export const listStudyProgress=async()=>{await delay(250);return [];};
+export const getStudyVersionBody=async()=>{await delay(350);return body;};
+export const getStudyAtlasPayload=async()=>null;
+export const listStudyAnnotations=async()=>{await delay(250);return [];};
+export const saveStudyProgress=async(_user:unknown,input:unknown)=>({...input as object,documentId:'doc-1',versionId:'v1',completedAt:null,updatedAt:'2026-12-05'});
+export const createStudyAnnotation=async()=>{throw Error('No annotation writes in this fixture');};
+export const updateStudyAnnotation=createStudyAnnotation,deleteStudyAnnotation=createStudyAnnotation;

@@ -59,6 +59,36 @@ describe('Ordered guided route UI',()=>{
  });
 });
 describe('Gold guided continuation',()=>{
+ it('keeps the proposal on screen while the saved reading destination is being prepared',async()=>{
+  const plan=guided(),p=props(),continuity=new GoldLearningContinuity();
+  m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});m.begin.mockResolvedValue(reading);
+  let release!:()=>void;const pending=new Promise<void>(r=>{release=r;});
+  render(<GoldPilotCoach {...p} continuity={continuity} prepareSurface={()=>pending}/>);
+  const button=await screen.findByRole('button',{name:'Estudiar este apartado'});fireEvent.click(button);
+  await waitFor(()=>expect(m.begin).toHaveBeenCalledOnce());
+  expect(button).toBeDisabled();expect(screen.queryByText('Repasa antes de practicar')).toBeNull();
+  expect(continuity.snapshot()?.phase).toBe('reading');expect(p.onStudy).not.toHaveBeenCalled();
+  release();await waitFor(()=>expect(p.onStudy).toHaveBeenCalledOnce());
+ });
+ it('keeps confirmed results on screen instead of showing the mismatched-session fallback during a transition to reading',async()=>{
+  m.get.mockResolvedValue(state(feedback));const p=props(),continuity=new GoldLearningContinuity();
+  let release!:()=>void;const pending=new Promise<void>(r=>{release=r;});
+  render(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1" continuity={continuity} prepareSurface={surface=>surface==='manual'?pending:Promise.resolve()}/>);
+  const button=await screen.findByRole('button',{name:'Reforzar este conocimiento'});fireEvent.click(button);
+  await waitFor(()=>expect(m.advance).toHaveBeenCalledOnce());
+  expect(button).toBeDisabled();expect(screen.queryByText(/recuperar la recomendación actual/)).toBeNull();
+  expect(p.onStudy).not.toHaveBeenCalled();expect(continuity.snapshot()?.phase).toBe('reading');
+  release();await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor));expect(p.onReturn).not.toHaveBeenCalled();
+ });
+ it('leaves the reading bar stable until the issued practice and its destination are ready',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity();let release!:()=>void;
+  const pending=new Promise<void>(r=>{release=r;});
+  render(<GoldPilotCoach {...p} surface="manual" manual={manual} continuity={continuity} prepareSurface={()=>pending}/>);
+  const button=await screen.findByRole('button',{name:/He revisado el apartado/});fireEvent.click(button);
+  await waitFor(()=>expect(m.launch).toHaveBeenCalled());
+  expect(screen.getByText('GOLD · Lectura guiada')).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
+  expect(p.onGoldStart).not.toHaveBeenCalled();release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+ });
  it('renders the compact itinerary immediately from a same-shell snapshot but requires a fresh server response before acting',async()=>{
   const continuity=new GoldLearningContinuity();continuity.remember(reading);
   let resolve!: (value:ReturnType<typeof state>)=>void;

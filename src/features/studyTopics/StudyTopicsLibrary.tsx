@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import StudyReaderPending from './StudyReaderPending';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
@@ -169,7 +170,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   };
 
   // La dirección manda: al cargar con #temario/…, con Atrás/Adelante o desde «Mis notas».
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!topics) return;
     const sync = () => {
       const route = parseStudyHash(window.location.hash);
@@ -238,6 +239,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   }
 
   if (!topics) {
+    if(parseStudyHash(window.location.hash))return <StudyReaderPending/>;
     return (
       <div className="flex items-center gap-2 p-6 text-sm text-slate-500">
         <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Cargando temario…
@@ -544,16 +546,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
       {activeTopic && location
         ? createPortal(
             <Suspense
-              fallback={
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-slate-600"
-                >
-                  <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
-                  <span className="text-sm font-bold">Abriendo tema…</span>
-                </div>
-              }
+              fallback={<StudyReaderPending/>}
             >
               <StudyTopicReader
                 key={`${activeTopic.code}:${location.kind}`}

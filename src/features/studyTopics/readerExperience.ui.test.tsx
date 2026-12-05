@@ -47,6 +47,16 @@ afterEach(() => {
 });
 
 describe('reader on a wide desktop', () => {
+  it('uses the same pending surface until the guided target text is ready',async()=>{
+    let resolve!:(body:string)=>void;
+    vi.mocked(getStudyVersionBody).mockImplementation(()=>new Promise(r=>{resolve=r;}));
+    const continuation=vi.fn(()=> <span>Continuación guiada</span>);
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor="T01-E01-R001" userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} goldContinuation={continuation}/>);
+    expect(screen.getByText('Abriendo el apartado…')).toBeInTheDocument();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','true');
+    resolve('## Un apartado <a id="T01-E01-R001"></a>\n\nTexto del manual de prueba.');
+    await screen.findByText('Texto del manual de prueba.');
+    expect(screen.queryByText('Abriendo el apartado…')).toBeNull();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','false');
+  });
   it('starts with marks closed and closes them with Escape before leaving the reader', async () => {
     const onClose = vi.fn();
     render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={onClose} />);
