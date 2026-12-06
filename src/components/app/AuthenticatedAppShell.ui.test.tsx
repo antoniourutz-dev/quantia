@@ -32,6 +32,10 @@ vi.mock('../SettingsPanel', () => ({
     return <div data-testid="settings-panel-mock">SettingsPanelMock:{props.penaltyRule}</div>;
   },
 }));
+// The shell navigation test does not exercise Recharts layout (JSDOM has no ResizeObserver).
+vi.mock('../dashboard/WeeklyInsight', () => ({
+  default: () => <div data-testid="weekly-insight-mock" />,
+}));
 vi.mock('../StatsDashboard', () => ({
   default: () => <div>StatsDashboardMock</div>,
 }));
