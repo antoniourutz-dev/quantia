@@ -69,14 +69,19 @@ export function parseTutorResponse(value:unknown):TutorResponse {
 export const goldAiUiEnabled = (curriculum:string) =>
   import.meta.env.VITE_GOLD_AI_PILOT_UI!=='false' && curriculum==='gv_adm_c1_2026';
 
-export async function checkGoldAiAccess(userId:string):Promise<boolean>{
+// Permission and service availability are deliberately separate: an authorized
+// learner must see a recoverable status even when the tutor service is offline.
+export async function checkGoldAiPermission(userId:string):Promise<boolean>{
   try{
     if((await getSafeSupabaseSession())?.user.id!==userId)return false;
     const checks=await Promise.all(['gold_learning','gold_ai'].map(p_feature_key=>
       supabase.rpc('kuantia_feature_enabled',{p_feature_key})));
     if(!checks.every(r=>!r.error&&r.data===true)||(await getSafeSupabaseSession())?.user.id!==userId)return false;
-    return (await callGoldAi(userId,{action:'availability'})).status==='available';
+    return !readAttempt(attemptKey(userId,'gv_adm_c1_2026'));
   }catch{return false;}
+}
+export async function checkGoldAiAccess(userId:string):Promise<boolean>{
+  return await checkGoldAiPermission(userId)&&(await callGoldAi(userId,{action:'availability'})).status==='available';
 }
 export const isGoldAiBankQuestion = (id:string) => /^[1-9]\d{0,14}$/.test(id);
 

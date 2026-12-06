@@ -87,11 +87,12 @@ function AssessmentDialog({question,send,busy,onClose,onGrade}:{
     </div>,document.body);
 }
 
-export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
-  userId:string;sessionId:string;questionId:string;
+export default function GoldAiTutorPanel({userId,sessionId,questionId,showStatus=false}:{
+  userId:string;sessionId:string;questionId:string;showStatus?:boolean;
 }){
   const [state,setState]=useState<TutorResponse|null>(null);
   const [requested,setRequested]=useState(false);
+  const [probeRevision,setProbeRevision]=useState(0);
   const [question,setQuestion]=useState<ReviewQuestion|null>(null);
   const {send,busy}=useGoldAiAction(userId);
   useEffect(()=>{
@@ -100,7 +101,7 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
       if(!controller.signal.aborted)setState(result);
     });
     return ()=>controller.abort();
-  },[userId,sessionId,questionId]);
+  },[userId,sessionId,questionId,probeRevision]);
   const teach=async()=>{
     setRequested(true);
     const result=await send({action:'teach',sessionId,questionId});
@@ -118,9 +119,12 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
   };
   // No UI for missing/unauthorized content. If a clicked request fails, the
   // existing audited explanation above remains intact.
-  if(!state||state.status==='none')return null;
-  if(state.status!=='available'&&state.status!=='lesson')return requested
-    ? <p role="status" className="mt-3 text-sm text-slate-600">El tutor no está disponible. Conserva la explicación auditada y continúa estudiando.</p>
+  if(!state)return showStatus?<p role="status" className="text-sm text-slate-600">Comprobando disponibilidad del ejemplo práctico…</p>:null;
+  if(state.status!=='available'&&state.status!=='lesson')return requested||showStatus
+    ? <div role="status" className="mt-3 space-y-2 text-sm text-slate-600">
+      <p>{requested?'No se ha podido mostrar el ejemplo. No se realizará otro intento de pago automáticamente.':'No se ha confirmado ayuda de IA para esta pregunta. Puede faltar una fuente compatible o la sincronización del intento.'} Conserva la explicación auditada.</p>
+      <button type="button" className={secondary} disabled={busy} onClick={()=>{setState(null);setProbeRevision(n=>n+1);}}>Comprobar disponibilidad (sin consumo de IA)</button>
+    </div>
     : null;
   return (
     <section aria-label="Preparador GOLD AI" className="mt-4 rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-3">

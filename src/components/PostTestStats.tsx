@@ -32,7 +32,7 @@ import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
-import GoldAiTutorPanel from './GoldAiTutorPanel';
+import GoldAiMistakeReview from './GoldAiMistakeReview';
 import { isGoldAiBankQuestion } from '../lib/goldAiTutorApi';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import {
@@ -121,6 +121,11 @@ export default function PostTestStats({
   );
   const total = scorableQuestions.length;
   const answerMap = useMemo(() => new Map(answers.map((a) => [a.questionId, a])), [answers]);
+  const goldAiMistakes = useMemo(()=>questions.flatMap((question,index)=>{
+    const answer=answerMap.get(question.id);
+    return answer?.selectedOption!=null&&!answer.isCorrect&&question.correctAnswer!=null&&isGoldAiBankQuestion(question.id)&&Boolean(question.explanation?.trim())
+      ?[{question,index,selected:answer.selectedOption}]:[];
+  }),[questions,answerMap]);
   const flaggedSet = useMemo(
     () => new Set(payload.flaggedQuestionIds ?? []),
     [payload.flaggedQuestionIds],
@@ -1033,10 +1038,12 @@ export default function PostTestStats({
 
   return (
     <div className={'mx-auto max-w-3xl space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8 '+(goldContinuation?'':'animate-in fade-in duration-150')}>
+      {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
+        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':'Revisar respuestas'}</button>}
+          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':goldAiEnabled&&failed>0?'Revisar errores':'Revisar respuestas'}</button>}
           <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
         </nav>
         <details className="rounded-2xl border border-slate-200 bg-white">
@@ -1290,13 +1297,7 @@ export default function PostTestStats({
                     )}
                   </div>
                 ) : null}
-                {goldAiEnabled && curriculum === 'gv_adm_c1_2026' && !isBasque && !localOnly &&
-                  mode !== 'simulacro' && !syncingSession && showReviewExplanation && !item.isCorrect &&
-                  !item.isUnanswered && Boolean(item.explanation?.trim()) && userId && goldAiSessionId &&
-                  isGoldAiBankQuestion(item.id) && (
-                  <GoldAiTutorPanel key={userId + ':' + goldAiSessionId + ':' + item.id}
-                    userId={userId} sessionId={goldAiSessionId} questionId={item.id} />
-                )}
+
               </div>
             ))}
             {!currentReviewItem ? (
