@@ -2011,7 +2011,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   if(activeSession.goldJourneyId){returnToGold();return;}
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
-                  if ((!destination && testReturnTarget?.view === 'study-topics') || (destination && destination === testReturnTarget?.view)) { handleBackFromTestResults(); return; }
+                  const canRestoreOrigin = testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-selection';
+                  if ((!destination && (testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-results')) || (canRestoreOrigin && destination === testReturnTarget?.view)) { handleBackFromTestResults(); return; }
+                  if (isStudyHash(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
                   setActiveSession(null);
                   setActiveTestSupport(null);
                   setLastTestPayload(null);
@@ -2078,6 +2080,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   setLastTestPayload(null);
                   setCurrentView('settings');
                 }}
+                onStartMistakes={!activeSession.goldJourneyId && !activeSession.topicPractice && !hasPrivatePreviewQuestions(activeSession.questions) && visiblePracticeModeIds.includes('errors') && !dataError ? (questions) => {
+                  if (syncingSession || !questions.length) return;
+                  handleStartChallenge(orderTopicQuestions(questions, true), t('Refuerzo · Fallos del test', 'Sendotzea · Testeko akatsak'));
+                } : undefined}
                 topicReview={
                   activeSession.topicPractice && !hasPrivatePreviewQuestions(activeSession.topicPractice.questions) && (
                     <TopicReviewAction

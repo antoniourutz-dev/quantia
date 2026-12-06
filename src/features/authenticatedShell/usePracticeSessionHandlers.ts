@@ -214,6 +214,7 @@ export function usePracticeSessionHandlers(params: {
     if (currentView === 'test-results' && activeSession && lastTestPayload) {
       setTestReturnTarget({
         view: 'test-results',
+        origin: testReturnTarget?.view === 'test-results' ? testReturnTarget.origin ?? null : testReturnTarget,
         session: activeSession,
         payload: lastTestPayload,
         selectedSyllabus,
@@ -230,6 +231,7 @@ export function usePracticeSessionHandlers(params: {
     selectedLawFilter,
     selectedSyllabus,
     setTestReturnTarget,
+    testReturnTarget,
     testSelectionStateRef,
   ]);
 
@@ -1283,7 +1285,10 @@ export function usePracticeSessionHandlers(params: {
     setSelectedSyllabus(testReturnTarget.selectedSyllabus);
     setSelectedLawFilter(testReturnTarget.selectedLawFilter);
     setActiveSession(testReturnTarget.session);
+    setActiveTestSupport(null);
     setLastTestPayload(testReturnTarget.payload);
+    setTestReturnTarget(testReturnTarget.origin ?? null);
+    setCurrentView('test-results');
     resetScroll();
   }, [
     hasManagementAccess,
@@ -1294,6 +1299,7 @@ export function usePracticeSessionHandlers(params: {
     setLastTestPayload,
     setSelectedLawFilter,
     setSelectedSyllabus,
+    setTestReturnTarget,
     testReturnTarget,
     testSelectionStateRef,
   ]);

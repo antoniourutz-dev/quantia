@@ -24,7 +24,7 @@ export type ShellView =
   | 'admin-quality'
   | 'telemetry';
 
-export type TestReturnTarget =
+export type TestOriginTarget =
   | { view: 'study-topics'; hash: string }
   | {
       view: 'dashboard';
@@ -34,9 +34,12 @@ export type TestReturnTarget =
       selectionState: TestSelectionStateSnapshot | null;
       selectedSyllabus: SyllabusType | null;
       selectedLawFilter: string | null;
-    }
+    };
+
+export type TestReturnTarget = TestOriginTarget
   | {
       view: 'test-results';
+      origin?: TestOriginTarget | null;
       session: ActivePracticeSession;
       payload: FinishedTestPayload;
       selectedSyllabus: SyllabusType | null;

@@ -1797,7 +1797,7 @@ export default function TestInterface({
                 }}
                 className="w-full rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
               >
-                {isBasque ? 'Amaitu eta emaitzak ikusi' : 'Finalizar y ver resultados'}
+                {isMistakeReview ? (isBasque ? 'Test nagusira itzuli' : 'Volver al test principal') : (isBasque ? 'Amaitu eta emaitzak ikusi' : 'Finalizar y ver resultados')}
               </button>
               {!finishOnly && <button
                 type="button"

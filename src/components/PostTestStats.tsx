@@ -65,6 +65,7 @@ interface PostTestStatsProps {
   sessionTitle?: string;
   onOpenHome?: () => void;
   onOpenPractice?: () => void;
+  onStartMistakes?: (questions: Question[]) => void;
   backLabel?: string;
   mode: PracticeMode;
   curriculum: string;
@@ -100,6 +101,7 @@ export default function PostTestStats({
   sessionTitle,
   onOpenHome,
   onOpenPractice,
+  onStartMistakes,
   backLabel,
   mode,
   curriculum,
@@ -131,6 +133,10 @@ export default function PostTestStats({
   );
   const total = scorableQuestions.length;
   const answerMap = useMemo(() => new Map(answers.map((a) => [a.questionId, a])), [answers]);
+  const missedQuestions = useMemo(() => scorableQuestions.filter(question => {
+    const answer = answerMap.get(question.id);
+    return answer?.selectedOption != null && answer.selectedOption !== question.correctAnswer;
+  }), [answerMap, scorableQuestions]);
   const goldAiMistakes = useMemo(()=>questions.flatMap((question,index)=>{
     const answer=answerMap.get(question.id);
     return answer?.selectedOption!=null&&!answer.isCorrect&&question.correctAnswer!=null&&isGoldAiBankQuestion(question.id)&&Boolean(question.explanation?.trim())
@@ -1363,6 +1369,7 @@ export default function PostTestStats({
               </button>
             </div>
           ) : null}
+          {onStartMistakes && !goldContinuation && !localOnly && missedQuestions.length > 0 && <div className="border-t border-slate-200 pt-4"><button type="button" className="q-button q-button--primary flex w-full items-center justify-center gap-2 px-4 py-3 text-sm sm:w-auto" disabled={syncingSession} onClick={() => { if (!syncingSession) onStartMistakes(missedQuestions); }}><RotateCcw size={16} aria-hidden="true"/>{isBasque ? 'Test honetako akatsak berriz landu' : 'Repetir los fallos de este test'} ({missedQuestions.length})</button></div>}
         </div>
       ) : null}
 

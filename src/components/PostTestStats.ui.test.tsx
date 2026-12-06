@@ -96,6 +96,7 @@ describe('PostTestStats', () => {
       })),
     } as FinishedTestPayload;
     const user = userEvent.setup();
+    const onStartMistakes = vi.fn();
 
     render(
       <PostTestStats
@@ -103,6 +104,7 @@ describe('PostTestStats', () => {
         questions={questions}
         mode="custom"
         curriculum="osakidetza_electromedicina"
+        onStartMistakes={onStartMistakes}
         onRestart={() => undefined}
         onGoBack={() => undefined}
         onGoHome={() => undefined}
@@ -128,6 +130,8 @@ describe('PostTestStats', () => {
     expect(screen.getByText('Pregunta fallada 2')).toBeInTheDocument();
     expect(screen.queryByText('Pregunta fallada 1')).not.toBeInTheDocument();
     expect(screen.queryByText('Explicación 2')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:'Repetir los fallos de este test (2)'}));
+    expect(onStartMistakes).toHaveBeenCalledWith(questions);
   });
 
   it('renderiza headline, summary, microReward, continuityLine y desglose Por ley en modos no-simulacro', () => {
