@@ -498,7 +498,33 @@ Deno.serve(async (req) => {
         currentUsername: profileName ?? readMetaUsername(user.user_metadata),
         activeOppositionId,
         activeCurriculum,
+        goldAiEnabled: user.app_metadata?.gold_ai_enabled === true,
       });
+    }
+
+    // GOLD AI consumes paid resources. Only the workspace owner may grant or
+    // revoke this entitlement. The learner cannot modify app_metadata.
+    // This flag does not enable any model calls on its own.
+    if (action === 'set_gold_ai_access') {
+      if (!isOwner) throw new Error('Acceso denegado.');
+      if (!targetUserId || typeof body.enabled !== 'boolean') {
+        return jsonResponse({ error: 'Usuario y autorización booleanos requeridos.' }, { status: 400 });
+      }
+      const { data: target, error: targetError } = await service.auth.admin.getUserById(targetUserId);
+      if (targetError) throw targetError;
+      if (!target.user) return jsonResponse({ error: 'Usuario no encontrado.' }, { status: 404 });
+      if (body.enabled && (
+        target.user.is_anonymous ||
+        target.user.app_metadata?.role === 'restricted_question_bank_viewer' ||
+        (target.user.banned_until && Date.parse(target.user.banned_until) > Date.now())
+      )) {
+        throw new Error('Acceso denegado.');
+      }
+      const { error } = await service.auth.admin.updateUserById(targetUserId, {
+        app_metadata: { gold_ai_enabled: body.enabled },
+      });
+      if (error) throw error;
+      return jsonResponse({ ok: true, goldAiEnabled: body.enabled });
     }
 
     if (action === 'create') {

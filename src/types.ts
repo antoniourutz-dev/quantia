@@ -177,6 +177,8 @@ export interface AdminUserListItem {
 }
 
 export interface AdminUserDetail extends AdminUserListItem {
+  // Undefined when the deployed admin service predates GOLD AI.
+  goldAiEnabled?: boolean;
   sessionsTotal: number | null;
   sessionsLast7d: number | null;
   accuracyRateLast7d: number | null;

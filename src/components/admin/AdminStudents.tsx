@@ -14,6 +14,7 @@ import {
   adminListUsers,
   adminResetUserData,
   adminSetUserActive,
+  adminSetGoldAiAccess,
   adminSetUserPassword,
   adminUpdateUserName,
 } from '../../lib/quantia/adminApi';
@@ -54,6 +55,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
   const [savingPassword, setSavingPassword] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [acting, setActing] = useState(false);
+  const [goldAiSaving, setGoldAiSaving] = useState(false);
   const createDialogRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
 
@@ -190,6 +192,25 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : t('No se ha podido cambiar la contraseña.', 'Ezin izan da pasahitza aldatu.') });
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const toggleGoldAi = async (enabled: boolean) => {
+    if (!isOwner || !detail || goldAiSaving || typeof detail.goldAiEnabled !== 'boolean') return;
+    const userId = detail.userId;
+    setGoldAiSaving(true);
+    setNotice(null);
+    try {
+      const confirmed = await adminSetGoldAiAccess({ userId, enabled });
+      setDetail((current) => current?.userId === userId ? { ...current, goldAiEnabled: confirmed } : current);
+      setNotice({ kind: 'success', text: enabled
+        ? t('Permiso GOLD AI concedido.', 'GOLD AI baimena emanda.')
+        : t('Permiso GOLD AI revocado.', 'GOLD AI baimena kenduta.') });
+    } catch (error) {
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message
+        : t('No se ha podido cambiar el permiso.', 'Ezin izan da baimena aldatu.') });
+    } finally {
+      setGoldAiSaving(false);
     }
   };
 
@@ -459,6 +480,30 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
 
               {canReadStatistics && <LearningRecord key={detail.userId} userId={detail.userId} />}
               <StudentOppositions key={detail.userId} userId={detail.userId} />
+
+              {isOwner && (
+                <section aria-label={t('Acceso GOLD AI', 'GOLD AI sarbidea')} className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-sm font-black text-slate-900">GOLD-LEARNING AI</div>
+                    <span className="text-xs font-bold text-slate-600">
+                      {detail.goldAiEnabled === undefined ? t('No disponible', 'Ez dago erabilgarri')
+                        : detail.goldAiEnabled ? t('Autorizado', 'Baimenduta') : t('Sin acceso', 'Sarbiderik gabe')}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-600">
+                    {t('Permiso individual para el piloto de IA. No activa el servicio ni genera consumo por sí solo.',
+                      'AI piloturako banakako baimena. Berez ez du zerbitzua aktibatzen, ezta kontsumorik sortzen ere.')}
+                  </p>
+                  <button type="button" role="switch" aria-label={t('Autorizar GOLD AI', 'GOLD AI baimendu')}
+                    aria-checked={detail.goldAiEnabled === true}
+                    disabled={goldAiSaving || detail.goldAiEnabled === undefined}
+                    onClick={() => void toggleGoldAi(detail.goldAiEnabled !== true)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50">
+                    {goldAiSaving ? t('Guardando...', 'Gordetzen...') : detail.goldAiEnabled
+                      ? t('Revocar acceso', 'Sarbidea kendu') : t('Autorizar acceso', 'Sarbidea baimendu')}
+                  </button>
+                </section>
+              )}
 
               {isOwner ? <>
               <div className="space-y-2">

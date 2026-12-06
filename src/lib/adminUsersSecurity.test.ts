@@ -8,7 +8,7 @@ import { describe, it, expect, vi } from 'vitest';
 // No production credentials, accounts or learning data are used.
 const source = readFileSync('supabase/functions/admin-users/index.ts', 'utf8').replace(/^import .*;\r?\n/gm, '');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
-function harness(actor = 'manager', banned = false, invalid = false) {
+function harness(actor = 'manager', banned = false, invalid = false, targetMetadata: Record<string, unknown> = {}) {
   const updateUserById = vi.fn(async () => ({ error: null }));
   const createUser = vi.fn(async () => ({ data: {}, error: new Error('User already registered') }));
   const rpc = vi.fn(async () => ({ error: null }));
@@ -29,7 +29,7 @@ function harness(actor = 'manager', banned = false, invalid = false) {
     return query;
   };
   const service = { from, schema: () => ({ from }), rpc, auth: { admin: {
-    getUserById: vi.fn(async () => ({ data: { user: { id: actor, banned_until: banned ? '2999-01-01' : null } }, error: null })),
+    getUserById: vi.fn(async (id: string) => ({ data: { user: { id, banned_until: id === actor && banned ? '2999-01-01' : null, app_metadata: id === actor ? {} : targetMetadata } }, error: null })),
     updateUserById, createUser,
     listUsers: vi.fn(async () => ({ data: { total: 4, users: ['owner','manager','other-manager','learner'].map(id => ({id,email:`${id}@example.test`})) }, error:null })),
   } } };
@@ -70,6 +70,28 @@ describe('admin-users authorization', () => {
   });
   it('allows delegated management of a learner', async () => {
     const h=harness(); expect((await h.call({action:'disable',userId:'learner'})).status).toBe(200); expect(h.updateUserById).toHaveBeenCalledWith('learner',{ban_duration:'876000h'});
+  });
+  it.each([true, false])('allows only the owner to set GOLD AI access to %s', async enabled => {
+    const h = harness('owner');
+    const response = await h.call({action:'set_gold_ai_access',userId:'learner',enabled});
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ok:true,goldAiEnabled:enabled});
+    expect(h.updateUserById).toHaveBeenCalledWith('learner',{app_metadata:{gold_ai_enabled:enabled}});
+  });
+  it.each(['manager','learner'])('rejects unauthorized GOLD AI grants by %s', async actor => {
+    const h = harness(actor);
+    expect((await h.call({action:'set_gold_ai_access',userId:'learner',enabled:true})).status).toBe(403);
+    expect(h.updateUserById).not.toHaveBeenCalled();
+  });
+  it.each(['true', 1, null])('rejects non-boolean GOLD AI grants: %s', async enabled => {
+    const h = harness('owner');
+    expect((await h.call({action:'set_gold_ai_access',userId:'learner',enabled})).status).toBe(400);
+    expect(h.updateUserById).not.toHaveBeenCalled();
+  });
+  it('rejects GOLD AI grants to restricted question-bank viewers', async () => {
+    const h = harness('owner',false,false,{role:'restricted_question_bank_viewer'});
+    expect((await h.call({action:'set_gold_ai_access',userId:'learner',enabled:true})).status).toBe(403);
+    expect(h.updateUserById).not.toHaveBeenCalled();
   });
   it('retains owner credential management', async () => {
     const h=harness('owner'); expect((await h.call({action:'set_password',userId:'learner',password:'test'})).status).toBe(200); expect(h.updateUserById).toHaveBeenCalledWith('learner',{password:'test'});

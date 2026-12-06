@@ -542,11 +542,26 @@ export const adminGetUserDetail = async (userId: string): Promise<AdminUserDetai
     currentUsername: readText(payload?.currentUsername ?? payload?.current_username) ?? null,
     activeOppositionId: readText(payload?.activeOppositionId ?? payload?.active_opposition_id ?? payload?.opposition_id) ?? null,
     activeCurriculum: readText(payload?.activeCurriculum ?? payload?.active_curriculum ?? payload?.curriculum) ?? null,
+    goldAiEnabled: typeof payload?.goldAiEnabled === 'boolean' ? payload.goldAiEnabled : undefined,
     sessionsTotal: readNumber(payload?.sessionsTotal ?? payload?.sessions_total) ?? null,
     sessionsLast7d: readNumber(payload?.sessionsLast7d ?? payload?.sessions_last_7d) ?? null,
     accuracyRateLast7d: typeof payload?.accuracyRateLast7d === 'number' ? payload.accuracyRateLast7d : null,
     totalAnsweredLast7d: readNumber(payload?.totalAnsweredLast7d ?? payload?.total_answered_last_7d) ?? null,
   };
+};
+
+export const adminSetGoldAiAccess = async (input: { userId: string; enabled: boolean }): Promise<boolean> => {
+  const userId = readText(input.userId);
+  if (!userId || typeof input.enabled !== 'boolean') throw new Error('Datos inválidos.');
+  const result = await adminInvokeFunction<Record<string, unknown>>('admin-users', {
+    action: 'set_gold_ai_access',
+    userId,
+    enabled: input.enabled,
+  });
+  if (result?.ok !== true || result.goldAiEnabled !== input.enabled) {
+    throw new Error('No se ha podido confirmar la autorización de GOLD AI.');
+  }
+  return input.enabled;
 };
 
 export const adminCreateUser = async (input: { email: string; password: string; username?: string | null }) => {
