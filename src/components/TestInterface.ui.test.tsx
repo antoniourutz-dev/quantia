@@ -75,6 +75,7 @@ describe('TestInterface', () => {
     );
 
     expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
+    expect(screen.getByText('Pregunta 1 / 3')).toBeInTheDocument();
     const progress = screen.getByRole('progressbar', {name:'Preguntas respondidas'});
     expect(progress).toHaveAttribute('aria-valuenow', '0');
     expect(progress).toHaveAttribute('aria-valuemax', '3');

@@ -60,6 +60,10 @@ interface PostTestStatsProps {
   topicReview?: ReactNode;
   goldContinuation?: ReactNode;
   questions: Question[];
+  sessionTitle?: string;
+  onOpenHome?: () => void;
+  onOpenPractice?: () => void;
+  backLabel?: string;
   mode: PracticeMode;
   curriculum: string;
   username?: string | null;
@@ -91,6 +95,10 @@ export default function PostTestStats({
   topicReview,
   goldContinuation,
   questions,
+  sessionTitle,
+  onOpenHome,
+  onOpenPractice,
+  backLabel,
   mode,
   curriculum,
   username,
@@ -502,15 +510,16 @@ export default function PostTestStats({
   ];
 
   const resultDetails=<>
-      <div className="flex flex-col overflow-hidden rounded-[1.75rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-8">
+      <div className="q-panel q-section-pad flex flex-col overflow-hidden">
         {/* TOP ROW: Score Badge + Continuity */}
+        {sessionTitle && <p className="mb-3 text-xs font-semibold leading-relaxed text-indigo-700 sm:text-sm" data-testid="results-session-title">{sessionTitle}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             {hasPenalty ? (
               <>
                 <div className="flex flex-col items-center justify-center px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 min-w-[4.5rem]">
                   <span
-                    className={`text-[18px] leading-none font-black tabular-nums ${
+                    className={`q-number-font text-xl leading-none font-semibold ${
                       netScore.scoreBase10 >= 7
                         ? 'text-emerald-600'
                         : netScore.scoreBase10 >= 5
@@ -546,7 +555,7 @@ export default function PostTestStats({
               <>
                 <div className="flex flex-col items-center justify-center px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 min-w-[3.5rem]">
                   <span
-                    className={`text-[18px] leading-none font-black tabular-nums ${
+                    className={`q-number-font text-xl leading-none font-semibold ${
                       percentage >= 70 ? 'text-emerald-600' : percentage >= 50 ? 'text-amber-600' : 'text-rose-600'
                     }`}
                   >
@@ -583,7 +592,7 @@ export default function PostTestStats({
         </div>
 
         <div className="mb-4 space-y-2">
-          <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
             {goldContinuation?'Resultado de este bloque':dailySummary.length > 0 && !mostlyBlank ? (isBasque ? 'Entrenamendua amaituta' : 'Entrenamiento finalizado') : displayHeadline}
           </h2>
           {dailySummary.length > 0 ? (
@@ -620,12 +629,12 @@ export default function PostTestStats({
         </div>
 
         {/* SINGLE METRICS STRIP (clickable shortcuts into review tabs) */}
-        <div className="grid grid-cols-2 sm:flex sm:divide-x divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/70 py-3 px-2 gap-y-2 mb-5">
+        <div className="grid grid-cols-2 sm:flex sm:divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50 py-3 px-2 gap-y-3 mb-4">
           <div className="flex-1 flex flex-col items-center px-1">
             <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-0.5">
               <CheckCircle2 size={12} /> {isBasque ? 'Zuzenak' : 'Aciertos'}
             </span>
-            <span className="text-[14px] font-black text-emerald-600 tabular-nums">{score}</span>
+            <span className="q-number-font text-lg font-semibold text-emerald-700">{score}</span>
           </div>
           <button
             type="button"
@@ -636,7 +645,7 @@ export default function PostTestStats({
             <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-0.5">
               <XCircle size={12} /> {isBasque ? 'Hutsak' : 'Fallos'}
             </span>
-            <span className="text-[14px] font-black text-rose-600 tabular-nums">{failed}</span>
+            <span className="q-number-font text-lg font-semibold text-rose-700">{failed}</span>
           </button>
           {unansweredCount > 0 ? (
             <button
@@ -647,7 +656,7 @@ export default function PostTestStats({
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-0.5">
                 {isBasque ? 'Zuri' : 'En blanco'}
               </span>
-              <span className="text-[14px] font-black text-slate-700 tabular-nums">{unansweredCount}</span>
+              <span className="q-number-font text-lg font-semibold text-slate-700">{unansweredCount}</span>
             </button>
           ) : null}
           {flaggedCount > 0 ? (
@@ -666,7 +675,7 @@ export default function PostTestStats({
             <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-0.5">
               <Clock size={12} /> {isBasque ? 'Seg/gal' : 'Seg/preg'}
             </span>
-            <span className="text-[14px] font-black text-slate-700 tabular-nums">
+            <span className="q-number-font text-lg font-semibold text-slate-700">
               {answeredEntries.length > 0 ? `${avgTimeSec}s` : '—'}
             </span>
           </div>
@@ -699,7 +708,7 @@ export default function PostTestStats({
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
           {topicReview}
-          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="q-button q-button--primary flex w-full items-center justify-center gap-2 py-3 text-sm">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&
@@ -730,7 +739,7 @@ export default function PostTestStats({
                   }
                   onRestart();
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-[15px] font-black text-white shadow-[0_4px_14px_0_rgba(79,70,229,0.39)] transition-all active:scale-[0.98] hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-75"
+                className="q-button q-button--primary flex w-full items-center justify-center gap-2 py-3 text-sm disabled:cursor-wait"
               >
                 {waitingForReviewSync ? (
                   <>
@@ -758,7 +767,7 @@ export default function PostTestStats({
                 });
                 openMistakeReview();
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-white py-3.5 text-[14px] font-black text-slate-800 transition-all hover:border-indigo-200 hover:bg-indigo-50/50"
+              className="q-button q-button--secondary flex w-full items-center justify-center gap-2 py-3 text-sm"
             >
               <XCircle size={18} className="text-rose-600" />
               {reviewButtonLabel}
@@ -769,7 +778,7 @@ export default function PostTestStats({
 
       {/* Collapsible visual breakdown (hidden by default to keep long tests clean) */}
       {analysisHydrated && lawData.length >= 2 ? (
-        <div className="rounded-[1.75rem] border border-slate-100 bg-white shadow-sm sm:rounded-[2rem] overflow-hidden">
+        <div className="q-panel overflow-hidden">
           <button
             type="button"
             aria-expanded={showTopicBreakdown}
@@ -1037,7 +1046,7 @@ export default function PostTestStats({
   </>;
 
   return (
-    <div className={'mx-auto max-w-3xl space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8 '+(goldContinuation?'':'animate-in fade-in duration-150')}>
+    <div className="q-practice-width space-y-4 pb-10 sm:space-y-5">
       {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
         <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
       {goldContinuation ? <>
@@ -1056,10 +1065,10 @@ export default function PostTestStats({
       </> : resultDetails}
 
       {showReview ? (
-        <div id="session-end-review" className="space-y-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:space-y-8 sm:rounded-[2.5rem] sm:p-10">
+        <div id="session-end-review" className="q-panel q-card-pad space-y-4 sm:space-y-5">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">
+              <h3 className="text-lg font-semibold text-slate-900 tracking-tight sm:text-xl">
                 {isBasque ? 'Orain zer berrikusi komeni den' : 'Revisión de preguntas'}
               </h3>
               <p className="text-slate-500 font-medium mt-1">
@@ -1078,7 +1087,7 @@ export default function PostTestStats({
                     setReviewFilter(tab.id);
                     setReviewIndex(0);
                   }}
-                  className={`px-3.5 py-2.5 rounded-2xl border-2 font-black text-xs uppercase tracking-wider transition-all ${
+                  className={`q-choice px-3 py-2 rounded-xl border font-semibold text-xs transition-colors ${
                     reviewFilter === tab.id
                       ? tab.tone
                       : 'border-slate-100 bg-white text-slate-500 hover:bg-slate-50'
@@ -1092,7 +1101,7 @@ export default function PostTestStats({
 
           <div className="space-y-4">
             {reviewFiltered.slice(reviewIndex, reviewIndex + 1).map((item) => (
-              <div key={item.id} className="rounded-[2rem] border border-slate-100 bg-slate-50 p-6">
+              <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:p-5">
                 <div className="flex items-start justify-between gap-6">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1130,7 +1139,7 @@ export default function PostTestStats({
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-lg font-black text-slate-900 leading-snug select-text">
+                    <div className="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed select-text">
                       <HighlightableText
                         text={item.text}
                         highlights={highlightsMap[item.id] ?? []}
@@ -1160,7 +1169,7 @@ export default function PostTestStats({
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3">
+                <div className="mt-4 space-y-2.5">
                   <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                     {isBasque ? 'Erantzun aukerak' : 'Opciones de respuesta'}
                   </div>
@@ -1177,9 +1186,9 @@ export default function PostTestStats({
                     return (
                       <div
                         key={option.id}
-                        className={`flex flex-col gap-3 rounded-2xl border-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${optionClass}`}
+                        className={`flex flex-col gap-2.5 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-start sm:justify-between ${optionClass}`}
                       >
-                        <div className="flex min-w-0 items-start gap-3 text-sm font-bold leading-relaxed select-text">
+                        <div className="flex min-w-0 items-start gap-3 text-sm font-medium leading-relaxed select-text">
                           <span className="shrink-0 font-black uppercase">{option.id}.</span>
                           <span>
                             <HighlightableText
@@ -1335,31 +1344,28 @@ export default function PostTestStats({
         </div>
       ) : null}
 
-      {!goldContinuation&&<div
-        className={`grid grid-cols-1 gap-3 pt-2 pb-6 ${
-          homeVariant === 'dashboard' || onOpenStats ? 'sm:grid-cols-2' : ''
-        }`}
-      >
-        {homeVariant === 'dashboard' || returnToStudy ? (
+      {!goldContinuation&&<nav aria-label={isBasque ? 'Saioaren ondorengo nabigazioa' : 'Continuar después del test'} className="grid grid-cols-1 gap-2.5 pt-1 pb-6 sm:grid-cols-2">
+        {homeVariant === 'dashboard' || returnToStudy || backLabel ? (
           <button
             type="button"
             onClick={() => {
               trackEffect({ surface: 'session_end', curriculum, action: 'cta_clicked', context: { mode, cta: 'go_back' } });
               onGoBack();
             }}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-[13px] font-black text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50"
+            className="q-button q-button--secondary flex items-center justify-center gap-2 px-4 py-3 text-sm"
           >
             <ArrowLeft size={16} />
-            {returnToStudy ? (isBasque ? 'Gaira itzuli' : 'Volver al tema') : (isBasque ? 'Itzuli' : 'Volver')}
+            {backLabel ?? (returnToStudy ? (isBasque ? 'Gaira itzuli' : 'Volver al tema') : (isBasque ? 'Itzuli' : 'Volver'))}
           </button>
-        ) : onOpenStats ? (
+        ) : null}
+        {onOpenStats ? (
           <button
             type="button"
             onClick={() => {
               trackEffect({ surface: 'session_end', curriculum, action: 'cta_clicked', context: { mode, cta: 'open_stats' } });
               onOpenStats();
             }}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-5 py-4 text-[13px] font-black text-indigo-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-100/70"
+            className="q-button q-button--secondary flex items-center justify-center gap-2 px-4 py-3 text-sm"
           >
             <TrendingUp size={16} aria-hidden="true" />
             {isBasque ? 'Ikusi nire estatistikak' : 'Ver mis estadísticas'}
@@ -1371,7 +1377,7 @@ export default function PostTestStats({
             trackEffect({ surface: 'session_end', curriculum, action: 'go_home', context: { mode } });
             onGoHome();
           }}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-[13px] font-black text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50"
+          className="q-button q-button--secondary flex items-center justify-center gap-2 px-4 py-3 text-sm"
         >
           <LayoutDashboard size={16} />
           {homeVariant === 'test-selection'
@@ -1382,7 +1388,9 @@ export default function PostTestStats({
               ? 'Panel nagusira itzuli'
               : 'Volver al panel principal'}
         </button>
-      </div>}
+        {onOpenHome && homeVariant === 'test-selection' && <button type="button" className="q-button q-button--secondary flex items-center justify-center gap-2 px-4 py-3 text-sm" onClick={onOpenHome}><LayoutDashboard size={16} aria-hidden="true"/>{isBasque ? 'Hasierara itzuli' : 'Volver a Inicio'}</button>}
+        {onOpenPractice && homeVariant === 'dashboard' && <button type="button" className="q-button q-button--secondary flex items-center justify-center gap-2 px-4 py-3 text-sm" onClick={onOpenPractice}><ArrowRight size={16} aria-hidden="true"/>{isBasque ? 'Testetara itzuli' : 'Volver a test'}</button>}
+      </nav>}
     </div>
   );
 }

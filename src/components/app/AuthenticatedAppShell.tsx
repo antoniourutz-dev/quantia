@@ -1411,7 +1411,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
           className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${
             isTesting
-              ? 'p-3 sm:p-4 lg:p-10'
+              ? 'px-3 pt-[calc(.75rem+env(safe-area-inset-top))] sm:p-4 lg:px-8 lg:py-6'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
                   showMobileTopBar
                     ? 'pt-[calc(5.15rem+env(safe-area-inset-top))] lg:pt-6 xl:pt-8'
@@ -1955,6 +1955,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 key={activeSession.id}
                 attempt={activeSession.simulacroAttempt}
                 questions={activeQuestions}
+                sessionTitle={activeSession.title}
                 localOnly={hasPrivatePreviewQuestions(activeQuestions)}
                 mode={activeSession.mode}
                 reviewPriority={activeSession.reviewPriority ?? null}
@@ -2008,6 +2009,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 payload={lastTestPayload}
                 localOnly={hasPrivatePreviewQuestions(activeSession.questions)}
                 questions={activeSession.questions}
+                sessionTitle={activeSession.title}
+                backLabel={testReturnTarget?.view === 'test-results' ? t('Volver al resultado anterior', 'Aurreko emaitzara itzuli') : undefined}
+                onOpenHome={() => { setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('dashboard'); }}
+                onOpenPractice={() => { if (testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; } setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('test-selection'); }}
                 mode={activeSession.mode}
                 curriculum={curriculum}
                 penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
@@ -2084,8 +2089,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
                 onGoHome={() => {
                   if(activeSession.goldJourneyId){returnToGold();return;}
+                  if (!hasManagementAccess && testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; }
                   setActiveSession(null);
+                  setActiveTestSupport(null);
                   setLastTestPayload(null);
+                  setTestReturnTarget(null);
                   setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
                 }}
               />

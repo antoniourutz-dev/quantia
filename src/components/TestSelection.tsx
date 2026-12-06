@@ -1283,7 +1283,7 @@ export default function TestSelection({
           {isGvC1 ? 'Elige qué practicar' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
         </h2>
 
-        <div className="grid grid-cols-2 q-layout-gap lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 lg:grid-cols-2 sm:gap-3">
           {normalizedVisiblePracticeModeIds.map((mode) => {
             const { Icon, label } = practiceModes[mode];
             const selected = selectionMode === mode;
@@ -1301,7 +1301,7 @@ export default function TestSelection({
                   }
                   if (mode === 'custom') setCustomError(null);
                 }}
-                className={`q-choice flex min-h-16 min-w-0 items-center gap-2 border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:min-h-[82px] sm:gap-3 sm:p-3 ${
+                className={`q-choice flex min-h-[76px] min-w-0 items-start gap-2.5 border p-3 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:min-h-[86px] sm:items-center sm:gap-3 sm:p-4 ${
                   selected
                     ? 'border-indigo-600 bg-indigo-50'
                     : 'border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50'
@@ -1314,7 +1314,7 @@ export default function TestSelection({
                 >
                   <Icon size={21} aria-hidden="true" />
                 </span>
-                <span className="min-w-0 flex-1"><span className="block">{label}</span><span id={`qt-mode-${mode}`} className="q-mode-description mt-1 hidden sm:block">{modeDescriptions[mode]}</span></span>
+                <span className="min-w-0 flex-1"><span className="block">{label}</span><span id={`qt-mode-${mode}`} className="q-mode-description mt-1 block">{modeDescriptions[mode]}</span></span>
               </button>
             );
           })}
@@ -1366,7 +1366,11 @@ export default function TestSelection({
       )}
 
       {modeNeedsConfig ? (
-        <div className="q-panel q-card-pad">
+        <section className="q-panel q-card-pad" aria-labelledby="practice-config-title">
+          <div className="mb-4 border-b border-slate-100 pb-3">
+            <p className="text-xs font-medium text-slate-500">{isBasque ? 'Saioa prestatu' : 'Configura tu sesión'}</p>
+            <h2 id="practice-config-title" className="mt-1 text-base font-semibold text-slate-900">{practiceModes[selectionMode].label}</h2>
+          </div>
           {selectionMode === 'standard' ? renderStandardConfiguration() : null}
           {selectionMode === 'errors' ? renderReviewConfiguration() : null}
           {selectionMode === 'simulacro' ? renderSimulacroConfiguration() : null}
@@ -1403,7 +1407,7 @@ export default function TestSelection({
               ) : null}
             </div>
           ) : null}
-        </div>
+        </section>
       ) : null}
 
       {selectionMode !== 'challenge' && selectionMode !== 'topics' && selectionMode !== 'cases' && (

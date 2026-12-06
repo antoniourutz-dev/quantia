@@ -58,6 +58,7 @@ describe('PostTestStats', () => {
       />,
     );
 
+    expect(screen.getByRole('navigation', { name: 'Continuar después del test' })).toBeInTheDocument();
     const homeButton = screen.getByRole('button', { name: /Volver a test/i });
     await user.click(homeButton);
 

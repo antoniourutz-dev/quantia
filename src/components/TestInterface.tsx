@@ -78,6 +78,7 @@ interface TestInterfaceProps {
   goldGuided?: boolean;
   goldAiEnabled?: boolean;
   questions: Question[];
+  sessionTitle?: string;
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
   frictionByQuestionId?: Record<
@@ -101,6 +102,7 @@ type FocusTextSize = 'compact' | 'normal' | 'large';
 
 export default function TestInterface({
   questions,
+  sessionTitle,
   attempt,
   goldGuided=false,
   goldAiEnabled=false,
@@ -239,7 +241,7 @@ export default function TestInterface({
       : focusTextSize === 'normal'
         ? 'text-base sm:text-lg'
         : 'text-[15px] sm:text-base'
-    : 'text-base sm:text-lg';
+    : 'text-[15px] sm:text-base';
 
   const mainScore = useMemo(
     () => answerDetails.filter((answer) => answer?.isCorrect).length,
@@ -823,14 +825,15 @@ export default function TestInterface({
   }
 
   return (
-    <div className={`mx-auto max-w-6xl ${goldGuided?'gold-flow-enter gold-practice-surface':'transition-all'} ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
+    <div className={`q-practice-width ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
       {goldGuided&&<div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"><strong>GOLD-LEARNING · Práctica dirigida</strong><p>Al terminar, tu profesor comprobará las respuestas y te indicará el siguiente paso. {saveFailed?'No se ha podido guardar el borrador en este dispositivo.':'Puedes retomar este bloque en este dispositivo.'}</p></div>}
       <div
         aria-hidden={isFocusMode || undefined}
-        className={isFocusMode ? 'hidden' : (goldGuided?'':'animate-in slide-in-from-top-4 duration-500 ')+'px-2 sm:px-0'}
+        className={isFocusMode ? 'hidden' : ''}
       >
-        <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-sm sm:p-4 mt-2 sm:mt-0">
-          <div className="flex items-center justify-between gap-2">
+        <div className="q-panel p-3 sm:p-4">
+          {sessionTitle && <p className="mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{sessionTitle}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-3">
               {isSimulacro ? (
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
@@ -947,10 +950,10 @@ export default function TestInterface({
               aria-valuemax={activeQuestions.length}
               aria-valuenow={answeredCount}
               aria-valuetext={isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
-              className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-100"
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
             >
               <div
-                className="h-full bg-indigo-600 transition-all duration-500 ease-out"
+                className="h-full bg-indigo-600 transition-[width] duration-150 ease-out motion-reduce:transition-none"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -986,7 +989,7 @@ export default function TestInterface({
         </div>
 
       {isGridOpen && !isMistakeReview && !closingSession ? (
-        <div className="mx-2 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:mx-0">
+        <div className="q-panel q-card-pad">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
@@ -1003,7 +1006,7 @@ export default function TestInterface({
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
+          <div className="q-question-map grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
             {activeQuestions.map((question, idx) => {
               const isCurrent = idx === currentIndex;
               const isAnswered = activeSelectedAnswers[idx] !== null;
@@ -1029,7 +1032,8 @@ export default function TestInterface({
                   type="button"
                   onClick={() => goToQuestion(idx)}
                   aria-label={`${isBasque ? 'Galdera' : 'Pregunta'} ${idx + 1}`}
-                  className={`relative flex h-9 items-center justify-center rounded-xl border text-xs font-black transition-all ${cellStyle} ${
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`relative flex min-h-11 items-center justify-center rounded-xl border text-xs font-semibold transition-colors ${cellStyle} ${
                     isCurrent ? 'ring-2 ring-indigo-600 ring-offset-1' : ''
                   }`}
                 >
@@ -1044,12 +1048,12 @@ export default function TestInterface({
         </div>
       ) : null}
 
-      <div className={`mx-2 flex flex-col overflow-x-clip rounded-3xl border border-slate-100 bg-white shadow-sm transition-all duration-500 sm:mx-0 sm:rounded-[2.25rem] ${isFocusMode ? 'gap-2 p-4 shadow-xl sm:p-5' : 'pb-4 sm:gap-4 sm:p-6 sm:pb-6'}`}>
+      <div className={`q-panel q-practice-card flex min-w-0 flex-col overflow-x-clip ${isFocusMode ? 'gap-3 p-3.5 sm:p-5' : 'gap-3 p-3.5 sm:gap-4 sm:p-6'}`}>
         {closingSession ? null : (
           <>
             {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} />}
-            <div className={`px-4 sm:px-0 ${isFocusMode ? 'pb-2 pt-0' : 'sticky top-0 z-30 border-b border-slate-100 bg-white/95 pb-4 pt-4 shadow-sm backdrop-blur-xl transition-all sm:border-transparent sm:shadow-none'}`}>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="min-w-0 space-y-2 pb-2">
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div className="min-w-0">
                   {officialMetadata ? (
                     <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -1063,13 +1067,10 @@ export default function TestInterface({
                       </span>
                     </div>
                   ) : null}
-                  <span className="block truncate text-[10px] font-black uppercase tracking-widest text-slate-500 max-w-[220px] sm:max-w-xs">
-                    {isFocusMode
-                      ? `${answeredCount} / ${activeQuestions.length}`
-                      : currentIndex + 1}
-                    {' · '}
-                    {currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}
+                  <span className="block text-xs font-semibold tabular-nums text-slate-700">
+                    {isBasque ? 'Galdera' : 'Pregunta'} {currentIndex + 1} / {activeQuestions.length}
                   </span>
+                  <span className="mt-1 block max-w-full break-words text-xs text-slate-500">{currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}</span>
                   {(currentQuestion.originLabel || officialMetadata) && <span className="block text-xs font-medium text-slate-500">{currentQuestion.originLabel ?? 'Externo'}</span>}
                   {officialMetadata ? (
                     <span className="mt-1 block truncate text-xs font-bold text-slate-500">
@@ -1077,7 +1078,7 @@ export default function TestInterface({
                     </span>
                   ) : null}
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {reviewPriority === 'most_problematic' && frictionBadgeLabel ? (
                     <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-amber-700">
                       {frictionBadgeLabel}
@@ -1122,7 +1123,7 @@ export default function TestInterface({
                 </div>
               </div>
 
-              <h2 className={`${questionTextSizeClass} flex items-start gap-1.5 max-h-[35vh] overflow-y-auto pr-1 font-extrabold leading-[1.35] text-slate-800`}>
+              <h2 className={`${questionTextSizeClass} flex min-w-0 items-start gap-1.5 break-words font-semibold leading-[1.55] text-slate-900`}>
                 {currentQuestion.auditIncident && <span role="img" aria-label={isBasque ? 'Gorabehera duen galdera' : 'Pregunta con incidencia'} className="shrink-0 font-black text-amber-600">*</span>}
                 <div className="min-w-0 flex-1">
                 {canActiveStudyCurrent ? (
@@ -1260,40 +1261,40 @@ export default function TestInterface({
               </div>
             ) : null}
 
-            <div className="flex flex-col flex-1 divide-y divide-slate-100 bg-slate-50/30 sm:rounded-2xl sm:border sm:border-slate-100 overflow-hidden">
+            <div className="q-answer-stack flex flex-col flex-1 gap-2.5">
               {currentQuestion.options.map((option, optionIndex) => {
                 const isSelected = selectedAnswer === option.id;
                 const isAnswerCorrect = option.id === currentQuestion.correctAnswer;
                 const isLockedAnswered = !isSimulacro && selectedAnswer !== null;
                 const isAnalysisInteractive = isAnalysisMode && !isLockedAnswered && !isMistakeReview;
 
-                let itemClass = `relative flex w-full items-center justify-between overflow-hidden text-left transition-all duration-300 group ${
-                  isFocusMode ? 'p-3 sm:p-3.5' : 'p-4 sm:p-5'
+                let itemClass = `q-answer-option relative flex w-full min-w-0 items-start justify-between gap-2 overflow-hidden text-left transition-colors group ${
+                  isFocusMode ? 'p-3 sm:p-3.5' : 'p-3 sm:p-4'
                 } `;
 
                 if (selectedAnswer === null) {
                   itemClass += isAnalysisInteractive
-                    ? 'bg-white/70 hover:bg-white border-transparent'
-                    : 'hover:bg-white hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-0.5 cursor-pointer border-transparent';
+                    ? 'bg-white hover:border-slate-300 border-slate-200'
+                    : 'bg-white hover:bg-indigo-50/40 hover:border-indigo-300 cursor-pointer border-slate-200';
                 } else if (isSimulacro) {
                   itemClass += isSelected
                     ? 'bg-indigo-50 text-indigo-900 border-indigo-200'
-                    : 'bg-transparent text-slate-700 border-transparent';
+                    : 'bg-white text-slate-700 border-slate-200';
                 } else if (currentQuestion.correctAnswer == null) {
-                  itemClass += isSelected ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-white text-slate-700 border-transparent';
+                  itemClass += isSelected ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-white text-slate-700 border-slate-200';
                 } else if (isSelected) {
                   itemClass += isAnswerCorrect
                     ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
                     : 'bg-rose-50 text-rose-900 border-rose-200';
                 } else if (isAnswerCorrect) {
-                  itemClass += 'bg-emerald-50/40 text-emerald-800 border-emerald-100/50';
+                  itemClass += 'bg-emerald-50/40 text-emerald-800 border-emerald-200';
                 } else {
-                  itemClass += 'bg-white text-slate-700 border-transparent';
+                  itemClass += 'bg-white text-slate-700 border-slate-200';
                 }
 
                 const answerKey = `${currentQuestion.id}_ans_${optionIndex}`;
                 const optionEphemeralList = ephemeralOptionHighlights[optionIndex] ?? [];
-                const letterBadgeClass = `flex flex-shrink-0 items-center justify-center rounded-xl text-sm font-black transition-all duration-300 ${isFocusMode ? 'h-8 w-8' : 'h-9 w-9'} ${
+                const letterBadgeClass = `flex flex-shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${isFocusMode ? 'h-8 w-8' : 'h-9 w-9'} ${
                   (isSimulacro || currentQuestion.correctAnswer == null) && isSelected
                     ? 'bg-indigo-600 text-white'
                     : isSelected
@@ -1301,11 +1302,11 @@ export default function TestInterface({
                         ? 'bg-emerald-600 text-white'
                         : 'bg-rose-600 text-white'
                       : !isSimulacro && isAnswerCorrect && selectedAnswer !== null
-                        ? 'bg-emerald-500 text-white scale-105 shadow-md shadow-emerald-100'
+                        ? 'bg-emerald-600 text-white'
                         : isAnalysisInteractive
-                          ? 'bg-white text-indigo-700 border-2 border-indigo-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 hover:scale-105 cursor-pointer shadow-xs'
+                          ? 'bg-white text-indigo-700 border-2 border-indigo-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 cursor-pointer'
                           : selectedAnswer === null
-                            ? 'bg-white text-slate-500 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600 group-hover:scale-110 group-hover:shadow-md'
+                            ? 'bg-white text-slate-500 border border-slate-200 group-hover:border-indigo-400 group-hover:text-indigo-600'
                             : 'bg-slate-100 text-slate-600'
                 }`;
 
@@ -1319,7 +1320,7 @@ export default function TestInterface({
                       />
                     )}
 
-                    <div className={`relative z-10 flex items-center ${isFocusMode ? 'gap-3' : 'gap-4 sm:gap-5'}`}>
+                    <div className={`relative z-10 flex min-w-0 flex-1 items-start ${isFocusMode ? 'gap-3' : 'gap-3 sm:gap-4'}`}>
                       {isAnalysisInteractive ? (
                         <button
                           type="button"
@@ -1342,7 +1343,7 @@ export default function TestInterface({
                         onClick={(event) => {
                           if (canActiveStudyCurrent || isAnalysisInteractive) event.stopPropagation();
                         }}
-                        className={`select-text font-bold leading-snug transition-colors duration-300 ${answerTextSizeClass} ${
+                        className={`min-w-0 break-words select-text font-medium leading-relaxed transition-colors ${answerTextSizeClass} ${
                           isSelected || (!isSimulacro && isAnswerCorrect && selectedAnswer !== null) ? 'text-inherit' : 'text-slate-600'
                         }`}
                       >
@@ -1413,9 +1414,9 @@ export default function TestInterface({
                       </span>
                     </div>
 
-                    <div className="relative z-10">
+                    <div className="relative z-10 shrink-0">
                       {selectedAnswer !== null && !isSimulacro && currentQuestion.correctAnswer != null && (
-                        <div className="animate-in zoom-in duration-300">
+                        <div>
                           {isSelected && !isAnswerCorrect && (
                             <XCircle className="text-rose-500 flex-shrink-0" size={24} />
                           )}
@@ -1448,6 +1449,7 @@ export default function TestInterface({
                     type="button"
                     onClick={() => handleAnswer(option.id)}
                     disabled={closingSession || waitingForCase}
+                    aria-pressed={isSelected}
                     className={itemClass}
                   >
                     {optionInner}
@@ -1457,7 +1459,7 @@ export default function TestInterface({
             </div>
 
             {showExplanation && !isSimulacro && (
-              <div className="animate-in fade-in slide-in-from-top-2 duration-500 px-4 sm:px-0 py-4 sm:py-0 sm:mt-4">
+              <div className="border-t border-slate-200 pt-3 sm:pt-4">
                 <button
                   type="button"
                   onClick={() => setManualExplanationOpen((open) => !open)}
@@ -1470,7 +1472,7 @@ export default function TestInterface({
                 </button>
                 <div id={explanationId} hidden={!manualExplanationOpen}>
                 {manualExplanationOpen ? (
-                  <div className="mt-2 rounded-2xl border border-slate-200 bg-indigo-50/30 p-4 text-slate-800 sm:p-6">
+                  <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800 sm:p-5">
                     <EditorialExplanation
                       text={currentQuestion.explanation}
                       highlights={
@@ -1550,12 +1552,12 @@ export default function TestInterface({
         </div>
       ) : (
         <>
-          <div className="hidden items-center justify-between gap-4 px-4 pt-2 mb-safe sm:flex sm:px-0">
+          <div className="hidden flex-wrap items-center justify-between gap-3 pt-1 mb-safe sm:flex">
             {!isFocusMode ? (
               <button
                 onClick={prevQuestion}
                 disabled={closingSession || currentIndex === 0}
-                className={`flex items-center gap-2 rounded-2xl px-6 py-4 font-bold transition-all ${
+                className={`q-button flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
                   closingSession || currentIndex === 0
                     ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
                     : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-100 shadow-sm'
@@ -1665,14 +1667,14 @@ export default function TestInterface({
             <button
               onClick={nextQuestion}
               disabled={closingSession || (isMistakeReview && selectedAnswer === null)}
-              className={`flex items-center gap-2 rounded-2xl px-8 py-4 font-bold transition-all shadow-lg ${
+              className={`q-button flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition-colors ${
                 closingSession
                   ? 'bg-slate-900 text-white cursor-wait'
                   : isMistakeReview && selectedAnswer === null
                     ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
                     : selectedAnswer === null && currentIndex < activeQuestions.length - 1
                       ? 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-700 hover:translate-y-[-2px]'
+                      : 'bg-indigo-600 text-white hover:bg-indigo-700'
               }`}
             >
               {closingSession ? (
@@ -1701,13 +1703,13 @@ export default function TestInterface({
 
           {/* ÚNICA NAVEGACIÓN EN MÓVIL (flotante) */}
           {!closingSession && (
-            <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 animate-in slide-in-from-bottom-8 fade-in duration-300 sm:hidden">
-              <div className="flex items-center gap-2 rounded-2xl bg-slate-900/95 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl ring-1 ring-white/10">
+            <div className="q-practice-bottom fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white px-3 pt-2 sm:hidden">
+              <div className="mx-auto flex max-w-lg items-center gap-2">
                 {currentIndex > 0 && !isFocusMode && (
                   <button
                     type="button"
                     onClick={prevQuestion}
-                    className="flex shrink-0 items-center justify-center rounded-xl p-3.5 text-slate-300 transition-all hover:bg-white/10 hover:text-white"
+                    className="q-button q-button--secondary flex shrink-0 items-center justify-center px-3 py-2.5"
                     aria-label={isBasque ? 'Aurrekoa' : 'Anterior'}
                   >
                     <ChevronLeft size={22} className="relative -left-[1px]" aria-hidden="true" />
@@ -1718,7 +1720,7 @@ export default function TestInterface({
                   type="button"
                   onClick={nextQuestion}
                   disabled={closingSession || (isMistakeReview && selectedAnswer === null)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-[15px] font-bold text-white shadow-md shadow-indigo-600/20 transition-all hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50"
+                  className="q-button q-button--primary flex min-w-0 flex-1 items-center justify-center gap-2 px-4 py-3 text-sm"
                 >
                   {isMistakeReview
                     ? mistakeReview?.kind === 'all' && currentIndex === activeQuestions.length - 1
