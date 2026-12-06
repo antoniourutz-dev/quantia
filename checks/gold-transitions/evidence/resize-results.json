@@ -1,0 +1,77 @@
+{
+  "fixture": "Real GOLD panels, library, reader, practice and results; synthetic RPCs/data; delays; no external writes",
+  "results": [
+    {
+      "mode": "reader-resize",
+      "reducedMotion": "no-preference",
+      "resizes": [
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "inset": 15.203125
+        },
+        {
+          "viewport": {
+            "width": 768,
+            "height": 600
+          },
+          "inset": 14.78125
+        },
+        {
+          "viewport": {
+            "width": 375,
+            "height": 800
+          },
+          "inset": 14.625
+        },
+        {
+          "viewport": {
+            "width": 375,
+            "height": 667
+          },
+          "inset": 14.625
+        }
+      ],
+      "preservedScrolledBlock": "b41",
+      "browserErrors": 0
+    },
+    {
+      "mode": "reader-resize",
+      "reducedMotion": "reduce",
+      "resizes": [
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "inset": 16.203125
+        },
+        {
+          "viewport": {
+            "width": 768,
+            "height": 600
+          },
+          "inset": 15.78125
+        },
+        {
+          "viewport": {
+            "width": 375,
+            "height": 800
+          },
+          "inset": 15.625
+        },
+        {
+          "viewport": {
+            "width": 375,
+            "height": 667
+          },
+          "inset": 15.625
+        }
+      ],
+      "preservedScrolledBlock": "b41",
+      "browserErrors": 0
+    }
+  ]
+}

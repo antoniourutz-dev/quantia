@@ -17,7 +17,7 @@ try{
    await page.addStyleTag({content:'*, *::before, *::after { animation: none !important; transition: none !important; }'});
    const coach=page.getByRole('region',{name:'Tu sesión de hoy'});await coach.waitFor();
    const waiting=['loading','syncing'].includes(state);
-   if(waiting)await page.getByText(state==='loading'?'Preparando tu itinerario…':'Guardando las respuestas antes de decidir el siguiente paso…').waitFor();
+   if(waiting)await page.getByText(state==='loading'?'Preparando tu itinerario…':'Guardando respuestas…').waitFor();
    else await coach.getByRole('button').first().waitFor();
    if(errors.length)throw Error('Browser errors: '+errors.join('; '));
    let box=null;

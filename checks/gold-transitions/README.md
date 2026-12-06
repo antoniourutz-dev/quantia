@@ -12,7 +12,7 @@ Only service responses and document/question data are synthetic. Practice is loc
 RPCs, module preparation and document/catalog requests are deliberately delayed.
 External HTTPS is blocked. No learner account, permission or database write is used.
 
-Twelve scenarios cover 375×667 and 1280×800, normal and reduced motion:
+Twenty scenarios cover 320×568, 375×667 and 1280×800, normal and reduced motion:
 complete block, reinforcement round, and direct manual entry. Each animation frame records the rendered destination,
 the target heading's top position and whether a mismatched-session fallback is
 present. The check fails if the catalog flashes during guided navigation, the
@@ -36,10 +36,17 @@ Changes verified:
 - GOLD uses a single 160ms opacity entry, without translating text or animating
   shell padding. Reduced motion disables the entry and pending spinner motion.
 - Pending reader surfaces retain the light, dark or sepia reading preference.
+- Saving and fresh result validation reserve the final card layout. Every frame
+  checks the card height and the position of the options below it (zero shift).
+- Normal motion is verified by changing opacity over multiple rendered frames,
+  with `prefers-reduced-motion` explicitly false, as well as the 160ms duration.
+- Width and height changes retain the guided heading and, after scrolling, the
+  actual paragraph being read. The check crosses mobile, tablet and desktop.
 
-Latest local run: 398 required build tests plus 11 practice UI tests passed.
-The twelve browser scenarios verify stable action geometry and reading anchors,
-correct loading themes, reduced motion and zero browser errors. Feedback timings
+Latest local run: 402 required build tests passed.
+The twenty browser scenarios verify stable action geometry and reading anchors,
+stable saving layouts, actual normal animations, correct loading themes, reduced
+motion and zero browser errors. Feedback timings
 are synthetic local measurements, not real learner performance metrics.
 
 The build includes transition guards, reader regression tests and authenticated

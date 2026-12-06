@@ -59,6 +59,20 @@ describe('Ordered guided route UI',()=>{
  });
 });
 describe('Gold guided continuation',()=>{
+ it('keeps results in the reserved layout while saving and validating, without presenting the old practicing snapshot',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity();continuity.remember(practicing);
+  let resolve!:(value:ReturnType<typeof state>)=>void;
+  m.get.mockImplementation(()=>new Promise(r=>{resolve=r;}));
+  const view=render(<GoldPilotCoach {...p} disabled surface="results" expectedJourneyId="j1" expectedSessionId="s1" continuity={continuity}/>);
+  expect(screen.getByText('Guardando respuestas…')).toHaveAttribute('role','status');
+  const layout=screen.getByTestId('gold-result-layout');expect(layout).toHaveClass('gold-result-layout');
+  expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
+  view.rerender(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1" continuity={continuity}/>);
+  expect(screen.getByText('Preparando tu itinerario…')).toBeInTheDocument();expect(layout).toHaveClass('gold-result-layout');
+  expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
+  resolve(state(feedback));await screen.findByRole('button',{name:'Reforzar este conocimiento'});
+  expect(screen.getByTestId('gold-result-layout')).toBe(layout);expect(layout).toHaveClass('gold-result-layout');
+ });
  it('keeps the proposal on screen while the saved reading destination is being prepared',async()=>{
   const plan=guided(),p=props(),continuity=new GoldLearningContinuity();
   m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});m.begin.mockResolvedValue(reading);
@@ -191,7 +205,7 @@ describe('Gold guided continuation',()=>{
  it('does not advance while answers are syncing or not yet confirmed',async()=>{
   m.get.mockResolvedValue(state(practicing));const p=props();
   const {rerender}=render(<GoldPilotCoach {...p} surface="results" disabled expectedJourneyId="j1" expectedSessionId="s1"/>);
-  expect(screen.getByText(/Guardando las respuestas/)).toBeInTheDocument();expect(m.get).not.toHaveBeenCalled();
+  expect(screen.getByText('Guardando respuestas…')).toBeInTheDocument();expect(m.get).not.toHaveBeenCalled();
   rerender(<GoldPilotCoach {...p} surface="results" expectedJourneyId="j1" expectedSessionId="s1" syncFailed/>);
   fireEvent.click(await screen.findByRole('button',{name:'Reintentar sincronización'}));
   await waitFor(()=>expect(m.retry).toHaveBeenCalledWith('u1'));expect(m.advance).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();

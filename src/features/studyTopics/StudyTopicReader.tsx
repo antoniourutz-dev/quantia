@@ -3,6 +3,7 @@ import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
 import {goldReaderHeading,locateGoldReaderHeading} from './goldReaderAnchor';
 import StudyReaderPending from './StudyReaderPending';
+import {preserveReaderPosition} from './readerPosition';
 import { AudioTopicButton } from '../audio/AudioProvider';
 import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
@@ -502,6 +503,11 @@ export default function StudyTopicReader({
       container.scrollTop = 0;
     }
   }, [body, anchor, goldAnchor, toc.length]);
+
+  useLayoutEffect(()=>{
+    if(!goldAnchor||!articleRef.current||!scrollRef.current)return;
+    return preserveReaderPosition(articleRef.current,scrollRef.current);
+  },[body,goldAnchor]);
 
   useEffect(() => {
     const root = articleRef.current;
@@ -1824,7 +1830,7 @@ export default function StudyTopicReader({
           />
         )}
 
-        <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={scrollRef} data-study-reader-scroll="true" className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="study-column mx-auto w-full px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:px-12 2xl:px-16">
             {resumeBlock ? (
               <div className="study-reader-chrome mb-6 flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">

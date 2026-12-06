@@ -32,6 +32,20 @@ function GoldActionButton({label,accessibleLabel,pending,disabled,className,onCl
  </button>;
 }
 
+function GoldResultPending({saving}:{saving:boolean}){
+ return <>
+  <p role="status" className="text-xs text-slate-300">{saving?'Guardando respuestas…':'Preparando tu itinerario…'}</p>
+  <div aria-hidden="true" className="rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5">
+   <div className="mb-5 h-3 w-32 rounded bg-white/10"/>
+   <div className="mb-3 h-6 w-4/5 rounded bg-white/10"/>
+   <div className="mb-2 h-3 w-full rounded bg-white/10"/>
+   <div className="mb-5 h-3 w-3/4 rounded bg-white/10"/>
+   <div className="h-12 w-4/5 rounded-xl bg-indigo-400/20"/>
+  </div>
+  <div aria-hidden="true" className="min-h-11 rounded-xl border border-white/10"/>
+ </>;
+}
+
 export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface}:Props){
  const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
  const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
@@ -197,6 +211,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const muted=dark?'text-slate-300':'text-slate-600';
  const dailyPlan=model?.dailyPlan??plan?.gold.planner;
  const nextBlock=dailyPlan?.blocks.find(block=>block.id===dailyPlan.nextBlockId);
+ const waitingForResult=surface==='results'&&!error&&(disabled||refreshing||validatedKey!==contextKey||!model);
+ const stableResult=surface==='results'&&(waitingForResult||feedback);
  const feedbackDetails=feedback&&journey?<>
           <h3 className="font-bold">Paso 4 · Comprobación del aprendizaje</h3>
           <p className="text-2xl font-black tabular-nums">{journey.correct_count??0}/{journey.question_ids.length} aciertos confirmados</p>
@@ -222,9 +238,9 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
 
     </div>
    </div>
-   <div className={dark?'space-y-3 p-4 sm:p-5':'space-y-3 p-4'}>
+   <div data-testid={surface==='results'?'gold-result-layout':undefined} className={(stableResult?'gold-result-layout ': 'space-y-3 ')+(dark?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
-   {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
+   {waitingForResult?<GoldResultPending saving={disabled}/>:
     !model&&!error?<div role="status" className="flex min-h-[18rem] items-center justify-center gap-2 text-sm"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
