@@ -9,8 +9,10 @@ import { captureClientException, setObservabilityUser } from './lib/observabilit
 import { supabaseConfigError } from './lib/supabaseConfig';
 import { getSafeSupabaseSession, supabase } from './lib/supabaseClient';
 
-const AuthenticatedAppShell = lazy(() => import('./components/app/AuthenticatedAppShell'));
-const RestrictedQuestionBankShell = lazy(() => import('./components/app/RestrictedQuestionBankShell'));
+const loadAuthenticatedAppShell = () => import('./components/app/AuthenticatedAppShell');
+const loadRestrictedQuestionBankShell = () => import('./components/app/RestrictedQuestionBankShell');
+const AuthenticatedAppShell = lazy(loadAuthenticatedAppShell);
+const RestrictedQuestionBankShell = lazy(loadRestrictedQuestionBankShell);
 
 const PUBLIC_LOCALE_STORAGE_KEY = 'quantia.public_locale.v1';
 const ACCESS_SCOPE_POLL_MS = 5 * 60 * 1000;
@@ -32,6 +34,9 @@ function AssignmentGate({session, restricted}: {session: Session; restricted: bo
   const [scope, setScope] = useState<{manager:boolean; keys:string[]} | null>(null);
   const [failed, setFailed] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+  useEffect(() => {
+    void (restricted ? loadRestrictedQuestionBankShell() : loadAuthenticatedAppShell()).catch(() => undefined);
+  }, [restricted]);
   useEffect(() => {
     let active = true;
     let sequence = 0;

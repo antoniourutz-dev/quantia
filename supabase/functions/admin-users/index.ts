@@ -209,7 +209,13 @@ const resolveCurriculumFromOppositionId = async (service: ReturnType<typeof crea
 };
 
 Deno.serve(async (req) => {
-  const productionOrigins = ['https://kuantia.vercel.app'];
+  // Exact trusted origins only: canonical production and the reviewed release preview.
+  // Never authorize arbitrary *.vercel.app domains.
+  const productionOrigins = [
+    'https://kuantia.vercel.app',
+    'https://quantia-8qj0otqg5-antoniourutz-devs-projects.vercel.app',
+    'https://quantia-git-release-gold-lear-860904-antoniourutz-devs-projects.vercel.app',
+  ];
   const preflight = corsPreflightResponse(req, productionOrigins);
   if (preflight) return preflight;
 

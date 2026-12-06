@@ -49,10 +49,12 @@ import {
   getRandomPracticeBatchPreview,
   mapQuestionRows,
   shuffleQuestions,
+  type ExamQuestionPageCache,
 } from './questionQueries';
 import {
   getQuestionBlockStats,
   getQuestionCoverageContext,
+  registerCloudStatsInvalidator,
   selectCoverageAwareQuestions,
 } from './sessionStatsApi';
 
@@ -92,50 +94,51 @@ const getCurriculumOptionsFromTables = async (
   return discovered;
 };
 
+const AVAILABLE_CURRICULUMS_TTL_MS = 5 * 60 * 1000;
+const availableCurriculumsCache = new Map<string, { data: CurriculumOption[]; expiresAt: number }>();
+const availableCurriculumsInFlight = new Map<string, Promise<CurriculumOption[]>>();
+
+export const clearAvailableCurriculumsCache = () => {
+  availableCurriculumsCache.clear();
+  availableCurriculumsInFlight.clear();
+};
+
+registerCloudStatsInvalidator((curriculum) => {
+  if (!curriculum) clearAvailableCurriculumsCache();
+});
+
 async function enrichCurriculumOptions(
   options: CurriculumOption[],
   preferredCurriculum?: string,
 ): Promise<CurriculumOption[]> {
   const merged = mergeCurriculumOptions(options, preferredCurriculum);
+  const preferredCanonical = preferredCurriculum ? canonicalizeCurriculumId(preferredCurriculum) : null;
 
   const enriched = await Promise.all(
     merged.map(async (option) => {
-      if (option.questionCount === 0 && !hasCurriculumActivity(option)) {
-        const realCount = await getQuestionCountFromTables(option.id);
+      const isPreferred = preferredCanonical !== null && canonicalizeCurriculumId(option.id) === preferredCanonical;
+      if (isPreferred && option.questionCount === 0 && !hasCurriculumActivity(option)) {
+        const realCount = await getQuestionCountFromTables(option.id).catch(() => 0);
         if (realCount > 0) {
           return {
             ...option,
             questionCount: realCount,
           };
         }
-      }
-
-      try {
-        const preview = await getRandomPracticeBatchPreview(option.id, 'all');
-        if (preview.length > 0) {
-          return {
-            ...option,
-            questionCount:
-              typeof option.questionCount === 'number' && option.questionCount > 0
-                ? option.questionCount
-                : 1,
-          };
+        try {
+          const preview = await getRandomPracticeBatchPreview(option.id, 'all');
+          if (preview.length > 0) {
+            return {
+              ...option,
+              questionCount: 1,
+            };
+          }
+        } catch {
+          return option;
         }
-      } catch {
-        return option;
       }
 
-      if (hasCurriculumActivity(option)) {
-        return {
-          ...option,
-          questionCount: option.questionCount ?? null,
-        };
-      }
-
-      return {
-        ...option,
-        questionCount: null,
-      };
+      return option;
     }),
   );
 
@@ -143,59 +146,82 @@ async function enrichCurriculumOptions(
 }
 
 export const getAvailableCurriculums = async (preferredCurriculum?: string) => {
-  const discovered: CurriculumOption[] = [];
-
-  if (discovered.length === 0) {
-    discovered.push(...(await getCurriculumOptionsFromTables(CURRICULUM_TABLE_SOURCES, 120, true)));
+  const cacheKey = preferredCurriculum ? canonicalizeCurriculumId(preferredCurriculum) : '__default__';
+  const cached = availableCurriculumsCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
   }
+  const inFlight = availableCurriculumsInFlight.get(cacheKey);
+  if (inFlight) return inFlight;
 
-  if (discovered.length === 0) {
-    discovered.push(
-      ...(await getCurriculumOptionsFromTables(
-        [...QUESTION_TABLE_SOURCES, ...SESSION_TABLE_SOURCES],
-        200,
-        true,
-      )),
-    );
-  }
+  const task = (async (): Promise<CurriculumOption[]> => {
+    const discovered: CurriculumOption[] = [];
 
-  if (discovered.length === 0) {
-    for (const rpcName of CURRICULUM_RPC_NAMES) {
-      if (missingCurriculumRpcs.has(rpcName)) continue;
+    if (discovered.length === 0) {
+      discovered.push(...(await getCurriculumOptionsFromTables(CURRICULUM_TABLE_SOURCES, 120, true)));
+    }
 
-      const { data, error } = await supabase.schema('app').rpc(rpcName, {});
-      if (!error) {
-        const rows = Array.isArray(data) ? data : data ? [data] : [];
-        discovered.push(
-          ...rows
-            .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object')
-            .map(extractCurriculumOption)
-            .filter((option): option is CurriculumOption => Boolean(option)),
-        );
-        if (discovered.length > 0) {
-          break;
+    if (discovered.length === 0) {
+      discovered.push(
+        ...(await getCurriculumOptionsFromTables(
+          [...QUESTION_TABLE_SOURCES, ...SESSION_TABLE_SOURCES],
+          200,
+          true,
+        )),
+      );
+    }
+
+    if (discovered.length === 0) {
+      for (const rpcName of CURRICULUM_RPC_NAMES) {
+        if (missingCurriculumRpcs.has(rpcName)) continue;
+
+        const { data, error } = await supabase.schema('app').rpc(rpcName, {});
+        if (!error) {
+          const rows = Array.isArray(data) ? data : data ? [data] : [];
+          discovered.push(
+            ...rows
+              .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object')
+              .map(extractCurriculumOption)
+              .filter((option): option is CurriculumOption => Boolean(option)),
+          );
+          if (discovered.length > 0) {
+            break;
+          }
+          continue;
         }
-        continue;
-      }
 
-      if (isSchemaCacheSignatureError(error) || isMissingRelationError(error)) {
-        missingCurriculumRpcs.add(rpcName);
-        continue;
+        if (isSchemaCacheSignatureError(error) || isMissingRelationError(error)) {
+          missingCurriculumRpcs.add(rpcName);
+          continue;
+        }
       }
     }
-  }
 
-  if (discovered.length > 0) {
-    return enrichCurriculumOptions(
-      [...discovered, ...buildFallbackCurriculumOptions(preferredCurriculum)],
+    if (discovered.length > 0) {
+      return enrichCurriculumOptions(
+        [...discovered, ...buildFallbackCurriculumOptions(preferredCurriculum)],
+        preferredCurriculum,
+      );
+    }
+
+    return mergeCurriculumOptions(
+      buildFallbackCurriculumOptions(preferredCurriculum),
       preferredCurriculum,
     );
-  }
+  })()
+    .then((data) => {
+      availableCurriculumsCache.set(cacheKey, {
+        data,
+        expiresAt: Date.now() + AVAILABLE_CURRICULUMS_TTL_MS,
+      });
+      return data;
+    })
+    .finally(() => {
+      availableCurriculumsInFlight.delete(cacheKey);
+    });
 
-  return mergeCurriculumOptions(
-    buildFallbackCurriculumOptions(preferredCurriculum),
-    preferredCurriculum,
-  );
+  availableCurriculumsInFlight.set(cacheKey, task);
+  return task;
 };
 
 export const getRandomPracticeBatch = async (
@@ -204,15 +230,22 @@ export const getRandomPracticeBatch = async (
   questionScope: PracticeQuestionScopeFilter = 'all',
   filters?: PracticeFilters | null,
   selectionProfile: AdaptiveSelectionProfile = 'adaptive',
+  examPages?: ExamQuestionPageCache,
 ) => {
-  const snapshot = await getQuestionSnapshotFromTables({
+  const bank = getQuestionSnapshotFromTables({
     curriculum,
     maxQuestions: 5000,
     questionScope,
     filters: filters ?? null,
+    examPages,
   });
+  // Exam selection needs both inputs. Read them concurrently, retaining the full
+  // eligible bank and the same coverage-aware selection policy.
+  const [snapshot, examCoverage] = await Promise.all([bank, selectionProfile === 'simulacro'
+    ? getQuestionCoverageContext(bank, curriculum)
+    : null]);
   if (snapshot.length > 0) {
-    const coverage = await getQuestionCoverageContext(snapshot, curriculum);
+    const coverage = examCoverage ?? await getQuestionCoverageContext(snapshot, curriculum);
     const normalizedFilters = normalizePracticeFilters(filters);
     const cycleContext = JSON.stringify({
       curriculum: canonicalizeCurriculumId(curriculum),

@@ -1,7 +1,16 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type {GoldReaderContext} from '../../lib/goldJourneyApi';
+import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
+import {goldReaderHeading,locateGoldReaderHeading} from './goldReaderAnchor';
+import StudyReaderPending from './StudyReaderPending';
+import {preserveReaderPosition} from './readerPosition';
 import { AudioTopicButton } from '../audio/AudioProvider';
+import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
+import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
+import InlineManualPractice from './InlineManualPractice';
 import {
   ArrowLeft,
+  ArrowUpRight,
   BookA,
   BookOpenCheck,
   Check,
@@ -80,6 +89,7 @@ import {
 import { useReaderPrefs, FONT_SIZES } from './readerPrefs';
 import { ColumnResizeHandle, SIDE_PANEL_COLUMN, TOC_COLUMN, useColumnWidth } from './resizableColumn';
 import './studyReader.css';
+import './studyEditorial.css';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { clearProgressDraft, progressDraftKey, readProgressDraft, writeProgressDraft } from './progressDraft';
 
@@ -94,6 +104,7 @@ export interface ReaderLocation {
 }
 
 interface Props {
+  curriculum?: string;
   topic: StudyTopicSummary;
   topics: StudyTopicSummary[];
   kind: StudyDocumentKind;
@@ -107,6 +118,7 @@ interface Props {
   onPracticeSection?: (topic: StudyTopicSummary, selection:ManualPracticeSelection) => void;
   practicePending?: boolean;
   practiceError?: string | null;
+  goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
 }
 
 type SelectionState = {
@@ -145,6 +157,7 @@ const formatDate = (iso: string | null) => {
 };
 
 export default function StudyTopicReader({
+  curriculum = '',
   topic,
   topics,
   kind,
@@ -158,7 +171,11 @@ export default function StudyTopicReader({
   onPracticeSection,
   practicePending = false,
   practiceError = null,
+  goldContinuation,
 }: Props) {
+  const compact = isC1TopicCurriculum(curriculum);
+  const displayTitle = shortStudyTopicTitle(curriculum, topic.topicNumber, topic.title);
+  const readerTitle = `Tema ${topic.topicNumber}${compact ? ' · ' : '. '}${displayTitle}`;
   const document = topic.documents.find((doc) => doc.kind === kind) ?? topic.documents[0];
   const version = document.current!;
   const [prefs, setPrefs] = useReaderPrefs();
@@ -171,6 +188,8 @@ export default function StudyTopicReader({
   const [tocWidth, setTocWidth] = useColumnWidth(TOC_COLUMN);
   const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
+  const goldAnchor=goldContinuation&&document.kind==='manual'&&version.status==='published'&&anchor&&body&&hasGoldManualAnchor(body,anchor)?anchor:null;
+  const locateGoldAnchor=(focus=false)=>!!(goldAnchor&&articleRef.current&&scrollRef.current&&locateGoldReaderHeading(articleRef.current,scrollRef.current,goldAnchor,focus));
   const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
   const [atlasIssue,setAtlasIssue]=useState<string|null>(null);
   const [loadAttempt,setLoadAttempt]=useState(0);
@@ -456,12 +475,23 @@ export default function StudyTopicReader({
     };
   }, [flushProgress, persistDraft, draftKey]);
 
-  // After the body renders: table of contents, deep link, heading observer.
+  // Resolve the contents before paint; its columns can change the text geometry.
+  useLayoutEffect(()=>{
+    if(articleRef.current&&body!==null)setToc(readToc(articleRef.current));
+  },[body]);
+  // Align the target before paint, including the contents-column layout update.
   useLayoutEffect(() => {
     const root = articleRef.current;
     if (!root || body === null) return;
-    setToc(readToc(root));
     const container = scrollRef.current;
+    if(goldAnchor&&container){
+      const target=goldReaderHeading(root,goldAnchor);
+      if(!target)return;
+      locateGoldReaderHeading(root,container,goldAnchor);
+      target.classList.add('sr-heading-flash');
+      const timer=window.setTimeout(()=>target.classList.remove('sr-heading-flash'),1400);
+      return ()=>{window.clearTimeout(timer);target.classList.remove('sr-heading-flash');};
+    }
     if (anchor) {
       const target = root.querySelector<HTMLElement>(`[id="${CSS.escape(anchor)}"]`);
       if (target) {
@@ -472,7 +502,12 @@ export default function StudyTopicReader({
     } else if (container) {
       container.scrollTop = 0;
     }
-  }, [body, anchor]);
+  }, [body, anchor, goldAnchor, toc.length]);
+
+  useLayoutEffect(()=>{
+    if(!goldAnchor||!articleRef.current||!scrollRef.current)return;
+    return preserveReaderPosition(articleRef.current,scrollRef.current);
+  },[body,goldAnchor]);
 
   useEffect(() => {
     const root = articleRef.current;
@@ -1034,6 +1069,24 @@ export default function StudyTopicReader({
     };
   };
 
+  const jumpToHeading = (id: string) => {
+    setPanel(null);
+    const heading = articleRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  };
+
+  const mainHeadings = toc.filter(entry => entry.level === 2);
+  const numberedHeadings = mainHeadings.filter(entry => /^\s*\d+[.)]\s/.test(entry.text));
+  const outline = numberedHeadings.length ? numberedHeadings : mainHeadings;
+  const outlineLinks = (entries: TocEntry[]) => <ul className="q-reader-outline-list">{entries.map(entry =>
+    <li key={entry.id}><a href={`#${entry.id}`} onClick={event => { event.preventDefault(); jumpToHeading(entry.id); }}>
+      <span>{entry.text}</span><ArrowUpRight size={14} aria-hidden="true" />
+    </a></li>
+  )}</ul>;
+
   const tocList = (
     <nav aria-label="Índice del documento" className="space-y-0.5 text-sm">
       {toc.length === 0 ? <p className="px-2 text-[color:var(--sr-muted)]">Sin apartados</p> : null}
@@ -1562,7 +1615,7 @@ export default function StudyTopicReader({
 
   return (
     <div
-      className="study-reader fixed inset-0 z-[60] flex flex-col"
+      className={`study-reader fixed inset-0 z-[60] flex flex-col${compact ? ' q-reader-editorial' : ''}`}
       ref={readerRef}
       tabIndex={-1}
       data-theme={prefs.theme}
@@ -1571,8 +1624,10 @@ export default function StudyTopicReader({
       style={{ ['--sr-font-size' as string]: `${FONT_SIZES[prefs.size]}px` }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Tema ${topic.topicNumber}. ${topic.title}`}
+      aria-label={readerTitle}
+      aria-busy={body===null&&!loadError}
     >
+      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending/>}
       {/* Barra superior */}
       <header
         className="study-reader-chrome z-20 border-b border-[color:var(--sr-border)]"
@@ -1601,8 +1656,8 @@ export default function StudyTopicReader({
                 </span>
               ) : null}
             </p>
-            <p className="truncate text-sm font-bold sm:text-[15px]" title={topic.title}>
-              {topic.title}
+            <p className="truncate text-sm font-bold sm:text-[15px]" title={displayTitle}>
+              {displayTitle}
             </p>
           </div>
           <AudioTopicButton topicId={topic.id} compact />
@@ -1775,7 +1830,7 @@ export default function StudyTopicReader({
           />
         )}
 
-        <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <div ref={scrollRef} data-study-reader-scroll="true" className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="study-column mx-auto w-full px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:px-12 2xl:px-16">
             {resumeBlock ? (
               <div className="study-reader-chrome mb-6 flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
@@ -1798,14 +1853,39 @@ export default function StudyTopicReader({
               </div>
             ) : null}
 
-            <p className="study-reader-chrome text-xs font-semibold text-[color:var(--sr-muted)]">
-              {DOCUMENT_KIND_LABEL[document.kind]}
-              {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
-              {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
-            </p>
-            <h1 className="mt-1 font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
-              Tema {topic.topicNumber}. {topic.title}
-            </h1>
+            {compact ? <div className="q-reader-cover">
+              <p className="q-study-kicker"><BookOpenCheck size={14} aria-hidden="true" /> Administrativo C1 · Gobierno Vasco</p>
+              <h1>{readerTitle}</h1>
+              <p className="q-reader-cover-meta">
+                <span>{DOCUMENT_KIND_LABEL[document.kind]}</span>
+                {version.wordCount ? <span>{formatMinutes(readingMinutes(version.wordCount))} de estudio</span> : null}
+                {version.versionDate ? <span>Actualizado el {formatDate(version.versionDate)}</span> : null}
+              </p>
+            </div> : <>
+              <p className="study-reader-chrome text-xs font-semibold text-[color:var(--sr-muted)]">
+                {DOCUMENT_KIND_LABEL[document.kind]}
+                {version.wordCount ? ` · ${formatMinutes(readingMinutes(version.wordCount))} de estudio` : ''}
+                {version.versionDate ? ` · Actualizado el ${formatDate(version.versionDate)}` : ''}
+              </p>
+              <h1 className="mt-1 break-words font-[Inter,system-ui,sans-serif] text-lg font-black leading-tight tracking-tight sm:text-[2rem]">
+                {readerTitle}
+              </h1>
+            </>}
+            {compact && <section aria-label="Qué entra en el examen" className="study-reader-chrome q-reader-overview">
+              <div className="q-reader-overview-head">
+                <h2>Qué entra en el examen</h2>
+                {document.kind === 'manual' && outline.length > 0 && <span>{outline.length} apartados</span>}
+              </div>
+              {document.kind === 'manual' && outline.length > 0 && <>
+                <nav aria-label="Apartados principales">{outlineLinks(outline.slice(0, 4))}
+                  {outline.length > 4 && <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Ver todos los apartados</summary>{outlineLinks(outline.slice(4))}</details>}
+                </nav>
+              </>}
+              <details className="border-t border-[color:var(--sr-border)]">
+                <summary className="q-reader-official">Enunciado oficial completo</summary>
+                <p className="pb-2 text-sm leading-relaxed">{topic.title}</p>
+              </details>
+            </section>}
             {document.kind === 'manual' && (version.normativeNote || version.sourcesNote) ? (
               <details className="study-reader-chrome group mt-4 rounded-2xl border border-[color:var(--sr-border)] bg-[color:var(--sr-surface)] text-[13px] leading-relaxed sm:mt-5">
                 <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-bold text-[color:var(--sr-muted)] [&::-webkit-details-marker]:hidden">
@@ -1871,12 +1951,15 @@ export default function StudyTopicReader({
                 ))}
               </div>
             ) : (
-              <article ref={articleRef} key={version.id} className="study-prose mt-6 sm:mt-8" onClick={onArticleClick}>
+              <article ref={articleRef} key={version.id} className={'study-prose mt-6 sm:mt-8'+(goldContinuation?' gold-flow-enter':'')} onClick={onArticleClick}>
                 {document.kind === 'eskema' && atlas ? (
                   <StudyAtlas atlas={atlas} status={version.status} inlineMaster practicePending={practicePending} onPracticeRule={onPracticeSection && version.status==='published' && atlas.curriculum_key==='gv_adm_c1_2026' && topic.documents.some(d=>d.kind==='manual'&&d.current?.status==='published'&&d.current.id===atlas.source.version_id&&d.id===atlas.source.document_id) ? rule=>onPracticeSection(topic,{anchor:rule.anchor,title:'Art. '+rule.article,versionId:atlas.source.version_id,version:atlas.source.version,limit:10,mode:'ready'}) : undefined} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onSelectSheet={id => articleRef.current?.querySelector(`[id="${id}"]`)?.scrollIntoView({block:'start', behavior:'smooth'})} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
                 ) : <>
                   {document.kind === 'eskema' && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><strong>Vista de texto · simuladores no disponibles</strong><p>{atlasIssue??'El contenido visual no está disponible.'} Puedes consultar el texto mientras tanto.</p><button type="button" className="esk-control" onClick={()=>setLoadAttempt(v=>v+1)}>Volver a cargar vista interactiva</button></div>}
                   <MarkdownBody body={body} />
+                  {compact && !goldAnchor && document.kind === 'manual' && version.status === 'published' && onPracticeSection && <InlineManualPractice
+                    key={version.id} articleRef={articleRef} body={body} topic={topic} versionId={version.id} version={version.version}
+                    pending={practicePending} onPractice={selection => onPracticeSection(topic, selection)} />}
                 </>}
               </article>
             )}
@@ -2028,6 +2111,13 @@ export default function StudyTopicReader({
           </>
         ) : null}
       </div>
+
+      {/* GOLD stays in a compact bottom bar; the document remains the reading surface. */}
+      {goldContinuation&&goldAnchor&&goldContinuation({
+        topicNumber:topic.topicNumber,versionId:version.id,anchor:goldAnchor,
+        onLocate:()=>locateGoldAnchor(true),
+        hasRenderedTarget:()=>!!(articleRef.current&&goldReaderHeading(articleRef.current,goldAnchor))
+      })}
 
       {/* Barra de selección */}
       {selection ? (

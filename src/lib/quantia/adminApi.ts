@@ -51,7 +51,13 @@ const adminInvokeFunction = async <T = unknown>(functionName: string, body: Reco
     });
 
   const session = await assertAdminSession('users.manage');
-  const response = await send(session.access_token);
+  let response: Response;
+  try {
+    response = await send(session.access_token);
+  } catch {
+    // Network failures include browser CORS rejection. Never retry mutations automatically.
+    throw new Error('No se ha podido conectar con el servicio de administración. Comprueba la conexión y que el entorno esté autorizado.');
+  }
 
   const contentType = response.headers.get('content-type') ?? '';
   const raw = await response.text();
@@ -696,6 +702,8 @@ export const adminUpsertCatalogRow = async (params: {
   schema: 'public' | 'app';
   table: string;
   action: 'list' | 'insert' | 'update';
+  page?: number;
+  pageSize?: number;
   row?: Record<string, unknown>;
   where?: Record<string, unknown>;
 }): Promise<Record<string, unknown>[] > => {
@@ -706,7 +714,11 @@ export const adminUpsertCatalogRow = async (params: {
   const client = schema === 'app' ? supabase.schema('app') : supabase;
 
   if (params.action === 'list') {
-    const { data, error } = await client.from(table).select('*').limit(100);
+    const page=Number.isSafeInteger(params.page)&&Number(params.page)>0?Number(params.page):1;
+    const size=Number.isSafeInteger(params.pageSize)?Math.max(1,Math.min(100,Number(params.pageSize))):100;
+    const from=(page-1)*size;
+    const paged=params.page!==undefined||params.pageSize!==undefined;
+    const {data,error}=await (paged?client.from(table).select('*').order('id').range(from,from+size):client.from(table).select('*').limit(100));
     if (error) throw new Error(mapPracticeCloudError(error));
     return (Array.isArray(data) ? data : []) as Record<string, unknown>[];
   }

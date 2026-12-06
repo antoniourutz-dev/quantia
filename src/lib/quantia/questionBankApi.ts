@@ -247,12 +247,14 @@ const queryQuestionBankRowsForTarget = async (
     return collected;
   };
 
-  let rawRows = await fetchByColumn('curriculum');
+  const practicalIdsPromise = originContext ? loadC1PracticalQuestionIds() : Promise.resolve(null);
+  const preferCurriculumKeyFirst = isOriginManagedCurriculum(target.curriculum);
+  let rawRows = await fetchByColumn(preferCurriculumKeyFirst ? 'curriculum_key' : 'curriculum');
   if (rawRows.length === 0) {
-    rawRows = await fetchByColumn('curriculum_key').catch(() => []);
+    rawRows = await fetchByColumn(preferCurriculumKeyFirst ? 'curriculum' : 'curriculum_key').catch(() => []);
   }
 
-  const practicalIds = originContext ? await loadC1PracticalQuestionIds() : null;
+  const practicalIds = await practicalIdsPromise;
   return rawRows
     .filter(row => !practicalIds?.has(String(row.id)))
     .map(mapQuestionBankCacheRow)
@@ -285,7 +287,7 @@ export const getQuestionBankIndex = async (
   const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
   const cacheKey = buildQuestionBankIndexCacheKey(curriculum, questionScope, filters) + '|' + (originContext?.userId ?? '') + '|' + (originContext?.preference ?? '');
   const existing = questionBankIndexCache.get(cacheKey);
-  if (existing && !originContext) {
+  if (existing) {
     return existing;
   }
 

@@ -10,7 +10,7 @@ type HastNode = {
   value?: string;
 };
 
-/** Raw HTML in the material is only `<a id="…"></a>` anchors inside headings. Everything else is stripped. */
+/** Raw HTML includes `<a id="…"></a>` anchors in headings and standalone bold titles. */
 export const sanitizeSchema = {
   ...defaultSchema,
   clobber: [],

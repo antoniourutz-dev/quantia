@@ -17,6 +17,7 @@ export type ShellView =
   | 'settings'
   | 'admin-questions'
   | 'admin-dashboard'
+  | 'admin-content'
   | 'admin-students'
   | 'admin-catalogs'
   | 'admin-audio'

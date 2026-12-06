@@ -397,6 +397,9 @@ export interface TopicPracticeContext {
 }
 
 export interface ActivePracticeSession {
+  /** Stable server-issued guided GOLD itinerary; never inferred from title. */
+  goldJourneyId?: string;
+  simulacroAttempt?: import('./lib/simulacroAttempt').SimulacroAttempt;
   topicPractice?: TopicPracticeContext;
   id: string;
   mode: PracticeMode;

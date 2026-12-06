@@ -1,0 +1,335 @@
+{
+  "fixture": "Synthetic, real sequential adapter and coach; no learner session or database writes",
+  "results": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "initial",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "extra",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "partial",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "error-pending",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "checked",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "review",
+      "ctaBottom": 447.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "waiting",
+      "ctaBottom": 439.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "long-title",
+      "ctaBottom": 459.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "unavailable",
+      "ctaBottom": 267,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "initial",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "extra",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "partial",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "error-pending",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "checked",
+      "ctaBottom": 431.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "review",
+      "ctaBottom": 447.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "waiting",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "long-title",
+      "ctaBottom": 459.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "unavailable",
+      "ctaBottom": 267,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "initial",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "extra",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "partial",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "error-pending",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "checked",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "review",
+      "ctaBottom": 423.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "waiting",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "long-title",
+      "ctaBottom": 455.5,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "unavailable",
+      "ctaBottom": 251,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0,
+      "browserErrors": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# MEMORIA — Despliegue restringido
+
+- Identificador estable: memory_learning. Alta mediante docs/ope-memoria-access.sql, que no modifica las otras funcionalidades ni concede permisos.
+- Estado inicial: global apagado, ninguna autorización. Si el registro ya existe, el SQL no altera sus valores.
+- Administración > Alumnos > MEMORIA, o Gestionar permiso MEMORIA en la ficha individual. Solo administrador propietario (quantia_is_owner), igual que en el centro de permisos existente. No se aplica la limitación a un único alumno de GOLD-LEARNING.
+- El propietario elige los alumnos, confirma la concesión individual y enciende el interruptor global cuando proceda. La desactivación global no borra los permisos; revocar uno no afecta al resto.
+- El cliente consulta kuantia_feature_enabled con su sesión real. La respuesta debe ser literalmente true. No se permite acceso por rol administrativo, localStorage ni metadatos de usuario. La navegación y el montaje de la página están condicionados al resultado; al entrar se vuelve a verificar, y mientras esté abierta se revalida cada 30 segundos y al volver a la pestaña. Error, timeout de 8 segundos, desconexión o cambio de cuenta cierran el acceso. Una cuenta propietaria puede concederse permiso explícito para probar.
+- Las reglas RLS y las RPC del sistema existente protegen las concesiones y su auditoría; no hay nuevas políticas de acceso, credenciales ni tablas. La aplicación es una SPA: los recursos estáticos y su código no son confidenciales por esta vía. No almacenar contenido privado ni datos de alumnos en el bundle; si se añaden en el futuro deberán estar sujetos al mismo control de servidor/RLS.
+- El atlas inicial corresponde a Administrativo C1 y el motor está en castellano; esta autorización no amplía las oposiciones o bancos de preguntas disponibles para el alumno. El progreso actual de MEMORIA sigue siendo local, separado por usuario.
+- Puerta de salida: CI, build de Vercel, verificación de la bandera, escenarios sin permiso/con permiso/revocación/global apagado y navegación sin regresiones. No afirmar eficacia pedagógica validada. Mantener el acceso apagado hasta el piloto.
+- Rollback operativo: desactivar globalmente MEMORIA desde administración. Revertir la versión si se detecta un fallo que afecte al resto de Quantia. No borrar concesiones ni historial.

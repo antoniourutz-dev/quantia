@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { blocks, candidates, phraseToDigits, type DictionaryVersion } from './memoryModel';
-import { grammarModes, parseDatum, reconstructDatum, type GrammarMode } from './memoryGrammar';
+import { grammarModes, parseDatum, reconstructDatum, type GrammarMode, type Segment } from './memoryGrammar';
 
 const field='w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100';
 const button='rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50';
@@ -13,7 +13,7 @@ export default function GrammarCalculator({version}:{version:DictionaryVersion})
   const reset=(value:string)=>{setInput(value);setAnswers({});setChecked(false);setShowPlan(true);};
   const parsed=parseDatum(mode,input);
   const sample=grammarModes.find(m=>m.id===mode)?.example||'';
-  const slots=parsed.ok?parsed.value.segments.filter(p=>p.kind==='number'):[];
+  const slots=parsed.ok?parsed.value.segments.filter((p):p is Extract<Segment,{kind:'number'}>=>p.kind==='number'):[];
   const codes=slots.map((_,i)=>phraseToDigits(answers[i]||'')||'');
   const reconstructed=parsed.ok?reconstructDatum(parsed.value,codes):null;
   return <section aria-label="Gramática universal" className="space-y-4">

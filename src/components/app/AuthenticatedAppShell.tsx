@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
@@ -41,7 +41,8 @@ import ShellSidebar from './ShellSidebar';
 import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import AppErrorBoundary from './AppErrorBoundary';
-import StudySubNav, { MemoryNavigationContext } from '../StudySubNav';
+import StudySubNav from '../StudySubNav';
+import { MemoryNavigationContext, useMemoryAccess } from '../../features/memory/memoryAccess';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
 import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
@@ -52,6 +53,9 @@ import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
 import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
+import GoldPilotCoach from '../GoldPilotCoach';
+import {readGoldChoice,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
+import {GoldLearningContinuity,type GoldSurface} from '../../lib/goldLearningContinuity';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -143,6 +147,7 @@ const AdminDashboard = lazy(loadAdminDashboard);
 const AdminStudents = lazy(loadAdminStudents);
 const AdminCatalogs = lazy(loadAdminCatalogs);
 const AdminAudio = lazy(() => import('../admin/AdminAudio'));
+const AdminContentCenter = lazy(() => import('../admin/AdminContentCenter'));
 const AdminQuality = lazy(loadAdminQuality);
 
 type NavigatorWithConnection = Navigator & {
@@ -187,6 +192,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     readCustomPracticeSupport(session.user.id),
   );
   const [questionOriginPreference, setQuestionOriginPreference] = useState(() => readQuestionOriginPreference(session.user.id));
+  const goldContinuity=useMemo(()=>new GoldLearningContinuity(),[session.user.id,curriculum,questionOriginPreference]);
+  const goldNavRef=useRef<View|null>(null);
+  const prepareGoldSurface=useCallback((surface:GoldSurface)=>goldContinuity.prepare(surface,()=>{
+    if(surface==='manual')return Promise.all([loadStudyTopicsLibrary(),import('../../features/studyTopics/StudyTopicReader')]);
+    if(surface==='practice')return loadTestInterface();
+    if(surface==='results')return loadPostTestStats();
+    return loadTestSelection();
+  }),[goldContinuity]);
+  useEffect(()=>()=>goldContinuity.clear(),[goldContinuity]);
   const [penaltyRule, setPenaltyRule] = useState<PenaltyRuleId>(() =>
     readPenaltyRule(session.user.id),
   );
@@ -215,8 +229,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [session.user.id]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<View>('test-selection');
+  const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
+  const memoryAccess = useMemoryAccess(session.user.id, currentView === 'study-memory');
+  const memoryAllowed = memoryAccess === 'allowed';
   const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
   const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {
     testSelectionStateRef.current = next;
@@ -250,6 +266,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const isSingleScopePracticeCurriculum = useMemo(() => isSingleScopeCurriculum(curriculum), [curriculum]);
 
   const [isManagementOwner, setIsManagementOwner] = useState(false);
+  const [contentCurriculum,setContentCurriculum]=useState('');
   const [managementPermissions, setManagementPermissions] = useState<Record<string, boolean> | null>(null);
   useEffect(() => {
     let active = true;
@@ -330,7 +347,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         currentView === 'admin-questions' ||
         currentView === 'admin-dashboard' ||
         currentView === 'admin-students' ||
-        currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
+        currentView === 'admin-catalogs' || currentView === 'admin-audio' || currentView === 'admin-content' ||
         currentView === 'admin-quality'
       ) {
         setCurrentView('test-selection');
@@ -346,6 +363,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     } else if (currentView === 'dashboard') {
       setCurrentView('admin-dashboard');
     }
+    if (hasManagementAccess && currentView === 'admin-content' && !canManageQuestions && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-questions' && !canManageQuestions) setCurrentView('admin-dashboard');
     if (hasManagementAccess && (currentView === 'admin-catalogs' || currentView === 'admin-audio') && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-students' && !canManageUsers) setCurrentView('admin-dashboard');
@@ -907,7 +925,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const displayedDailyMinutes = displayedDailyCount === null ? null : estimateDailyMinutes(displayedDailyCount, coachPlan?.sessionSpec.targetQuestions, coachPlan?.sessionSpec.targetMinutes);
 
   const {
-    launchPending,
+    launchPending, simExam,
     handleStartOfficialPractice,
     handleStartChallenge,
     handleStartTest,
@@ -921,7 +939,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     handleBackFromTestResults,
     handleStartStudy,
   } = usePracticeSessionHandlers({
-    session,
+    penaltyRule, session,
     curriculum,
     locale,
     isSingleScopePracticeCurriculum,
@@ -1122,7 +1140,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'admin-dashboard' ||
     currentView === 'admin-students' ||
     currentView === 'admin-questions' ||
-    currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
+    currentView === 'admin-catalogs' || currentView === 'admin-audio' || currentView === 'admin-content' ||
     currentView === 'admin-quality';
   const isStudyView =
     currentView === 'study' ||
@@ -1130,6 +1148,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'study-notes' ||
     currentView === 'study-topics' || currentView === 'study-audio' || currentView === 'study-memory';
   const studyHomeView: View = hasStudyTopics ? 'study-topics' : 'study-bank';
+  useEffect(() => {
+    if (currentView === 'study-memory' && memoryAccess === 'denied') setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView);
+  }, [currentView, memoryAccess, hasManagementAccess, studyHomeView]);
   const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
   const activeMobileTab = (() => {
@@ -1195,6 +1216,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     };
 
+    const guided=goldNavRef.current===currentView||Boolean(activeSession?.goldJourneyId&&['test-active','test-results'].includes(currentView));
+    goldNavRef.current=null;
+    if(guided){
+      // The manual controls its own exact anchor. Other guided views reset only
+      // their scroll container once, never a delayed second window scroll.
+      if(currentView!=='study-topics'&&node)node.scrollTop=0;
+      return;
+    }
     resetScroll();
     const frame = window.requestAnimationFrame(resetScroll);
     return () => window.cancelAnimationFrame(frame);
@@ -1206,7 +1235,84 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     </div>
   );
 
-  const c1Recommendation = isC1TopicCurriculum(curriculum) && locale === 'es' ? (
+  const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
+  const goldFlowActive=Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['test-selection','study-topics'].includes(currentView));
+  const openGoldStudy=(topicNumber:number,anchor:string)=>{
+    goldNavRef.current='study-topics';
+    setActiveSession(null);setLastTestPayload(null);
+    openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
+  };
+  const returnToGold=()=>{
+    goldNavRef.current='test-selection';
+    setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+    setCurrentView('test-selection');
+  };
+  const startGold=(launch:GoldLaunch)=>{
+    goldNavRef.current='test-active';
+    void prepareGoldSurface('results').catch(()=>{/* fallback remains available */});
+    handleStartChallenge(launch.questions,launch.title,undefined,'coach',launch);
+  };
+  const goldReaderContinuation=goldSurfaceEnabled&&readGoldChoice(session.user.id)?(manual:GoldReaderContext)=>
+    <GoldPilotCoach key={session.user.id+':reader:'+manual.anchor+':'+manual.versionId} userId={session.user.id} minutes={dailyDuration??20}
+      disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
+  const testSelectionPanel = (
+  <Suspense fallback={screenLoader}>
+    <TestSelection
+      curriculum={curriculum}
+      lawOptions={generalLawState.lawOptions}
+      lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
+      initialLaw={selectedLawFilter}
+      initialState={testSelectionStateRef.current}
+      visiblePracticeModeIds={visiblePracticeModeIds}
+      customSupportMode={customPracticeSupport}
+      penaltyRule={penaltyRule}
+      onOpenSettings={() => setCurrentView('settings')}
+      onStart={handleStartTest}
+      onStartChallenge={handleStartChallenge}
+      syncingChallenge={syncingSession}
+      onStartLawTest={(law, count) =>
+        handleStartLawTest(
+          law,
+          count,
+          isLawSelectionCurriculum ? generalLawState.activeGeneralLawPracticeFilters : null,
+        )
+      }
+      onStartCustomTest={(params) => void handleStartCustomTest(params)}
+      onStartCustomPractice={handleStartCustomPractice}
+      initialSyllabus={selectedSyllabus}
+      onStateChange={handleTestSelectionStateChange}
+      generalLaws={generalLawState.generalLawOptions}
+      userId={session.user.id}
+      activeGeneralLawId={generalLawState.activeGeneralLawId}
+      onSelectGeneralLaw={generalLawState.selectGeneralLaw}
+      generalLawBlocks={generalLawState.generalLawBlocks}
+      generalLawArticles={generalLawState.generalLawArticles}
+      officialArticleCounts={generalLawState.officialArticleCounts}
+      generalLawSelection={generalLawState.generalLawSelection}
+      selectedGeneralLawBlockIds={generalLawState.selectedGeneralLawBlockIds}
+      selectedGeneralLawArticleIds={generalLawState.selectedGeneralLawArticleIds}
+      generalLawBlocksLoading={generalLawState.generalLawBlocksLoading}
+      generalLawArticlesLoading={generalLawState.generalLawArticlesLoading}
+      generalLawBlockSelectionError={generalLawState.generalLawBlockSelectionError}
+      generalLawArticlesError={generalLawState.generalLawArticlesError}
+      onSetGeneralLawSelectionMode={generalLawState.setGeneralLawSelectionMode}
+      onToggleGeneralLawBlock={generalLawState.toggleGeneralLawBlock}
+      onSelectOnlyGeneralLawBlock={generalLawState.selectOnlyGeneralLawBlock}
+      onSelectAllGeneralLawBlocks={generalLawState.selectAllGeneralLawBlocks}
+      onClearGeneralLawBlocks={generalLawState.clearGeneralLawBlocks}
+      onSelectGeneralLawBlockGroup={generalLawState.selectGeneralLawBlockGroup}
+      onClearGeneralLawBlockGroup={generalLawState.clearGeneralLawBlockGroup}
+      onToggleGeneralLawArticle={generalLawState.toggleGeneralLawArticle}
+      onSelectAllGeneralLawArticles={generalLawState.selectAllGeneralLawArticles}
+      onClearGeneralLawArticles={generalLawState.clearGeneralLawArticles}
+      onSelectGeneralLawArticleGroup={generalLawState.selectGeneralLawArticleGroup}
+      onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
+      onStartOfficialPractice={handleStartOfficialPractice}
+    />
+  </Suspense>
+  );
+  const renderC1Recommendation=(children?:ReactNode)=>goldSurfaceEnabled ? (
     <C1PersonalCoach
       key={session.user.id + ':' + curriculum + ':' + questionOriginPreference}
       userId={session.user.id}
@@ -1215,16 +1321,21 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       disabled={syncingSession}
       examNear={examStrategy.daysRemaining !== null && examStrategy.daysRemaining >= 0 && examStrategy.daysRemaining <= 7}
       onStart={(questions, title) => handleStartChallenge(questions, title, undefined, 'coach')}
+      onGoldStart={startGold}
+      onGoldStudy={openGoldStudy}
+      continuity={goldContinuity}
+      prepareSurface={prepareGoldSurface}
       onStudy={(topicNumber, anchor) => {
         openStudyRoute({ topicNumber, kind: 'manual', anchor, annotationId: null });
         setCurrentView('study-topics');
       }}
-    />
+    >{children}</C1PersonalCoach>
   ) : null;
+  const c1Recommendation=renderC1Recommendation();
 
   return (
     <LocaleProvider locale={locale}>
-      <MemoryNavigationContext.Provider value={!isBasque}>
+      <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
@@ -1254,6 +1365,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             canManageQuestions={canManageQuestions}
             currentView={currentView}
             isStudyView={isStudyView}
+            memoryAllowed={memoryAllowed}
             studyHomeView={studyHomeView}
             userEmail={session.user.email}
             username={bundle?.identity.current_username ?? null}
@@ -1310,7 +1422,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           id="main-content"
           ref={mainScrollRef}
           data-app-scroll-container="true"
-          className={`flex-1 overflow-y-auto relative z-10 transition-all duration-700 ${
+          className={`flex-1 overflow-y-auto relative z-10 ${goldFlowActive?'':'transition-all duration-700'} ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
               : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-12 ${
@@ -1351,7 +1463,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {launchPending && (
             <div role="status" aria-live="polite" className="mb-3 flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm font-bold text-indigo-800">
               <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              {t('Preparando tu sesión…', 'Saioa prestatzen…')}
+              {simExam.loading ? t('Preparando el simulacro. El reloj empezará al abrir el examen.', 'Simulakroa prestatzen…') : t('Preparando tu sesión…', 'Saioa prestatzen…')}
             </div>
           )}
           <PracticeEmptyStateBanner
@@ -1469,6 +1581,26 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'test-selection' ? (
             <div className="mx-auto max-w-7xl space-y-4">
+              {(simExam.legacy || simExam.draft || simExam.prepared || simExam.message || simExam.loading) && (
+                <section aria-label={t('Preparación del simulacro','Simulakroaren prestaketa')} className="space-y-3 rounded-2xl border bg-white p-5">
+                  {simExam.legacy && <p>{t('Hay un borrador de una versión anterior en esta pestaña. Solo se puede recuperar si coincide el bloque completo.', 'Aurreko bertsioko zirriborroa galdera multzo osoa bat datorrenean berreskura daiteke.')}</p>}
+                  {simExam.message && <p role="alert">{simExam.message}</p>}
+                  {simExam.prepared ? <>
+                    <h2 className="font-bold">{t('Confirmar simulacro','Berretsi simulakroa')}</h2>
+                    <p>{simExam.prepared.session.questions.length} / {simExam.prepared.count} {t('preguntas solicitadas','eskatutako galdera')} · {simExam.prepared.session.questions.length * 1.5} min.</p>
+                    {simExam.prepared.previous && <p>{t('Al empezar se sustituirá tu intento anterior.', 'Hastean aurreko saioa ordeztuko da.')}</p>}
+                    <button autoFocus className="rounded-xl bg-indigo-600 px-4 py-3 text-white" onClick={simExam.accept}>{t('Aceptar e iniciar','Onartu eta hasi')}</button>{' '}
+                    <button className="px-4 py-3" onClick={simExam.cancel}>{t('Volver','Itzuli')}</button>
+                  </> : simExam.draft ? <>
+                    <h2 className="font-bold">{t('Simulacro guardado','Gordetako simulakroa')}</h2>
+                    <p>{simExam.draft.index + 1} / {simExam.draft.ids.length} · {simExam.draft.deadline <= Date.now() ? t('Tiempo agotado','Denbora agortuta') : t('El reloj sigue corriendo','Denborak aurrera jarraitzen du')}</p>
+                    <button disabled={simExam.loading} className="rounded-xl bg-indigo-600 px-4 py-3 text-white" onClick={() => void simExam.resume()}>{simExam.draft.deadline <= Date.now() ? t('Finalizar simulacro vencido','Amaitu iraungitako simulakroa') : t('Continuar simulacro','Jarraitu simulakroa')}</button>{' '}
+                    <button disabled={simExam.loading} className="px-4 py-3" onClick={simExam.chooseNew}>{t('Nuevo simulacro','Simulakro berria')}</button>
+                    {simExam.replacing && <p>{t('Selecciona Simulacro abajo. Podrás confirmar el nuevo bloque antes de sustituir el anterior.', 'Aukeratu Simulakroa behean eta berretsi multzo berria.')}</p>}
+                  </> : null}
+                  {simExam.loading && <p role="status">{t('Cargando preguntas del simulacro…','Simulakroko galderak kargatzen…')}</p>}
+                </section>
+              )}
               {(() => {
                 const isFirstTimeUser =
                   Boolean(bundle) &&
@@ -1476,7 +1608,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
                   (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
 
-                if (c1Recommendation) return c1Recommendation;
+                if (c1Recommendation) return renderC1Recommendation(testSelectionPanel);
                 return (
                   <TodayPlanStrip
                     streakDays={gamification.streak}
@@ -1577,60 +1709,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   />
                 );
               })()}
-              <Suspense fallback={screenLoader}>
-                <TestSelection
-                  curriculum={curriculum}
-                  lawOptions={generalLawState.lawOptions}
-                  lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
-                  initialLaw={selectedLawFilter}
-                  initialState={testSelectionStateRef.current}
-                  visiblePracticeModeIds={visiblePracticeModeIds}
-                  customSupportMode={customPracticeSupport}
-                  penaltyRule={penaltyRule}
-                  onOpenSettings={() => setCurrentView('settings')}
-                  onStart={handleStartTest}
-                  onStartChallenge={handleStartChallenge}
-                  syncingChallenge={syncingSession}
-                  onStartLawTest={(law, count) =>
-                    handleStartLawTest(
-                      law,
-                      count,
-                      isLawSelectionCurriculum ? generalLawState.activeGeneralLawPracticeFilters : null,
-                    )
-                  }
-                  onStartCustomTest={(params) => void handleStartCustomTest(params)}
-                  onStartCustomPractice={handleStartCustomPractice}
-                  initialSyllabus={selectedSyllabus}
-                  onStateChange={handleTestSelectionStateChange}
-                  generalLaws={generalLawState.generalLawOptions}
-                  userId={session.user.id}
-                  activeGeneralLawId={generalLawState.activeGeneralLawId}
-                  onSelectGeneralLaw={generalLawState.selectGeneralLaw}
-                  generalLawBlocks={generalLawState.generalLawBlocks}
-                  generalLawArticles={generalLawState.generalLawArticles}
-                  officialArticleCounts={generalLawState.officialArticleCounts}
-                  generalLawSelection={generalLawState.generalLawSelection}
-                  selectedGeneralLawBlockIds={generalLawState.selectedGeneralLawBlockIds}
-                  selectedGeneralLawArticleIds={generalLawState.selectedGeneralLawArticleIds}
-                  generalLawBlocksLoading={generalLawState.generalLawBlocksLoading}
-                  generalLawArticlesLoading={generalLawState.generalLawArticlesLoading}
-                  generalLawBlockSelectionError={generalLawState.generalLawBlockSelectionError}
-                  generalLawArticlesError={generalLawState.generalLawArticlesError}
-                  onSetGeneralLawSelectionMode={generalLawState.setGeneralLawSelectionMode}
-                  onToggleGeneralLawBlock={generalLawState.toggleGeneralLawBlock}
-                  onSelectOnlyGeneralLawBlock={generalLawState.selectOnlyGeneralLawBlock}
-                  onSelectAllGeneralLawBlocks={generalLawState.selectAllGeneralLawBlocks}
-                  onClearGeneralLawBlocks={generalLawState.clearGeneralLawBlocks}
-                  onSelectGeneralLawBlockGroup={generalLawState.selectGeneralLawBlockGroup}
-                  onClearGeneralLawBlockGroup={generalLawState.clearGeneralLawBlockGroup}
-                  onToggleGeneralLawArticle={generalLawState.toggleGeneralLawArticle}
-                  onSelectAllGeneralLawArticles={generalLawState.selectAllGeneralLawArticles}
-                  onClearGeneralLawArticles={generalLawState.clearGeneralLawArticles}
-                  onSelectGeneralLawArticleGroup={generalLawState.selectGeneralLawArticleGroup}
-                  onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
-                  onStartOfficialPractice={handleStartOfficialPractice}
-                />
-              </Suspense>
+              {!c1Recommendation&&testSelectionPanel}
             </div>
           ) : null}
 
@@ -1690,20 +1769,23 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   curriculum={curriculum}
                   userId={session.user.id}
                   onPracticeTopic={handlePracticeStudyTopic}
+                  goldContinuation={goldReaderContinuation}
                 />
               </div>
             </Suspense>
           ) : null}
 
           {currentView === 'study-memory' ? (
-            <div className="space-y-5">
-              <StudySubNav activeView="study-memory" onSelectView={setCurrentView} />
-              <AppErrorBoundary onBack={() => setCurrentView(studyHomeView)}>
-                <Suspense fallback={screenLoader}>
-                  <MemoryPage key={session.user.id} userId={session.user.id} />
-                </Suspense>
-              </AppErrorBoundary>
-            </div>
+            memoryAllowed ? (
+              <div className="space-y-5">
+                <StudySubNav activeView="study-memory" onSelectView={setCurrentView} />
+                <AppErrorBoundary onBack={() => setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView)}>
+                  <Suspense fallback={screenLoader}>
+                    <MemoryPage key={session.user.id} userId={session.user.id} />
+                  </Suspense>
+                </AppErrorBoundary>
+              </div>
+            ) : memoryAccess === 'checking' ? screenLoader : null
           ) : null}
 
           {currentView === 'study-audio' ? (
@@ -1759,6 +1841,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     if (canManageCatalogs) setCurrentView('admin-catalogs');
                   }}
                   onOpenAudio={() => { if (canManageCatalogs) setCurrentView('admin-audio'); }}
+                  onOpenContent={key=>{if(canManageQuestions||canManageCatalogs){setContentCurriculum(key||curriculum);setCurrentView('admin-content');}}}
                   onOpenQuality={() => {
                     if (canManageQuality) setCurrentView('admin-quality');
                   }}
@@ -1770,6 +1853,17 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 />
               </Suspense>
             ) : null
+          ) : null}
+
+          {currentView === 'admin-content' && (canManageQuestions || canManageCatalogs) ? (
+            <Suspense fallback={screenLoader}>
+              <AdminContentCenter curriculumOptions={curriculumOptions} curriculum={contentCurriculum||curriculum}
+                onCurriculumChange={setContentCurriculum} canManageCatalogs={canManageCatalogs} canManageQuestions={canManageQuestions}
+                onClose={()=>setCurrentView('admin-dashboard')}
+                onOpenAudio={()=>{if(canManageCatalogs)setCurrentView('admin-audio');}}
+                onOpenQuestions={()=>{if(canManageQuestions)setCurrentView('admin-questions');}}
+                onOpenCatalogs={()=>{if(canManageCatalogs)setCurrentView('admin-catalogs');}}/>
+            </Suspense>
           ) : null}
 
           {currentView === 'admin-students' ? (
@@ -1789,8 +1883,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               <Suspense fallback={screenLoader}>
                 <AdminQuestions
                   curriculumOptions={curriculumOptions}
-                  defaultCurriculum={curriculum}
-                  onClose={() => setCurrentView('admin-dashboard')}
+                  defaultCurriculum={contentCurriculum||curriculum}
+                  onClose={() => setCurrentView('admin-content')}
                 />
               </Suspense>
             ) : null
@@ -1799,13 +1893,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'admin-catalogs' ? (
             canManageCatalogs ? (
               <Suspense fallback={screenLoader}>
-                <AdminCatalogs onClose={() => setCurrentView('admin-dashboard')} />
+                <AdminCatalogs onClose={() => setCurrentView('admin-content')} />
               </Suspense>
             ) : null
           ) : null}
 
           {currentView === 'admin-audio' && canManageCatalogs ? (
-            <Suspense fallback={screenLoader}><AdminAudio onClose={() => setCurrentView('admin-dashboard')} /></Suspense>
+            <Suspense fallback={screenLoader}><AdminAudio defaultCurriculum={contentCurriculum||curriculum} onClose={() => setCurrentView('admin-content')} /></Suspense>
           ) : null}
 
           {currentView === 'admin-quality' ? (
@@ -1858,6 +1952,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <TestInterface
                 key={activeSession.id}
+                attempt={activeSession.simulacroAttempt}
                 questions={activeQuestions}
                 localOnly={hasPrivatePreviewQuestions(activeQuestions)}
                 mode={activeSession.mode}
@@ -1865,11 +1960,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 frictionByQuestionId={activeSession.frictionByQuestionId ?? null}
                 supportMode={activeTestSupport?.supportMode ?? null}
                 studyData={activeTestSupport?.studyData ?? null}
-                allowInSessionMistakeReview={activeSession.mode === 'custom' && activeQuestions.length > 40}
+                goldGuided={Boolean(activeSession.goldJourneyId)}
+                allowInSessionMistakeReview={!activeSession.goldJourneyId && activeSession.mode === 'custom' && activeQuestions.length > 40}
                 activityContext={{ userId: session.user.id, curriculum, sessionId: activeSession.id }}
                 onFinish={handleFinishTest}
                 isFinishing={syncingSession}
                 onCancel={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
                   if (testReturnTarget?.view === 'study-topics') { handleBackFromTestResults(); return; }
@@ -1909,14 +2006,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 questions={activeSession.questions}
                 mode={activeSession.mode}
                 curriculum={curriculum}
-                penaltyRule={penaltyRule}
+                penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
                 syncingSession={syncingSession}
                 userId={session.user.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
-                returnToStudy={testReturnTarget?.view === 'study-topics'}
+                returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
+                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
                 onOpenStats={() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
@@ -1948,6 +2046,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   )
                 }
                 onStartNextSession={({ mode, questionCount, syllabus }) => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   if (selectedLawFilter) {
                     void handleStartLawTest(
                       selectedLawFilter,
@@ -1960,6 +2059,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(mode, resolvedSyllabus, questionCount ?? undefined);
                 }}
                 onRestart={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   if (activeSession.topicPractice) {
                     handleStartChallenge(orderTopicQuestions(activeSession.questions, activeSession.topicPractice.randomize), activeSession.title, activeSession.topicPractice);
                     return;
@@ -1974,9 +2074,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   }
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
-                onGoBack={handleBackFromTestResults}
+                onGoBack={activeSession.goldJourneyId?returnToGold:handleBackFromTestResults}
                 onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
                 onGoHome={() => {
+                  if(activeSession.goldJourneyId){returnToGold();return;}
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');

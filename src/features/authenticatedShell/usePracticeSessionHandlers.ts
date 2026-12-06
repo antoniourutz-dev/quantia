@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
+import { attemptKey, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
+import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
 import type { TestSelectionStateSnapshot } from '../../components/TestSelection';
 import type { CustomPracticeConfig } from '../../domain/customPractice/customPracticeTypes';
 import { createId } from '../../lib/id';
+import type {GoldLaunch} from '../../lib/goldJourneyApi';
+import {clearGoldPracticeDraft} from '../../lib/goldPracticeDraft';
 import { filterPersistablePractice } from '../../lib/privatePractice';
 import type { AppLocale } from '../../lib/locale';
 import { getBalancedMixedPracticeBatch } from '../../lib/mixedPracticeBatch';
@@ -50,6 +55,7 @@ export type ActiveTestSupportState = {
 } | null;
 
 export function usePracticeSessionHandlers(params: {
+  penaltyRule: import('../../lib/netScore').PenaltyRuleId;
   session: Session;
   curriculum: string;
   locale: AppLocale;
@@ -85,7 +91,7 @@ export function usePracticeSessionHandlers(params: {
   t: (es: string, eu: string) => string;
 }) {
   const {
-    session,
+    penaltyRule, session,
     curriculum,
     locale,
     isSingleScopePracticeCurriculum,
@@ -125,11 +131,69 @@ export function usePracticeSessionHandlers(params: {
   const [launchPending, setLaunchPending] = useState(false);
   const submittedSessionIdsRef = useRef<Set<string>>(new Set());
 
+  const key = attemptKey(session.user.id, curriculum);
+  const [prepared, setPrepared] = useState<{ key: string; session: ActivePracticeSession; count: number;
+    scope: SyllabusType | null; previous: string | null } | null>(null);
+  const [simMessage, setSimMessage] = useState('');
+  const [simLoading, setSimLoading] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+  const draft = currentView === 'test-selection' ? readAttempt(key) : null;
+  const enterExam = useCallback((exam: ActivePracticeSession, scope: SyllabusType | null, previous: string | null) => {
+    const startedAt = Date.now();
+    const ids = exam.questions.map(q => q.id);
+    const legacy = !previous ? matchingLegacyDraft(session.user.id, curriculum, ids) : null;
+    const attempt: SimulacroAttempt = { id: exam.id, startedAt, deadline: startedAt + ids.length * questionDurationMs,
+      scope, penaltyRule, ids, choices: ids.map(() => null), index: 0, flags: [] };
+    if (legacy) {
+      attempt.deadline = legacy.draft.deadlineMs;
+      attempt.startedAt = attempt.deadline - ids.length * questionDurationMs;
+      attempt.index = legacy.draft.currentIndex;
+      attempt.flags = legacy.draft.flaggedQuestionIds;
+      attempt.choices = legacy.draft.answerDetails.map(packChoice);
+    }
+    try {
+      if (!writeAttempt(key, attempt, previous)) {
+        setSimMessage(t('El intento guardado ha cambiado. Comprueba cuál quieres continuar.', 'Gordetako saioa aldatu da.'));
+        setPrepared(null);
+        return;
+      }
+    } catch {
+      setSimMessage(t('No se pudo guardar el intento. Comprueba el almacenamiento del navegador y vuelve a intentarlo.', 'Ezin izan da saioa gorde.'));
+      return;
+    }
+    trackEffect({surface: 'test', curriculum, action: 'session_started',
+      context: {mode: 'simulacro', syllabus: scope, count: ids.length}});
+    if (legacy) clearSimulacroDraft(legacy.key);
+    setPrepared(null);
+    setReplacing(false);
+    setSimMessage('');
+    setActiveSession({...exam, startedAt: new Date(attempt.startedAt).toISOString(), simulacroAttempt: attempt});
+    setCurrentView('test-active');
+  }, [key, curriculum, penaltyRule, session.user.id, setActiveSession, setCurrentView, t]);
+
   useEffect(() => {
     launchSeqRef.current += 1;
     pendingTestLaunchRef.current = null;
     setLaunchPending(false);
-  }, [curriculum]);
+    setPrepared(null);
+    setReplacing(false);
+    setSimLoading(false);
+    setSimMessage('');
+    return () => { launchSeqRef.current += 1; };
+  }, [key]);
+
+  useEffect(() => {
+    if (currentView === 'test-selection') return;
+    setPrepared(null);
+    setReplacing(false);
+    setSimMessage('');
+    if (simLoading && pendingTestLaunchRef.current !== null) {
+      ++launchSeqRef.current;
+      pendingTestLaunchRef.current = null;
+      setLaunchPending(false);
+      setSimLoading(false);
+    }
+  }, [currentView, simLoading]);
 
   const captureTestReturnTarget = useCallback(() => {
     if (currentView === 'test-selection') {
@@ -194,9 +258,10 @@ export function usePracticeSessionHandlers(params: {
   );
 
   const handleStartChallenge = useCallback(
-    (questions: Question[], title: string, topicPractice?: TopicPracticeContext, source:'manual'|'coach'='manual') => {
+    (questions: Question[], title: string, topicPractice?: TopicPracticeContext, source:'manual'|'coach'='manual',gold?:GoldLaunch) => {
       if (!questions.length) return;
-      if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
+      if(gold){setTestReturnTarget({view:'dashboard'});setLastTestPayload(null);}
+      else if (currentView !== 'test-results' || !topicPractice) captureTestReturnTarget();
       if (currentView === 'study-topics') {
         window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       }
@@ -206,10 +271,11 @@ export function usePracticeSessionHandlers(params: {
       setPracticeEmptyState(null);
       setActiveTestSupport(null);
       setActiveSession({
-        id: createId(),
+        id: gold?.sessionId??createId(),
+        goldJourneyId:gold?.journeyId,
         mode: 'custom',
         title,
-        startedAt: new Date().toISOString(),
+        startedAt: gold?.startedAt??new Date().toISOString(),
         questions,
         topicPractice,
         batchNumber: 1,
@@ -223,6 +289,8 @@ export function usePracticeSessionHandlers(params: {
     [
       captureTestReturnTarget,
       currentView,
+      setTestReturnTarget,
+      setLastTestPayload,
       setActiveSession,
       setActiveTestSupport,
       setCurrentView,
@@ -233,6 +301,49 @@ export function usePracticeSessionHandlers(params: {
     ],
   );
 
+  const resumeExam = async () => {
+    const saved = readAttempt(key);
+    if (!saved || pendingTestLaunchRef.current !== null) return;
+    const seq = ++launchSeqRef.current;
+    pendingTestLaunchRef.current = seq;
+    setSimLoading(true);
+    setSimMessage('');
+    setPracticeEmptyState(null);
+    captureTestReturnTarget();
+    const timeout = window.setTimeout(() => {
+      if (launchSeqRef.current !== seq) return;
+      ++launchSeqRef.current;
+      pendingTestLaunchRef.current = null;
+      setSimLoading(false);
+      setSimMessage(t('La recuperación está tardando demasiado. Puedes volver a continuar el intento.', 'Berreskurapena gehiegi luzatu da.'));
+    }, 20000);
+    try {
+      const pool = await getQuestionSnapshotFromTables({curriculum, questionScope: saved.scope ?? 'all',
+        questionIds: saved.ids, maxQuestions: 5000});
+      if (launchSeqRef.current !== seq) return;
+      const lookup = new Map(pool.map(q => [q.id, q]));
+      const questions = saved.ids.flatMap(id => lookup.get(id) ?? []);
+      if (questions.length !== saved.ids.length || readAttempt(key)?.id !== saved.id) {
+        setSimMessage(t('No se puede recuperar el mismo bloque completo. El intento se conserva.', 'Ezin da galdera multzo osoa berreskuratu.'));
+        return;
+      }
+      setActiveTestSupport(null);
+      setSelectedSyllabus(saved.scope);
+      setActiveSession({id: saved.id, title: t('Simulacro', 'Simulakroa'), mode: 'simulacro',
+        startedAt: new Date(saved.startedAt).toISOString(), questions, simulacroAttempt: saved,
+        batchNumber: 1, totalBatches: 1, batchStartIndex: null, nextStandardBatchStartIndex: null});
+      setCurrentView('test-active');
+    } catch {
+      if (launchSeqRef.current === seq) setSimMessage(t('No se pudo recuperar el simulacro. Vuelve a pulsar Continuar.', 'Ezin izan da simulakroa berreskuratu.'));
+    } finally {
+      window.clearTimeout(timeout);
+      if (pendingTestLaunchRef.current === seq) {
+        pendingTestLaunchRef.current = null;
+        setSimLoading(false);
+      }
+    }
+  };
+
   const handleStartTest = useCallback(
     async (
       mode: PracticeMode,
@@ -241,7 +352,17 @@ export function usePracticeSessionHandlers(params: {
       coachContext?: ActivePracticeSession['coach'] | null,
       mistakeReviewPeriod?: MistakeReviewPeriod,
     ) => {
-      if (pendingTestLaunchRef.current === launchSeqRef.current) return;
+      if (pendingTestLaunchRef.current !== null) return;
+      if (mode === 'simulacro') setCurrentView('test-selection');
+      const previous = mode === 'simulacro' ? readAttempt(key)?.id ?? null : null;
+      if (previous && !replacing) {
+        setSimMessage(t('Hay un simulacro guardado. Continúalo o elige Nuevo simulacro.', 'Gordetako simulakro bat dago.'));
+        return;
+      }
+      setPrepared(null);
+      setSimMessage('');
+      setSimLoading(mode === 'simulacro');
+      const examPages: ExamQuestionPageCache | undefined = mode === 'simulacro' ? new Map() : undefined;
       const launchSeq = ++launchSeqRef.current;
       pendingTestLaunchRef.current = launchSeq;
       setLaunchPending(true);
@@ -249,15 +370,16 @@ export function usePracticeSessionHandlers(params: {
         if (pendingTestLaunchRef.current !== launchSeq) return;
         pendingTestLaunchRef.current = null;
         setLaunchPending(false);
+        setSimLoading(false);
         if (launchSeqRef.current !== launchSeq) return;
         launchSeqRef.current += 1;
         setPracticeEmptyState(buildPracticeEmptyStateModel({
           locale,
           kind: 'error',
           request: { kind: 'test', mode, syllabus: syllabus ?? null, count: count ?? null },
-          errorMessage: t('La preparación está tardando demasiado. Inténtalo de nuevo.', 'Prestaketa gehiegi luzatu da. Saiatu berriro.'),
+          errorMessage: mode === 'simulacro' ? t('El simulacro sigue sin estar listo. Reintenta la preparación; el reloj todavía no ha comenzado.', 'Simulakroa ez dago prest. Saiatu berriro.') : t('La preparación está tardando demasiado. Inténtalo de nuevo.', 'Prestaketa gehiegi luzatu da. Saiatu berriro.'),
         }));
-      }, 20000);
+      }, mode === 'simulacro' ? 40000 : 20000);
       captureTestReturnTarget();
       setSelectedSyllabus(syllabus ?? null);
       setSelectedLawFilter(null);
@@ -338,10 +460,11 @@ export function usePracticeSessionHandlers(params: {
                 questionScope,
                 null,
                 mode === 'simulacro' ? 'simulacro' : 'adaptive',
+                examPages,
               ),
           });
         } else if (mode === 'simulacro') {
-          questions = await getRandomPracticeBatch(batchSize, curriculum, scope, null, 'simulacro');
+          questions = await getRandomPracticeBatch(batchSize, curriculum, scope, null, 'simulacro', examPages);
         } else {
           questions = await getRandomPracticeBatch(batchSize, curriculum, scope);
         }
@@ -375,7 +498,7 @@ export function usePracticeSessionHandlers(params: {
           return;
         }
 
-        trackEffect({
+        if (mode !== 'simulacro') trackEffect({
           surface: 'test',
           curriculum,
           action: 'session_started',
@@ -400,6 +523,14 @@ export function usePracticeSessionHandlers(params: {
           activePracticeSession.coach = coachContext;
         }
 
+        if (mode === 'simulacro') {
+          if (questions.length !== batchSize || previous) {
+            setPrepared({key, session: activePracticeSession, count: batchSize, scope: syllabus ?? null, previous});
+          } else {
+            enterExam(activePracticeSession, syllabus ?? null, null);
+          }
+          return;
+        }
         setActiveSession(activePracticeSession);
         setCurrentView('test-active');
       } catch (error) {
@@ -414,7 +545,9 @@ export function usePracticeSessionHandlers(params: {
           locale,
           kind: 'error',
           request,
-          errorMessage: error instanceof Error ? error.message : null,
+          errorMessage: mode === 'simulacro'
+            ? t('No se han podido cargar las preguntas del simulacro. Puedes reintentar sin iniciar el reloj.', 'Ezin izan dira simulakroko galderak kargatu.')
+            : error instanceof Error ? error.message : null,
         });
         setPracticeEmptyState(model);
       } finally {
@@ -422,10 +555,12 @@ export function usePracticeSessionHandlers(params: {
         if (pendingTestLaunchRef.current === launchSeq) {
           pendingTestLaunchRef.current = null;
           setLaunchPending(false);
+          setSimLoading(false);
         }
       }
     },
     [
+      key, replacing, enterExam,
       bundle?.questionsCount,
       captureTestReturnTarget,
       curriculum,
@@ -555,15 +690,39 @@ export function usePracticeSessionHandlers(params: {
       setActiveTestSupport(null);
 
       try {
-        const dueQuestions =
+        const expectedRemaining = Math.max(
+          0,
+          sessionSrsPlan.targetCount - Math.min(sessionSrsPlan.dueQuestionIds.length, sessionSrsPlan.srsDueTarget),
+        );
+        const topRoi = sessionSrsPlan.topRoiTopic;
+
+        const dueQuestionsPromise =
           sessionSrsPlan.dueQuestionIds.length > 0
-            ? await getPracticeQuestionsByIds({
+            ? getPracticeQuestionsByIds({
                 curriculum,
                 questionIds: sessionSrsPlan.dueQuestionIds,
                 questionScope: 'all',
                 limit: sessionSrsPlan.srsDueTarget,
               })
-            : [];
+            : Promise.resolve<Question[]>([]);
+
+        const prefetchedExtraPoolPromise =
+          expectedRemaining > 0
+            ? topRoi
+              ? getCustomPracticeBatch({
+                  curriculum,
+                  limit: expectedRemaining + 8,
+                  syllabus: topRoi.scope,
+                  topicId: topRoi.label,
+                  randomize: true,
+                }).catch(() => [])
+              : getRandomPracticeBatch(expectedRemaining + 8, curriculum, 'all').catch(() => [])
+            : null;
+
+        const [dueQuestions, prefetchedExtraPool] = await Promise.all([
+          dueQuestionsPromise,
+          prefetchedExtraPoolPromise ?? Promise.resolve<Question[]>([]),
+        ]);
         if (launchSeq !== launchSeqRef.current) return;
 
         const seenIds = new Set<string>();
@@ -579,16 +738,18 @@ export function usePracticeSessionHandlers(params: {
         const remaining = Math.max(0, sessionSrsPlan.targetCount - combined.length);
 
         if (remaining > 0) {
-          const topRoi = sessionSrsPlan.topRoiTopic;
-          const extraPool = topRoi
-            ? await getCustomPracticeBatch({
-                curriculum,
-                limit: remaining + 8,
-                syllabus: topRoi.scope,
-                topicId: topRoi.label,
-                randomize: true,
-              }).catch(() => [])
-            : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
+          const extraPool =
+            prefetchedExtraPoolPromise !== null
+              ? prefetchedExtraPool
+              : topRoi
+                ? await getCustomPracticeBatch({
+                    curriculum,
+                    limit: remaining + 8,
+                    syllabus: topRoi.scope,
+                    topicId: topRoi.label,
+                    randomize: true,
+                  }).catch(() => [])
+                : await getRandomPracticeBatch(remaining + 8, curriculum, 'all').catch(() => []);
           if (launchSeq !== launchSeqRef.current) return;
 
           for (const question of extraPool) {
@@ -1043,7 +1204,12 @@ export function usePracticeSessionHandlers(params: {
               curriculumSnapshot,
               userIdSnapshot,
             );
-            await refreshDashboardSilently();
+            if(sessionSnapshot.goldJourneyId){
+              if(persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);
+              // The practice has been committed. Dashboard refresh is unrelated
+              // to verifying GOLD evidence and must not block its continuation.
+              void refreshDashboardSilently().catch(()=>{/* dashboard can refresh later */});
+            }else await refreshDashboardSilently();
           } catch (error) {
             console.error('Session sync failed:', error);
             captureClientException(error, {
@@ -1253,6 +1419,10 @@ export function usePracticeSessionHandlers(params: {
   );
 
   return {
+    simExam: { draft, legacy: !draft && currentView === 'test-selection' && hasLegacyDraft(session.user.id, curriculum), prepared: prepared?.key === key ? prepared : null, message: simMessage, loading: simLoading,
+      replacing, resume: resumeExam, chooseNew: () => { setReplacing(true); setSimMessage(''); },
+      cancel: () => { setPrepared(null); setReplacing(false); setSimMessage(''); },
+      accept: () => { if (prepared?.key === key) enterExam(prepared.session, prepared.scope, prepared.previous); } },
     launchPending,
     handleStartOfficialPractice,
     handleStartChallenge,

@@ -1,0 +1,365 @@
+{
+  "fixture": "synthetic; no real learner session; actual GoldPilotCoach with mocked API; no writes",
+  "results": [
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "extra",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "practice",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "study",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "reading",
+      "ctaBottom": 399.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "ready",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "practicing",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "feedback",
+      "ctaBottom": 375.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "error",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "empty",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "waiting",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "state": "complete",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "extra",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "practice",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "study",
+      "ctaBottom": 403.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "reading",
+      "ctaBottom": 399.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "ready",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "practicing",
+      "ctaBottom": 391.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "feedback",
+      "ctaBottom": 375.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "error",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "empty",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "waiting",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "complete",
+      "ctaBottom": 367.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "extra",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "practice",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "study",
+      "ctaBottom": 395.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "reading",
+      "ctaBottom": 387.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "ready",
+      "ctaBottom": 359.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "practicing",
+      "ctaBottom": 359.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "feedback",
+      "ctaBottom": 363.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "error",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "loading",
+      "ctaBottom": null,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "empty",
+      "ctaBottom": 359.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "waiting",
+      "ctaBottom": 359.5,
+      "overflow": false,
+      "axeViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "state": "complete",
+      "ctaBottom": 359.5,
+      "overflow": false,
+      "axeViolations": 0
+    }
+  ]
+}

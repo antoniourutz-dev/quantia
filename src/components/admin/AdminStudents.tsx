@@ -1,8 +1,9 @@
+import FeatureFlagsAdminCenter from './FeatureFlagsAdminCenter';
 import LearningRecord from './LearningRecord';
 import StudentProgress from './StudentProgress';
 import StudentOppositions from './StudentOppositions';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Loader2, Plus, Search, Trash2, User2, X } from 'lucide-react';
+import { AlertTriangle, Loader2, Plus, Search, Trash2, User2, X, ShieldCheck, Users, RefreshCw } from 'lucide-react';
 import { useAppLocale } from '../../lib/locale';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import type { AdminUserDetail, AdminUserListItem } from '../../types';
@@ -31,7 +32,11 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(50);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
+  const listRequest = useRef(0);
+  const [section, setSection] = useState<'students' | 'gold' | 'memory'>('students');
+  const [goldTarget, setGoldTarget] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [items, setItems] = useState<AdminUserListItem[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -70,17 +75,25 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
   });
 
   const refresh = async (nextPage = page) => {
+    const ticket = ++listRequest.current;
     setLoading(true);
-    setNotice(null);
+    setListError(null);
+    setItems([]);
+    setTotal(null);
     try {
       const result = await adminListUsers({ search, page: nextPage, perPage });
+      if (ticket !== listRequest.current) return;
       setItems(result.items);
       setTotal(result.total);
       setPage(result.page);
     } catch (error) {
-      setNotice({ kind: 'error', text: error instanceof Error ? error.message : t('Error cargando alumnos.', 'Errorea ikasleak kargatzean.') });
+      if (ticket !== listRequest.current) return;
+      const message = error instanceof Error ? error.message : '';
+      setListError(/fetch|network|red|conexi/i.test(message)
+        ? t('No se ha podido conectar con el servicio de alumnos. Comprueba la conexión o vuelve a intentar la carga.', 'Ezin izan da ikasleen zerbitzura konektatu. Egiaztatu konexioa edo saiatu berriro.')
+        : message || t('Error cargando alumnos.', 'Errorea ikasleak kargatzean.'));
     } finally {
-      setLoading(false);
+      if (ticket === listRequest.current) setLoading(false);
     }
   };
 
@@ -88,6 +101,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
     void refresh(1);
     setSelectedId(null);
     setDetail(null);
+    return () => { ++listRequest.current; };
   }, [perPage]);
 
   const requestNumber = useRef(0);
@@ -245,7 +259,8 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
         <div className="min-w-0">
           <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Administración', 'Administrazioa')}</div>
           <h2 className="mt-3 text-3xl font-black text-slate-900 tracking-tight">{t('Gestión de alumnos', 'Ikasleen kudeaketa')}</h2>
-          <div className="mt-2 text-sm font-medium text-slate-500">{t('Buscar, revisar y actuar.', 'Bilatu, berrikusi eta ekin.')}</div>
+          <div className="mt-2 text-sm font-medium text-slate-500">{t('Gestiona cuentas, oposiciones, aprendizaje y acceso al piloto.', 'Kudeatu kontuak, oposizioak, ikaskuntza eta piloturako sarbidea.')}</div>
+          <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"><ShieldCheck size={15} aria-hidden="true"/>{isOwner?t('Administrador propietario','Administratzaile jabea'):t('Administrador delegado','Administratzaile eskuordetua')}</div>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -273,7 +288,19 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
         </div>
       </div>
 
-      <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6 space-y-4">
+      <nav aria-label={t('Áreas de gestión','Kudeaketa atalak')} className="grid gap-3 sm:grid-cols-3">
+        <button type="button" aria-pressed={section==='students'} onClick={()=>setSection('students')} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='students'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
+          <Users size={22} aria-hidden="true"/><span><span className="block font-black">{t('Alumnos y cuentas','Ikasleak eta kontuak')}</span><span className="block mt-1 text-xs font-medium">{t('Listado, ficha, oposiciones y progreso','Zerrenda, fitxa, oposizioak eta aurrerapena')}</span></span>
+        </button>
+        <button type="button" aria-pressed={section==='gold'} onClick={()=>{setGoldTarget(null);setSection('gold');}} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='gold'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
+          <ShieldCheck size={22} aria-hidden="true"/><span><span className="block font-black">GOLD-LEARNING</span><span className="block mt-1 text-xs font-medium">{isOwner?t('Autorizar o revocar acceso · Piloto de un alumno','Baimena eman edo kendu · Ikasle bakarreko pilotua'):t('Permisos reservados al propietario','Jabearentzako baimenak')}</span></span>
+        </button>
+        <button type="button" aria-pressed={section==='memory'} onClick={()=>{setGoldTarget(null);setSection('memory');}} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='memory'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
+          <ShieldCheck size={22} aria-hidden="true"/><span><span className="block font-black">MEMORIA</span><span className="block mt-1 text-xs font-medium">{isOwner?t('Gestionar el acceso individual de los alumnos','Ikasleen banakako sarbidea kudeatu'):t('Permisos reservados al propietario','Jabearentzako baimenak')}</span></span>
+        </button>
+      </nav>
+      {(section==='gold'||section==='memory')&&!isOwner&&<section aria-label={section==='memory'?'MEMORIA':'GOLD-LEARNING'} className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="font-black text-slate-900">{t('Acceso reservado al administrador propietario','Administratzaile jabearentzako sarbidea')}</h3><p className="mt-2 text-sm text-slate-600">{t('Puedes gestionar alumnos, pero esta cuenta no puede conceder ni revocar permisos experimentales. El propietario debe hacerlo desde su cuenta.','Ikasleak kudea ditzakezu, baina kontu honek ezin du baimen esperimentalik eman edo kendu. Jabeak bere kontutik egin behar du.')}</p></section>}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-6">
             <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">{t('Buscar', 'Bilatu')}</div>
@@ -283,6 +310,8 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-11 py-4 text-sm font-bold text-slate-700 outline-none focus:border-indigo-400 focus:bg-white"
+                aria-label={t('Buscar alumno por email o nombre','Bilatu ikaslea email edo izenaren bidez')}
+                onKeyDown={(e)=>{if(e.key==='Enter'){e.preventDefault();void refresh(1);}}}
                 placeholder={t('Email o nombre...', 'Email edo izena...')}
               />
             </div>
@@ -305,6 +334,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
             <button
               type="button"
               onClick={() => void refresh(1)}
+              disabled={loading}
               className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-700 hover:bg-slate-50 transition-all"
             >
               {t('Aplicar', 'Aplikatu')}
@@ -315,6 +345,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
           </div>
         </div>
 
+        {listError&&<div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm font-semibold text-rose-900"><span>{listError}</span><button type="button" onClick={()=>void refresh(1)} className="rounded-xl border border-rose-200 bg-white px-3 py-2 font-bold"><RefreshCw size={15} className="inline mr-2" aria-hidden="true"/>{t('Reintentar carga','Saiatu berriro')}</button></div>}
         {notice ? (
           <div
             className={`rounded-2xl border px-5 py-4 text-sm font-bold ${
@@ -327,6 +358,9 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
           </div>
         ) : null}
       </div>
+
+      {(section==='gold'||section==='memory')&&isOwner&&<FeatureFlagsAdminCenter key={section} users={items} usersLoading={loading||!!listError} initialUserId={goldTarget} initialFeatureKey={section==='memory'?'memory_learning':'gold_learning'}/>}
+      {section==='students'&&
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_520px] gap-6 items-start">
         <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
@@ -384,7 +418,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
               </button>
             ))}
 
-            {items.length === 0 && !loading ? (
+            {items.length === 0 && !loading && !listError ? (
               <div className="px-6 py-10 text-slate-500 font-bold">{t('Sin resultados.', 'Emaitzarik ez.')}</div>
             ) : null}
             {loading ? (
@@ -438,6 +472,8 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
                 ) : null}
               </div>
 
+              {isOwner&&<button type="button" onClick={()=>{setGoldTarget(detail.userId);setSection('gold');}} className="flex items-center justify-center gap-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-900"><ShieldCheck size={18} aria-hidden="true"/>{t('Gestionar permiso GOLD-LEARNING','Kudeatu GOLD-LEARNING baimena')}</button>}
+              {isOwner&&<button type="button" onClick={()=>{setGoldTarget(detail.userId);setSection('memory');}} className="flex items-center justify-center gap-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-900"><ShieldCheck size={18} aria-hidden="true"/>{t('Gestionar permiso MEMORIA','Kudeatu MEMORIA baimena')}</button>}
               {canReadStatistics && <StudentProgress key={detail.userId} userId={detail.userId} />}
 
               <div className="space-y-2">
@@ -527,7 +563,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
             <div className="mt-8 text-slate-500 font-bold">{t('Selecciona un alumno del listado.', 'Hautatu ikasle bat zerrendatik.')}</div>
           )}
         </div>
-      </div>
+      </div>}
 
       {createOpen ? (
         <div className="fixed inset-0 z-50">

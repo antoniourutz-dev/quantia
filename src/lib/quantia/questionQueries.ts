@@ -113,6 +113,7 @@ export const queryQuestionsFromSource = async (
   limit: number,
   offset: number,
   filters?: PracticeFilters | null,
+  questionIds?: string[],
 ) => {
   if (isKnownMissingTableSource(source)) {
     return null;
@@ -134,6 +135,7 @@ export const queryQuestionsFromSource = async (
   };
   const applyQuestionFilters = <T,>(query: T): T => {
     let nextQuery = query as unknown as FilterableQuestionQuery;
+    if (questionIds) nextQuery = nextQuery.in('id', questionIds);
     if (originContext) nextQuery = nextQuery.eq('audit_status','approved').in('question_origin',allowedQuestionOrigins(originContext.preference));
     const activeExamSourceKey = getActiveExamSourceKey(curriculum);
     if (activeExamSourceKey) {
@@ -216,12 +218,53 @@ export const queryQuestionsFromSource = async (
   throw new Error(mapPracticeCloudError(error));
 };
 
+// Create one cache per exam launch, never across attempts, accounts, or preference changes.
+export type ExamQuestionPageCache = Map<string, ReturnType<typeof queryQuestionsFromSource>>;
+
+const QUESTION_SNAPSHOT_CACHE_TTL_MS = 2 * 60 * 1000;
+const questionSnapshotCache = new Map<string, { data: Question[]; expiresAt: number }>();
+const questionSnapshotInFlight = new Map<string, Promise<Question[]>>();
+
+export const clearQuestionSnapshotCache = () => {
+  questionSnapshotCache.clear();
+  questionSnapshotInFlight.clear();
+};
+
+const buildQuestionSnapshotCacheKey = (params: {
+  curriculum: string;
+  maxQuestions: number;
+  contentKind: 'theory' | 'practical';
+  questionScope: PracticeQuestionScopeFilter;
+  filters?: PracticeFilters | null;
+  originUserId?: string;
+  originPreference?: string;
+}) => {
+  const normalizedFilters = normalizePracticeFilters(params.filters);
+  return JSON.stringify([
+    canonicalizeCurriculumId(params.curriculum),
+    params.questionScope,
+    params.contentKind,
+    params.maxQuestions,
+    params.originUserId ?? '',
+    params.originPreference ?? '',
+    normalizedFilters
+      ? {
+          ...normalizedFilters,
+          generalLawBlockIds: [...(normalizedFilters.generalLawBlockIds ?? [])].sort(),
+          generalLawArticleIds: [...(normalizedFilters.generalLawArticleIds ?? [])].sort(),
+        }
+      : null,
+  ]);
+};
+
 export const getQuestionSnapshotFromTables = async (params: {
   curriculum: string;
   maxQuestions?: number;
+  questionIds?: string[];
   contentKind?: 'theory' | 'practical';
   questionScope?: PracticeQuestionScopeFilter;
   filters?: PracticeFilters | null;
+  examPages?: ExamQuestionPageCache;
 }) => {
   const {
     curriculum,
@@ -229,55 +272,129 @@ export const getQuestionSnapshotFromTables = async (params: {
     questionScope = 'all',
     filters = null,
   } = params;
+  const contentKind = params.contentKind ?? 'theory';
+  const isOriginManaged = isOriginManagedCurriculum(curriculum);
+  const useSharedSnapshotCache = !params.examPages && !params.questionIds?.length;
+  const originContext = isOriginManaged ? await getQuestionOriginContext() : null;
+  const cacheKey = useSharedSnapshotCache
+    ? buildQuestionSnapshotCacheKey({
+        curriculum,
+        maxQuestions,
+        contentKind,
+        questionScope,
+        filters,
+        originUserId: originContext?.userId,
+        originPreference: originContext?.preference,
+      })
+    : null;
 
-  const practicalIds = isOriginManagedCurriculum(curriculum) ? await loadC1PracticalQuestionIds() : null;
-  const pageSize = Math.min(500, Math.max(100, maxQuestions));
-  const targets = await resolveQuestionCurriculumTargets(curriculum, questionScope);
-  let lastError: Error | null = null;
+  if (cacheKey) {
+    const cached = questionSnapshotCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const inFlight = questionSnapshotInFlight.get(cacheKey);
+    if (inFlight) return inFlight;
+  }
 
-  for (const source of QUESTION_TABLE_SOURCES) {
-    const collected: Question[] = [];
+  const runLoad = async (): Promise<Question[]> => {
+    const [practicalIds, targets] = await Promise.all([
+      isOriginManaged
+        ? loadC1PracticalQuestionIds({ fresh: Boolean(params.examPages) })
+        : Promise.resolve(null),
+      resolveQuestionCurriculumTargets(curriculum, questionScope),
+    ]);
 
-    for (const target of targets) {
-      for (let offset = 0; offset < maxQuestions; offset += pageSize) {
-        try {
-          const rows = await queryQuestionsFromSource(
-            source,
-            target.curriculum,
-            target.candidates,
-            pageSize,
-            offset,
-            filters,
-          );
+    if (contentKind === 'practical' && practicalIds && !filters && !params.questionIds?.length) {
+      if (practicalIds.size === 0) return [];
+      const practicalIdList = Array.from(practicalIds);
+      const practicalQuestions = await getPracticeQuestionsByIds({
+        curriculum,
+        questionIds: practicalIdList,
+        contentKind: 'practical',
+        questionScope,
+        limit: Math.min(maxQuestions, practicalIdList.length),
+        skipSnapshotFallback: true,
+      });
+      return practicalQuestions.slice(0, maxQuestions);
+    }
 
-          if (rows === null || rows.length === 0) {
+    const pageSize = Math.min(1000, Math.max(100, maxQuestions));
+    let lastError: Error | null = null;
+
+    for (const source of QUESTION_TABLE_SOURCES) {
+      const collected: Question[] = [];
+
+      for (const target of targets) {
+        for (let offset = 0; offset < maxQuestions; offset += pageSize) {
+          try {
+            const loadPage = () => queryQuestionsFromSource(
+              source, target.curriculum, target.candidates, pageSize, offset, filters, params.questionIds,
+            );
+            // Common and specific passes can read identical rows. Apply each scope after
+            // sharing the request; do not share filtered results or cache errors.
+            const pageKey = params.examPages
+              ? JSON.stringify([source.schema, source.table, target.curriculum, target.candidates,
+                  pageSize, offset, filters, params.questionIds])
+              : null;
+            let page = pageKey === null ? undefined : params.examPages?.get(pageKey);
+            if (!page) {
+              page = loadPage();
+              if (pageKey !== null) {
+                params.examPages?.set(pageKey, page);
+                void page.catch(() => { params.examPages?.delete(pageKey); });
+              }
+            }
+            const rows = await page;
+
+            if (rows === null || rows.length === 0) {
+              break;
+            }
+
+            const scoped = filterQuestionsByScope(mapQuestionRows(rows), target.scope);
+            const filtered = practicalIds ? filterC1QuestionKind(scoped, practicalIds, contentKind) : scoped;
+            if (filtered.length > 0) {
+              collected.push(...filtered);
+            }
+
+            if (rows.length < pageSize || collected.length >= maxQuestions) {
+              break;
+            }
+          } catch (error) {
+            lastError = error instanceof Error ? error : new Error('No se han podido leer preguntas.');
             break;
           }
-
-          const scoped = filterQuestionsByScope(mapQuestionRows(rows), target.scope);
-          const filtered = practicalIds ? filterC1QuestionKind(scoped, practicalIds, params.contentKind ?? 'theory') : scoped;
-          if (filtered.length > 0) {
-            collected.push(...filtered);
-          }
-
-          if (rows.length < pageSize || collected.length >= maxQuestions) {
-            break;
-          }
-        } catch (error) {
-          lastError = error instanceof Error ? error : new Error('No se han podido leer preguntas.');
-          break;
         }
+      }
+
+      const merged = (contentKind === 'practical' && practicalIds ? collected : mergeQuestionCollections(collected)).slice(0, maxQuestions);
+      if (merged.length > 0) {
+        return merged;
       }
     }
 
-    const merged = (params.contentKind === 'practical' && practicalIds ? collected : mergeQuestionCollections(collected)).slice(0, maxQuestions);
-    if (merged.length > 0) {
-      return merged;
-    }
+    if (lastError) throw lastError;
+    return [];
+  };
+
+  if (!cacheKey) {
+    return runLoad();
   }
 
-  if (lastError) throw lastError;
-  return [];
+  const task = runLoad()
+    .then((data) => {
+      questionSnapshotCache.set(cacheKey, {
+        data,
+        expiresAt: Date.now() + QUESTION_SNAPSHOT_CACHE_TTL_MS,
+      });
+      return data;
+    })
+    .finally(() => {
+      questionSnapshotInFlight.delete(cacheKey);
+    });
+
+  questionSnapshotInFlight.set(cacheKey, task);
+  return task;
 };
 
 export const getQuestionsFromTables = async (params: {
@@ -479,12 +596,14 @@ export const getPracticeQuestionsByIds = async (params: {
   questionScope?: PracticeQuestionScopeFilter;
   limit?: number;
   filters?: PracticeFilters | null;
+  skipSnapshotFallback?: boolean;
 }): Promise<Question[]> => {
   const curriculum = String(params.curriculum ?? '').trim() || DEFAULT_CURRICULUM;
   const questionScope = params.questionScope ?? 'all';
+  const maxLimit = params.contentKind === 'practical' ? 5000 : 120;
   const limit = Math.max(
     1,
-    Math.min(120, Math.trunc(params.limit ?? params.questionIds.length ?? 20)),
+    Math.min(maxLimit, Math.trunc(params.limit ?? params.questionIds.length ?? 20)),
   );
   const ids = Array.from(
     new Set(params.questionIds.map((id) => String(id ?? '').trim()).filter(Boolean)),
@@ -492,32 +611,43 @@ export const getPracticeQuestionsByIds = async (params: {
   if (ids.length === 0) return [];
 
   if (!params.filters) {
-    const practicalIds = isOriginManagedCurriculum(curriculum) ? await loadC1PracticalQuestionIds() : null;
-    const originContext = isOriginManagedCurriculum(curriculum) ? await getQuestionOriginContext() : null;
+    const isOriginManaged = isOriginManagedCurriculum(curriculum);
+    const [practicalIds, originContext] = await Promise.all([
+      isOriginManaged ? loadC1PracticalQuestionIds() : Promise.resolve(null),
+      isOriginManaged ? getQuestionOriginContext() : Promise.resolve(null),
+    ]);
     const activeExamSourceKey = getActiveExamSourceKey(curriculum);
 
     for (const source of QUESTION_TABLE_SOURCES) {
       if (isKnownMissingTableSource(source)) continue;
-      const collected: Question[] = [];
-      let sourceFailed = false;
-
+      const chunks: string[][] = [];
       for (let start = 0; start < ids.length; start += DIRECT_ID_CHUNK_SIZE) {
-        const chunk = ids.slice(start, start + DIRECT_ID_CHUNK_SIZE);
-        let query = getSchemaClient(source.schema)
-          .from(source.table)
-          .select('*')
-          .in('id', chunk);
+        chunks.push(ids.slice(start, start + DIRECT_ID_CHUNK_SIZE));
+      }
 
-        if (originContext) {
-          query = query
-            .eq('audit_status', 'approved')
-            .in('question_origin', allowedQuestionOrigins(originContext.preference));
-        }
-        if (activeExamSourceKey) {
-          query = query.eq('exam_source_key', activeExamSourceKey);
-        }
+      const chunkResults = await Promise.all(
+        chunks.map(async (chunk) => {
+          let query = getSchemaClient(source.schema)
+            .from(source.table)
+            .select('*')
+            .in('id', chunk);
 
-        const { data, error } = await query;
+          if (originContext) {
+            query = query
+              .eq('audit_status', 'approved')
+              .in('question_origin', allowedQuestionOrigins(originContext.preference));
+          }
+          if (activeExamSourceKey) {
+            query = query.eq('exam_source_key', activeExamSourceKey);
+          }
+
+          return query;
+        }),
+      );
+
+      let sourceFailed = false;
+      const collected: Question[] = [];
+      for (const { data, error } of chunkResults) {
         if (error) {
           if (isMissingRelationError(error)) {
             markTableSourceMissing(source);
@@ -535,15 +665,22 @@ export const getPracticeQuestionsByIds = async (params: {
         }
       }
 
-      if (!sourceFailed && collected.length > 0) {
-        const byId = new Map(collected.map((q) => [q.id, q] as const));
-        const ordered = ids.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
-        if (ordered.length > 0) {
-          return ordered.slice(0, limit);
+      if (!sourceFailed) {
+        if (collected.length > 0) {
+          const byId = new Map(collected.map((q) => [q.id, q] as const));
+          const ordered = ids.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
+          if (ordered.length > 0) {
+            return ordered.slice(0, limit);
+          }
+        }
+        if (params.skipSnapshotFallback) {
+          return [];
         }
       }
     }
   }
+
+  if (params.skipSnapshotFallback) return [];
 
   const snapshot = await getQuestionSnapshotFromTables({
     curriculum,

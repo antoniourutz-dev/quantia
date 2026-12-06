@@ -125,7 +125,7 @@ export default function AdminQuestions({
   const [topic, setTopic] = useState('');
   const [lawReference, setLawReference] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = useState(25);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [items, setItems] = useState<AdminQuestionListItem[]>([]);
@@ -134,6 +134,10 @@ export default function AdminQuestions({
   const [detailLoading, setDetailLoading] = useState(false);
   const [navLoading, setNavLoading] = useState<'prev' | 'next' | null>(null);
   const [editorMode, setEditorMode] = useState<EditorMode>('create');
+  const [editorOpen,setEditorOpen]=useState(false);
+  const [filtersAdvanced,setFiltersAdvanced]=useState(false);
+  const editorRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(editorOpen)editorRef.current?.scrollIntoView?.({behavior:'smooth',block:'start'});},[editorOpen]);
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(defaultCurriculum));
   const [saving, setSaving] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -257,6 +261,7 @@ export default function AdminQuestions({
   const detailSeqRef = useRef(0);
 
   const startCreate = () => {
+    setEditorOpen(true);
     detailSeqRef.current += 1;
     setDetailLoading(false);
     setEditorMode('create');
@@ -266,6 +271,7 @@ export default function AdminQuestions({
   };
 
   const openQuestion = async (id: string) => {
+    setEditorOpen(true);
     const seq = ++detailSeqRef.current;
     setSelectedId(id);
     setEditorMode('edit');
@@ -478,7 +484,7 @@ export default function AdminQuestions({
             </select>
           </div>
 
-          <div className="md:col-span-3">
+          <div hidden={!filtersAdvanced} className="md:col-span-3">
             <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">opposition_id</div>
             <input
               value={filterOppositionId}
@@ -501,7 +507,7 @@ export default function AdminQuestions({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div hidden={!filtersAdvanced} className="md:col-span-2">
             <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-2">curriculum_key</div>
             <input
               value={filterCurriculumKey}
@@ -544,7 +550,8 @@ export default function AdminQuestions({
             />
           </div>
 
-          <div className="md:col-span-1 flex justify-end">
+          <div className="md:col-span-12 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" aria-expanded={filtersAdvanced} onClick={()=>setFiltersAdvanced(v=>!v)} className="text-sm font-bold text-indigo-700">{filtersAdvanced?t('Ocultar filtros técnicos','Ezkutatu iragazki teknikoak'):t('Filtros técnicos','Iragazki teknikoak')}{!filtersAdvanced&&(filterOppositionId||filterCurriculumKey)?' · activos':''}</button>
             <button
               type="button"
               onClick={handleSearch}
@@ -610,7 +617,7 @@ export default function AdminQuestions({
                 onChange={(e) => setPageSize(Number(e.target.value))}
                 className="h-10 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-black text-slate-700"
               >
-                {[25, 50, 100, 150].map((value) => (
+                {[25, 50, 100].map((value) => (
                   <option key={value} value={value}>
                     {value}
                   </option>
@@ -625,7 +632,7 @@ export default function AdminQuestions({
                 key={item.id}
                 type="button"
                 onClick={() => void openQuestion(item.id)}
-                className={`w-full text-left px-6 py-5 hover:bg-slate-50 transition-all ${
+                className={`w-full text-left px-6 py-3 hover:bg-slate-50 transition-all ${
                   selectedId === item.id ? 'bg-indigo-50/60' : 'bg-white'
                 }`}
               >
@@ -663,7 +670,7 @@ export default function AdminQuestions({
         </div>
       ) : null}
 
-      <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
+      {editorOpen&&<div ref={editorRef} className="scroll-mt-4 rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
@@ -673,7 +680,8 @@ export default function AdminQuestions({
                 {editorMode === 'create' ? t('Crear', 'Sortu') : selectedId ? `#${selectedId}` : t('Editar', 'Editatu')}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" disabled={saving||detailLoading||navLoading!==null} onClick={()=>{setEditorOpen(false);detailSeqRef.current+=1;setDetailLoading(false);}} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold">{t('Cerrar editor','Itxi editorea')}</button>
               {editorMode === 'edit' && selectedId ? (
                 <>
                   <button
@@ -1003,7 +1011,7 @@ export default function AdminQuestions({
               {saving ? t('Guardando...', 'Gordetzen...') : t('Guardar', 'Gorde')}
             </button>
           </div>
-        </div>
+        </div>}
       </div>
   );
 }

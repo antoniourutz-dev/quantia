@@ -21,6 +21,14 @@ describe('administrative section permissions', () => {
   await waitFor(()=>expect(screen.getByText('12')).toBeInTheDocument());
   expect(api.rpc).toHaveBeenCalledWith('quantia_user_count');
  });
+ it('uses a single content entry with the selected curriculum when a content center is provided',()=>{
+  const onOpenContent=vi.fn();
+  render(<AdminDashboard {...props} defaultCurriculum="gv-adm-c1-2026" curriculumOptions={[{id:'gv-adm-c1-2026',label:'Administrativo C1'}]} canManageCatalogs onOpenContent={onOpenContent}/>);
+  screen.getByRole('button',{name:'Contenido'}).click();
+  expect(onOpenContent).toHaveBeenCalledWith('gv-adm-c1-2026');
+  expect(screen.queryByRole('button',{name:'Catálogos'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Preguntas'})).toBeNull();
+ });
  it('allows catalogs without exposing unrelated actions', () => {
   render(<AdminDashboard {...props} canManageCatalogs/>);
   expect(screen.getByRole('button',{name:'Catálogos'})).toBeInTheDocument();

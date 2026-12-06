@@ -1,0 +1,74 @@
+import type {ScoredActivity} from './c1CaseProgress';
+import type {Question} from '../types';
+import {buildGoldKnowledgeProfile,type GoldKnowledgeEntry} from './goldKnowledgeProfile';
+import {buildGoldStudyPriority} from './goldStudyPriority';
+import {goldStudyDay} from './goldStudyDay';
+import {goldTeachingSection,type GoldCoachPlan,type GoldEligible,type GoldLearningRoute} from './goldCoachPlan';
+
+// Initial verification of the available material, never a claim of mastery.
+// Two independent correct units when available; one-item families remain limited evidence.
+export const goldInitiallyChecked=(f:GoldKnowledgeEntry)=>f.status!=='unseen'&&f.status!=='difficulty'&&
+ f.independentCorrectUnits>=Math.min(2,f.availableIndependentUnits);
+const sectionKey=(q:GoldEligible)=>JSON.stringify([q.topicNumber,q.versionId,q.manualAnchor]);
+
+/** Sequential learning layered on the existing protected assignments and confirmed history. */
+export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),anchorOrder:readonly string[]=[]):GoldCoachPlan{
+ const byQuestion=new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q]));
+ const pool=metadata.filter(q=>byQuestion.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.manualAnchor);
+ const byId=new Map(pool.map(q=>[q.id,q]));
+ const valid=activity.filter(e=>byId.has(e.questionId)&&e.sessionId&&typeof e.isCorrect==='boolean'&&Number.isFinite(Date.parse(e.answeredAt))&&Date.parse(e.answeredAt)<=now);
+ const profile=buildGoldKnowledgeProfile(pool,valid,now),byFamily=new Map(profile.map(f=>[f.family,f]));
+ const grouped=new Map<string,GoldEligible[]>();
+ for(const q of pool){const key=sectionKey(q),section=grouped.get(key)??[];section.push(q);grouped.set(key,section);}
+ const order=new Map(anchorOrder.map((anchor,i)=>[anchor,i]));
+ const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
+  (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
+ const checked=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].every(f=>goldInitiallyChecked(byFamily.get(f)!));
+ const frontier=sections.findIndex(s=>!checked(s));
+ const checkedSections=sections.filter(checked).length;
+ const earlier=frontier<0?sections:sections.slice(0,frontier);
+ const earlierKeys=new Set(earlier.map(s=>sectionKey(s[0])));
+ const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
+ const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
+ const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
+ const sessionStart=lastSession.length?Math.min(...lastSession.map(e=>Date.parse(e.answeredAt))):now;
+ const before=buildGoldKnowledgeProfile(pool,valid.filter(e=>Date.parse(e.answeredAt)<sessionStart&&e.sessionId!==last?.sessionId),now);
+ const beforeMap=new Map(before.map(f=>[f.family,f]));
+ const lastWasReview=lastSession.length>0&&lastSession.every(e=>goldInitiallyChecked(beforeMap.get(byId.get(e.questionId)!.family)!));
+ const reviews=buildGoldStudyPriority(pool.filter(q=>earlierKeys.has(sectionKey(q))&&!deferredFamilies.has(q.family)),valid,pool.length,now)
+  .filter(c=>byFamily.get(c.family)?.reviewDue).sort((a,b)=>(a.reviewDueAt??Infinity)-(b.reviewDueAt??Infinity)||a.family.localeCompare(b.family));
+ const review=(frontier<0||last&&!lastWasReview)?reviews[0]:undefined;
+ const section=review?sections.find(s=>sectionKey(s[0])===sectionKey(byId.get(review.questionId)!)):frontier<0?undefined:sections[frontier];
+ let stage:GoldLearningRoute['stage']=review?'review':section?'learning':pool.length?'complete':'unavailable';
+ let ids:string[]=[],focus:GoldEligible|undefined;
+ const pending=section?[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!)):[];
+ if(stage==='review'&&section){ids=reviews.filter(c=>sectionKey(byId.get(c.questionId)!)===sectionKey(section![0])).slice(0,5).map(c=>c.questionId);}
+ else if(section){
+  const family=pending.find(f=>!deferredFamilies.has(f));
+  if(!family)stage='waiting';
+  else{
+   const familyQuestions=section.filter(q=>q.family===family);
+   const evidence=byFamily.get(family)!;
+   const wrong=familyQuestions.find(q=>evidence.incorrectIds.includes(q.id));
+   const fresh=familyQuestions.find(q=>evidence.unansweredIds.includes(q.id));
+   focus=wrong??fresh??familyQuestions[0];
+   ids=goldTeachingSection(pool,focus);
+  }
+ }
+ const target=section?{topicNumber:section[0].topicNumber,versionId:section[0].versionId,anchor:section[0].manualAnchor!}:null;
+ const route:GoldLearningRoute={stage,checkedSections,totalSections:sections.length,position:section?sections.indexOf(section)+1:sections.length,topicNumber:target?.topicNumber??null,anchor:target?.anchor??null,versionId:target?.versionId??null,pendingFamilies:pending.length};
+ const kind=stage==='learning'?'study':stage==='review'?'practice':stage==='unavailable'?'empty':'waiting';
+ const title=stage==='learning'?'Estudia este apartado':stage==='review'?'Repasamos lo anterior':stage==='waiting'?'Sigamos con este apartado':stage==='complete'?'Tu recorrido sigue en repaso':'No hay apartados disponibles';
+ const description=stage==='learning'?'Primero leeremos el apartado; después comprobaremos lo aprendido.':stage==='review'?'Recordaremos un apartado ya trabajado antes de retomar el recorrido.':stage==='waiting'?'Este apartado sigue pendiente. Puedes estudiarlo mientras llega su próxima comprobación.':stage==='complete'?'Has realizado la comprobación inicial del material disponible. Los próximos repasos comprobarán su retención.':'Aún no hay material autorizado para preparar el recorrido.';
+ const planner=base.gold.planner;
+ const lane=stage==='review'?'review':section?.some(q=>byFamily.get(q.family)?.status==='difficulty')?'repair':'advance';
+ const minutes=ids.length*(stage==='review'?1:2),reserve=stage==='learning'?minutes*2:minutes;
+ const blocks=ids.length&&target?[{id:'guided-'+stage,kind:lane as 'review'|'repair'|'advance',mode:stage==='learning'?'study' as const:'practice' as const,estimatedMinutes:minutes,reservedMinutes:reserve,questionIds:ids,topicNumbers:[target.topicNumber],reason:description}]:[];
+ const signature=JSON.stringify(['guided-route-v1',goldStudyDay(now).dayKey,base.budget,route,ids,last?.answeredAt??null]);
+ return {...base,kind,title,description,theory:ids.map(id=>byQuestion.get(id)!),study:target?{topicNumber:target.topicNumber,anchor:target.anchor}:null,estimatedMinutes:minutes,
+  gold:{...base.gold,route,manual:target,objectiveLabel:undefined,
+   intervention:focus&&target?{key:signature,family:focus.family,questionId:focus.id,failures:byFamily.get(focus.family)!.independentWrongUnits,lastErrorAt:byFamily.get(focus.family)!.lastEvidenceAt??0,manual:target}:null,
+   planner:planner?{...planner,learningRoute:route,blocks,nextBlockId:blocks[0]?.id??null,signature,plannedMinutes:reserve,additionalMode:planner.estimatedCompletedMinutes>=planner.budgetMinutes,
+    topics:planner.topics.map(t=>({...t,plannedQuestions:target?.topicNumber===t.topicNumber?ids.length:0})),
+    lanes:planner.lanes.map(l=>({...l,plannedMinutes:l.kind===lane?reserve:0,questionCount:l.kind===lane?ids.length:0,allocatedMinutes:l.completedMinutes+(l.kind===lane?reserve:0)}))}:undefined}};
+}
