@@ -128,7 +128,7 @@ begin
  if n<>3 then return false;end if;
  update public.gold_ai_source_links set approved=true,reviewed_by=p_actor,reviewed_at=now();
  update public.gold_ai_review_pairs set approved=true,reviewed_by=p_actor,reviewed_at=now();
- if (select count(*) from public.gold_ai_source_links l cross join lateral public.gold_ai_current_pair(l.question_id))<>3 then
+ if (select count(*) from public.gold_ai_source_links sl cross join lateral public.gold_ai_current_pair(sl.question_id))<>3 then
    raise exception 'Invalid approved pilot pairs';end if;
  update public.gold_ai_pilot_control set enabled=true where singleton;
  return found;
