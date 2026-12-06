@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, Database, Loader2, Users } from 'lucide-react';
+import { BarChart3, Database, FolderOpen, Loader2, Users } from 'lucide-react';
 import { useAppLocale } from '../../lib/locale';
 import type { CurriculumOption } from '../../lib/quantiaApi';
 import { supabase } from '../../lib/supabaseClient';
@@ -21,6 +21,7 @@ export default function AdminDashboard({
   onOpenQuestions,
   onOpenCatalogs,
   onOpenAudio,
+  onOpenContent,
   onOpenQuality,
   canManageQuestions = false,
   canManageCatalogs = false,
@@ -34,6 +35,7 @@ export default function AdminDashboard({
   onOpenQuestions: () => void;
   onOpenCatalogs: () => void;
   onOpenAudio?: () => void;
+  onOpenContent?: (curriculum:string) => void;
   onOpenQuality: () => void;
   canManageQuestions?: boolean;
   canManageCatalogs?: boolean;
@@ -147,7 +149,8 @@ export default function AdminDashboard({
             <Users size={16} />
             {t('Alumnos', 'Ikasleak')}
           </button> : null}
-          {canManageQuestions ? <button
+          {onOpenContent && (canManageQuestions || canManageCatalogs) ? <button type="button" onClick={()=>onOpenContent(curriculum)} className="h-11 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white inline-flex items-center gap-2 hover:bg-indigo-700"><FolderOpen size={17}/>{t('Contenido','Edukia')}</button> : null}
+          {!onOpenContent && canManageQuestions ? <button
             type="button"
             onClick={onOpenQuestions}
             className="h-11 rounded-2xl bg-indigo-600 px-4 text-sm font-black text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all inline-flex items-center gap-2"
@@ -155,7 +158,7 @@ export default function AdminDashboard({
             <Database size={16} />
             {t('Preguntas', 'Galderak')}
           </button> : null}
-          {canManageCatalogs ? <button
+          {!onOpenContent && canManageCatalogs ? <button
             type="button"
             onClick={onOpenCatalogs}
             className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-slate-700 hover:bg-slate-50 transition-all inline-flex items-center gap-2"
@@ -163,7 +166,7 @@ export default function AdminDashboard({
             <Database size={16} />
             {t('Catálogos', 'Katalogoak')}
           </button> : null}
-          {canManageCatalogs && onOpenAudio ? <button type="button" onClick={onOpenAudio} className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-indigo-700 hover:bg-indigo-50 transition-all">Kuantia Audio</button> : null}
+          {!onOpenContent && canManageCatalogs && onOpenAudio ? <button type="button" onClick={onOpenAudio} className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-indigo-700 hover:bg-indigo-50 transition-all">Kuantia Audio</button> : null}
           {canManageQuality ? <button type="button" onClick={onOpenQuality}
             className="h-11 rounded-2xl bg-white border border-slate-200 px-4 text-sm font-black text-slate-700 hover:bg-slate-50 transition-all">
             {t('Calidad', 'Kalitatea')}

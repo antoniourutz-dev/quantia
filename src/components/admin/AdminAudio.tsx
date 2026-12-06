@@ -11,9 +11,9 @@ const field='w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-s
 const action='rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-indigo-50 disabled:opacity-50';
 const statusLabel={draft:'Borrador',published:'Publicado',retired:'Retirado'};
 const message=(error:unknown)=>error instanceof Error?error.message:typeof error==='object'&&error!==null&&'message' in error?String(error.message):'No se pudo completar la operación.';
-export default function AdminAudio({onClose}:{onClose:()=>void}){
+export default function AdminAudio({onClose,defaultCurriculum=''}:{onClose:()=>void;defaultCurriculum?:string}){
   const [topics,setTopics]=useState<AdminAudioTopic[]>([]),[episodes,setEpisodes]=useState<AdminAudioEpisode[]>([]);
-  const [curriculum,setCurriculum]=useState(''),[topicId,setTopicId]=useState(''),[title,setTitle]=useState('');
+  const [curriculum,setCurriculum]=useState(defaultCurriculum),[topicId,setTopicId]=useState(''),[title,setTitle]=useState('');
   const [number,setNumber]=useState(1),[version,setVersion]=useState(1);
   const [file,setFile]=useState<File|null>(null),[stage,setStage]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
   const [batchMode,setBatchMode]=useState(true),[batch,setBatch]=useState<BatchRow[]>([]);
@@ -23,7 +23,7 @@ export default function AdminAudio({onClose}:{onClose:()=>void}){
   const [preview,setPreview]=useState<{title:string;url:string}|null>(null);
   const picker=useRef<HTMLInputElement>(null),retryPicker=useRef<HTMLInputElement>(null);
   const [retryEpisode,setRetryEpisode]=useState<AdminAudioEpisode|null>(null);
-  const refresh=async()=>{const result=await loadAdminAudio();setTopics(result.topics);setEpisodes(result.episodes);setCurriculum(old=>old||result.topics[0]?.curriculum_key||'');};
+  const refresh=async()=>{const result=await loadAdminAudio();setTopics(result.topics);setEpisodes(result.episodes);setCurriculum(old=>{const key=(s:string)=>s.toLowerCase().replace(/_/g,'-');return result.topics.find(t=>key(t.curriculum_key)===key(old))?.curriculum_key??(old?'':result.topics[0]?.curriculum_key??'');});};
   useEffect(()=>{void refresh().catch(e=>setNotice({error:true,text:message(e)})).finally(()=>setLoading(false));},[]);
   const scoped=useMemo(()=>topics.filter(t=>t.curriculum_key===curriculum),[topics,curriculum]);
   const selected=scoped.find(t=>t.id===topicId);
