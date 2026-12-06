@@ -119,6 +119,18 @@ describe('AuthenticatedAppShell (student)', () => {
     ]);
   });
 
+  it('permite abrir Inicio sin alterar la entrada directa a Realizar test', async () => {
+    render(<AuthenticatedAppShell session={createStudentSession()} />);
+    const home = await screen.findAllByRole('button', { name: /Inicio/i });
+    fireEvent.click(home[0]);
+    await waitFor(() => {
+      expect(document.querySelector('[data-home-lcp-title="true"]')).toBeInTheDocument();
+    });
+    const practice = screen.getAllByRole('button', { name: /Realizar test/i });
+    fireEvent.click(practice[0]);
+    await waitFor(() => expect(document.querySelector('[data-home-lcp-title="true"]')).not.toBeInTheDocument());
+  });
+
   it('no muestra el boton "Dashboard" en el sidebar', () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
 

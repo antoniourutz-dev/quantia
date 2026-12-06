@@ -37,9 +37,9 @@ export default function MobileTabBar({
   return (
     <nav
       aria-label={t('Navegación inferior', 'Beheko nabigazioa')}
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="mx-auto flex h-[52px] max-w-md items-center justify-between px-2">
+      <div className="mx-auto flex h-[60px] max-w-md items-center justify-between px-2">
         {visibleTabs.map(({ key, label, Icon }) => {
           const selected = key === active;
           return (
@@ -48,12 +48,12 @@ export default function MobileTabBar({
               type="button"
               onClick={() => onChange(key)}
               aria-current={selected ? 'page' : undefined}
-              className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition-all ${
-                selected ? 'text-indigo-600' : 'text-slate-600 hover:text-slate-800'
+              className={`flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors ${
+                selected ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-800'
               }`}
             >
-              <Icon size={20} strokeWidth={selected ? 2.5 : 2} className={selected ? 'scale-110 mb-0.5' : 'mb-0.5'} />
-              <span className={`text-[10px] tracking-tight ${selected ? 'font-black' : 'font-bold'}`}>
+              <Icon size={20} strokeWidth={selected ? 2.5 : 2} aria-hidden="true" className={selected ? 'rounded-md bg-indigo-50 box-content px-2 py-0.5' : 'px-2 py-0.5 box-content'} />
+              <span className={`max-w-full truncate text-[10px] tracking-tight ${selected ? 'font-semibold' : 'font-medium'}`}>
                 {label}
               </span>
             </button>

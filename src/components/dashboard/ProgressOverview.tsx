@@ -54,19 +54,14 @@ export default function ProgressOverview({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="flex flex-col items-start gap-3 rounded-[1.5rem] border border-slate-100 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-md sm:gap-4 sm:rounded-[2rem] sm:p-6"
+          className="flex min-w-0 flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
         >
-          <div className={`rounded-2xl p-2.5 sm:p-3 ${stat.bgColor} ${stat.textColor}`}>
-            <stat.icon size={20} />
-          </div>
-          <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 sm:text-xs">{stat.label}</p>
-            <h3 className="text-xl font-black tracking-tight text-slate-800 sm:text-2xl">{stat.value}</h3>
-          </div>
+          <div className="flex items-center gap-2"><stat.icon size={16} className="shrink-0 text-slate-500" aria-hidden="true"/><p className="text-xs font-medium leading-snug text-slate-600">{stat.label}</p></div>
+          <p className="text-2xl font-bold tabular-nums tracking-tight text-slate-900">{stat.value}</p>
         </div>
       ))}
     </div>

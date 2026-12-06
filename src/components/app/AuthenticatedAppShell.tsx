@@ -344,7 +344,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     if (managementPermissions === null) return;
     if (!hasManagementAccess) {
       if (
-        currentView === 'dashboard' ||
         currentView === 'admin-questions' ||
         currentView === 'admin-dashboard' ||
         currentView === 'admin-students' ||
@@ -1159,6 +1158,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     if (currentView === 'stats') return 'stats';
     if (isStudyView) return 'study';
     if (currentView === 'settings') return 'settings';
+    if (currentView === 'dashboard') return 'dashboard';
     return hasManagementAccess ? 'dashboard' : 'test-selection';
   })();
 
@@ -1426,7 +1426,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           className={`flex-1 overflow-y-auto relative z-10 ${goldFlowActive?'':'transition-all duration-700'} ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
-              : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-12 ${
+              : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
                   showMobileTopBar
                     ? 'pt-[calc(5.15rem+env(safe-area-inset-top))] lg:pt-6 xl:pt-8'
                     : isAdminView
@@ -1435,7 +1435,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                         ? 'pt-5 sm:pt-7 lg:pt-8 [@media(max-height:800px)]:lg:pt-5'
                         : isStudyView
                           ? 'pt-5 sm:pt-6 lg:pt-7 [@media(max-height:800px)]:lg:pt-5'
-                          : 'pt-5 sm:pt-8 lg:pt-12 [@media(max-height:800px)]:pt-4 [@media(max-height:800px)]:sm:pt-6 [@media(max-height:800px)]:lg:pt-10'
+                          : 'pt-5 sm:pt-7 lg:pt-8 [@media(max-height:800px)]:pt-4 [@media(max-height:800px)]:sm:pt-6 [@media(max-height:800px)]:lg:pt-6'
                 }`
           } ${
             showMobileBottomNav
@@ -1574,6 +1574,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 setCurrentView('test-selection');
               }}
               onShowStats={() => setCurrentView('stats')}
+              onOpenStudy={() => setCurrentView(studyHomeView)}
+              priorityAreas={(bundle?.weakCategories ?? []).slice(0, 4).map((area) => ({
+                label: getCurriculumCategoryGroupLabel(curriculum, area.category) ?? area.category,
+                attempts: area.attempts,
+                incorrectAttempts: area.incorrectAttempts,
+              }))}
               onReviewErrors={() => {
                 void handleRunFollowUp('errors');
               }}
@@ -2189,7 +2195,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               setCurrentView(next === 'study' ? studyHomeView : next);
               setSidebarOpen(false);
             }}
-            showDashboard={hasManagementAccess}
+            showDashboard
           />
         ) : null}
       </div>

@@ -99,45 +99,45 @@ export default function ShellDesktopHeader({
 
   return (
     <header
-      className={`hidden lg:flex flex-row items-start justify-between gap-8 ${
-        isTestSelectionView || isStudyView ? 'mb-5 [@media(max-height:800px)]:mb-3' : 'mb-8 lg:mb-10'
+      className={`hidden lg:flex flex-row items-start justify-between gap-4 ${
+        isTestSelectionView || isStudyView ? 'mb-5 [@media(max-height:800px)]:mb-3' : 'mb-5 lg:mb-6'
       }`}
     >
       <div className="min-w-0">
-        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-2xl xl:text-3xl font-bold text-slate-900 tracking-tight">
           {title}
         </h1>
         {subtitle && !isTestSelectionView ? (
-          <p className="text-slate-500 mt-2 text-base sm:text-lg font-medium">{subtitle}</p>
+          <p className="text-slate-600 mt-1 text-sm font-medium">{subtitle}</p>
         ) : null}
       </div>
 
-      <div className="flex items-center justify-end gap-4 shrink-0">
+      <div className="flex items-center justify-end gap-2 min-w-0 max-w-[50%]">
         <div className="flex flex-col items-end">
-          <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">
+          <span className="sr-only">
             {t('Estado', 'Egoera')}
           </span>
-          <div className="bg-indigo-50 text-indigo-700 px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-black flex flex-wrap items-center gap-3 border border-indigo-100 shadow-sm shadow-indigo-100/50 max-w-full">
+          <div className="bg-indigo-50 text-indigo-800 px-3 py-2 rounded-xl text-xs font-semibold flex flex-wrap items-center gap-2 border border-indigo-100 max-w-full">
             {dataLoading || syncingSession ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 {t('Sincronizando...', 'Sinkronizatzen...')}
               </>
             ) : (
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-2 border-r border-indigo-200 pr-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2 border-r border-indigo-200 pr-2">
                   <div className={`w-2 h-2 ${headerStatus.dotClass} rounded-full`} />
                   {headerStatus.readingLabel}
                 </div>
-                <div className="flex items-center gap-2 border-r border-indigo-200 pr-4 min-w-0">
+                <div className="flex items-center gap-2 border-r border-indigo-200 pr-2 min-w-0">
                   <GraduationCap size={16} className="text-indigo-600 shrink-0" aria-hidden="true" />
-                  <span className="font-black text-slate-900/90 truncate max-w-[140px] sm:max-w-[200px]">
+                  <span className="font-semibold text-slate-900/90 truncate max-w-[140px] sm:max-w-[200px]">
                     {activeCurriculumLabel}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Trophy size={16} className="text-amber-500" aria-hidden="true" />
-                  <span className="font-black">{headerStatus.readinessLabel}</span>
+                  <span className="font-semibold">{headerStatus.readinessLabel}</span>
                 </div>
               </div>
             )}

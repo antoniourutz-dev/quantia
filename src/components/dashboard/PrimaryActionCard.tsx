@@ -48,53 +48,17 @@ export default function PrimaryActionCard({
   const colors = colorMap[variant];
 
   return (
-    <div className="relative flex h-full flex-col items-start gap-6 overflow-hidden rounded-[2.5rem] border border-slate-100 bg-white p-6 shadow-premium-xl transition-all duration-700 group hover-lift sm:gap-10 sm:rounded-[3.5rem] sm:p-10">
-      <div className="absolute top-0 right-0 -mt-6 -mr-6 w-32 h-32 bg-slate-50 rounded-full blur-3xl group-hover:bg-indigo-500/10 transition-colors duration-700"></div>
-      
-      <div className={`relative z-10 rounded-[1.75rem] p-4 shadow-sm transition-all duration-700 group-hover:scale-110 group-hover:rotate-6 sm:rounded-[2.5rem] sm:p-6 ${colors.bg} ${colors.text}`}>
-        {icon}
+    <div className="flex h-full flex-col items-start gap-3 rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`} aria-hidden="true">{icon}</div>
+      <div className="flex-1 space-y-2">
+        <h3 className="text-lg font-bold leading-tight tracking-tight text-slate-900">{title}</h3>
+        <p className="text-sm leading-relaxed text-slate-600">{description}</p>
+        {progressLabel && typeof progressValue === 'number' ? <div className="space-y-2 pt-2">
+          <div className="flex justify-between gap-2 text-xs font-medium text-slate-600"><span>{progressLabel}</span><span className={colors.text}>{progressValue}%</span></div>
+          <progress className="h-2 w-full accent-indigo-600" value={Math.max(0, Math.min(100, progressValue))} max={100} aria-label={progressLabel}/>
+        </div> : null}
       </div>
-
-      <div className="relative z-10 flex-1 space-y-4 sm:space-y-6">
-        <h3 className="text-[1.75rem] font-black leading-tight tracking-tighter text-slate-800 sm:text-4xl">{title}</h3>
-        <p className="text-sm font-medium leading-relaxed text-slate-500 opacity-80 sm:text-lg">
-          {description}
-        </p>
-
-        {progressLabel && (
-          <div className="space-y-3 pt-4 sm:space-y-4 sm:pt-8">
-            <div className="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
-              <span>{progressLabel}</span>
-              <span className={colors.text}>{progressValue}%</span>
-            </div>
-            <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden shadow-inner p-0.5">
-              <div 
-                className={`${colors.progress} h-full rounded-full transition-all duration-1000 ease-out`} 
-                style={{ width: `${progressValue}%` }}
-              ></div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <button
-        onClick={onAction}
-        disabled={disabled}
-        className={`group/btn relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] py-4 text-base font-black transition-all duration-500 sm:rounded-[2rem] sm:py-6 sm:text-xl ${
-          disabled
-            ? 'bg-slate-200 text-slate-500 shadow-none cursor-not-allowed'
-            : `${colors.cta} text-white shadow-xl hover:-translate-y-2 active:scale-[0.98]`
-        }`}
-      >
-        {!disabled ? (
-          <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover/btn:translate-x-[100%] transition-transform duration-1000"></div>
-        ) : null}
-        <span className="relative z-10">{ctaText}</span>
-        <ArrowRight
-          size={24}
-          className={`relative z-10 ${disabled ? '' : 'group-hover/btn:translate-x-2 transition-transform duration-500'}`}
-        />
-      </button>
+      <button type="button" onClick={onAction} disabled={disabled} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-indigo-200 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50">{ctaText}<ArrowRight size={17} aria-hidden="true"/></button>
     </div>
   );
 }
