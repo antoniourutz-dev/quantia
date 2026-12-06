@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { isUnifiedSyllabusCurriculum } from '../lib/locale';
 import { Trophy } from 'lucide-react';
 import { CHALLENGE_OPTIONS, loadChallengeQuestions, shuffleChallengeQuestions, type ChallengeResult, type ChallengeScope } from '../lib/challenge';
 import { getChallengeRanking } from '../lib/challengeRanking';
@@ -20,37 +21,38 @@ type Props = {
 export default function ChallengePanel({ scope, onScopeChange, ...props }: Props) {
   const { isBasque, curriculum } = props;
   const [scopeCounts, setScopeCounts] = useState<Partial<Record<ChallengeScope, number>>>({});
+  const singleScope = isUnifiedSyllabusCurriculum(curriculum);
+  const effectiveScope = singleScope ? 'specific' : scope;
+  const onBankCountResolved = useCallback((resolvedScope:ChallengeScope,count:number)=>setScopeCounts(prev=>prev[resolvedScope]===count?prev:{...prev,[resolvedScope]:count}),[]);
 
   useEffect(() => {
     setScopeCounts({});
   }, [curriculum]);
 
   return (
-    <section className="space-y-6 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
+    <section className="q-panel q-card-pad space-y-4">
       <div>
-        <h3 className="text-xl font-black text-slate-900">{isBasque ? 'Erronka' : 'Desafío'}</h3>
+        <h3 className="q-title">{isBasque ? 'Erronka' : 'Desafío'}</h3>
         <p className="mt-1 text-sm text-slate-600">{isBasque ? 'Egin proba osoa eta gainditu zure marka.' : 'Completa el bloque entero y supera tu mejor marca.'}</p>
       </div>
-      <fieldset className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      {!singleScope && <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="mb-2 text-sm font-bold text-slate-800">{isBasque ? 'Gai-zerrenda' : 'Temario'}</legend>
         {(Object.keys(CHALLENGE_OPTIONS) as ChallengeScope[]).map((key) => {
           const item = CHALLENGE_OPTIONS[key];
-          const displayCount = scopeCounts[key] ?? item.count;
+          const displayCount = scopeCounts[key];
           return (
             <button key={key} type="button" aria-pressed={scope === key}
               onClick={() => onScopeChange(key)}
-              className={`rounded-xl border-2 px-4 py-3 text-left text-sm font-bold ${scope === key ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200 text-slate-700'}`}>
-              {isBasque ? item.labelEu : item.label} · {displayCount}
+              className={`q-choice border px-3 py-2.5 text-left text-sm font-semibold ${scope === key ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200 text-slate-700'}`}>
+              {isBasque ? item.labelEu : item.label}{displayCount != null ? ' · '+displayCount : ''}
             </button>
           );
         })}
-      </fieldset>
+      </fieldset>}
       <FullChallenge
         {...props}
-        scope={scope}
-        onBankCountResolved={(resolvedScope, count) =>
-          setScopeCounts((prev) => (prev[resolvedScope] === count ? prev : { ...prev, [resolvedScope]: count }))
-        }
+        scope={effectiveScope}
+        onBankCountResolved={onBankCountResolved}
       />
     </section>
   );
@@ -78,7 +80,7 @@ function FullChallenge({
   const [ranking, setRanking] = useState<{ key: string; rows: ChallengeResult[]; error: boolean } | null>(null);
   const current = ranking?.key === rankingKey ? ranking : null;
   const option = CHALLENGE_OPTIONS[scope];
-  const totalBankCount = currentBank && currentBank.questions.length > 0 ? currentBank.questions.length : option.count;
+  const totalBankCount = currentBank?.questions.length ?? 0;
   const locale = isBasque ? 'eu-ES' : 'es-ES';
   const percentage = (value: number, total: number) =>
     new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }).format(value / total);
@@ -116,7 +118,7 @@ function FullChallenge({
       <label className="flex flex-wrap items-center gap-3 text-sm font-bold text-slate-800">
         {isBasque ? 'Galderen ordena' : 'Orden de las preguntas'}
         <select value={randomize ? 'random' : 'sequence'} onChange={(event) => onRandomizeChange(event.target.value === 'random')}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2">
+          className="q-control px-3 py-2">
           <option value="sequence">{isBasque ? 'Ordenan' : 'En orden'}</option>
           <option value="random">{isBasque ? 'Ausaz' : 'Aleatorio'}</option>
         </select>
@@ -129,15 +131,15 @@ function FullChallenge({
             : `${gradedTotal} ${gradedTotal === 1 ? 'pregunta evaluable' : 'preguntas evaluables'}. Las que no tienen respuesta asignada quedan fuera de la puntuación.`}
         </p> : null}
       <button type="button" disabled={!currentBank || gradedTotal === 0}
-        onClick={() => currentBank && onStart(randomize ? shuffleChallengeQuestions(currentBank.questions) : currentBank.questions, option.title)}
-        className="rounded-xl bg-indigo-700 px-5 py-3 font-bold text-white hover:bg-indigo-800 disabled:opacity-60">
+        onClick={() => currentBank && onStart(randomize ? shuffleChallengeQuestions(currentBank.questions) : currentBank.questions, isUnifiedSyllabusCurriculum(curriculum) ? 'Desafío' : option.title)}
+        className="q-button q-button--primary px-5 py-2.5 text-sm">
         {!currentBank
           ? isBasque ? 'Kargatzen…' : 'Cargando…'
           : gradedTotal === 0
             ? isBasque ? 'Ez dago erabilgarri' : 'No disponible'
             : `${isBasque ? 'Erronka hasi' : 'Empezar desafío'} · ${totalBankCount}`}
       </button>
-      {gradedTotal > 0 && <div aria-live="polite" className="space-y-2 border-t border-slate-100 pt-4">
+      {gradedTotal > 0 && <div aria-live="polite" className="space-y-2 border-t border-slate-200 pt-3">
         <h4 className="flex items-center gap-2 font-bold text-slate-900"><Trophy size={18} aria-hidden="true" />{isBasque ? 'Zure hiru marka onenak' : 'Tus tres mejores marcas'}</h4>
         {syncing || (userId && !current) ? <p className="text-sm text-slate-600">{isBasque ? 'Sailkapena kargatzen…' : 'Cargando clasificación…'}</p>
           : current?.error ? <p className="text-sm text-rose-700">{isBasque ? 'Ezin izan da sailkapena kargatu.' : 'No se ha podido cargar la clasificación.'}</p>

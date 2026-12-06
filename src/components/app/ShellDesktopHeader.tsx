@@ -63,7 +63,7 @@ export default function ShellDesktopHeader({
           : currentView === 'study-notes'
             ? t('Mis notas y subrayados', 'Nire oharrak eta azpimarrak')
             : currentView === 'study-topics'
-              ? t('Temario', 'Gai-zerrenda')
+              ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak')
               : currentView === 'study-audio'
                 ? 'Kuantia Audio'
                 : currentView === 'test-selection'

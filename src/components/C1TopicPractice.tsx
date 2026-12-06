@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, Play, Target } from 'lucide-react';
+import { ArrowLeft, BookOpen, Play, Target } from 'lucide-react';
 import { shortStudyTopicTitle } from '../lib/studyTopicTitles';
 import { orderTopicQuestions } from '../lib/challenge';
 import { c1TopicLabel, loadC1Topics, type C1Topic } from '../lib/c1TopicPractice';
@@ -60,26 +60,25 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
   const showTopic=(id:string)=>{setOpen(id);setSelected([]);setMode('all');setMissionError(false);};
   if(!activeTopic){
     const visible=topics.filter(t=>normalize(c1TopicLabel(t)+' '+titleFor(t)).includes(normalize(query)));
-    return <section className="mx-auto max-w-5xl space-y-4">
+    return <section className="q-content-width space-y-3">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><h3 className="text-xl font-bold tracking-tight text-slate-950">Practicar por temas</h3><p className="mt-1 text-sm text-slate-600">{topics.length} temas · {total} preguntas disponibles</p></div>
-        <input type="search" aria-label="Buscar tema" placeholder="Buscar por nombre o número" value={query} onChange={e=>setQuery(e.target.value)} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:w-72"/>
+        <div><h3 className="q-title">Practicar por temas</h3><p className="mt-1 text-sm text-slate-600">{topics.length} temas · {total} preguntas disponibles</p></div>
+        <input type="search" aria-label="Buscar tema" placeholder="Buscar por nombre o número" value={query} onChange={e=>setQuery(e.target.value)} className="q-control w-full px-3 text-base sm:w-72 sm:text-sm"/>
       </header>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="hidden grid-cols-[minmax(0,1fr)_112px_100px_24px] items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600 sm:grid"><span>Tema</span><span className="text-right">Preguntas</span><span className="text-right">Consolidadas</span><span/></div>
-        {visible.length===0&&<p className="p-5 text-sm text-slate-600">No hay temas que coincidan con la búsqueda.</p>}
-        <ul className="divide-y divide-slate-100">{visible.map(t=>{
+      <ul className="q-catalog-list" aria-label="Temas de práctica">
+        {visible.length===0&&<li className="p-5 text-sm text-slate-600">No hay temas que coincidan con la búsqueda.</li>}
+        {visible.map(t=>{
           const mastery=activity?summarizeC1Concept(t.questions,activity,now):null;
-          return <li key={t.id}>
-            <button type="button" aria-label={c1TopicLabel(t)+' · Preparar test'} disabled={!t.questions.length&&!manuals[t.id]} onClick={()=>showTopic(t.id)} className="grid min-h-16 w-full grid-cols-[minmax(0,1fr)_70px_18px] items-center gap-3 px-3 py-3 text-left hover:bg-indigo-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-600 disabled:opacity-60 sm:grid-cols-[minmax(0,1fr)_112px_100px_24px] sm:px-4">
-              <span className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-xs font-semibold tabular-nums text-slate-500">{String(t.topic_number).padStart(2,'0')}</span><span className="min-w-0"><span className="block text-sm font-semibold text-slate-900">{titleFor(t)}</span><span className="mt-0.5 block text-xs text-slate-600 sm:hidden">{t.questions.length} preguntas</span></span></span>
-              <span className="hidden text-right text-sm tabular-nums text-slate-700 sm:block">{t.questions.length}</span>
-              <span className="text-right"><span className="text-sm font-semibold tabular-nums text-slate-800">{mastery?.percent!=null?mastery.percent+'%':'—'}</span><span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><span className="block h-full rounded-full bg-emerald-500" style={{width:(mastery?.percent??0)+'%'}}/></span></span>
-              <ChevronRight className="text-slate-400" size={18} aria-hidden="true"/>
-            </button>
+          const pct=mastery?.percent??null;
+          return <li key={t.id} className="q-catalog-item">
+            <div className="q-catalog-row q-catalog-row--practice">
+              <div className="q-catalog-copy"><span className="q-catalog-icon"><BookOpen size={17} aria-hidden="true"/></span><div className="min-w-0"><h4 className="q-catalog-title">{titleFor(t)}</h4><p className="q-catalog-meta">Tema {String(t.topic_number).padStart(2,'0')} · {t.questions.length} preguntas</p></div></div>
+              <div className="q-catalog-progress">{pct!==null?<><div className="q-catalog-track" role="progressbar" aria-label={`Consolidación del tema ${t.topic_number}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:pct+'%'}}/></div><span className="q-catalog-percent">{pct}% <span className="q-catalog-metric">consolidadas</span></span></>:<span className="q-catalog-meta">{historyError?'Sin datos':activity?'Sin preguntas evaluables':'—'}</span>}</div>
+              <button type="button" aria-label={c1TopicLabel(t)+' · Preparar test'} disabled={!t.questions.length&&!manuals[t.id]} onClick={()=>showTopic(t.id)} className="q-button q-button--secondary px-3 text-xs">Practicar</button>
+            </div>
           </li>;
-        })}</ul>
-      </div>
+        })}
+      </ul>
       {historyError&&<p role="status" className="text-sm text-slate-600">El progreso no está disponible. Puedes practicar igualmente.</p>}
     </section>;
   }
@@ -100,7 +99,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
   const canStart=available>0&&!missionBusy;
   const namedSelected=named.filter(g=>selected.includes(g.id)).length;
   const allNamedSelected=named.length>0&&namedSelected===named.length;
-  return <section className="mx-auto max-w-4xl space-y-4">
+  return <section className="q-content-width space-y-3">
     <button type="button" disabled={missionBusy} onClick={()=>{setOpen(null);setSelected([]);setMissionError(false);}} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-700"><ArrowLeft size={17} aria-hidden="true"/>Todos los temas</button>
     <header className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -109,7 +108,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
       </div>
       <details className="text-sm text-slate-600"><summary className="cursor-pointer">Enunciado oficial y progreso</summary><p className="mt-2 leading-relaxed">{label}</p>{topicMastery&&<div className="mt-3"><C1ConceptStatus mastery={topicMastery}/><div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">{[['Consolidadas','bg-emerald-500'],['Por confirmar','bg-indigo-500'],['Esperando','bg-amber-400'],['En refuerzo','bg-rose-400'],['Nuevas','bg-slate-200']].map(([name,color])=><span key={name} className="inline-flex items-center gap-1"><span className={'size-2 rounded-full '+color} aria-hidden="true"/>{name}</span>)}</div></div>}</details>
     </header>
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <div className="q-panel q-card-pad space-y-4">
       <div><h4 className="text-base font-bold text-slate-950">1. ¿Qué quieres practicar?</h4></div>
       <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="sr-only">Contenido del test</legend>
@@ -139,8 +138,8 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
       {!named.length&&t.questions.length>0&&<p className="text-xs text-slate-600">La clasificación temática está pendiente. Las preguntas siguen disponibles para practicar.</p>}
       <div className="border-t border-slate-100 pt-4"><h4 className="text-base font-bold text-slate-950">2. Configura la sesión</h4>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-semibold text-slate-700"><span className="block">Número de preguntas</span><select value={size} onChange={e=>setSize(Number(e.target.value))} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900">{[10,20,30,0].map(n=><option key={n} value={n}>{n||'Todas'}</option>)}</select></label>
-          {mode!=='reinforce'&&<label className="space-y-1 text-sm font-semibold text-slate-700"><span className="block">Orden</span><select value={randomize?'random':'sequence'} onChange={e=>onRandomizeChange(e.target.value==='random')} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900"><option value="sequence">En orden</option><option value="random">Aleatorio</option></select></label>}
+          <label className="space-y-1 text-sm font-semibold text-slate-700"><span className="block">Número de preguntas</span><select value={size} onChange={e=>setSize(Number(e.target.value))} className="q-control w-full px-3 text-sm font-normal">{[10,20,30,0].map(n=><option key={n} value={n}>{n||'Todas'}</option>)}</select></label>
+          {mode!=='reinforce'&&<label className="space-y-1 text-sm font-semibold text-slate-700"><span className="block">Orden</span><select value={randomize?'random':'sequence'} onChange={e=>onRandomizeChange(e.target.value==='random')} className="q-control w-full px-3 text-sm font-normal"><option value="sequence">En orden</option><option value="random">Aleatorio</option></select></label>}
         </div>
       </div>
       {missionError&&<p role="alert" className="text-sm text-rose-700">No se ha podido preparar el refuerzo. Puedes practicar el tema o la selección.</p>}

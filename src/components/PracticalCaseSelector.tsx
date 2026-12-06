@@ -50,7 +50,7 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
       if (active.current) setError(err instanceof Error ? err.message : 'No se han podido cargar los casos. Vuelve a intentarlo.');
     } finally { if (active.current) setBusy(false); }
   };
-  if (study && isGvC1) return <section aria-label="Estudio del caso práctico" className="space-y-5 rounded-3xl border border-slate-100 bg-white p-5 sm:p-8">
+  if (study && isGvC1) return <section aria-label="Estudio del caso práctico" className="q-panel q-card-pad space-y-4">
     <button type="button" className="text-sm font-bold text-indigo-700" onClick={() => setStudy(null)}>Volver a la biblioteca</button>
     <div>
       <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">Modo estudio · sin puntuación</p>
@@ -70,10 +70,10 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
         <EditorialExplanation text={question.explanation} />
       </article>)}
     </div>
-    <button type="button" disabled={syncing} className="w-full rounded-2xl bg-indigo-600 p-4 font-bold text-white disabled:opacity-50" onClick={() => onStart(study.questions, `Caso ${study.case.case_number} · ${study.case.title}`)}>Practicar este caso</button>
+    <button type="button" disabled={syncing} className="q-button q-button--primary w-full p-3 text-sm" onClick={() => onStart(study.questions, `Caso ${study.case.case_number} · ${study.case.title}`)}>Practicar este caso</button>
   </section>;
-  return <section aria-label="Selección de casos prácticos" className="rounded-3xl border border-slate-100 bg-white p-5 sm:p-8">
-    <h2 className="text-xl font-black text-slate-900">Casos prácticos</h2>
+  return <section aria-label="Selección de casos prácticos" className="q-panel q-card-pad">
+    <h2 className="q-title">Casos prácticos</h2>
     {totalQuestions > 0 && <p className="mt-1 text-sm font-bold text-indigo-700">{cases.length} casos · {totalQuestions} preguntas</p>}
     {!isGvC1&&<p className="mt-2 text-sm text-slate-600">Elige un caso o resuélvelos todos en el orden del documento original.</p>}
     {error && <p role="alert" className="my-4 text-rose-700">{error}</p>}
@@ -95,17 +95,17 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
       <div className="mt-5 space-y-6">
         {visibleGroups.map(g=><section key={g.id} aria-label={g.label} className="space-y-2">
           <h3 className="flex items-baseline gap-2 text-base font-black text-slate-900">{g.label}<span className="text-xs font-medium text-slate-500">{g.cases.length} {g.cases.length===1?'caso':'casos'}</span></h3>
-          <div className="grid gap-3 sm:grid-cols-2">{g.cases.map(c=>{
+          <div className="q-catalog-list q-catalog-list--nested">{g.cases.map(c=>{
             const status=practicalCardStatus(progressById.get(c.id));
             const count=c.practical_case_questions?.[0]?.count;
-            return <article key={c.id} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-3 sm:p-4">
+            return <article key={c.id} className="q-catalog-item q-case-row">
               <div>
-                <h4 className="font-bold leading-snug text-slate-900">{c.title}</h4>
+                <h4 className="q-catalog-title">{c.title}</h4>
                 <p className="mt-1 text-xs text-slate-600">Caso {c.case_number}{count!==undefined?' · '+count+' '+(count===1?'pregunta':'preguntas'):''}{status?' · '+status:''}</p>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" aria-label={'Estudiar caso '+c.case_number+' '+c.title} disabled={busy||syncing} onClick={()=>void start([c],'study')} className="min-h-11 rounded-lg border border-indigo-200 px-3 py-2 text-sm font-bold text-indigo-700 disabled:opacity-50">Estudiar</button>
-                <button type="button" aria-label={'Practicar caso '+c.case_number+' '+c.title} disabled={busy||syncing} onClick={()=>void start([c])} className="min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Practicar</button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-label={'Estudiar caso '+c.case_number+' '+c.title} disabled={busy||syncing} onClick={()=>void start([c],'study')} className="q-button q-button--secondary px-3 text-xs">Estudiar</button>
+                <button type="button" aria-label={'Practicar caso '+c.case_number+' '+c.title} disabled={busy||syncing} onClick={()=>void start([c])} className="q-button q-button--primary px-3 text-xs">Practicar</button>
               </div>
             </article>;
           })}</div>
@@ -113,11 +113,11 @@ export default function PracticalCaseSelector({ cases, curriculum, onStart, sync
       </div>
       <button type="button" disabled={busy||syncing} onClick={()=>void start(cases)} className="mt-5 rounded-lg border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-700 disabled:opacity-50">{busy?'Cargando preguntas…':'Practicar todos los casos'}</button>
     </>:<>
-    <button type="button" disabled={busy||syncing} onClick={()=>void start(cases)} className="my-5 w-full rounded-2xl bg-indigo-600 p-4 font-bold text-white disabled:opacity-50">{busy?'Cargando preguntas…': 'Todos los casos · '+cases.length+' casos consecutivos'}</button>
-    <div className="grid gap-3 sm:grid-cols-2">
-      {cases.map(c => <button key={c.id} type="button" aria-label={`Caso ${c.case_number} ${c.title}`} disabled={busy || syncing} onClick={() => void start([c])} className="rounded-2xl border border-slate-200 p-4 text-left hover:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50">
-        <span className="text-xs font-bold uppercase text-indigo-600">Caso {c.case_number}</span>
-        <span className="mt-1 block font-bold text-slate-900">{c.title}</span>
+    <button type="button" disabled={busy||syncing} onClick={()=>void start(cases)} className="q-button q-button--primary my-4 w-full p-3 text-sm">{busy?'Cargando preguntas…': 'Todos los casos · '+cases.length+' casos consecutivos'}</button>
+    <div className="q-catalog-list q-catalog-list--nested">
+      {cases.map(c => <button key={c.id} type="button" aria-label={`Caso ${c.case_number} ${c.title}`} disabled={busy || syncing} onClick={() => void start([c])} className="q-catalog-item q-case-button min-h-11 text-left hover:bg-indigo-50/50 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50">
+        <span className="text-xs font-semibold text-slate-500">Caso {c.case_number}</span>
+        <span className="q-catalog-title mt-1 block">{c.title}</span>
         {c.practical_case_questions?.[0] && <span className="mt-1 block text-sm text-slate-600">{c.practical_case_questions[0].count} preguntas</span>}
         <span className="mt-2 block text-xs text-slate-500">Fuente original · págs. {c.source_pages.join(', ')}</span>
       </button>)}

@@ -20,6 +20,15 @@ function setup(){
 }
 async function openTopic(){fireEvent.click(await screen.findByRole('button',{name:/Tema 1\. Constitución/}));}
 describe('C1 topic practice learner flow',()=>{
+ it('presents the topic list as one catalog with actual question counts',async()=>{
+  const start=vi.fn();
+  render(<C1TopicPractice userId={null} randomize={false} onRandomizeChange={()=>{}} onStart={start}/>);
+  const catalog=await screen.findByRole('list',{name:'Temas de práctica'});
+  expect(catalog).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:/Tema 1\. Constitución/})).toBeInTheDocument();
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(start).not.toHaveBeenCalled();
+ });
  it('starts a full topic in the configured order, without changing source identifiers',async()=>{
   const {start}=setup();await openTopic();
   fireEvent.click(screen.getByRole('button',{name:'Comenzar test'}));

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Info, Zap } from 'lucide-react';
+import { BookOpen, Info, Zap } from 'lucide-react';
 import C1TopicPractice from './C1TopicPractice';
 import TopicQuestionBattery from './TopicQuestionBattery';
 import { orderTopicQuestions } from '../lib/challenge';
@@ -27,9 +27,6 @@ const scopeStyles = {
     idle: 'border-teal-200 bg-teal-50/30 text-teal-900 hover:bg-teal-50',
     dot: 'bg-teal-600',
     focus: 'focus-visible:outline-teal-600',
-    card: 'border-teal-200 border-l-4 border-l-teal-500 bg-white',
-    hover: 'hover:bg-teal-50/40',
-    accent: 'text-teal-700',
     info: 'border-teal-200 text-teal-700 hover:bg-teal-50',
   },
   specific: {
@@ -37,9 +34,6 @@ const scopeStyles = {
     idle: 'border-indigo-200 bg-indigo-50/30 text-indigo-900 hover:bg-indigo-50',
     dot: 'bg-indigo-600',
     focus: 'focus-visible:outline-indigo-600',
-    card: 'border-indigo-100 border-l-4 border-l-indigo-500 bg-white',
-    hover: 'hover:bg-indigo-50/40',
-    accent: 'text-indigo-700',
     info: 'border-indigo-200 text-indigo-700 hover:bg-indigo-50',
   },
 } as const;
@@ -127,15 +121,15 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl bg-gradient-to-br from-slate-950 to-indigo-900 p-5 text-white">
-        <h4 className="flex items-center gap-2 text-lg font-black"><Zap size={20} className="text-amber-300" aria-hidden="true" />{isBasque ? 'Gaien energia' : 'Energía por temas'}</h4>
-        <p className="mt-2 text-sm text-indigo-100">{isBasque ? 'Energia galdera bakoitzeko azken hiru erantzunek ematen dute. Sakatu gai bat proba osoa hasteko.' : 'La energía refleja tus aciertos en las últimas tres respuestas de cada pregunta. Toca un tema para hacer el test completo.'}</p>
+    <section className="q-content-width space-y-3">
+      <div>
+        <h4 className="q-title flex items-center gap-2"><Zap size={18} className="text-indigo-600" aria-hidden="true" />{isBasque ? 'Gaien energia' : 'Energía por temas'}</h4>
+        <p className="mt-1 text-xs text-slate-600">{isBasque ? 'Energia galdera bakoitzeko azken hiru erantzunek ematen dute. Sakatu gai bat proba osoa hasteko.' : 'La energía refleja tus aciertos en las últimas tres respuestas de cada pregunta. Toca un tema para hacer el test completo.'}</p>
       </div>
       <label className="flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-800">
         {isBasque ? 'Galderen ordena' : 'Orden de las preguntas'}
         <select value={randomize ? 'random' : 'sequence'} onChange={event => onRandomizeChange(event.target.value === 'random')}
-          className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+          className="q-control px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
           <option value="sequence">{isBasque ? 'Ordenan' : 'En orden'}</option>
           <option value="random">{isBasque ? 'Ausaz' : 'Aleatorio'}</option>
         </select>
@@ -156,7 +150,7 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           </button>;
         })}
       </div>}
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="q-catalog-list">
         {scopeTopics.map((entry, index) => {
           const { label, questions, scope } = entry;
           const styles = scopeStyles[scope];
@@ -167,33 +161,18 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           const rate = progress?.rate ?? null;
           const status = rate != null ? `${rate}%` : (energyError || (!energy && userId)) ? '—' : isBasque ? 'Entrenatu gabe' : 'Sin entrenar';
           return (
-            <li key={key} className={openTopic === key ? "lg:col-span-2" : undefined}>
-              <div className={`relative rounded-2xl border shadow-sm ${styles.card}`}>
-              <button type="button" onClick={() => startTopic(questions, topic, scope)}
-                className={`group flex h-full w-full items-center gap-3 rounded-2xl p-4 pr-16 text-left transition focus-visible:outline focus-visible:outline-2 motion-reduce:transition-none ${styles.hover} ${styles.focus}`}>
-                <span className="min-w-0 flex-1 space-y-2">
-                  <span className="block text-sm font-bold text-slate-900 sm:text-base">{label}</span>
-                  <span className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-slate-600">
-                    <span>{questions.length} {isBasque ? 'galdera' : 'preguntas'}</span>
-                    <span className="font-black text-indigo-800">{status}</span>
-                  </span>
-                  <span className="relative block h-3 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
-                    <span className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-400 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${rate ?? 0}%` }} />
-                  </span>
-                  <span className="block text-xs text-slate-600">
-                    {progress && <>{progress.practiced}/{progress.gradable} {isBasque ? 'galdera landuta' : 'preguntas practicadas'} · </>}
-                    <span className={`font-bold ${styles.accent}`}>{isBasque ? 'Proba osoa hasi' : 'Hacer test completo'}</span>
-                  </span>
-                </span>
-                <ChevronRight size={20} className={`shrink-0 ${styles.accent}`} aria-hidden="true" />
-              </button>
-                <button type="button" aria-expanded={openTopic === key}
-                  aria-controls={openTopic === key ? detailId : undefined}
-                  aria-label={isBasque ? `${label}: galderen xehetasunak` : `${label}: detalle de las preguntas`}
-                  onClick={() => setOpenTopic(current => current === key ? null : key)}
-                  className={`absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full border bg-white focus-visible:outline focus-visible:outline-2 ${styles.info} ${styles.focus}`}>
-                  <Info size={18} aria-hidden="true" />
-                </button>
+            <li key={key} className="q-catalog-item">
+              <div className="q-catalog-row">
+                <div className="q-catalog-copy"><span className="q-catalog-icon"><BookOpen size={17} aria-hidden="true"/></span>
+                  <div className="min-w-0"><h4 className="q-catalog-title">{label}</h4>
+                    <p className="q-catalog-meta">{questions.length} {isBasque?'galdera':'preguntas'}{progress?' · '+progress.practiced+'/'+progress.gradable+(isBasque?' landuta':' practicadas'):''}</p>
+                  </div>
+                </div>
+                <div className="q-catalog-progress">{rate!==null?<><div role="progressbar" aria-label={isBasque?label+': energia':label+': energía'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rate} className="q-catalog-track"><span style={{width:rate+'%'}}/></div><span className="q-catalog-percent">{status} <span className="q-catalog-metric">{isBasque?'energia':'energía'}</span></span></>:<span className="q-catalog-meta">{status}</span>}</div>
+                <button type="button" onClick={()=>startTopic(questions,topic,scope)} aria-label={label+' · '+(isBasque?'Proba osoa hasi':'Hacer test completo')} className="q-button q-button--secondary q-catalog-action px-3 text-xs">{isBasque?'Praktikatu':'Practicar'}</button>
+                <button type="button" aria-expanded={openTopic===key} aria-controls={openTopic===key?detailId:undefined}
+                  aria-label={isBasque?`${label}: galderen xehetasunak`:`${label}: detalle de las preguntas`}
+                  onClick={()=>setOpenTopic(current=>current===key?null:key)} className={`q-button q-button--secondary inline-flex min-w-11 items-center justify-center ${styles.focus}`}><Info size={17} aria-hidden="true"/></button>
               </div>
               {openTopic === key && <div id={detailId} className="mt-2">
                 <TopicQuestionBattery questions={questions} energy={energyError ? null : energy} isBasque={isBasque}
@@ -203,6 +182,6 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           );
         })}
       </ul>
-    </div>
+    </section>
   );
 }

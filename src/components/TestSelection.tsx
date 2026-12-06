@@ -912,11 +912,6 @@ export default function TestSelection({
 
   const renderReviewConfiguration = () => (
     <div className="space-y-6 lg:space-y-4">
-      <div className="hidden items-center gap-2 text-lg font-bold text-slate-800 lg:flex">
-        <AlertCircle className="h-5 w-5 text-rose-600" aria-hidden="true" />
-        <span>{isBasque ? 'Hutsegiteak zuzendu' : 'Corregir fallos'}</span>
-      </div>
-
       <div className="space-y-3">
         <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Zein akats berrikusi' : 'Qué fallos repasar'}
@@ -931,9 +926,9 @@ export default function TestSelection({
               key={option.id}
               type="button"
               onClick={() => setReviewSource(option.id)}
-              className={`rounded-2xl border-2 px-4 py-3 text-left font-black text-sm transition-all ${
+              className={`q-choice border px-3 py-2 text-left font-semibold text-sm transition-colors ${
                 reviewSource === option.id
-                  ? 'border-rose-500 bg-rose-50 text-rose-700'
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                   : 'border-slate-100 bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -941,14 +936,14 @@ export default function TestSelection({
             </button>
           ))}
           {reviewSource === 'recent_tests' ? (
-            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-rose-100 bg-rose-50 p-1">
+            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1">
               {[1, 2, 3, 5].map((count) => (
                 <button
                   key={count}
                   type="button"
                   onClick={() => setReviewTestCount(count)}
                   className={`rounded-xl px-2 py-2 text-sm font-black transition-all ${
-                    reviewTestCount === count ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-700 hover:bg-white'
+                    reviewTestCount === count ? 'bg-indigo-600 text-white' : 'text-indigo-700 hover:bg-white'
                   }`}
                   aria-label={isBasque ? `Azken ${count} testak` : `Últimos ${count} tests`}
                 >
@@ -976,9 +971,9 @@ export default function TestSelection({
                   key={option.id}
                   type="button"
                   onClick={() => setSelectedSyllabus(option.id)}
-                  className={`rounded-2xl border-2 px-3 py-4 font-black text-xs transition-all lg:px-4 lg:py-3 lg:text-sm ${
+                  className={`q-choice border px-3 py-2 font-semibold text-xs transition-colors lg:text-sm ${
                     selectedSyllabus === option.id
-                      ? 'border-rose-500 bg-rose-50 text-rose-700'
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                       : 'border-slate-100 bg-white text-slate-600'
                   }`}
                 >
@@ -999,9 +994,9 @@ export default function TestSelection({
                 key={count}
                 type="button"
                 onClick={() => setQuestionCount(count)}
-                className={`rounded-2xl border-2 px-4 py-4 font-black text-lg transition-all lg:py-3 lg:text-xl ${
+                className={`q-choice border px-3 py-2 font-semibold text-sm transition-colors ${
                   questionCount === count
-                    ? 'border-rose-500 bg-rose-50 text-rose-700'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-slate-100 bg-white text-slate-500'
                 }`}
               >
@@ -1011,7 +1006,7 @@ export default function TestSelection({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-rose-100 bg-rose-50 px-5 py-4 text-sm font-bold text-rose-700 lg:max-w-xs lg:py-3 lg:text-xs">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
           {isBasque ? 'Hutsegite-tasa handiena lehenengo.' : 'Mayor tasa de fallo primero.'}
         </div>
       </div>
@@ -1108,7 +1103,7 @@ export default function TestSelection({
       ) : null}
 
       {!usesSingleScope ? (
-        <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
           <div className="text-xs font-semibold text-slate-600">
             {isBasque ? 'Edukia' : 'Contenido'}
           </div>
@@ -1122,9 +1117,9 @@ export default function TestSelection({
                 key={opt.id}
                 type="button"
                 onClick={() => setCustomContentScope(opt.id)}
-                className={`rounded-2xl border-2 px-3 py-4 font-black text-xs transition-all ${
+                className={`q-choice border px-3 py-2 font-semibold text-xs transition-colors ${
                   customContentScope === opt.id
-                    ? 'border-violet-600 bg-violet-50 text-violet-700'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                     : 'border-slate-100 bg-white text-slate-600'
                 }`}
               >
@@ -1146,7 +1141,7 @@ export default function TestSelection({
         </div>
       )}
 
-      <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
         <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Gaia' : 'Tema'}
         </div>
@@ -1154,9 +1149,9 @@ export default function TestSelection({
           <button
             type="button"
             onClick={() => setCustomTopicMode('all')}
-            className={`rounded-2xl border-2 px-4 py-4 font-black text-sm transition-all ${
+            className={`q-choice border px-3 py-2 font-semibold text-sm transition-colors ${
               customTopicMode === 'all'
-                ? 'border-violet-600 bg-violet-50 text-violet-700'
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                 : 'border-slate-100 bg-white text-slate-600'
             }`}
           >
@@ -1165,9 +1160,9 @@ export default function TestSelection({
           <button
             type="button"
             onClick={() => setCustomTopicMode('single')}
-            className={`rounded-2xl border-2 px-4 py-4 font-black text-sm transition-all ${
+            className={`q-choice border px-3 py-2 font-semibold text-sm transition-colors ${
               customTopicMode === 'single'
-                ? 'border-violet-600 bg-violet-50 text-violet-700'
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                 : 'border-slate-100 bg-white text-slate-600'
             }`}
           >
@@ -1179,7 +1174,7 @@ export default function TestSelection({
             value={customTopic}
             onChange={(e) => setCustomTopic(e.target.value)}
             disabled={customTopicsLoading}
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm font-bold text-slate-700 outline-none focus:border-violet-400 disabled:opacity-60"
+            className="q-control w-full px-3 py-2 text-sm disabled:opacity-60"
           >
             <option value="">
               {customTopicsLoading
@@ -1200,10 +1195,10 @@ export default function TestSelection({
       </div>
 
       {renderCustomSessionLengthSelector(
-        'rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2',
+        'rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:col-span-2',
       )}
 
-      {isGvC1 && userId && onStartChallenge && <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
+      {isGvC1 && userId && onStartChallenge && <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:col-span-2">
         <label className="block text-sm font-bold text-slate-700" htmlFor="c1-custom-case">Añadir un caso práctico completo</label>
         <select id="c1-custom-case" value={customCaseId} onChange={e => setCustomCaseId(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" disabled={caseLoading || caseLoadError}>
           <option value="">Solo teoría</option>{practicalCases.map(c => <option key={c.id} value={c.id}>Caso {c.case_number} · {c.title}</option>)}
@@ -1211,7 +1206,7 @@ export default function TestSelection({
         <p className="text-xs text-slate-600">{caseLoading ? 'Cargando biblioteca…' : caseLoadError ? 'No se ha podido cargar la biblioteca.' : !practicalCases.length ? 'Todavía no hay casos publicados.' : 'El número de preguntas seleccionado corresponde a teoría. El caso se añade íntegro al final.'}</p>
         <button type="button" onClick={() => setSelectionMode('cases')} className="text-sm font-bold text-indigo-700 underline">Solo casos prácticos</button>
       </div>}
-      {!isGvC1 && <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-2">
+      {!isGvC1 && <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:col-span-2">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -1326,8 +1321,8 @@ export default function TestSelection({
         practicalCases.length > 0 ? (
           <PracticalCaseSelector key={caseCatalogKey} curriculum={curriculum} cases={practicalCases} onStart={onStartChallenge} syncing={syncingChallenge} userId={userId} />
         ) : isGvC1 ? (
-          <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8" aria-label="Biblioteca de casos prácticos">
-            <h3 className="text-xl font-black text-slate-900">Casos prácticos</h3>
+          <section className="q-panel q-card-pad" aria-label="Biblioteca de casos prácticos">
+            <h3 className="q-title">Casos prácticos</h3>
             {caseLoading ? <p role="status" className="mt-4 text-sm text-slate-600">Comprobando casos disponibles…</p>
               : caseLoadError ? <div className="mt-4 text-sm text-amber-800" role="alert">No se ha podido cargar la biblioteca. <button type="button" className="font-bold underline" onClick={() => { setCaseCatalog(null); setCaseRetry(n => n + 1); }}>Reintentar</button></div>
               : <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Todavía no hay casos publicados para tu oposición. Aparecerán aquí cuando estén disponibles.</p>}
