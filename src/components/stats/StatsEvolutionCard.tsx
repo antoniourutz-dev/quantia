@@ -161,7 +161,7 @@ export default function StatsEvolutionCard({
   };
 
   return (
-    <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-5">
+    <div className="q-panel q-card-pad space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">

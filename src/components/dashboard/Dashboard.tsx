@@ -102,31 +102,26 @@ export default function Dashboard({
   const openPractice = onOpenPractice ?? (() => onStartTest('specific'));
 
   return (
-    <div className="quantia-home mx-auto max-w-7xl space-y-4 pb-4 sm:space-y-5 lg:pb-10" data-testid="original-home">
+    <div className="quantia-home q-home-flow mx-auto max-w-7xl pb-4 lg:pb-10" data-testid="original-home">
       <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
         onAction={onCoachAction} onSecondaryAction={onOpenStudy} secondaryCtaLabel={studyLabel ?? t('Abrir temario', 'Gai-zerrenda ireki')}
         sessionMeta={sessionMeta} disabled={actionsDisabled}/>
 
-      <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className="grid grid-cols-2 gap-2 sm:gap-3">
-        <button type="button" onClick={openPractice} disabled={actionsDisabled}
-          className="quantia-home-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
-          <PlayCircle size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{t('Repaso libre', 'Errepaso librea')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Elige cómo entrenar', 'Aukeratu nola entrenatu')}</span></span>
-          <ChevronDown className="hidden h-4 w-4 shrink-0 -rotate-90 text-slate-400 sm:block" aria-hidden="true"/>
-        </button>
-        <button type="button" onClick={onShowStats} disabled={actionsDisabled}
-          className="quantia-home-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
-          <TrendingUp size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{t('Mi progreso', 'Nire aurrerapena')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta tu evolución', 'Ikusi zure bilakaera')}</span></span>
-          <ChevronDown className="hidden h-4 w-4 shrink-0 -rotate-90 text-slate-400 sm:block" aria-hidden="true"/>
-        </button>
-      </section>
+          <section data-testid="home-progress" aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="q-title">{t('Tu progreso', 'Zure aurrerapena')}</h2>
+            </div>
+            {secondaryHydrated ? <ProgressOverview curriculum={curriculum} totalProgress={totalProgress} commonProgress={commonProgress} specificProgress={specificProgress} weeklyQuestions={weeklyQuestions} accuracyRate={accuracyRate}/> : (
+              <div className={`grid grid-cols-2 q-layout-gap ${singleScope ? 'sm:grid-cols-3' : 'md:grid-cols-4'}`} aria-hidden="true">
+                {Array.from({ length: singleScope ? 3 : 4 }, (_, n) => <div key={n} className={`quantia-home-panel h-24 p-3 ${singleScope && n === 0 ? 'col-span-2 sm:col-span-1' : ''}`}><div className="h-3 w-16 rounded bg-slate-100"/><div className="mt-4 h-6 w-12 rounded bg-slate-100"/></div>)}
+              </div>
+            )}
+          </section>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-5">
-        <section className="quantia-home-panel min-w-0 p-4 sm:p-5" aria-labelledby="home-priority-title" aria-busy={!secondaryHydrated}>
+        <section className="q-panel q-card-pad min-w-0" data-testid="home-priority" aria-labelledby="home-priority-title" aria-busy={!secondaryHydrated}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 id="home-priority-title" className="quantia-home-heading">{t('Temas a reforzar', 'Sendotu beharreko gaiak')}</h2>
+              <h2 id="home-priority-title" className="q-title">{t('Temas a reforzar', 'Sendotu beharreko gaiak')}</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">{t('Según tus errores e intentos registrados.', 'Erregistratutako akatsen eta saiakeren arabera.')}</p>
             </div>
           </div>
@@ -138,20 +133,22 @@ export default function Dashboard({
                 {areas.map((area, index) => {
                   const validRate = area.incorrectAttempts <= area.attempts;
                   const rate = validRate ? Math.round(area.incorrectAttempts / area.attempts * 100) : null;
-                  return <li key={area.label + index} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3.5">
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-slate-900">{area.label}</p>
-                      <p className="mt-1 text-xs tabular-nums text-slate-600">{area.incorrectAttempts} {t('fallos', 'akats')} / {area.attempts} {t('intentos', 'saiakera')}</p>
+                  return <li key={area.label + index} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className="q-home-icon" aria-hidden="true"><BookOpen size={16}/></span>
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-slate-900">{area.label}</p>
+                        <p className="mt-0.5 text-xs tabular-nums text-slate-600">{area.incorrectAttempts} {t('fallos', 'akats')} / {area.attempts} {t('intentos', 'saiakera')}</p>
+                      </div>
                     </div>
-                    {rate !== null && <div className="text-right">
-                      <span className="block text-sm font-semibold tabular-nums text-slate-900">{rate}%</span>
-                      <span className="text-[11px] text-slate-600">{t('fallos', 'akatsak')}</span>
+                    {rate !== null && <div className="flex shrink-0 items-center gap-2">
+                      <div className="w-12 sm:w-24"><progress className="q-progress q-progress--risk" value={rate} max={100} aria-label={`${area.label}: ${t('porcentaje de fallos', 'akatsen ehunekoa')}`}/></div>
+                      <span className="text-xs font-semibold tabular-nums text-slate-700">{rate}% <span className="text-slate-600 font-medium">{t('fallos', 'akatsak')}</span></span>
                     </div>}
-                    {rate !== null && <progress className="quantia-home-progress col-span-2" value={rate} max={100} aria-label={`${area.label}: ${t('porcentaje de fallos', 'akatsen ehunekoa')}`}/>}
                   </li>;
                 })}
               </ul>
-              <button type="button" onClick={onReviewErrors} disabled={actionsDisabled} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-indigo-700 hover:border-indigo-200 hover:bg-indigo-50 disabled:opacity-50">
+              <button type="button" onClick={onReviewErrors} disabled={actionsDisabled} className="q-button q-button--secondary mt-3 inline-flex w-full items-center justify-center gap-2 px-4 text-sm sm:w-auto">
                 <AlertCircle size={17} aria-hidden="true"/>{t('Repasar mis fallos', 'Nire akatsak errepasatu')}
               </button>
             </>
@@ -163,19 +160,23 @@ export default function Dashboard({
           )}
         </section>
 
-        <div className="min-w-0 space-y-4">
-          <section aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 className="quantia-home-heading">{t('Tu progreso', 'Zure aurrerapena')}</h2>
-            </div>
-            {secondaryHydrated ? <ProgressOverview curriculum={curriculum} totalProgress={totalProgress} commonProgress={commonProgress} specificProgress={specificProgress} weeklyQuestions={weeklyQuestions} accuracyRate={accuracyRate} compact/> : (
-              <div className="grid grid-cols-2 gap-2.5" aria-hidden="true">
-                {Array.from({ length: singleScope ? 3 : 4 }, (_, n) => <div key={n} className={`quantia-home-panel h-24 p-3 ${singleScope && n === 0 ? 'col-span-2' : ''}`}><div className="h-3 w-16 rounded bg-slate-100"/><div className="mt-4 h-6 w-12 rounded bg-slate-100"/></div>)}
-              </div>
-            )}
-          </section>
+      <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className="grid grid-cols-2 q-layout-gap">
+        <button type="button" onClick={openPractice} disabled={actionsDisabled}
+          className="q-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
+          <PlayCircle size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{t('Repaso libre', 'Errepaso librea')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Elige cómo entrenar', 'Aukeratu nola entrenatu')}</span></span>
+          <ChevronDown className="hidden h-4 w-4 shrink-0 -rotate-90 text-slate-400 sm:block" aria-hidden="true"/>
+        </button>
+        <button type="button" onClick={onShowStats} disabled={actionsDisabled}
+          className="q-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
+          <TrendingUp size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{t('Mi progreso', 'Nire aurrerapena')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta tu evolución', 'Ikusi zure bilakaera')}</span></span>
+          <ChevronDown className="hidden h-4 w-4 shrink-0 -rotate-90 text-slate-400 sm:block" aria-hidden="true"/>
+        </button>
+      </section>
+
           {secondaryHydrated && examStrategy && (
-            <section className="quantia-home-panel p-4" aria-label={t('Horizonte del examen', 'Azterketaren epea')} data-testid="home-exam-strategy">
+            <section className="q-panel q-card-pad" aria-label={t('Horizonte del examen', 'Azterketaren epea')} data-testid="home-exam-strategy">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-slate-600">{t('Horizonte del examen', 'Azterketaren epea')}</p>
@@ -187,10 +188,8 @@ export default function Dashboard({
               {onEditExamDate && (examStrategy.horizon === 'undated' || examStrategy.horizon === 'past') && <button type="button" onClick={onEditExamDate} className="mt-2 min-h-10 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">{t('Configurar fecha del examen', 'Azterketaren data ezarri')}</button>}
             </section>
           )}
-        </div>
-      </div>
 
-      <button type="button" onClick={() => setMobileExpanded((previous) => !previous)} disabled={!secondaryHydrated} aria-expanded={mobileExpanded} aria-controls="home-extra-detail" className="quantia-home-panel flex min-h-12 w-full items-center justify-between px-4 py-2 text-sm font-semibold text-slate-700 lg:hidden disabled:opacity-50">
+      <button type="button" onClick={() => setMobileExpanded((previous) => !previous)} disabled={!secondaryHydrated} aria-expanded={mobileExpanded} aria-controls="home-extra-detail" className="q-panel flex min-h-12 w-full items-center justify-between px-4 py-2 text-sm font-semibold text-slate-700 lg:hidden disabled:opacity-50">
         <span>{mobileExpanded ? t('Ocultar detalles', 'Ezkutatu xehetasunak') : t('Más opciones de estudio', 'Ikasteko aukera gehiago')}</span>
         <ChevronDown className={`h-5 w-5 transition-transform ${mobileExpanded ? 'rotate-180' : ''}`} aria-hidden="true"/>
       </button>
@@ -198,14 +197,14 @@ export default function Dashboard({
       {secondaryHydrated && (
         <div id="home-extra-detail" className={`space-y-5 ${mobileExpanded ? 'block' : 'hidden lg:block'}`}>
           <section aria-label={t('Entrenamiento recomendado', 'Gomendatutako entrenamendua')}>
-            <h2 className="quantia-home-heading mb-3">{t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
+            <h2 className="q-title mb-3">{t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
             <div className={`grid grid-cols-1 gap-3 ${areas.length > 0 ? 'md:grid-cols-2' : ''}`}>
               <PrimaryActionCard title={primaryCardTitle} description={primaryCardDescription} icon={<BookOpen size={22}/>} progressLabel={primaryCardProgressLabel} progressValue={primaryCardProgressValue} ctaText={primaryCardCtaLabel} onAction={onPrimaryCardAction} variant="indigo" disabled={actionsDisabled}/>
               {areas.length > 0 && <PrimaryActionCard title={weakTitle} description={weakDescription} icon={<AlertCircle size={22}/>} ctaText={weakCardCtaLabel} onAction={onWeakCardAction} variant="rose" disabled={actionsDisabled}/>}
             </div>
           </section>
           <section aria-label={t('Lo que llevas esta semana', 'Aste honetako mugimendua')}>
-            <h2 className="quantia-home-heading mb-3 flex items-center gap-2"><TrendingUp size={16} aria-hidden="true"/>{t('Lo que llevas esta semana', 'Aste honetako mugimendua')}</h2>
+            <h2 className="q-title mb-3 flex items-center gap-2"><TrendingUp size={16} aria-hidden="true"/>{t('Lo que llevas esta semana', 'Aste honetako mugimendua')}</h2>
             <Suspense fallback={<div className="quantia-home-panel h-40"/>}>
               <WeeklyInsight data={weeklyInsightData} summary={weeklyInsightSummary} deltaLabel={weeklyInsightDelta}/>
             </Suspense>

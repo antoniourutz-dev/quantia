@@ -744,8 +744,7 @@ export default function StatsDashboard({
           </div>
         ) : null}
 
-        <div className="relative overflow-hidden rounded-[2.25rem] border border-white/10 bg-[#0a0a1a] p-6 text-white sm:p-8 space-y-6">
-          <div className="absolute right-0 top-0 -mr-20 -mt-20 h-[260px] w-[260px] rounded-full bg-indigo-600/30 blur-[100px]" />
+        <div className="relative overflow-hidden q-panel-dark q-section-pad space-y-6">
           <div className="relative z-10 space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.22em] text-indigo-300">
               <Zap size={14} />
@@ -839,7 +838,7 @@ export default function StatsDashboard({
       {/* NAVEGACIÓN POR PESTAÑAS LIGERAS */}
       <nav
         aria-label={t('Secciones de estadísticas', 'Estatistiken atalak')}
-        className="quantia-home-panel p-1.5"
+        className="q-nav-group p-1"
       >
         <div role="tablist" className="grid grid-cols-3 gap-1.5">
           {(
@@ -878,7 +877,7 @@ export default function StatsDashboard({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveSection(id)}
-                className={`min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                className={`q-nav-tab flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   isSelected
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -907,9 +906,7 @@ export default function StatsDashboard({
         <>
       {/* BLOQUE 1: PULSO DEL OPOSITOR */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-7 relative overflow-hidden rounded-[2.25rem] border border-white/10 bg-[#0a0a1a] p-6 text-white sm:p-7 flex flex-col justify-between gap-6">
-          <div className="absolute right-0 top-0 -mr-20 -mt-20 h-[280px] w-[280px] rounded-full bg-indigo-600/30 blur-[110px]" />
-          <div className="absolute bottom-0 left-0 -mb-20 -ml-20 h-[200px] w-[200px] rounded-full bg-emerald-500/20 blur-[90px]" />
+        <div className="xl:col-span-7 relative overflow-hidden q-panel-dark q-section-pad flex flex-col justify-between gap-6">
 
           <div className="relative z-10 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1102,7 +1099,7 @@ export default function StatsDashboard({
         <div className="xl:col-span-5 flex flex-col gap-5">
           {/* Single Actionable Coach Card (first on mobile so CTA isn't buried) */}
           {recommendation ? <div className="order-first xl:order-last">{recommendation}</div> : (
-          <div className="order-first xl:order-last rounded-[2.25rem] border border-indigo-100 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div className="order-first xl:order-last q-panel q-card-pad flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-indigo-700">
@@ -1133,7 +1130,7 @@ export default function StatsDashboard({
           )}
 
           {!singleScope && !lawCurriculum && syllabusSummaries.length > 0 ? (
-            <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 sm:p-6 shadow-sm space-y-4 flex-1">
+            <div className="q-panel q-card-pad space-y-4 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
@@ -1288,7 +1285,7 @@ export default function StatsDashboard({
       {/* BLOQUE 3: DESGLOSE POR TEMARIOS Y TEMAS (COMPRIMIDO INICIALMENTE) */}
       <div
         data-testid="topics-breakdown-section"
-        className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-5"
+        className="q-panel q-card-pad space-y-5"
       >
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div className="space-y-1">
@@ -1942,7 +1939,7 @@ export default function StatsDashboard({
       {/* BLOQUE 4: TRANSFERENCIA, COMPORTAMIENTO Y HÁBITO (SIN DEPENDER DE SIMULACROS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Card A: En Foco vs Mezclado / Largo */}
-        <div className="lg:col-span-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-4">
+        <div className="lg:col-span-6 q-panel q-card-pad space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-slate-500">
@@ -2051,7 +2048,7 @@ export default function StatsDashboard({
         </div>
 
         {/* Card B: Aguante, Precipitación y Recuperación */}
-        <div className="lg:col-span-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-4">
+        <div className="lg:col-span-6 q-panel q-card-pad space-y-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               <Activity size={14} className="text-amber-600" />
@@ -2200,7 +2197,7 @@ export default function StatsDashboard({
         </div>
 
         {/* Card C: Modalidades ponderadas por preguntas */}
-        <div className="lg:col-span-5 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-4">
+        <div className="lg:col-span-5 q-panel q-card-pad space-y-4">
           <div>
             <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               {t('Ponderado por preguntas', 'Galderaka haztatua')}
@@ -2251,7 +2248,7 @@ export default function StatsDashboard({
         </div>
 
         {/* Card D: Calendario Bivariado (Calidad x Volumen) */}
-        <div className="lg:col-span-7 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-4">
+        <div className="lg:col-span-7 q-panel q-card-pad space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">

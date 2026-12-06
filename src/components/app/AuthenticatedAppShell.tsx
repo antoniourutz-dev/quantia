@@ -1340,7 +1340,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     <LocaleProvider locale={locale}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
-      <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
+      <div className="q-design-shell flex h-[100svh] overflow-hidden">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-black focus:text-white focus:shadow-xl"

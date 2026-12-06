@@ -37,9 +37,9 @@ export default function MobileTabBar({
   return (
     <nav
       aria-label={t('Navegación inferior', 'Beheko nabigazioa')}
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+      className="q-mobile-nav lg:hidden fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="mx-auto flex h-[64px] max-w-lg items-center justify-between gap-0.5 px-2">
+      <div className="q-mobile-nav-inner mx-auto flex max-w-lg items-center justify-between gap-0.5 px-2">
         {visibleTabs.map(({ key, label, Icon }) => {
           const selected = key === active;
           return (

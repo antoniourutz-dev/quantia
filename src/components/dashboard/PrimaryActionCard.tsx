@@ -48,17 +48,17 @@ export default function PrimaryActionCard({
   const colors = colorMap[variant];
 
   return (
-    <div className="flex h-full flex-col items-start gap-3 rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="q-panel q-card-pad flex h-full flex-col items-start gap-3">
       <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} ${colors.text}`} aria-hidden="true">{icon}</div>
       <div className="flex-1 space-y-2">
         <h3 className="text-lg font-bold leading-tight tracking-tight text-slate-900">{title}</h3>
         <p className="text-sm leading-relaxed text-slate-600">{description}</p>
         {progressLabel && typeof progressValue === 'number' ? <div className="space-y-2 pt-2">
           <div className="flex justify-between gap-2 text-xs font-medium text-slate-600"><span>{progressLabel}</span><span className={colors.text}>{progressValue}%</span></div>
-          <progress className="h-2 w-full accent-indigo-600" value={Math.max(0, Math.min(100, progressValue))} max={100} aria-label={progressLabel}/>
+          <progress className="q-progress" value={Math.max(0, Math.min(100, progressValue))} max={100} aria-label={progressLabel}/>
         </div> : null}
       </div>
-      <button type="button" onClick={onAction} disabled={disabled} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-indigo-200 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50">{ctaText}<ArrowRight size={17} aria-hidden="true"/></button>
+      <button type="button" onClick={onAction} disabled={disabled} className="q-button q-button--secondary inline-flex items-center gap-2 px-4 py-2 text-sm">{ctaText}<ArrowRight size={17} aria-hidden="true"/></button>
     </div>
   );
 }

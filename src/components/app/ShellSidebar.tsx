@@ -56,7 +56,7 @@ function SidebarNavButton({ active, label, Icon, onClick }: NavButtonProps) {
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors group ${
+      className={`q-side-link relative w-full flex items-center gap-3 px-3 py-2.5 text-[13.5px] transition-colors group ${
         active
           ? 'bg-white/10 text-white border border-white/5 font-semibold'
           : 'border border-transparent text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 font-medium'
@@ -208,7 +208,7 @@ export default function ShellSidebar({
       />
       <aside
         aria-label={t('Navegación principal', 'Nabigazio nagusia')}
-        className={`w-[240px] shrink-0 bg-[#090d1a] text-slate-200 flex flex-col px-3.5 py-5 border-r border-white/[0.07] fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
+        className={`q-sidebar shrink-0 text-slate-200 flex flex-col px-3.5 py-5 border-r border-white/[0.07] fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 overflow-y-auto`}
       >

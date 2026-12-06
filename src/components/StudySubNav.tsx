@@ -67,7 +67,7 @@ export default function StudySubNav({
   return (
     <nav
       aria-label={t('Secciones de estudio', 'Ikasketa atalak')}
-      className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+      className="q-nav-group inline-flex flex-wrap items-center gap-1 p-1"
     >
       {tabs.map(({ id, label, Icon }) => {
         const isActive = current === id;
@@ -77,7 +77,7 @@ export default function StudySubNav({
             type="button"
             aria-current={isActive ? 'page' : undefined}
             onClick={() => select(id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-black transition-all ${
+            className={`q-nav-tab inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm transition-colors ${
               isActive
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'

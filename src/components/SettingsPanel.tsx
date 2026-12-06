@@ -171,7 +171,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 sm:space-y-10 sm:pb-20">
-      <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-10">
+      <div className="q-panel q-section-pad">
         <div className="flex items-start justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 text-slate-600">
@@ -472,7 +472,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 type="date"
                 value={examDate}
                 onChange={(e) => setExamDate(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
+                className="q-control w-full px-4 py-3 text-sm font-semibold"
               />
               <div className="mt-2 text-xs font-bold text-slate-600 uppercase tracking-widest">
                 {examDate
@@ -513,7 +513,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 max={200}
                 value={dailyReviewCapacity}
                 onChange={(e) => setDailyReviewCapacity(Number(e.target.value))}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
+                className="q-control w-full px-4 py-3 text-sm font-semibold"
               />
               <div className="mt-2 text-xs font-bold text-slate-600 uppercase tracking-widest">
                 {isBasque ? 'Igo ezazu gauzak pilatzen bazaizkizu errepasatzeko.' : 'Súbelo si se te acumulan cosas por repasar.'}
@@ -534,7 +534,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
                 max={100}
                 value={dailyNewCapacity}
                 onChange={(e) => setDailyNewCapacity(Number(e.target.value))}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400"
+                className="q-control w-full px-4 py-3 text-sm font-semibold"
               />
               <div className="mt-2 text-xs font-bold text-slate-600 uppercase tracking-widest">
                 {isBasque ? 'Igo ezazu gai berria ireki badezakezu haria galdu gabe.' : 'Súbelo si puedes abrir materia nueva sin perder el hilo.'}
@@ -593,7 +593,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
               })
             }
             disabled={saving}
-            className="flex flex-1 items-center justify-center gap-3 rounded-[1.75rem] bg-indigo-600 px-6 py-4 text-lg font-black text-white shadow-xl shadow-indigo-200 transition-all hover:-translate-y-1 hover:bg-indigo-700 disabled:bg-slate-300 disabled:shadow-none sm:rounded-[2rem] sm:py-5 sm:text-xl"
+            className="q-button q-button--primary flex flex-1 items-center justify-center gap-3 px-5 py-3 text-base"
           >
             <Save size={20} />
             {saving
@@ -604,7 +604,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="flex items-center justify-center gap-3 rounded-[1.75rem] border border-slate-100 bg-white px-6 py-4 text-base font-black text-slate-700 shadow-lg transition-all hover:bg-slate-50 sm:w-auto sm:rounded-[2rem] sm:py-5"
+              className="q-button q-button--secondary flex items-center justify-center gap-3 px-5 py-3 text-sm sm:w-auto"
             >
               <span>{isBasque ? 'BD kudeaketa' : 'Gestión BD'}</span>
             </button>
@@ -613,7 +613,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
             <button
               type="button"
               onClick={onOpenTelemetry}
-              className="flex items-center justify-center gap-3 rounded-[1.75rem] border border-slate-100 bg-white px-6 py-4 text-base font-black text-slate-700 shadow-lg transition-all hover:bg-slate-50 sm:w-auto sm:rounded-[2rem] sm:py-5"
+              className="q-button q-button--secondary flex items-center justify-center gap-3 px-5 py-3 text-sm sm:w-auto"
             >
               {isBasque ? 'Telemetria' : 'Telemetría'}
             </button>

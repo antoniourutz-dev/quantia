@@ -99,7 +99,7 @@ export default function ShellDesktopHeader({
 
   return (
     <header
-      className={`hidden lg:flex flex-row items-start justify-between gap-4 ${
+      className={`hidden lg:flex max-w-7xl mx-auto flex-row items-start justify-between gap-4 ${
         isTestSelectionView || isStudyView ? 'mb-5 [@media(max-height:800px)]:mb-3' : 'mb-5 lg:mb-6'
       }`}
     >
@@ -117,7 +117,7 @@ export default function ShellDesktopHeader({
           <span className="sr-only">
             {t('Estado', 'Egoera')}
           </span>
-          <div className="bg-white text-slate-700 px-3 py-2 rounded-xl text-xs font-medium flex flex-wrap items-center gap-2 border border-slate-200 max-w-full">
+          <div className="q-status px-3.5 py-2 text-xs font-medium flex flex-wrap items-center gap-2 max-w-full">
             {dataLoading || syncingSession ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

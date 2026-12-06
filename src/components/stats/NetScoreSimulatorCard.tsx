@@ -176,7 +176,7 @@ export default function NetScoreSimulatorCard({
   return (
     <section
       aria-label={t('Simulador de nota neta y priorizador ROI', 'Nota garbiaren simulatzailea eta ROI lehenetsia')}
-      className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:p-7 space-y-6"
+      className="q-panel q-card-pad space-y-5"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
@@ -520,7 +520,7 @@ export default function NetScoreSimulatorCard({
                               onPracticeTopic?.(item.label, item.scope);
                             }
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-black text-white shadow-sm transition-colors hover:bg-indigo-700"
+                          className="q-button q-button--primary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
                         >
                           <Play size={12} />
                           {t('Practicar', 'Praktikatu')}

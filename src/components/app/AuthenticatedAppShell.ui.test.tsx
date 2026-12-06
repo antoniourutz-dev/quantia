@@ -134,6 +134,9 @@ describe('AuthenticatedAppShell (student)', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-home-lcp-title="true"]')).toBeInTheDocument();
     });
+    const progress = await screen.findByTestId('home-progress');
+    const priorities = screen.getByTestId('home-priority');
+    expect(progress.compareDocumentPosition(priorities) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const practice = await screen.findByRole('button', { name: /Repaso libre/i });
     await waitFor(() => expect(practice).toBeEnabled());
     fireEvent.click(practice);

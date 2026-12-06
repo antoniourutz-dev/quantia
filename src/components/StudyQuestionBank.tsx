@@ -301,9 +301,9 @@ export default function StudyQuestionBank({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-4 sm:p-5">
+      <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+          <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             <BookOpen size={21} className="text-indigo-600" aria-hidden="true" />
             {t('Banco de preguntas', 'Galdera-bankua')}
           </h2>
@@ -372,7 +372,7 @@ export default function StudyQuestionBank({
         </div>
       ) : null}
 
-      <div className="quantia-home-panel p-3 sm:p-5 space-y-4">
+      <div className="q-panel q-card-pad space-y-4">
         <div className={`grid gap-3 border-b border-slate-200 pb-4 sm:grid-cols-2 xl:items-end ${unifiedSyllabus ? '' : 'xl:grid-cols-[auto_minmax(0,1.25fr)_minmax(0,1fr)]'}`}>
           {!unifiedSyllabus && <fieldset className="min-w-0">
             <legend className="mb-1.5 text-xs font-semibold text-slate-700">{t('Temario', 'Gai-zerrenda')}</legend>
@@ -388,7 +388,7 @@ export default function StudyQuestionBank({
           <label className="min-w-0 space-y-1.5 text-xs font-semibold text-slate-700">
             <span className="block">{t('Tema', 'Gaia')}</span>
             <select value={selectedTopic} onChange={event => setSelectedTopic(event.target.value)} disabled={topicOptionsLoading}
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-indigo-500 disabled:opacity-60">
+              className="q-control w-full px-3 text-sm disabled:opacity-60">
               <option value="">{topicOptionsLoading ? t('Cargando temas…', 'Gaiak kargatzen…') : t('Todos los temas', 'Gai guztiak')}</option>
               {topicOptions.map(({ label, count }) => <option value={label} key={label}>{label} ({count})</option>)}
             </select>
@@ -398,7 +398,7 @@ export default function StudyQuestionBank({
             <span className="relative block">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <input type="search" value={searchInput} onChange={event => setSearchInput(event.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 focus:border-indigo-500"
+                className="q-control w-full pl-9 pr-3 text-sm"
                 placeholder={t('Número o texto', 'Zenbakia edo testua')} />
             </span>
           </label>

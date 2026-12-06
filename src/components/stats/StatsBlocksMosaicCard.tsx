@@ -74,7 +74,7 @@ export default function StatsBlocksMosaicCard({
   );
 
   return (
-    <div className="rounded-[2.25rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
+    <div className="q-panel overflow-hidden">
       <button
         type="button"
         aria-expanded={blocksExpanded}
@@ -156,7 +156,7 @@ export default function StatsBlocksMosaicCard({
                   onChange={(event) =>
                     setQuestionRankingSort(event.target.value as QuestionRankingSort)
                   }
-                  className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="q-control px-3 text-xs font-semibold"
                 >
                   <option value="most_viewed">{t('Más vistas', 'Ikusienak')}</option>
                   <option value="least_viewed">{t('Menos vistas', 'Gutxien ikusiak')}</option>
@@ -229,7 +229,7 @@ export default function StatsBlocksMosaicCard({
                               selectedQuestionBlock.scope,
                             )
                           }
-                          className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-black hover:bg-indigo-700"
+                          className="q-button q-button--primary px-3 py-1.5 text-xs"
                         >
                           {t('Repasar bloque', 'Blokea errepasatu')}
                         </button>

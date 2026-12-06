@@ -13,7 +13,7 @@ export default function WeeklyInsight({ data, summary, deltaLabel: delta }: Week
   const isBasque = locale === 'eu';
 
   return (
-    <div className="bg-white p-5 rounded-[20px] border border-slate-200 shadow-sm flex flex-col md:flex-row gap-6 items-center">
+    <div className="q-panel q-card-pad flex flex-col md:flex-row q-layout-gap items-center">
 
       <div className="flex-1 w-full h-[180px] min-w-0 relative">
         <ResponsiveContainer width="100%" height="100%" className="relative z-10">
@@ -26,7 +26,7 @@ export default function WeeklyInsight({ data, summary, deltaLabel: delta }: Week
               contentStyle={{
                 backgroundColor: '#0a0a1a',
                 border: 'none',
-                borderRadius: '20px',
+                borderRadius: '12px',
                 color: '#fff',
                 padding: '12px 20px',
               }}
@@ -34,7 +34,7 @@ export default function WeeklyInsight({ data, summary, deltaLabel: delta }: Week
             />
             <Bar dataKey="questions" fill="#4f46e5" radius={[5, 5, 5, 5]} barSize={26}>
               {data.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={index === new Date().getDay() - 1 ? '#4f46e5' : '#e2e8f0'} />
+                <Cell key={`cell-${index}`} fill={index === new Date().getDay() ? '#4f46e5' : '#e2e8f0'} />
               ))}
             </Bar>
           </BarChart>

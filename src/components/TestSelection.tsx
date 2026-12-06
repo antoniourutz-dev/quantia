@@ -621,7 +621,7 @@ export default function TestSelection({
 
   const renderCustomSessionLengthSelector = (className = '') => (
     <div className={`space-y-3 ${className}`}>
-      <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+      <div className="text-xs font-semibold text-slate-600">
         {isBasque ? 'Luzera' : 'Longitud'}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -673,7 +673,7 @@ export default function TestSelection({
       </div>
 
       <div className="space-y-2 border-t border-slate-200 pt-3">
-        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+        <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Ordena' : 'Orden'}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -784,7 +784,7 @@ export default function TestSelection({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <BookOpen className="hidden h-5 w-5 text-indigo-600 lg:block" aria-hidden="true" />
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
+            <span className="text-xs font-semibold text-slate-600 lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
               {usesLawSelection
                 ? isBasque
                   ? 'Legea'
@@ -863,7 +863,7 @@ export default function TestSelection({
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Hash className="hidden h-5 w-5 text-indigo-600 lg:block" aria-hidden="true" />
-          <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
+          <span className="text-xs font-semibold text-slate-600 lg:text-base lg:font-bold lg:normal-case lg:tracking-normal lg:text-slate-800">
             {isBasque ? 'Galdera kopurua' : 'Cantidad de preguntas'}
           </span>
         </div>
@@ -908,7 +908,7 @@ export default function TestSelection({
       </div>
 
       <div className="space-y-3">
-        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+        <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Zein akats berrikusi' : 'Qué fallos repasar'}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -953,7 +953,7 @@ export default function TestSelection({
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr_auto] lg:items-end lg:gap-4">
         {!usesSingleScope && !usesLawSelection ? (
           <div className="space-y-3">
-            <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+            <div className="text-xs font-semibold text-slate-600">
               {isBasque ? 'Gai-zerrenda' : 'Temario'}
             </div>
             <div className="grid grid-cols-3 gap-2 lg:gap-3">
@@ -980,7 +980,7 @@ export default function TestSelection({
         ) : null}
 
         <div className="space-y-3">
-          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+          <div className="text-xs font-semibold text-slate-600">
             {isBasque ? 'Galdera kopurua' : 'Cantidad'}
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -1017,7 +1017,7 @@ export default function TestSelection({
 
       {!usesSingleScope ? (
         <div className="space-y-3">
-          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+          <div className="text-xs font-semibold text-slate-600">
             {isBasque ? 'Azterketaren zatia' : 'Parte del examen'}
           </div>
           <div className="grid grid-cols-3 gap-2 lg:gap-3">
@@ -1061,7 +1061,7 @@ export default function TestSelection({
       ) : null}
 
       <div className="space-y-3">
-        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+        <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Galdera kopurua' : 'Cantidad de preguntas'}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -1099,7 +1099,7 @@ export default function TestSelection({
 
       {!usesSingleScope ? (
         <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-          <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+          <div className="text-xs font-semibold text-slate-600">
             {isBasque ? 'Edukia' : 'Contenido'}
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -1137,7 +1137,7 @@ export default function TestSelection({
       )}
 
       <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-        <div className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+        <div className="text-xs font-semibold text-slate-600">
           {isBasque ? 'Gaia' : 'Tema'}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -1209,7 +1209,7 @@ export default function TestSelection({
             aria-expanded={customRangeOpen}
             className="flex flex-1 items-center justify-between gap-3 text-left"
           >
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+            <span className="text-xs font-semibold text-slate-600">
               {isBasque ? 'Tartea (aukerakoa)' : 'Rango (opcional)'}
             </span>
             <ChevronDown
@@ -1266,8 +1266,8 @@ export default function TestSelection({
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 pb-16 sm:space-y-8 sm:pb-20 lg:space-y-3 lg:pb-4">
-      <div className="quantia-home-panel p-4 sm:p-5 lg:p-4">
+    <div className="mx-auto max-w-7xl space-y-4 pb-16 sm:space-y-5 sm:pb-20 lg:pb-4">
+      <div className="q-panel q-card-pad">
         <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
           <Zap className="text-indigo-600 w-5 h-5" />
           {isGvC1 ? 'Elige qué practicar' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
@@ -1289,7 +1289,7 @@ export default function TestSelection({
                   }
                   if (mode === 'custom') setCustomError(null);
                 }}
-                className={`flex min-h-16 min-w-0 items-center gap-2 rounded-xl border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:gap-3 sm:p-3 ${
+                className={`q-choice flex min-h-16 min-w-0 items-center gap-2 border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:gap-3 sm:p-3 ${
                   selected
                     ? 'border-indigo-600 bg-indigo-50'
                     : 'border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50'
@@ -1354,7 +1354,7 @@ export default function TestSelection({
       )}
 
       {modeNeedsConfig ? (
-        <div className="quantia-home-panel p-4 sm:p-5 lg:p-5">
+        <div className="q-panel q-card-pad">
           {selectionMode === 'standard' ? renderStandardConfiguration() : null}
           {selectionMode === 'errors' ? renderReviewConfiguration() : null}
           {selectionMode === 'simulacro' ? renderSimulacroConfiguration() : null}
@@ -1395,7 +1395,7 @@ export default function TestSelection({
       ) : null}
 
       {selectionMode !== 'challenge' && selectionMode !== 'topics' && selectionMode !== 'cases' && (
-        <div className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
+        <div className="fixed left-0 right-0 bottom-[calc(var(--qt-mobile-nav-height)+8px+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
           <button
             type="button"
             onClick={handleStart}
@@ -1405,15 +1405,7 @@ export default function TestSelection({
               !activeGeneralLaw &&
               (!selectedLaw || lawOptions.length === 0)
             }
-            className={`flex w-full items-center justify-center gap-4 rounded-xl py-3.5 text-base font-semibold shadow-md transition-colors sm:py-4 sm:text-lg lg:py-3 ${
-              selectionMode === 'standard'
-                ? 'bg-indigo-600 text-white shadow-indigo-200 hover:bg-indigo-700'
-                : selectionMode === 'errors'
-                  ? 'bg-rose-600 text-white shadow-rose-200 hover:bg-rose-700'
-                  : selectionMode === 'custom'
-                    ? 'bg-violet-600 text-white shadow-violet-200 hover:bg-violet-700'
-                    : 'bg-slate-800 text-white shadow-slate-200 hover:bg-slate-900'
-            } disabled:bg-slate-300 disabled:text-white disabled:shadow-none`}
+            className="q-button q-button--primary flex w-full items-center justify-center gap-3 px-4 py-3.5 text-base sm:text-lg"
           >
             {startLabel}
             <ChevronRight size={28} />

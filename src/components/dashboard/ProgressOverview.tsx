@@ -54,7 +54,7 @@ export default function ProgressOverview({
       textColor: 'text-emerald-600',
     },
     {
-      label: isBasque ? 'Azken 7 egunak' : 'Últimos 7 días',
+      label: isBasque ? 'Azken 7 egunetako galderak' : 'Preguntas · últimos 7 días',
       scope: null,
       progress: null,
       value: weeklyQuestions,
@@ -74,15 +74,15 @@ export default function ProgressOverview({
   ].filter((stat) => stat.scope === null || (singleScope ? stat.scope === 'all' : stat.scope !== 'all'));
 
   return (
-    <div className={`grid grid-cols-2 gap-2.5 ${compact ? '' : 'md:grid-cols-4'}`}>
+    <div className={`grid grid-cols-2 q-layout-gap ${compact ? '' : singleScope ? 'sm:grid-cols-3' : 'md:grid-cols-4'}`}>
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className={`quantia-home-panel flex min-w-0 flex-col gap-2 p-3.5 sm:p-4 ${stat.scope === 'all' ? 'col-span-2' : ''}`}
+          className={`q-panel q-card-pad flex min-w-0 flex-col gap-2 ${stat.scope === 'all' ? compact ? 'col-span-2' : 'col-span-2 sm:col-span-1' : ''}`}
         >
           <div className="flex items-center gap-2"><stat.icon size={16} className="shrink-0 text-slate-500" aria-hidden="true"/><p className="text-xs font-medium leading-snug text-slate-600">{stat.label}</p></div>
-          <p className="quantia-home-number">{stat.value}</p>
-          {typeof stat.progress === 'number' && Number.isFinite(stat.progress) && <progress className="quantia-home-progress quantia-home-progress-coverage" value={Math.max(0, Math.min(100, stat.progress))} max={100} aria-label={stat.label}/>}
+          <p className="q-stat-number">{stat.value}</p>
+          {typeof stat.progress === 'number' && Number.isFinite(stat.progress) && <progress className="q-progress" value={Math.max(0, Math.min(100, stat.progress))} max={100} aria-label={stat.label}/>}
           {stat.scope && <span className="text-[11px] leading-snug text-slate-500">{isBasque ? 'Landutako galderen ehunekoa' : 'Cobertura de preguntas del banco'}</span>}
         </div>
       ))}

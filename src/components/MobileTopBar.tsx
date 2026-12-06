@@ -63,7 +63,7 @@ export default function MobileTopBar({
 
   return (
     <>
-      <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white">
+      <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-[var(--qt-border)] bg-[var(--qt-surface)]">
         <div
           className={`mx-auto max-w-7xl px-4 transition-[padding] duration-200 ${
             compact
@@ -188,7 +188,7 @@ export default function MobileTopBar({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label={t('Buscar oposición', 'Bilatu oposizioa')}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
+                  className="q-control w-full px-4 py-3 text-sm font-medium"
                   placeholder={t('Buscar...', 'Bilatu...')}
                 />
               </div>
