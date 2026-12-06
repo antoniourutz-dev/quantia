@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { Brain, Calculator, BookOpen, Landmark, Clock, Target, Search, ArrowRight, CheckCircle, RefreshCw } from 'lucide-react';
-import { sounds, entries, candidates, blocks, parseReference, phraseToDigits, laws, examples, deadlines, type LawId } from './memoryModel';
+import { sounds, dictionaryEntries, candidates, blocks, parseReference, phraseToDigits, encodeWord, encodePronunciation, laws, examples, deadlines, type LawId, type DictionaryVersion } from './memoryModel';
+import GrammarCalculator from './GrammarCalculator';
 import { atlasCoverage, atlasOfficialCall, atlasReviewedOn, filterAtlas, jurisdictions, topicOptions, topicLabel, technicalTopicNote, type AtlasRole, type Jurisdiction } from './lawAtlas';
 
 const tabs = [
@@ -16,19 +17,25 @@ const panel='rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm';
 const button='rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50';
 const field='w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100';
 const outline='rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50';
+const DictionaryContext=createContext<DictionaryVersion>('v0.1');
 function WordCard({code}:{code:string}) {
-  const words=candidates(code);
-  const entry=entries.find(e=>e.code===code);
+  const version=useContext(DictionaryContext);
+  const words=candidates(code,version);
+  const entry=dictionaryEntries(version).find(e=>e.code===code);
   return <div className="min-w-[7rem] flex-1 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-center">
     <p className="text-xs font-bold tracking-wider text-indigo-600">{code}</p>
     {entry?.icon && <span className="mt-2 block text-4xl" aria-hidden="true">{entry.icon}</span>}
     <p className="mt-1 text-xl font-black text-slate-900">{words[0]||'Sin candidato'}</p>
     <p className="text-xs text-slate-600">{code.split('').map(n=>sounds[Number(n)]).join(' · ')}</p>
     {words.length>1&&<p className="mt-2 text-xs text-slate-600">Alternativas: {words.slice(1).join(', ')}</p>}
+    {version==='v1.0'&&entry?.meaning&&<p className="mt-1 text-xs text-slate-600">{entry.meaning}</p>}
+    {version==='v1.0'&&entry&&entry.legacyWord!==entry.word&&<p className="mt-1 text-xs text-slate-500">Anterior: {entry.legacyWord}</p>}
+    {version==='v1.0'&&entry?.review&&<p className="mt-2 text-xs leading-relaxed text-amber-800">{entry.review}</p>}
   </div>;
 }
 function NumberCards({code}:{code:string}) {
-  return <div className="flex flex-wrap gap-2">{blocks(code).map((part,i)=><WordCard key={part+'-'+i} code={part}/>)}</div>;
+  const version=useContext(DictionaryContext);
+  return <div className="flex flex-wrap gap-2">{blocks(code,version).map((part,i)=><WordCard key={part+'-'+i} code={part}/>)}</div>;
 }
 
 const quiz = [
@@ -61,7 +68,10 @@ export default function MemoryPage({userId}:{userId:string}) {
   const [atlasTopic,setAtlasTopic]=useState(0);
   const [atlasJurisdiction,setAtlasJurisdiction]=useState<Jurisdiction|'all'>('all');
   const [atlasRole,setAtlasRole]=useState<AtlasRole>('all');
-  const [mode,setMode]=useState<'reference'|'phrase'>('reference');
+  const [mode,setMode]=useState<'reference'|'phrase'|'grammar'|'sounds'>('reference');
+  const [pronunciation,setPronunciation]=useState('n o m o');
+  const [version,setVersion]=useState<DictionaryVersion>(()=>{try{return localStorage.getItem('quantia.memory.dictionary.'+userId)==='v1.0'?'v1.0':'v0.1';}catch{return 'v0.1';}});
+  const chooseVersion=(v:DictionaryVersion)=>{setVersion(v);try{localStorage.setItem('quantia.memory.dictionary.'+userId,v);}catch{ /* optional local setting */ }};
   const [quizIndex,setQuizIndex]=useState(0);
   const [answer,setAnswer]=useState('');
   const [result,setResult]=useState<boolean|null>(null);
@@ -82,12 +92,14 @@ export default function MemoryPage({userId}:{userId:string}) {
   const next=()=>{setQuizIndex(i=>(i+1)%quiz.length);setAnswer('');setResult(null);setShowHint(false);};
   const goToCalculator=(ref:string,id:LawId)=>{setReference(ref);setLawId(id);setMode('reference');setTab('calculator');};
   const atlasFiltered=filterAtlas(atlasQuery,atlasTopic,atlasJurisdiction,atlasRole);
-  const filtered=entries.filter(e=>e.code.includes(query.trim())||e.word.toLowerCase().includes(query.trim().toLowerCase())||candidates(e.code).some(w=>w.toLowerCase().includes(query.trim().toLowerCase())));
-  return <section aria-label="Memoria legislativa" className="mx-auto max-w-6xl space-y-5">
+  const filtered=dictionaryEntries(version).filter(e=>e.code.includes(query.trim())||e.word.toLowerCase().includes(query.trim().toLowerCase())||candidates(e.code,version).some(w=>w.toLowerCase().includes(query.trim().toLowerCase())));
+  const explicitEncoding=encodePronunciation(pronunciation);
+  const wordEncoding=phrase.trim()&&!/[\s+.]/u.test(phrase.trim())?encodeWord(phrase):null;
+  return <DictionaryContext.Provider value={version}><section aria-label="Memoria legislativa" className="mx-auto max-w-6xl space-y-5">
     <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 p-5 text-white sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div className="max-w-2xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"><Brain size={16}/> MEMORIA · Beta 0.1</div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"><Brain size={16}/> MEMORIA · Núcleo 1.0 (beta)</div>
           <h2 className="text-2xl font-black tracking-tight sm:text-4xl">Recuerda el número, no solo el contenido.</h2>
           <p className="mt-3 text-sm text-indigo-100 sm:text-base">Un código común para artículos, apartados y plazos. Aprende a convertir una referencia en una imagen mental y a recuperarla sin pistas.</p>
         </div>
@@ -100,8 +112,9 @@ export default function MemoryPage({userId}:{userId:string}) {
     <nav aria-label="Secciones de Memoria" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {tabs.map(({id,label,icon:Icon})=><button type="button" key={id} onClick={()=>setTab(id)} aria-current={tab===id?'page':undefined} className={'flex min-h-[3.5rem] items-center justify-center gap-2 rounded-xl border p-2 text-xs font-bold sm:text-sm '+(tab===id?'border-indigo-600 bg-indigo-600 text-white':'border-slate-200 bg-white text-slate-700 hover:border-indigo-300')}><Icon size={17} aria-hidden="true"/>{label}</button>)}
     </nav>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3"><div className="max-w-xl"><p className="text-sm font-bold">Diccionario de trabajo</p><p className="text-xs text-slate-600">Elige la propuesta revisada solo si deseas cambiar tus anclas; la versión anterior permanece disponible.</p></div><select aria-label="Versión del diccionario" className={field+' max-w-xs'} value={version} onChange={e=>chooseVersion(e.target.value as DictionaryVersion)}><option value="v0.1">v0.1 · Original</option><option value="v1.0">v1.0 · Propuesta revisada</option></select></div>
     {tab==='academy'&&<div className="space-y-4">
-      <div className={panel}><h3 className="text-xl font-black">01. Aprende el código</h3><p className="mt-2 text-sm text-slate-600">Cada cifra se asocia a determinados sonidos. Las vocales y la h muda no cuentan. CH y RR se cuentan como un sonido; LL, Y, X, W y GN quedan fuera del conversor inicial por ambigüedad.</p>
+      <div className={panel}><h3 className="text-xl font-black">01. Aprende el código</h3><p className="mt-2 text-sm text-slate-600">Cada cifra se asocia a grupos de sonidos. Vocales y h muda no cuentan. CH, RR y LL son unidades; LL y Y consonántica se agrupan con L por convención. La Y final vocálica no cuenta. X, W, préstamos y grupos de pronunciación dudosa pueden requerir el modo de sonidos explícitos.</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">{sounds.map((_,i)=><WordCard key={i} code={String(i)}/>)}</div>
       </div>
       <div className={panel}><h3 className="text-xl font-black">02. Convierte el número en una imagen</h3><div className="mt-4 grid gap-3 sm:grid-cols-3"><NumberCards code="14"/><NumberCards code="21"/><NumberCards code="152"/></div>
@@ -114,22 +127,22 @@ export default function MemoryPage({userId}:{userId:string}) {
     </div>}
     {tab==='calculator'&&<div className={panel+' space-y-4'}>
       <div><h3 className="text-xl font-black">Calculadora mnemotécnica</h3><p className="mt-1 text-sm text-slate-600">Convierte referencias a palabras o comprueba el código de tus propias palabras.</p></div>
-      <div className="flex flex-wrap gap-2">{(['reference','phrase'] as const).map(m=><button type="button" key={m} className={mode===m?button:outline} onClick={()=>setMode(m)}>{m==='reference'?'Número → palabras':'Palabras → número'}</button>)}</div>
-      {mode==='reference'?<>
+      <div className="flex flex-wrap gap-2">{(['reference','phrase','grammar','sounds'] as const).map(m=><button type="button" key={m} className={mode===m?button:outline} onClick={()=>setMode(m)}>{m==='reference'?'Número → palabras':m==='phrase'?'Palabras → número':m==='grammar'?'Gramática universal':'Pronunciación explícita'}</button>)}</div>
+      {mode==='grammar'?<GrammarCalculator version={version}/>:mode==='sounds'?<div className="space-y-3"><p className="text-sm text-slate-600">Para una palabra de pronunciación ambigua, escribe los sonidos que realmente quieres usar, separados por espacios. No es una validación de la palabra por la RAE.</p><label className="block space-y-1 text-sm font-bold">Sonidos separados por espacios<input className={field} value={pronunciation} onChange={e=>setPronunciation(e.target.value)} maxLength={200} placeholder="n o m o"/></label><div className="flex flex-wrap gap-2">{['n o m o','g n o m o','k s','s','j','l l','ll','y','i'].map(p=><button type="button" className={outline} key={p} onClick={()=>setPronunciation(p)}>{p}</button>)}</div><div role="status" className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-bold text-slate-500">Código de la pronunciación indicada</p><p className="text-3xl font-black text-indigo-700">{explicitEncoding.status==='ok'?explicitEncoding.code:'—'}</p><p className="mt-1 text-sm text-slate-600">{explicitEncoding.status==='ok'?explicitEncoding.note:explicitEncoding.reason}</p></div><p className="text-xs text-slate-500">Gnomo: n o m o da 23; si indicas g n o m o, 723. La G inicial es muda en la pronunciación normativa de esta palabra. No cambies una asociación aprendida sin confirmar el código.</p></div>:mode==='reference'?<>
         <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm font-bold">Norma<select className={field} value={lawId} onChange={e=>setLawId(e.target.value as LawId)}>{jurisdictions.map(j=><optgroup key={j} label={j}>{laws.filter(l=>l.jurisdiction===j).map(l=><option key={l.id} value={l.id}>{l.name} · {l.title}</option>)}</optgroup>)}</select></label><label className="space-y-1 text-sm font-bold">Artículo, apartado o letra<input className={field} value={reference} onChange={e=>setReference(e.target.value)} placeholder="Ej. 55.1, 152 bis, 30.2.a" maxLength={100}/></label></div>
         <div className="flex flex-wrap gap-2">{['14','21','55.1','103.1','152','152 bis.2.a'].map(n=><button type="button" className={outline} key={n} onClick={()=>setReference(n)}>{n}</button>)}</div>
         <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span aria-hidden="true" className="text-4xl">{law.icon}</span><div><p className="font-bold">{law.scene}</p><p className="text-xs text-slate-600">{law.description}</p><p className="mt-1 text-xs text-slate-500 break-words">{law.title}</p></div></div>
         {law.caution&&<p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">{law.caution}</p>}
-        {parts?<div className="space-y-3" aria-live="polite">{parts.map((part,i)=><div key={i}><p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-600">{part.kind} {part.value}</p>{part.kind==='Artículo'||part.kind==='Apartado'?<NumberCards code={part.value}/>:<div className="rounded-xl border border-slate-200 bg-slate-50 p-3 font-bold">{part.kind==='Letra'?'Marcador letra: ':'Marcador sufijo: '}{part.value}</div>}</div>)}</div>:<p role="status" className="text-sm text-rose-700">{reference.trim()?'Formato no admitido. Prueba 55.1, 152 bis o 30.2.a. Conservamos cada nivel por separado.':'Introduce la referencia de la norma seleccionada para generar sus anclas.'}</p>}
+        {parts?<div className="space-y-3" aria-live="polite">{parts.map((part,i)=><div key={i}><p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-600">{part.kind} {part.value}</p>{part.kind==='Artículo'||part.kind==='Apartado'||part.kind==='Subapartado'?<NumberCards code={part.value}/>:<div className="rounded-xl border border-slate-200 bg-slate-50 p-3 font-bold">{part.kind==='Letra'?'Marcador letra: ':'Marcador sufijo: '}{part.value}</div>}</div>)}</div>:<p role="status" className="text-sm text-rose-700">{reference.trim()?'Formato no admitido. Prueba 55.1, 152 bis o 30.2.a. Conservamos cada nivel por separado.':'Introduce la referencia de la norma seleccionada para generar sus anclas.'}</p>}
         {matched&&<div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4"><p className="text-sm font-bold text-indigo-800">Escena de ejemplo · {matched.concept}</p><p className="mt-1 text-sm text-slate-700">{matched.scene}</p><a className="mt-2 inline-block text-sm font-bold text-indigo-700 underline" href={law.url} target="_blank" rel="noreferrer">Contrastar en el BOE</a></div>}
         <p className="text-xs text-slate-500">La conversión comprueba el código, no la existencia jurídica del artículo. Las referencias y palabras siguen en fase de validación pedagógica.</p>
       </>:<>
         <label className="block space-y-1 text-sm font-bold">Palabras (separa bloques con + y apartados con punto)<input className={field} value={phrase} onChange={e=>setPhrase(e.target.value)} maxLength={160} placeholder="Ej. lila.té o té + sima"/></label>
         <div className="flex flex-wrap gap-2">{['toro','talón','lila.té','té + sima','gnomo'].map(w=><button type="button" className={outline} key={w} onClick={()=>setPhrase(w)}>{w}</button>)}</div>
-        <div aria-live="polite" className="rounded-xl bg-slate-50 p-5"><p className="text-xs font-bold text-slate-500">Resultado</p><p className="text-3xl font-black text-indigo-700">{phraseToDigits(phrase)||'—'}</p>{phrase.trim()&&!phraseToDigits(phrase)&&<p className="mt-2 text-sm text-rose-700">No se puede codificar sin ambigüedad. Usa palabras españolas sin LL, Y, X, W o GN. Las vocales solas no generan cifras.</p>}</div>
+        <div aria-live="polite" className="rounded-xl bg-slate-50 p-5"><p className="text-xs font-bold text-slate-500">Resultado</p><p className="text-3xl font-black text-indigo-700">{phraseToDigits(phrase)||'—'}</p>{phrase.trim()&&!phraseToDigits(phrase)&&<p className="mt-2 text-sm text-rose-700">{wordEncoding&&wordEncoding.status!=='ok'?wordEncoding.reason:'No se puede codificar la frase. Comprueba los separadores y las palabras; las vocales solas no generan cifras.'}</p>}</div>
       </>}
     </div>}
-    {tab==='dictionary'&&<div className={panel+' space-y-4'}><div><h3 className="text-xl font-black">Diccionario numérico</h3><p className="text-sm text-slate-600">111 códigos de partida: 0–9, 00–99 y 152. Las imágenes son símbolos de apoyo provisionales.</p></div><label className="block space-y-1 text-sm font-bold">Buscar número o palabra<span className="relative block"><Search className="absolute left-3 top-3 text-slate-400" size={18}/><input className={field+' pl-10'} value={query} onChange={e=>setQuery(e.target.value)} placeholder="14, toro, nido..."/></span></label><p className="text-sm text-slate-500">{filtered.length} resultados</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{filtered.map(e=><WordCard key={e.code} code={e.code}/>)}</div></div>}
+    {tab==='dictionary'&&<div className={panel+' space-y-4'}><div><h3 className="text-xl font-black">Diccionario numérico</h3><p className="text-sm text-slate-600">111 claves de partida: 0–9, 00–99 y 152. La v1.0 propone mejoras conservando las palabras anteriores. Los iconos son provisionales y no constituyen una biblioteca visual validada.</p></div><label className="block space-y-1 text-sm font-bold">Buscar número o palabra<span className="relative block"><Search className="absolute left-3 top-3 text-slate-400" size={18}/><input className={field+' pl-10'} value={query} onChange={e=>setQuery(e.target.value)} placeholder="14, toro, nido..."/></span></label><p className="text-sm text-slate-500">{filtered.length} resultados</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5">{filtered.map(e=><WordCard key={e.code} code={e.code}/>)}</div></div>}
     {tab==='atlas'&&<div className="space-y-4">
       <div className={panel+' space-y-4'}>
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -165,7 +178,7 @@ export default function MemoryPage({userId}:{userId:string}) {
             {l.caution&&<p className="rounded-lg border border-amber-100 bg-amber-50 p-2 text-xs leading-relaxed text-amber-900">{l.caution}</p>}
             <div className="mt-auto flex flex-wrap items-center gap-3 pt-1"><button className={button} type="button" onClick={()=>goToCalculator(examples.find(e=>e.law===l.id)?.ref??'',l.id)}>Usar en calculadora</button><a className="text-sm font-bold text-indigo-700 underline" href={l.url} target="_blank" rel="noreferrer">Consultar norma</a></div>
           </article>)}</div>
-        </section>;
+        </section></DictionaryContext.Provider>;
       })}
       <div className={panel}><h4 className="font-black">Alcance del atlas</h4><p className="mt-2 text-sm text-slate-600">Es una edición inicial ampliada a partir de los manuales C1: no incorpora como leyes autónomas todas las reformas, sentencias, dictámenes, guías técnicas ni proyectos citados. {technicalTopicNote} Las imágenes son iconos provisionales, no ilustraciones definitivas. La revisión de vigencia individual y la validación del código visual siguen pendientes.</p></div>
     </div>}

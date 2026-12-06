@@ -47,7 +47,7 @@ function ordinalSegments(raw:string,role:string):Segment[]|null {
   return null;
 }
 function articleSegments(input:string):Segment[]|null {
-  const s=input.toLocaleLowerCase('es-ES').replace(/^art(?:ículo|iculo)?\.?\s+/u,'').replace(/\s*\.\s*/gu,'.').replace(/(\d)\.([ºª])/gu,'$1$2');
+  const s=input.toLocaleLowerCase('es-ES').replace(/^art(?:ículo|iculo)?(?:\.\s*|\s+)/u,'').replace(/\s*\.\s*/gu,'.').replace(/(\d)\.([ºª])/gu,'$1$2');
   const match=new RegExp('^(\\d{1,32})(?:\\s+('+SUFFIXES+'))?(.*)$','u').exec(s);
   if(!match)return null;
   const parts:Segment[]=[number('Artículo',match[1])];

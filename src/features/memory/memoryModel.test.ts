@@ -17,7 +17,7 @@ describe('OPE MEMORIA code',()=>{
     expect(wordToDigits('gema')).toBe('63');
     expect(wordToDigits('cena')).toBe('02');
     expect(wordToDigits('gnomo')).toBeNull();
-    expect(wordToDigits('llama')).toBeNull();
+    expect(wordToDigits('llama')).toBe('53');
     expect(wordToDigits('xyz')).toBeNull();
     expect(wordToDigits('aeiou')).toBeNull();
     expect(candidates('152')).toContain('telón');
