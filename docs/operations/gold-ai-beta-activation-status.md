@@ -1,0 +1,9 @@
+# Private GOLD AI pilot activation
+
+2026-12-06: The schema recorded in migration 20261206084525 was applied after the isolated PostgreSQL activation assertions passed (GitHub Actions 47629466168).
+Production Oposik: five existing RLS-protected tables, 19 service-role-only RPCs; no anon/authenticated access to the private pilot procedures.
+Three candidates (9255, 9264, 9271) and review pairs were staged with approved=false, reviewed_by=NULL, reviewed_at=NULL. The candidate query pins manual v1.4, exact bank revisions and source hash. The shared excerpt is the 3,487-character section covering the art. 47.1 / 48.1 distinction. Owner must review the supporting source and generated sample; supplementary references 34.2 and 24.4 are in the same manual but not in this excerpt, so unsupported distractor details must not be accepted.
+No bank items, grant decisions, or learner history were changed. At migration verification, the existing owner-selected student had both GOLD permissions and active C1 context; engine remained off and no API calls had been made.
+The owner-only gold-ai-admin function runs a fixed candidate preview with the existing budget reservation and accounting, without creating any learner session. Three successful examples and explicit owner approval are required before the DB engine can be enabled. Stop and ordinary grant revocation remain available. No key is returned or logged.
+gold-ai now uses the DB pilot switch, existing per-learner permissions and optional emergency env override GOLD_AI_ENABLED=false. The frontend is off for non-C1 curricula and checks actual backend availability; VITE_GOLD_AI_PILOT_UI=false is an optional UI override.
+The deployment and real model/output audit are separate gates; a synthetic SQL result is not real API or pedagogical validation. Cross-device unsynced simulations are not fully observable. Pilot self-study must not be represented as exam proctoring.

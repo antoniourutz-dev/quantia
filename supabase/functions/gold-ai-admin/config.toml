@@ -1,0 +1,2 @@
+# Owner authentication is verified in the handler on every action.
+verify_jwt = false

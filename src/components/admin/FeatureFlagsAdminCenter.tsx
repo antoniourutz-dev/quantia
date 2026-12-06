@@ -3,6 +3,7 @@ import {ShieldCheck,History,Loader2,RefreshCw} from 'lucide-react';
 import {useAppLocale} from '../../lib/locale';
 import {FEATURE_AUDIT_PAGE_SIZE,loadFeatureAdmin,setFeatureState,setFeatureGrant,type FeatureAdminSnapshot,type FeatureAudit} from '../../lib/featureFlagsAdminApi';
 import type {AdminUserListItem} from '../../types';
+import GoldAiAdminPanel from './GoldAiAdminPanel';
 
 type Change={kind:'global'|'individual';actor:string;feature:string;label:string;userId:string|null;userLabel:string;enabled:boolean;readKey:string};
 type Loaded={key:string;data:FeatureAdminSnapshot};
@@ -106,6 +107,7 @@ export default function FeatureFlagsAdminCenter({users,usersLoading=false,initia
      </div>
      {gold&&cannotActivate&&<p className="text-sm text-slate-600">{t('Para activar el piloto, debe haber exactamente una autorización individual concedida.','Pilotua aktibatzeko, banakako baimen bakarra egon behar da.')}</p>}
      {feature.description&&<p className="text-sm text-slate-600">{feature.description}</p>}
+     {feature.feature_key==='gold_ai'&&<GoldAiAdminPanel key={snapshot.actorId} actorId={snapshot.actorId}/>}
      <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
        <label className="block text-xs font-bold text-slate-600">{t('Usuario destinatario','Erabiltzaile hartzailea')}
          <select aria-label={t('Usuario destinatario','Erabiltzaile hartzailea')} value={selected==='self'?'self':targetId??''} disabled={busy||usersLoading} onChange={e=>{setSelected(e.target.value);setPending(null);setNotice(null);}} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900">

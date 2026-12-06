@@ -11,7 +11,8 @@ Deno.serve(async (req: Request) => {
   });
   const unavailable=()=>json({status:'unavailable'});
   if (req.method !== 'POST') return json({status:'invalid'},405);
-  if (Deno.env.get('GOLD_AI_ENABLED') !== 'true') return unavailable();
+  // DB pilot control and individual grants are mandatory. Optional emergency kill switch.
+  if (Deno.env.get('GOLD_AI_ENABLED') === 'false') return unavailable();
   const key = Deno.env.get('GOLD_AI_OPENAI_KEY')?.trim();
   const modelReady = Boolean(key) && Deno.env.get('GOLD_AI_MODEL') === MODEL;
   const url = Deno.env.get('SUPABASE_URL');
@@ -45,6 +46,7 @@ Deno.serve(async (req: Request) => {
       result.error || !result.data ? unavailable() :
         (await authorize()) ? json(result.data) : json({status:'forbidden'},403);
 
+    if(action.action==='availability')return modelReady?json({status:'available'}):unavailable();
     // Assessment, including retrieval seven days later, never invokes OpenAI.
     if(action.action==='due') return await reply(await service.rpc('gold_ai_review_next',{p_user_id:userId}));
     if(action.action==='begin') return await reply(await service.rpc('gold_ai_review_begin',{
