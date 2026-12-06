@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,7 +32,8 @@ import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
-import GoldAiMistakeReview from './GoldAiMistakeReview';
+import GoldAiTutorPanel from './GoldAiTutorPanel';
+import { useGoldAiPermission } from '../hooks/useGoldAiPermission';
 import { isGoldAiBankQuestion } from '../lib/goldAiTutorApi';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import {
@@ -121,11 +122,12 @@ export default function PostTestStats({
   );
   const total = scorableQuestions.length;
   const answerMap = useMemo(() => new Map(answers.map((a) => [a.questionId, a])), [answers]);
-  const goldAiMistakes = useMemo(()=>questions.flatMap((question,index)=>{
+  const hasGoldAiMistakes = useMemo(()=>questions.some(question=>{
     const answer=answerMap.get(question.id);
-    return answer?.selectedOption!=null&&!answer.isCorrect&&question.correctAnswer!=null&&isGoldAiBankQuestion(question.id)&&Boolean(question.explanation?.trim())
-      ?[{question,index,selected:answer.selectedOption}]:[];
+    return answer?.selectedOption!=null&&!answer.isCorrect&&question.correctAnswer!=null&&isGoldAiBankQuestion(question.id)&&Boolean(question.explanation?.trim());
   }),[questions,answerMap]);
+  const goldAiPermitted=useGoldAiPermission(userId, goldAiEnabled&&simpleC1&&!localOnly&&mode!=='simulacro'&&Boolean(goldAiSessionId)&&hasGoldAiMistakes);
+  const autoOpenedReview=useRef<string|null>(null);
   const flaggedSet = useMemo(
     () => new Set(payload.flaggedQuestionIds ?? []),
     [payload.flaggedQuestionIds],
@@ -353,6 +355,17 @@ export default function PostTestStats({
     }
   }, [reviewFilter, reviewItems]);
   const currentReviewItem = reviewFiltered[reviewIndex] ?? null;
+  const reviewHasTutor=Boolean(goldAiPermitted&&userId&&goldAiSessionId&&currentReviewItem&&!currentReviewItem.isCorrect&&!currentReviewItem.isUnanswered&&isGoldAiBankQuestion(currentReviewItem.id)&&currentReviewItem.explanation?.trim());
+
+  // One review workspace, opened once per authorized session. Closing it is a
+  // deliberate choice; a permission refresh must not reopen it or reset the filter.
+  useEffect(()=>{
+    if(!goldAiPermitted||!userId||!goldAiSessionId)return;
+    const key=userId+':'+goldAiSessionId;
+    if(autoOpenedReview.current===key)return;
+    autoOpenedReview.current=key;
+    if(!showReview){setReviewFilter('incorrect');setReviewIndex(0);setShowReview(true);}
+  },[goldAiPermitted,userId,goldAiSessionId,showReview]);
 
   useEffect(() => {
     markAnalysisLevel1Ready(analysisTrace);
@@ -699,7 +712,7 @@ export default function PostTestStats({
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
           {topicReview}
-          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {simpleC1?(goldAiPermitted&&failed>0?null:<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>):!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&
@@ -1036,34 +1049,40 @@ export default function PostTestStats({
 
   </>;
 
-  return (
-    <div className={'mx-auto max-w-3xl space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8 '+(goldContinuation?'':'animate-in fade-in duration-150')}>
-      {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
-        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
-      {goldContinuation ? <>
-        {goldContinuation}
-        <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':goldAiEnabled&&failed>0?'Revisar errores':'Revisar respuestas'}</button>}
-          <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
-        </nav>
-        <details className="rounded-2xl border border-slate-200 bg-white">
-          <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver resultado del bloque</summary>
-          <div className="space-y-4 border-t border-slate-100 p-3 sm:p-4">
-            {resultDetails}
-            {onOpenStats&&<button type="button" onClick={onOpenStats} className="min-h-11 rounded-lg px-2 py-2 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver mis estadísticas</button>}
-          </div>
-        </details>
-      </> : resultDetails}
-
-      {showReview ? (
-        <div id="session-end-review" className="space-y-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:space-y-8 sm:rounded-[2.5rem] sm:p-10">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+  const reviewNavigator = reviewFiltered.length > 0 ? (
+            <div className={goldAiPermitted?'flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2 sm:px-7':'flex items-center justify-between gap-3 border-t border-slate-100 pt-5'}>
+              <button
+                type="button"
+                onClick={() => setReviewIndex((index) => Math.max(0, index - 1))}
+                disabled={reviewIndex === 0}
+                className="inline-flex items-center gap-2 min-h-11 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ArrowLeft size={16} />
+                {isBasque ? 'Aurrekoa' : 'Anterior'}
+              </button>
+              <div className="text-center text-sm font-semibold tabular-nums text-slate-600">
+                {reviewIndex + 1} / {reviewFiltered.length}
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewIndex((index) => Math.min(reviewFiltered.length - 1, index + 1))}
+                disabled={reviewIndex >= reviewFiltered.length - 1}
+                className="inline-flex items-center gap-2 min-h-11 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isBasque ? 'Hurrengoa' : 'Siguiente'}
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : null;
+  const reviewPanel = showReview ? (
+        <section id="session-end-review" aria-labelledby="session-end-review-heading" className={goldAiPermitted?'scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm':'space-y-6 rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:space-y-8 sm:rounded-[2.5rem] sm:p-10'}>
+          <div className={'flex flex-col md:flex-row md:items-end md:justify-between gap-4 '+(goldAiPermitted?'border-b border-slate-200 px-4 py-4 sm:px-7 sm:py-5':'')}>
             <div>
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">
+              <h3 id="session-end-review-heading" className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 {isBasque ? 'Orain zer berrikusi komeni den' : 'Revisión de preguntas'}
               </h3>
               <p className="text-slate-500 font-medium mt-1">
-                {reviewCopy.line2 ?? reviewCopy.line1}
+                {goldAiPermitted?'Comprende tus errores y aplica lo aprendido.':reviewCopy.line2 ?? reviewCopy.line1}
               </p>
             </div>
 
@@ -1078,7 +1097,7 @@ export default function PostTestStats({
                     setReviewFilter(tab.id);
                     setReviewIndex(0);
                   }}
-                  className={`px-3.5 py-2.5 rounded-2xl border-2 font-black text-xs uppercase tracking-wider transition-all ${
+                  className={`min-h-11 px-3 py-2 rounded-xl border font-semibold text-sm transition-colors ${
                     reviewFilter === tab.id
                       ? tab.tone
                       : 'border-slate-100 bg-white text-slate-500 hover:bg-slate-50'
@@ -1090,11 +1109,13 @@ export default function PostTestStats({
             </div>
           </div>
 
-          <div className="space-y-4">
+          {goldAiPermitted&&reviewNavigator}
+          <div className={goldAiPermitted?'min-w-0':'space-y-4'}>
             {reviewFiltered.slice(reviewIndex, reviewIndex + 1).map((item) => (
-              <div key={item.id} className="rounded-[2rem] border border-slate-100 bg-slate-50 p-6">
-                <div className="flex items-start justify-between gap-6">
-                  <div className="space-y-2">
+              <div key={item.id} className={reviewHasTutor?'grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]':'min-w-0'}>
+                <div className={goldAiPermitted?'min-w-0 px-4 py-5 sm:px-7 sm:py-6':'rounded-[2rem] border border-slate-100 bg-slate-50 p-6'}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-3 py-1 rounded-lg bg-white border border-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest">
                         #{item.index}
@@ -1130,7 +1151,7 @@ export default function PostTestStats({
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-lg font-black text-slate-900 leading-snug select-text">
+                    <div className="break-words text-base sm:text-lg font-semibold text-slate-900 leading-relaxed select-text">
                       <HighlightableText
                         text={item.text}
                         highlights={highlightsMap[item.id] ?? []}
@@ -1177,9 +1198,9 @@ export default function PostTestStats({
                     return (
                       <div
                         key={option.id}
-                        className={`flex flex-col gap-3 rounded-2xl border-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${optionClass}`}
+                        className={`flex min-w-0 flex-col gap-2 rounded-xl border px-3.5 py-3 ${!reviewHasTutor?'sm:flex-row sm:items-center sm:justify-between':''} ${optionClass}`}
                       >
-                        <div className="flex min-w-0 items-start gap-3 text-sm font-bold leading-relaxed select-text">
+                        <div className="flex min-w-0 items-start gap-3 text-sm font-medium leading-relaxed select-text break-words">
                           <span className="shrink-0 font-black uppercase">{option.id}.</span>
                           <span>
                             <HighlightableText
@@ -1251,7 +1272,7 @@ export default function PostTestStats({
                 </div>
 
                 {item.explanation?.trim() ? (
-                  <div className="mt-6 border-t border-slate-200 pt-5">
+                  <div className="mt-5 border-t border-slate-200 pt-4">
                     {!showReviewExplanation ? (
                       <button
                         type="button"
@@ -1297,7 +1318,11 @@ export default function PostTestStats({
                     )}
                   </div>
                 ) : null}
-
+                </div>
+                {reviewHasTutor&&userId&&goldAiSessionId&&<aside aria-label="Profesor personal" className="min-w-0 border-t border-slate-200 bg-slate-50/80 px-4 py-5 sm:px-7 sm:py-6 lg:border-l lg:border-t-0">
+                  {syncingSession?<div role="status" className="space-y-2"><h4 className="font-semibold text-indigo-900">Tu profesor · GOLD AI</h4><p className="text-sm text-slate-600">Guardando tus respuestas para habilitar la explicación práctica…</p></div>:
+                    <GoldAiTutorPanel key={userId+':'+goldAiSessionId+':'+item.id} userId={userId} sessionId={goldAiSessionId} questionId={item.id} showStatus/>}
+                </aside>}
               </div>
             ))}
             {!currentReviewItem ? (
@@ -1307,33 +1332,35 @@ export default function PostTestStats({
             ) : null}
           </div>
 
-          {reviewFiltered.length > 0 ? (
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
-              <button
-                type="button"
-                onClick={() => setReviewIndex((index) => Math.max(0, index - 1))}
-                disabled={reviewIndex === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ArrowLeft size={16} />
-                {isBasque ? 'Aurrekoa' : 'Anterior'}
-              </button>
-              <div className="text-center text-xs font-black uppercase tracking-widest text-slate-500">
-                {reviewIndex + 1} / {reviewFiltered.length}
-              </div>
-              <button
-                type="button"
-                onClick={() => setReviewIndex((index) => Math.min(reviewFiltered.length - 1, index + 1))}
-                disabled={reviewIndex >= reviewFiltered.length - 1}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {isBasque ? 'Hurrengoa' : 'Siguiente'}
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          ) : null}
+          {!goldAiPermitted&&reviewNavigator}
+        </section>
+      ) : null;
+
+  return (
+    <div className={'mx-auto w-full space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-6 '+(goldAiPermitted?'max-w-6xl':'max-w-3xl')+' '+(goldContinuation?'':'animate-in fade-in duration-150')}>
+      {goldAiPermitted&&<div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex items-baseline gap-2"><span className="text-sm font-semibold text-slate-600">Resultado del bloque</span><strong className="text-xl font-bold tabular-nums text-slate-900">{score}/{total}</strong></div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold"><span className="text-emerald-700">{score} {score===1?'acierto':'aciertos'}</span><span className="text-rose-700">{failed} {failed===1?'fallo':'fallos'}</span>{unansweredCount>0&&<span className="text-slate-500">{unansweredCount} en blanco</span>}
+          <button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview('incorrect')} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">{showReview?'Cerrar revisión':'Revisar errores'}</button>
         </div>
-      ) : null}
+      </div>}
+      {goldAiPermitted&&reviewPanel}
+      {goldContinuation ? <>
+        {goldContinuation}
+        <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+          {total>0&&!goldAiPermitted&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':'Revisar respuestas'}</button>}
+          <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
+        </nav>
+        <details className="rounded-2xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver resultado del bloque</summary>
+          <div className="space-y-4 border-t border-slate-100 p-3 sm:p-4">
+            {resultDetails}
+            {onOpenStats&&<button type="button" onClick={onOpenStats} className="min-h-11 rounded-lg px-2 py-2 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver mis estadísticas</button>}
+          </div>
+        </details>
+      </> : resultDetails}
+
+      {!goldAiPermitted&&reviewPanel}
 
       {!goldContinuation&&<div
         className={`grid grid-cols-1 gap-3 pt-2 pb-6 ${

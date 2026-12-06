@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Brain, BookOpen, CheckCircle2 } from 'lucide-react';
+import { Brain, BookOpen, CheckCircle2, Lightbulb, MessageCircle, ChevronDown, Loader2 } from 'lucide-react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { callGoldAi, checkGoldAiAccess, type Grade, type Lesson, type ReviewQuestion, type TutorAction, type TutorResponse } from '../lib/goldAiTutorApi';
 import type { OptionKey } from '../types';
 
-const primary='rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
-const secondary='rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-50';
+const primary='inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50';
+const secondary='min-h-11 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50';
 const formatDue=(d:string|null)=>d?new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'}).format(new Date(d)):'';
 type Send = (action:TutorAction)=>Promise<TutorResponse|null>;
 
@@ -117,56 +117,71 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId,showStatus
     setState(current=>current?.status==='lesson'?{...current,
       stage:grade.phase==='transfer'?'scheduled':'finished',dueAt:grade.dueAt}:current);
   };
-  // No UI for missing/unauthorized content. If a clicked request fails, the
-  // existing audited explanation above remains intact.
-  if(!state)return showStatus?<p role="status" className="text-sm text-slate-600">Comprobando disponibilidad del ejemplo práctico…</p>:null;
-  if(state.status!=='available'&&state.status!=='lesson')return requested||showStatus
-    ? <div role="status" className="mt-3 space-y-2 text-sm text-slate-600">
-      <p>{requested?'No se ha podido mostrar el ejemplo. No se realizará otro intento de pago automáticamente.':'No se ha confirmado ayuda de IA para esta pregunta. Puede faltar una fuente compatible o la sincronización del intento.'} Conserva la explicación auditada.</p>
-      <button type="button" className={secondary} disabled={busy} onClick={()=>{setState(null);setProbeRevision(n=>n+1);}}>Comprobar disponibilidad (sin consumo de IA)</button>
-    </div>
-    : null;
+  // The parent has already checked learner permission. Keep the integrated
+  // workspace stable when a free probe is pending or unavailable.
+  const available=state?.status==='available';
+  const lesson=state?.status==='lesson'?state:null;
+  if(!available&&!lesson&&!requested&&!showStatus)return null;
   return (
-    <section aria-label="Preparador GOLD AI" className="mt-4 rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-3">
-      <h3 className="flex items-center gap-2 font-black text-indigo-900"><Brain size={19}/> GOLD AI</h3>
-      {state.status==='available'?(
-        <>
-          <p className="text-sm text-slate-600">Entiende este error mediante un ejemplo práctico y una reflexión.</p>
-          <button type="button" className={primary} disabled={busy} onClick={()=>void teach()}>
+    <section aria-label="Preparador GOLD AI" className="min-w-0 space-y-5 text-slate-800">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white"><Brain size={21} aria-hidden="true"/></span>
+        <div className="min-w-0"><h4 className="font-bold text-slate-900">Tu profesor</h4><p className="text-xs font-semibold tracking-wide text-indigo-700">GOLD AI</p></div>
+      </div>
+      {!state?<p role="status" className="flex items-center gap-2 text-sm text-slate-600"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/>Comprobando disponibilidad del ejemplo práctico…</p>:
+      !available&&!lesson?<div role="status" className="space-y-3 text-sm leading-relaxed text-slate-600">
+        <p>{requested?'No se ha podido mostrar el ejemplo. No se realizará otro intento de pago automáticamente.':'No se ha confirmado ayuda de IA para esta pregunta. Puede faltar una fuente compatible o la sincronización del intento.'} Conserva la explicación auditada.</p>
+        <button type="button" className={secondary} disabled={busy} onClick={()=>{setState(null);setProbeRevision(n=>n+1);}}>Comprobar disponibilidad (sin consumo de IA)</button>
+      </div>:
+      available?(
+        <div className="space-y-4">
+          <div className="space-y-2"><h5 className="text-lg font-bold tracking-tight text-slate-900">Del temario a la vida real</h5><p className="text-sm leading-relaxed text-slate-600">Entiende qué has confundido con una situación cotidiana y una regla que puedas recordar en el examen.</p></div>
+          <button type="button" className={primary+' w-full sm:w-auto'} disabled={busy} onClick={()=>void teach()}>
+            {busy?<Loader2 size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/>:<Lightbulb size={18} aria-hidden="true"/>}
             {busy?'Preparando explicación…':'Explícamelo de otra manera'}
           </button>
-        </>
-      ):state.stage==='learn'||state.stage==='practice'||state.stage==='practical'?(
-        <>
-          <p className="text-xs text-slate-500">Explicación complementaria generada por IA. La solución auditada sigue siendo la referencia.</p>
-          <p className="whitespace-pre-wrap text-sm text-slate-800">{state.lesson.explanation}</p>
-          {state.lesson.contrast&&<div className="rounded-xl border border-slate-200 p-3 text-sm text-slate-800">
-            <p className="font-bold mb-1">Distingue los conceptos</p>
-            <p className="whitespace-pre-wrap">{state.lesson.contrast}</p>
-          </div>}
-          <div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-950">
-            <b>Recuerda:</b> {state.lesson.remember}
-          </div>
-          <div className="space-y-1 text-sm">
-            <b>Explícatelo con tus palabras</b>
-            <p>{state.lesson.selfCheck}</p>
-            <p className="text-xs text-slate-500">Reflexiona antes de continuar; no se guarda ni puntúa tu reflexión.</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 p-3 space-y-1 text-xs text-slate-600">
-            <p className="flex items-center gap-2 font-bold"><BookOpen size={15}/>{state.lesson.source.label}</p>
-            <p>{state.lesson.source.lawReference}</p><p className="whitespace-pre-wrap">{state.lesson.source.quote}</p>
-          </div>
-          {state.stage==='practical'?<p className="text-xs text-slate-500">Continúa tu práctica habitual. Esta explicación no registra una evaluación ni una comprobación de retención independiente.</p>:
-            <button type="button" className={primary} disabled={busy} onClick={()=>void begin(state)}>
-              {busy?'Preparando…':state.stage==='practice'?'Continuar comprobación':'Comprobar sin ayuda'}
-            </button>}
-        </>
-      ):(
-        <div className="space-y-2 text-sm text-slate-700">
-          <p className="flex gap-2 items-center"><CheckCircle2 size={17}/>{state.stage==='finished'?'Ciclo completado.':'Comprobación inicial registrada.'}</p>
-          {state.dueAt&&<p>Repaso de retención: {formatDue(state.dueAt)}. Podrás consultarlo en GOLD-LEARNING cuando esté pendiente.</p>}
+          <p className="text-xs leading-relaxed text-slate-500">La ayuda es complementaria a la corrección auditada.</p>
         </div>
-      )}
+      ):lesson&&(lesson.stage==='learn'||lesson.stage==='practice'||lesson.stage==='practical')?(
+        <>
+          <div className="space-y-2">
+            <h5 className="text-lg font-bold tracking-tight text-slate-900">Ejemplo práctico</h5>
+            <p className="whitespace-pre-wrap break-words text-[15px] leading-7 text-slate-800">{lesson.lesson.explanation}</p>
+          </div>
+          {lesson.lesson.contrast&&<div className="space-y-2 border-t border-slate-200 pt-4">
+            <h5 className="text-sm font-semibold text-slate-900">Distingue los conceptos</h5>
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{lesson.lesson.contrast}</p>
+          </div>}
+          <div className="flex items-start gap-3 rounded-xl border-l-4 border-indigo-500 bg-indigo-50 px-3.5 py-4 text-indigo-950">
+            <Lightbulb size={20} className="mt-0.5 shrink-0 text-indigo-700" aria-hidden="true"/>
+            <div className="min-w-0 space-y-1"><h5 className="text-sm font-semibold">Recuerda</h5><p className="break-words text-sm leading-relaxed">{lesson.lesson.remember}</p></div>
+          </div>
+          <div className="space-y-2 border-t border-slate-200 pt-4">
+            <h5 className="flex items-center gap-2 text-sm font-semibold text-slate-900"><MessageCircle size={17} className="shrink-0 text-indigo-700" aria-hidden="true"/>Ahora razona tú</h5>
+            <p className="break-words text-sm leading-relaxed">{lesson.lesson.selfCheck}</p>
+            <p className="text-xs leading-relaxed text-slate-500">Reflexiona antes de continuar; no se guarda ni puntúa tu reflexión.</p>
+          </div>
+          <details className="group rounded-xl border border-slate-200 bg-white">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-sm font-semibold text-slate-700"><BookOpen size={16} className="shrink-0 text-indigo-600" aria-hidden="true"/><span className="min-w-0 flex-1">Fundamento normativo</span><ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+            <div className="space-y-2 border-t border-slate-100 p-3.5 text-xs leading-relaxed text-slate-600 break-words">
+              <p className="font-semibold">{lesson.lesson.source.label}</p>
+              <p>{lesson.lesson.source.lawReference}</p><p className="whitespace-pre-wrap">{lesson.lesson.source.quote}</p>
+            </div>
+          </details>
+          {lesson.stage!=='practical'&&<button type="button" className={primary+' w-full'} disabled={busy} onClick={()=>void begin(lesson)}>
+              {busy?'Preparando…':lesson.stage==='practice'?'Continuar comprobación':'Comprobar sin ayuda'}
+            </button>}
+          <div className="space-y-1 text-xs leading-relaxed text-slate-500">
+            <p>Generado con IA · La corrección auditada sigue siendo la referencia.</p>
+            {lesson.stage==='practical'&&<p>Esta explicación no registra una evaluación ni una comprobación de retención independiente.</p>}
+          </div>
+        </>
+      ):lesson?(
+        <div className="space-y-2 text-sm leading-relaxed text-slate-700">
+          <p className="flex gap-2 items-center"><CheckCircle2 size={17} className="text-emerald-700"/>{lesson.stage==='finished'?'Ciclo completado.':'Comprobación inicial registrada.'}</p>
+          {lesson.dueAt&&<p>Repaso de retención: {formatDue(lesson.dueAt)}. Podrás consultarlo en GOLD-LEARNING cuando esté pendiente.</p>}
+        </div>
+      ):null}
       {question&&<AssessmentDialog key={question.cycleId+':'+question.phase} question={question}
         send={send} busy={busy} onClose={()=>setQuestion(null)} onGrade={onGrade}/>}
     </section>
