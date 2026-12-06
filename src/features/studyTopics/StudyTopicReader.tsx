@@ -1945,7 +1945,7 @@ export default function StudyTopicReader({
                 ))}
               </div>
             ) : (
-              <article ref={articleRef} key={version.id} className="study-prose mt-6 sm:mt-8" onClick={onArticleClick}>
+              <article ref={articleRef} key={version.id} className={'study-prose mt-6 sm:mt-8'+(goldContinuation?' gold-flow-enter':'')} onClick={onArticleClick}>
                 {document.kind === 'eskema' && atlas ? (
                   <StudyAtlas atlas={atlas} status={version.status} inlineMaster practicePending={practicePending} onPracticeRule={onPracticeSection && version.status==='published' && atlas.curriculum_key==='gv_adm_c1_2026' && topic.documents.some(d=>d.kind==='manual'&&d.current?.status==='published'&&d.current.id===atlas.source.version_id&&d.id===atlas.source.document_id) ? rule=>onPracticeSection(topic,{anchor:rule.anchor,title:'Art. '+rule.article,versionId:atlas.source.version_id,version:atlas.source.version,limit:10,mode:'ready'}) : undefined} manualCurrent={topic.documents.some(d => d.kind === 'manual' && d.id === atlas.source.document_id && d.current?.id === atlas.source.version_id)} onSelectSheet={id => articleRef.current?.querySelector(`[id="${id}"]`)?.scrollIntoView({block:'start', behavior:'smooth'})} onManual={anchor => onNavigate({code:topic.code,kind:'manual',anchor})} />
                 ) : <>

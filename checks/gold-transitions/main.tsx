@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import GoldPilotCoach from '../../src/components/GoldPilotCoach';
 import StudyTopicsLibrary from '../../src/features/studyTopics/StudyTopicsLibrary';
 import PostTestStats from '../../src/components/PostTestStats';
+import TestInterface from '../../src/components/TestInterface';
 import {GoldLearningContinuity,type GoldSurface} from '../../src/lib/goldLearningContinuity';
 import {openStudyRoute} from '../../src/features/studyTopics/route';
 import type {GoldLaunch,GoldReaderContext} from '../../src/lib/goldJourneyApi';
@@ -20,7 +21,7 @@ function Fixture(){
  return <><header className="p-4"><h1 className="text-lg font-bold">GOLD · Fixture sintético de transiciones</h1><p className="text-xs">Sin sesión real · APIs con demora · Sin escrituras externas</p></header><main className="mx-auto max-w-3xl p-4" data-fixture-view={view}>
  {view==='coach'&&coach('coach')}
  {view==='manual'&&<StudyTopicsLibrary curriculum="gv_adm_c1_2026" userId="synthetic" goldContinuation={manual=>coach('manual',manual)}/>}
- {view==='practice'&&<section aria-label="Práctica sintética"><h2>Práctica sintética</h2><button className="rounded-xl bg-indigo-600 p-4 text-white" onClick={()=>{finish();setView('results');}}>Terminar bloque sintético</button></section>}
+ {view==='practice'&&<TestInterface questions={questions as never} mode="custom" goldGuided localOnly onCancel={home} onFinish={()=>{finish();setView('results');}}/>}
  {view==='results'&&<PostTestStats curriculum="gv_adm_c1_2026" mode="custom" questions={questions as never} payload={{score:3,answers:[]} as never} onRestart={()=>{throw Error('Wrong conventional path');}} onGoBack={home} onGoHome={home} goldContinuation={coach('results')}/>}
  </main></>;
 }

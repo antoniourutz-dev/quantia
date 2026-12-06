@@ -20,8 +20,17 @@ type Props={
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;
 };
 type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
-const primary='inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50';
+type Action='begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read';
+const primary='inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-150 hover:bg-indigo-500 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const secondary='inline-flex min-h-10 items-center justify-center rounded-xl border border-current/20 px-3 py-2 text-xs font-semibold text-inherit disabled:opacity-50';
+
+/** Keep the action's name and dimensions stable while the server prepares its destination. */
+function GoldActionButton({label,accessibleLabel,pending,disabled,className,onClick}:{label:string;accessibleLabel?:string;pending:boolean;disabled:boolean;className:string;onClick:()=>void}){
+ return <button type="button" aria-label={accessibleLabel??label} aria-busy={pending||undefined} data-pending={pending||undefined} disabled={disabled} onClick={onClick} className={'gold-action relative min-w-[10rem] max-w-full '+className}>
+  <span aria-hidden="true" className={'inline-flex items-center justify-center gap-2 '+(pending?'invisible':'')}>{label}<ArrowRight size={16}/></span>
+  {pending&&<span aria-hidden="true" className="absolute inset-0 inline-flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin motion-reduce:animate-none"/>Preparando…</span>}
+ </button>;
+}
 
 export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface}:Props){
  const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
@@ -38,7 +47,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [refreshing,setRefreshing]=useState(true);
  const model=loaded?.key===contextKey&&loaded.scope===continuity?loaded.model:null;
  const journey=model?.journey??null,plan=model?.plan??null;
- const [error,setError]=useState(false),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
+ const [error,setError]=useState(false),[busyAction,setBusyAction]=useState<Action|null>(null),[retry,setRetry]=useState(0);
+ const busy=busyAction!==null;
  const [locateFailed,setLocateFailed]=useState(false);
  const alive=useRef(false),lock=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -89,9 +99,9 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      else throw Error('Práctica guiada no disponible.');
    }else update(result.journey);
  };
- const act=async(action:'begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read')=>{
+ const act=async(action:Action)=>{
    if(disabled||lock.current||(action!=='refresh'&&(!model||refreshing||validatedKey!==contextKey)))return;
-   lock.current=true;setBusy(true);setError(false);
+   lock.current=true;setBusyAction(action);setError(false);
    try{
      if(action==='refresh'){
        if(surface==='results'||journey?.phase==='practicing')await import('../lib/quantia/sessionStatsApi').then(m=>m.retryPendingPracticeSessionsInCloud(userId));
@@ -141,14 +151,14 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        update(state.journey);setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);
      }
    }catch{if(live())setError(true);}
-   finally{lock.current=false;if(live())setBusy(false);}
+   finally{lock.current=false;if(live())setBusyAction(null);}
  };
  const matchingManual=!!journey&&sameGoldManual(journeyManual(journey),manual??null);
  const matchingResult=!!journey&&journey.id===expectedJourneyId&&journey.session_id===expectedSessionId;
  if(surface==='manual'&&error&&!model)return <section aria-label="Continuación GOLD-LEARNING" className="shrink-0 border-t p-2 text-xs" role="alert">No se ha podido verificar el itinerario. <button type="button" disabled={disabled||busy||refreshing} className="font-bold underline" onClick={()=>void act('refresh')}>Reintentar</button></section>;
  if(surface==='manual'&&(!model||!matchingManual||!journey||!['reading','ready','practicing'].includes(journey.phase)))return null;
  const blocked=disabled||busy||!model||refreshing||validatedKey!==contextKey;
- const btn=(text:string,action:Parameters<typeof act>[0],secondaryButton=false)=><button type="button" disabled={action==='refresh'?(disabled||busy||refreshing):blocked} className={secondaryButton?secondary:primary+(surface==='coach'?' w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300':'')} onClick={()=>void act(action)}>{text}{!secondaryButton&&<ArrowRight size={16} aria-hidden="true"/>}</button>;
+ const btn=(text:string,action:Action,secondaryButton=false)=>secondaryButton?<button type="button" disabled={action==='refresh'?(disabled||busy||refreshing):blocked} className={secondary} onClick={()=>void act(action)}>{text}</button>:<GoldActionButton label={text} pending={busyAction===action} disabled={action==='refresh'?(disabled||busy||refreshing):blocked} className={primary+(surface==='coach'?' w-full sm:w-auto':'')} onClick={()=>void act(action)}/>;
  // In the manual, reserve only a compact bottom strip. No full itinerary,
  // no oversized heading, no question content competing with reading.
  if(surface==='manual'&&journey&&matchingManual){
@@ -164,10 +174,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>
        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
          {manual?.onLocate&&<button type="button" className="inline-flex min-h-9 items-center gap-1 px-1 text-xs font-semibold text-[color:var(--sr-accent)] hover:underline" disabled={blocked} onClick={()=>setLocateFailed(!manual.onLocate?.())}><Target size={14} aria-hidden="true"/>Ir al apartado</button>}
-         {reading?<button type="button" disabled={blocked} aria-label="He revisado el apartado · Comprobar aprendizaje" onClick={()=>void act('review')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy||refreshing?'Preparando…':'Comprobar aprendizaje'}<ArrowRight size={14} aria-hidden="true"/></button>:<button type="button" disabled={blocked} onClick={()=>void act('launch')} className="min-h-10 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Continuar práctica</button>}
+         <GoldActionButton label={reading?'Comprobar aprendizaje':'Continuar práctica'} accessibleLabel={reading?'He revisado el apartado · Comprobar aprendizaje':undefined} pending={busy||refreshing} disabled={blocked} onClick={()=>void act(reading?'review':'launch')} className="min-h-10 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"/>
          {reading&&<button type="button" disabled={blocked} onClick={()=>void act('defer')} className="min-h-9 px-1 text-xs text-[color:var(--sr-muted)] hover:underline">Aplazar lectura y practicar</button>}
        </div>
        {reading&&journey.round>=2&&<p className="w-full text-xs font-medium">Esta vez, intenta recuperar la regla de memoria antes de releerla.</p>}
+       {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
        {reading&&<GoldTeachingSupport key={userId+':'+journey.id+':reading'} userId={userId} journeyId={journey.id} phase="reading" round={journey.round} disabled={blocked} compact/>}
        {(error||locateFailed)&&<div className="flex w-full items-center gap-2 text-xs" role="alert"><span>{locateFailed?'No se ha localizado el apartado recomendado.':'No se ha podido continuar. Tu itinerario sigue guardado.'}</span>{error&&<button type="button" disabled={blocked} onClick={()=>void act('refresh')} className="font-bold underline">Reintentar</button>}</div>}
      </div>
@@ -201,6 +212,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
 </>:null;
  return <section aria-label={dark?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={dark?'overflow-hidden rounded-3xl border border-indigo-400/20 bg-[#101123] text-white shadow-sm':'rounded-2xl border border-indigo-200 bg-indigo-50/80 text-slate-900'}>
+   {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
    <div className={dark?'border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-5':'border-b border-indigo-200 px-4 py-3'}>
     <div className="flex flex-wrap items-center justify-between gap-3">
      <div className="flex min-w-0 items-center gap-3">
@@ -211,15 +223,14 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
     </div>
    </div>
    <div className={dark?'space-y-3 p-4 sm:p-5':'space-y-3 p-4'}>
-   {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {surface==='results'&&disabled?<p role="status" className="text-sm">Guardando las respuestas antes de decidir el siguiente paso…</p>:
-    !model&&!error?<p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16}/>Preparando tu itinerario…</p>:
+    !model&&!error?<div role="status" className="flex min-h-[18rem] items-center justify-center gap-2 text-sm"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
      {surface==='results'&&feedback&&<p role="status" className="text-xs text-slate-300">Respuestas confirmadas</p>}
      {dark&&dailyPlan&&<p role="status" className="text-xs text-slate-300">{dailyPlan.estimatedCompletedMinutes>=dailyPlan.budgetMinutes?'Objetivo de hoy cumplido':'Hoy seguimos avanzando'}</p>}
-     <div className={dark?'rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5':'space-y-2'}>
+     <div key={journey?.phase??plan?.gold.intervention?.key??'next'} className={'gold-flow-enter '+(dark?'rounded-2xl border border-indigo-400/20 bg-[#1a1b32] p-4 sm:p-5':'space-y-2')}>
        <p className={'mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(dark?'text-indigo-200':'text-indigo-700')}><ClipboardCheck size={15} aria-hidden="true"/>Tu siguiente paso</p>
        {journey?<div className="space-y-3">
         {journey.phase==='reading'&&<>

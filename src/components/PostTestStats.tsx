@@ -1025,7 +1025,7 @@ export default function PostTestStats({
   </>;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 animate-in fade-in duration-150 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8">
+    <div className={'mx-auto max-w-3xl space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-8 '+(goldContinuation?'':'animate-in fade-in duration-150')}>
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">

@@ -65,6 +65,8 @@ describe('Gold guided continuation',()=>{
   let release!:()=>void;const pending=new Promise<void>(r=>{release=r;});
   render(<GoldPilotCoach {...p} continuity={continuity} prepareSurface={()=>pending}/>);
   const button=await screen.findByRole('button',{name:'Estudiar este apartado'});fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-busy','true');expect(button).toHaveTextContent('Preparando…');
+  expect(screen.getByText('Preparando el siguiente paso…')).toHaveAttribute('role','status');
   await waitFor(()=>expect(m.begin).toHaveBeenCalledOnce());
   expect(button).toBeDisabled();expect(screen.queryByText('Repasa antes de practicar')).toBeNull();
   expect(continuity.snapshot()?.phase).toBe('reading');expect(p.onStudy).not.toHaveBeenCalled();
@@ -77,6 +79,7 @@ describe('Gold guided continuation',()=>{
   const button=await screen.findByRole('button',{name:'Reforzar este conocimiento'});fireEvent.click(button);
   await waitFor(()=>expect(m.advance).toHaveBeenCalledOnce());
   expect(button).toBeDisabled();expect(screen.queryByText(/recuperar la recomendación actual/)).toBeNull();
+  expect(button).toHaveAttribute('aria-busy','true');expect(button).toHaveTextContent('Preparando…');
   expect(p.onStudy).not.toHaveBeenCalled();expect(continuity.snapshot()?.phase).toBe('reading');
   release();await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor));expect(p.onReturn).not.toHaveBeenCalled();
  });
@@ -86,6 +89,7 @@ describe('Gold guided continuation',()=>{
   render(<GoldPilotCoach {...p} surface="manual" manual={manual} continuity={continuity} prepareSurface={()=>pending}/>);
   const button=await screen.findByRole('button',{name:/He revisado el apartado/});fireEvent.click(button);
   await waitFor(()=>expect(m.launch).toHaveBeenCalled());
+  expect(button).toHaveAttribute('aria-busy','true');expect(button).toHaveTextContent('Preparando…');
   expect(screen.getByText('GOLD · Lectura guiada')).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
   expect(p.onGoldStart).not.toHaveBeenCalled();release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
  });

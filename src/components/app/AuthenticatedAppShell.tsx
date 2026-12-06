@@ -1226,6 +1226,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
 
   const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
+  const goldFlowActive=Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['test-selection','study-topics'].includes(currentView));
   const openGoldStudy=(topicNumber:number,anchor:string)=>{
     goldNavRef.current='study-topics';
     setActiveSession(null);setLastTestPayload(null);
@@ -1409,7 +1410,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           id="main-content"
           ref={mainScrollRef}
           data-app-scroll-container="true"
-          className={`flex-1 overflow-y-auto relative z-10 transition-all duration-700 ${
+          className={`flex-1 overflow-y-auto relative z-10 ${goldFlowActive?'':'transition-all duration-700'} ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
               : `px-4 sm:px-6 lg:px-12 xl:px-16 pb-10 lg:pb-12 ${

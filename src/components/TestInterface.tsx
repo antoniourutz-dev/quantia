@@ -818,11 +818,11 @@ export default function TestInterface({
   }
 
   return (
-    <div className={`mx-auto max-w-6xl transition-all ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
+    <div className={`mx-auto max-w-6xl ${goldGuided?'gold-flow-enter gold-practice-surface':'transition-all'} ${isFocusMode ? '-mt-4 space-y-1 pb-8 sm:-mt-8' : 'space-y-2.5 pb-24'}`}>
       {goldGuided&&<div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"><strong>GOLD-LEARNING · Práctica dirigida</strong><p>Al terminar, tu profesor comprobará las respuestas y te indicará el siguiente paso. {saveFailed?'No se ha podido guardar el borrador en este dispositivo.':'Puedes retomar este bloque en este dispositivo.'}</p></div>}
       <div
         aria-hidden={isFocusMode || undefined}
-        className={isFocusMode ? 'hidden' : 'animate-in slide-in-from-top-4 duration-500 px-2 sm:px-0'}
+        className={isFocusMode ? 'hidden' : (goldGuided?'':'animate-in slide-in-from-top-4 duration-500 ')+'px-2 sm:px-0'}
       >
         <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-sm sm:p-4 mt-2 sm:mt-0">
           <div className="flex items-center justify-between gap-2">
