@@ -30,7 +30,7 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          for file in tests/gold-ai-sql/fixture.sql docs/operations/gold-ai-pilot-schema.sql docs/operations/gold-ai-tutor-schema.sql tests/gold-ai-sql/assertions.sql docs/operations/gold-ai-beta-activation.sql tests/gold-ai-sql/admin-assertions.sql docs/operations/gold-ai-citation-recovery.sql tests/gold-ai-sql/citation-recovery-assertions.sql docs/operations/gold-ai-c1-coverage.sql tests/gold-ai-sql/c1-coverage-assertions.sql supabase/migrations/20261206160338_gold_ai_admin_coverage_fast.sql tests/gold-ai-sql/coverage-performance-assertions.sql; do
+          for file in tests/gold-ai-sql/fixture.sql docs/operations/gold-ai-pilot-schema.sql docs/operations/gold-ai-tutor-schema.sql tests/gold-ai-sql/assertions.sql docs/operations/gold-ai-beta-activation.sql tests/gold-ai-sql/admin-assertions.sql docs/operations/gold-ai-citation-recovery.sql tests/gold-ai-sql/citation-recovery-assertions.sql docs/operations/gold-ai-c1-coverage.sql tests/gold-ai-sql/c1-coverage-assertions.sql supabase/migrations/20261206160338_gold_ai_admin_coverage_fast.sql tests/gold-ai-sql/coverage-performance-assertions.sql supabase/migrations/20261206162758_gold_ai_activation_scoped_updates.sql tests/gold-ai-sql/scoped-activation-assertions.sql; do
             echo "Testing $file"
             docker exec -i "$PG_CONTAINER" psql -U postgres -d gold_ai_test -X -v ON_ERROR_STOP=1 < "$file"
           done
