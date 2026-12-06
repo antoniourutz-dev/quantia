@@ -342,3 +342,15 @@ body {
 .q-skeleton-line { border-radius: 6px; background: var(--qt-surface-muted); height: .75rem; }
 .q-mode-description { font-size: .73rem; font-weight: 500; line-height: 1.4; color: var(--qt-ink-muted); }
 @media (prefers-reduced-motion: reduce) { .q-view-enter { animation: none; } }
+
+/* DESIGN 006: stable viewport, compact loading surfaces and scroll anchoring. */
+.q-main-scroll { scrollbar-gutter: stable; }
+.q-bank-skeleton { display: grid; grid-template-columns: repeat(auto-fill,minmax(3rem,1fr)); gap: .5rem; min-height: 5rem; }
+.q-bank-skeleton-cell { min-height: 48px; border: 1px solid var(--qt-border); border-radius: var(--qt-radius-control); background: var(--qt-surface); opacity: .7; }
+@media (min-width: 1024px) and (max-height: 820px) {
+  .q-design-shell { --qt-card-pad: 16px; --qt-section-pad: 20px; --qt-gap: 12px; }
+}
+@media (max-width: 389px) {
+  .q-design-shell { --qt-card-pad: 12px; --qt-section-pad: 16px; --qt-gap: 10px; }
+  .q-main-scroll { scrollbar-gutter: auto; }
+}

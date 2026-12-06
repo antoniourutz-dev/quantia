@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
@@ -18,6 +18,7 @@ import {
 import type { HomeFirstPaintModel } from '../../features/authenticatedShell/homeFirstPaintStorage';
 import { cancelIdle, requestIdle, type IdleHandle } from '../../features/authenticatedShell/shellIdle';
 import { canPreloadStudentView, warmStudentView } from '../../features/authenticatedShell/studentViewPreload';
+import { ViewMemoryContext, createViewMemory, preservesScroll, useNavigationTiming } from '../../features/authenticatedShell/viewContinuity';
 import type { ShellView as View, TestReturnTarget } from '../../features/authenticatedShell/shellTypes';
 import {
   CURRICULUM_STORAGE_KEY,
@@ -260,6 +261,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const preferredCurriculumAppliedRef = useRef<string | null>(null);
   const initialManagerLandingAppliedRef = useRef(false);
   const mainScrollRef = useRef<HTMLElement | null>(null);
+  const viewMemory = useMemo(() => createViewMemory(), [session.user.id]);
+  const viewMemoryContext = useMemo(() => ({ memory: viewMemory, scope: curriculum }), [viewMemory, curriculum]);
+  useNavigationTiming(currentView, mainScrollRef, curriculum);
 
   const locale = getLocaleForCurriculum(curriculum);
   const isBasque = locale === 'eu';
@@ -477,7 +481,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           warmStudentView('settings');
           if (hasStudyTopics) warmStudentView('study-bank');
           // These existing practice chunks are warmed only after primary navigation.
-          void Promise.allSettled([loadTestInterface(), loadPostTestStats()]);
+          warmStudentView('test-active');
+          warmStudentView('test-results');
         }, 4500);
       }, 2000);
     }, 1400);
@@ -1026,11 +1031,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
 
   useEffect(() => {
-    if (currentView === 'test-selection') {
-      void loadTestInterface();
-    } else if (currentView === 'test-active') {
-      void loadPostTestStats();
-    }
+    if (currentView === 'test-selection') warmStudentView('test-active');
+    else if (currentView === 'test-active') warmStudentView('test-results');
   }, [currentView]);
 
   const handleChangePenaltyRule = useCallback(
@@ -1189,31 +1191,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     };
   }, [currentView, showMobileTopBar]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = mainScrollRef.current;
-    const resetScroll = () => {
-      if (node) {
-        if (typeof node.scrollTo === 'function') {
-          node.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        } else {
-          node.scrollTop = 0;
-        }
-      }
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    };
-
-    const guided=goldNavRef.current===currentView||Boolean(activeSession?.goldJourneyId&&['test-active','test-results'].includes(currentView));
-    goldNavRef.current=null;
-    if(guided){
-      // The manual controls its own exact anchor. Other guided views reset only
-      // their scroll container once, never a delayed second window scroll.
-      if(currentView!=='study-topics'&&node)node.scrollTop=0;
-      return;
-    }
-    resetScroll();
-    const frame = window.requestAnimationFrame(resetScroll);
-    return () => window.cancelAnimationFrame(frame);
-  }, [currentView]);
+    const guided = goldNavRef.current === currentView || Boolean(activeSession?.goldJourneyId && ['test-active','test-results'].includes(currentView));
+    goldNavRef.current = null;
+    // The reader owns its anchor and its independent scroll container.
+    if (currentView === 'study-topics' && isStudyHash(window.location.hash)) return;
+    if (guided) { if (node && currentView !== 'study-topics') node.scrollTop = 0; return; }
+    // A ready child restores its own position before paint. For a cold chunk/data
+    // load reset only the placeholder; the child restores once its content exists.
+    if (preservesScroll(currentView) && node?.querySelector('[data-qt-ready-view="' + currentView + '"]')) return;
+    if (node) node.scrollTop = 0;
+  }, [currentView, curriculum]);
 
   const screenLoader = isTesting || currentView === 'study-topics' || currentView === 'test-results' ? (
     <div role="status" className="flex min-h-[40vh] items-center justify-center gap-2 py-16 text-sm text-slate-600">
@@ -1254,6 +1243,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const testSelectionPanel = (
   <Suspense fallback={screenLoader}>
     <TestSelection
+      key={session.user.id + ':' + curriculum}
       curriculum={curriculum}
       lawOptions={generalLawState.lawOptions}
       lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
@@ -1330,6 +1320,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
+      <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="q-design-shell flex h-[100svh] overflow-hidden">
@@ -1418,7 +1409,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ref={mainScrollRef}
           data-app-scroll-container="true"
           data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
-          className={`flex-1 min-w-0 overflow-y-auto relative z-10 ${
+          className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
@@ -1468,12 +1459,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             onAction={handlePracticeEmptyStateAction}
           />
 
-          {dataLoading && !bundle && currentView !== 'test-active' && currentView !== 'dashboard' ? (
-            <div className="flex items-center justify-center rounded-[2rem] border border-slate-100 bg-white p-20 text-slate-500">
-              <Loader2 className="mr-3 h-6 w-6 animate-spin" />
-              {t('Cargando panel...', 'Panela kargatzen...')}
-            </div>
-          ) : null}
+          {currentView === 'stats' && dataLoading && !bundle ? screenLoader : null}
 
           {currentView === 'dashboard' ? (
             <Dashboard
@@ -1741,6 +1727,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'study-bank' ? (
             <Suspense fallback={screenLoader}>
               <StudyQuestionBank
+                key={session.user.id + ':' + curriculum}
                 curriculum={curriculum}
                 generalLaw={generalLawState.activeGeneralLaw}
                 userId={session.user.id}
@@ -1778,6 +1765,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               <div className="q-content-width space-y-4">
                 <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
                 <StudyTopicsLibrary
+                  key={session.user.id + ':' + curriculum}
                   curriculum={curriculum}
                   userId={session.user.id}
                   onPracticeTopic={handlePracticeStudyTopic}
@@ -1962,6 +1950,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'test-active' && activeSession ? (
             <Suspense fallback={screenLoader}>
+              <div className="contents" data-qt-ready-view="test-active">
               <TestInterface
                 key={activeSession.id}
                 attempt={activeSession.simulacroAttempt}
@@ -1988,6 +1977,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   setCurrentView('test-selection');
                 }}
               />
+              </div>
             </Suspense>
           ) : null}
 
@@ -2013,6 +2003,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'test-results' && lastTestPayload && activeSession ? (
             <Suspense fallback={screenLoader}>
+              <div className="contents" data-qt-ready-view="test-results">
               <PostTestStats
                 payload={lastTestPayload}
                 localOnly={hasPrivatePreviewQuestions(activeSession.questions)}
@@ -2098,6 +2089,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
                 }}
               />
+              </div>
             </Suspense>
           ) : null}
 
@@ -2109,7 +2101,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <StatsDashboard
                 recommendation={c1Recommendation}
-                key={curriculum}
+                key={session.user.id + ':' + curriculum}
                 results={statsResults}
                 bundle={bundle}
                 curriculum={curriculum}
@@ -2207,6 +2199,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       </div>
       </AudioProvider>
       </MemoryNavigationContext.Provider>
+      </ViewMemoryContext.Provider>
     </LocaleProvider>
   );
 }

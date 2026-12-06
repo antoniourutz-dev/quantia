@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { useViewMemoryState, useViewScroll } from '../features/authenticatedShell/viewContinuity';
 import {
   CartesianGrid,
   Cell,
@@ -201,18 +202,18 @@ export default function StatsDashboard({
   }, [bundle?.practiceState.recentSessions, results]);
 
   // Interactive UI State
-  const [activeSection, setActiveSection] = useState<StatsDashboardSectionTab>('overview');
-  const [evolutionLens, setEvolutionLens] = useState<EvolutionLens>('all');
+  const [activeSection, setActiveSection] = useViewMemoryState<StatsDashboardSectionTab>('stats:section', 'overview');
+  const [evolutionLens, setEvolutionLens] = useViewMemoryState<EvolutionLens>('stats:lens', 'all');
 
-  const [topicScopeFilter, setTopicScopeFilter] = useState<'all' | SyllabusType>('all');
-  const [topicStatusFilter, setTopicStatusFilter] = useState<TopicStatusFilter>('all');
-  const [topicView, setTopicView] = useState<TopicDisplayView>('list');
+  const [topicScopeFilter, setTopicScopeFilter] = useViewMemoryState<'all' | SyllabusType>('stats:scope', 'all');
+  const [topicStatusFilter, setTopicStatusFilter] = useViewMemoryState<TopicStatusFilter>('stats:status', 'all');
+  const [topicView, setTopicView] = useViewMemoryState<TopicDisplayView>('stats:topic-view', 'list');
 
   // IMPORTANT: Topic groups and individual topics start collapsed by default to avoid long scrolling
-  const [expandedScopes, setExpandedScopes] = useState<Record<string, boolean>>({});
-  const [expandedTopicIds, setExpandedTopicIds] = useState<Record<string, boolean>>({});
-  const [expandedLawIds, setExpandedLawIds] = useState<Record<string, boolean>>({});
-  const [selectedMatrixTopicId, setSelectedMatrixTopicId] = useState<string | null>(null);
+  const [expandedScopes, setExpandedScopes] = useViewMemoryState<Record<string, boolean>>('stats:expanded-scopes', {});
+  const [expandedTopicIds, setExpandedTopicIds] = useViewMemoryState<Record<string, boolean>>('stats:expanded-topics', {});
+  const [expandedLawIds, setExpandedLawIds] = useViewMemoryState<Record<string, boolean>>('stats:expanded-laws', {});
+  const [selectedMatrixTopicId, setSelectedMatrixTopicId] = useViewMemoryState<string | null>('stats:matrix-topic', null);
 
   const effectiveTopicScope: 'all' | SyllabusType =
     singleScope || lawCurriculum ? 'all' : topicScopeFilter;
@@ -683,6 +684,9 @@ export default function StatsDashboard({
     );
   }, [learningV2?.seenQuestions, questionBlocks, sessions.length, statsTelemetry?.memorySummary]);
 
+  const statsReady = !hydrating && (!telemetryError || hasAnyPracticeData);
+  const statsRef = useViewScroll('stats', statsReady);
+
   if (hydrating && !hasAnyPracticeData) {
     return (
       <section
@@ -717,8 +721,10 @@ export default function StatsDashboard({
     const startAction = onStartRecommended ?? onPracticeMixed;
     return (
       <section
+        ref={statsRef}
+        data-qt-ready-view="stats"
         aria-labelledby="stats-onboarding-heading"
-        className="space-y-5 pb-12 sm:space-y-6 lg:pb-20"
+        className="q-content-width space-y-4 pb-12 lg:pb-20"
       >
         {recommendation}
         {telemetryError ? (
@@ -807,7 +813,7 @@ export default function StatsDashboard({
   }
 
   return (
-    <div className="q-content-width q-view-enter space-y-4 pb-8 sm:space-y-5 lg:pb-12">
+    <div ref={statsRef} data-qt-ready-view={statsReady ? "stats" : undefined} className="q-content-width space-y-4 pb-8 sm:space-y-5 lg:pb-12">
       <h2 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
       </h2>

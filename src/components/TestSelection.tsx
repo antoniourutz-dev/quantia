@@ -1276,7 +1276,7 @@ export default function TestSelection({
   );
 
   return (
-    <div className="q-content-width q-view-enter space-y-4 pb-16 sm:space-y-5 sm:pb-20 lg:pb-4">
+    <div data-qt-ready-view="test-selection" className="q-content-width space-y-4 pb-16 sm:space-y-5 sm:pb-20 lg:pb-4">
       <div className="q-panel q-card-pad">
         <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-900 sm:mb-4 sm:text-lg">
           <Zap className="text-indigo-600 w-5 h-5" />

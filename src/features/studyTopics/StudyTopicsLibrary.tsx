@@ -9,6 +9,7 @@ import type { ReaderLocation } from './StudyTopicReader';
 import type { ManualPracticeSelection } from './manualPracticeBridge';
 import { isC1TopicCurriculum } from '../../lib/c1TopicPractice';
 import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
+import { useViewMemoryState, useViewScroll } from '../authenticatedShell/viewContinuity';
 
 const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
@@ -32,7 +33,6 @@ interface Props {
 }
 
 const LAST_KEY = 'quantia.studyReader.last.v1';
-const FILTER_KEY = 'quantia.studyTopics.filter.v1';
 const REVIEW_AFTER_DAYS = 7;
 
 type Filter = 'todos' | 'curso' | 'pendientes' | 'estudiados';
@@ -52,14 +52,6 @@ const readLast = (userId: string): ReaderLocation | null => {
   }
 };
 
-const readFilter = (): Filter => {
-  try {
-    const value = window.localStorage.getItem(FILTER_KEY);
-    return FILTERS.some(([id]) => id === value) ? (value as Filter) : 'todos';
-  } catch {
-    return 'todos';
-  }
-};
 
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -70,8 +62,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
-  const [query, setQuery] = useState('');
-  const [filter, setFilterState] = useState<Filter>(readFilter);
+  const [query, setQuery] = useViewMemoryState('catalog:query', '');
+  const [filter, setFilter] = useViewMemoryState<Filter>('catalog:filter', 'todos');
+  const [progressReady, setProgressReady] = useState(false);
+  const [progressUnavailable, setProgressUnavailable] = useState(false);
   const [location, setLocation] = useState<ReaderLocation | null>(null);
   const [last, setLast] = useState<ReaderLocation | null>(() => readLast(userId));
   /** Si abrimos el lector añadiendo una entrada al historial (Atrás debe cerrarlo). */
@@ -85,15 +79,6 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     try { await onPracticeTopic(topic,section); }
     catch (error) { setPracticeError(error instanceof Error ? error.message : 'No se ha podido preparar el test del tema.'); }
     finally { practiceLock.current = false; setPracticePending(false); }
-  };
-
-  const setFilter = (value: Filter) => {
-    setFilterState(value);
-    try {
-      window.localStorage.setItem(FILTER_KEY, value);
-    } catch {
-      /* ignore */
-    }
   };
 
   const load = useCallback(() => {
@@ -111,8 +96,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
         const map: Record<string, StudyProgress> = {};
         rows.forEach((row) => (map[row.documentId] = row));
         setProgress(map);
+        setProgressUnavailable(false);
       })
-      .catch(() => undefined);
+      .catch(() => setProgressUnavailable(true))
+      .finally(() => setProgressReady(true));
   }, []);
   useEffect(refreshProgress, [refreshProgress]);
 
@@ -227,6 +214,9 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     });
   }, [topics, query, filter, states, curriculum]);
 
+  const catalogReady = Boolean(topics && !error && progressReady && !location && !parseStudyHash(window.location.hash));
+  const catalogRef = useViewScroll('study-topics', catalogReady);
+
   if (error) {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
@@ -238,18 +228,19 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     );
   }
 
-  if (!topics) {
+  if (!topics || (!progressReady && !parseStudyHash(window.location.hash))) {
     if(parseStudyHash(window.location.hash))return <StudyReaderPending/>;
     return (
-      <div className="flex items-center gap-2 p-6 text-sm text-slate-500">
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Cargando temario…
+      <div role="status" className="q-panel q-card-pad space-y-3 min-h-40 text-sm text-slate-600">
+        <div className="flex items-center gap-2"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Cargando temario…</div>
+        <div aria-hidden="true" className="q-skeleton-line w-2/3"/><div aria-hidden="true" className="q-skeleton-line w-1/2"/>
       </div>
     );
   }
 
   if (topics.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+      <div className="q-panel q-card-pad text-sm text-slate-600" data-qt-ready-view="study-topics">
         Todavía no hay temas publicados para esta oposición.
       </div>
     );
@@ -287,7 +278,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const studyPercent = Math.round(overall * 100);
 
   return (
-    <div className={compact ? 'q-study-library q-view-enter' : 'space-y-4 q-view-enter'}>
+    <div ref={catalogRef} data-qt-ready-view={catalogReady ? 'study-topics' : undefined} className={compact ? 'q-study-library' : 'space-y-4'}>
+      {progressUnavailable && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">No se ha podido comprobar el progreso de lectura. Puedes consultar los materiales; los estados de estudio pueden no estar actualizados. <button type="button" className="font-semibold underline" onClick={refreshProgress}>Reintentar</button></p>}
       {compact ? <section className="q-study-hero" aria-label="Tu recorrido de estudio">
         <div className="q-study-hero-intro">
           <p className="q-study-kicker"><span aria-hidden="true" /> Administrativo C1 · Gobierno Vasco</p>

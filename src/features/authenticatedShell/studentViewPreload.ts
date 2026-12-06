@@ -10,6 +10,8 @@ export function canPreloadStudentView(connection?: ConnectionHint, idle = false)
 // Warm code, never fetch user data or bypass access checks. Navigation itself does not wait.
 const loaders: Partial<Record<ShellView, () => Promise<unknown>>> = {
   'test-selection': () => import('../../components/TestSelection'),
+  'test-active': () => import('../../components/TestInterface'),
+  'test-results': () => import('../../components/PostTestStats'),
   'study': () => import('../../components/StudyExplorer'),
   'study-bank': () => import('../../components/StudyQuestionBank'),
   'study-topics': () => import('../studyTopics/StudyTopicsLibrary'),

@@ -1,0 +1,11 @@
+# QUANTIA DESIGN 006 — continuity and rendering
+
+Source: exact AI Studio export quantia(1).zip, Original, ComposableKuantiaApp.tsx lines 1311–1339 (catalogQuery stored in lab state), 1416–1442 (activities layout), 2033–2085 (persistent chrome and 1140px content). Its data is in memory; no claim that its timings match authenticated Quantia.
+
+- Session-only UI memory, scoped per authenticated shell and curriculum. Catalogue: query and filter. Bank: scope, topic, search, page size and page for the same filter. Statistics: section, scope/status, view, expanded topics/laws and matrix choice. No question data, credentials or answers in this store.
+- Scroll restoration for the catalogue, bank and statistics when their content is available. Reader anchors and timed practice are not restored by this mechanism; active session keys, clocks, answer persistence and scoring unchanged.
+- Remove redundant generic dashboard loading panel; the view's own loading state remains. Catalogue waits for initial progress before publishing ordinary catalogue state. Bank reserves a grid during data loading and guards the result against stale filter keys. Results and test modules are warmed without duplicate uncaught requests, using existing network eligibility.
+- Compact padding for laptop-height and narrow mobile viewports. Preserve 44px shared controls and Original 1140px maximum width.
+- Local User Timing instrumentation for catalogue, question bank, stats, configuration, test and results: `quantia:navigation:commit-to-ready:<view>`. Starts after view commit; ends next animation frame after ready marker. Up to 20 entries per view; no server telemetry, user identifiers or content. Not a click-to-complete or backend latency measurement.
+- Inspect via DevTools Performance or console: `performance.getEntriesByType('measure').filter(e => e.name.startsWith('quantia:navigation:'))`. Compare first and repeated visits on the same connection/device; separately measure click-to-paint and network requests. Targets for warm transitions under 200ms are objectives, not measured results.
+- Browser control was unavailable in the chat environment; real-device timings and authenticated visual checks still required. Preview only.

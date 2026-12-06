@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useViewMemoryState, useViewScroll } from '../features/authenticatedShell/viewContinuity';
 import { BookOpen, ChevronLeft, ChevronRight, CheckCircle2, Info, Search, X } from 'lucide-react';
 import {
   formatSyllabusLabel,
@@ -99,8 +100,8 @@ export default function StudyQuestionBank({
   const unifiedSyllabus = isUnifiedSyllabusCurriculum(curriculum);
   const initialScope = unifiedSyllabus ? 'all' : 'common';
 
-  const [scope, setScope] = useState<StudyScope>(initialScope);
-  const [selectedTopic, setSelectedTopic] = useState('');
+  const [scope, setScope] = useViewMemoryState<StudyScope>('bank:scope', initialScope);
+  const [selectedTopic, setSelectedTopic] = useViewMemoryState('bank:topic', '');
   const [topicOptions, setTopicOptions] = useState<CurriculumTopicOption[]>([]);
   const [topicOptionsLoading, setTopicOptionsLoading] = useState(false);
   const [listLoading, setListLoading] = useState(false);
@@ -110,9 +111,9 @@ export default function StudyQuestionBank({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
   const [explanationOpen, setExplanationOpen] = useState(false);
-  const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
-  const [searchInput, setSearchInput] = useState('');
+  const [pageSize, setPageSize] = useViewMemoryState<number>('bank:size', DEFAULT_PAGE_SIZE);
+  const [searchInput, setSearchInput] = useViewMemoryState('bank:search', '');
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [hasNextPage, setHasNextPage] = useState(false);
 
   const deferredSearchInput = useDeferredValue(searchInput);
@@ -139,6 +140,15 @@ export default function StudyQuestionBank({
     [curriculum, generalLaw, generalLawSelection?.mode, selectedGeneralLawArticleIds, selectedGeneralLawBlockIds],
   );
 
+  const filterKey = JSON.stringify([curriculum, scope, searchKey, selectedTopic, pageSize, questionFilters]);
+  const [storedPage, setStoredPage] = useViewMemoryState('bank:page', { key: filterKey, index: 0 });
+  const pageIndex = storedPage.key === filterKey ? storedPage.index : 0;
+  const setPageIndex = (next: number | ((prev: number) => number)) => setStoredPage({ key: filterKey, index: typeof next === 'function' ? next(pageIndex) : next });
+  const requestKey = JSON.stringify([filterKey, pageIndex]);
+  const pagePending = listLoading || loadedKey !== requestKey;
+  const bankReady = !pagePending && !error;
+  const bankRef = useViewScroll('study-bank', bankReady);
+
   const listErrorMessage = t(
     'No se han podido cargar las preguntas.',
     'Ezin izan dira galderak kargatu.',
@@ -158,9 +168,12 @@ export default function StudyQuestionBank({
     setScope(scopeLabels[0]);
   }, [scope, scopeLabels]);
 
+  const previousScope = useRef(scope);
   useEffect(() => {
+    if (previousScope.current === scope) return;
+    previousScope.current = scope;
     setSelectedTopic('');
-  }, [curriculum, scope]);
+  }, [scope, setSelectedTopic]);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,15 +195,17 @@ export default function StudyQuestionBank({
     return () => { cancelled = true; };
   }, [curriculum, scope, questionFilters]);
 
+  const previousFilter = useRef(filterKey);
   useEffect(() => {
-    setPageIndex(0);
+    if (previousFilter.current === filterKey) return;
+    previousFilter.current = filterKey;
+    setStoredPage({ key: filterKey, index: 0 });
     setSelectedId(null);
     setSelectedQuestion(null);
     setExplanationOpen(false);
-    setPageItems([]);
     setHasNextPage(false);
     setError(null);
-  }, [curriculum, scope, searchKey, selectedTopic]);
+  }, [filterKey, setStoredPage]);
 
   useEffect(() => {
     if (!userId || !selectedQuestion) return;
@@ -226,10 +241,12 @@ export default function StudyQuestionBank({
         if (cancelled) return;
         setPageItems(page.items);
         setHasNextPage(page.hasNextPage);
+        setLoadedKey(requestKey);
       })
       .catch((err) => {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : listErrorMessage);
+        setLoadedKey(requestKey);
         setPageItems([]);
         setHasNextPage(false);
       })
@@ -241,7 +258,7 @@ export default function StudyQuestionBank({
     return () => {
       cancelled = true;
     };
-  }, [curriculum, listErrorMessage, pageIndex, pageSize, questionFilters, scope, searchTerm, selectedTopic]);
+  }, [curriculum, listErrorMessage, pageIndex, pageSize, questionFilters, scope, searchTerm, selectedTopic, requestKey]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -283,7 +300,7 @@ export default function StudyQuestionBank({
 
   const firstResult = pageIndex * pageSize + 1;
   const lastResult = firstResult + pageItems.length - 1;
-  const pageSummary = listLoading
+  const pageSummary = pagePending
     ? t('Cargando preguntas…', 'Galderak kargatzen…')
     : pageItems.length
       ? `${t('Resultados', 'Emaitzak')} ${firstResult}–${lastResult}`
@@ -300,7 +317,7 @@ export default function StudyQuestionBank({
   };
 
   return (
-    <div className="q-content-width q-view-enter space-y-4 pb-8">
+    <div ref={bankRef} data-qt-ready-view={bankReady ? "study-bank" : undefined} className="q-content-width space-y-4 pb-8">
       <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -378,7 +395,7 @@ export default function StudyQuestionBank({
             <legend className="mb-1.5 text-xs font-semibold text-slate-700">{t('Temario', 'Gai-zerrenda')}</legend>
             <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
               {scopeLabels.map(value => (
-                <button key={value} type="button" onClick={() => setScope(value)} aria-pressed={scope === value}
+                <button key={value} type="button" onClick={() => { if (scope !== value) { setSelectedTopic(''); setScope(value); } }} aria-pressed={scope === value}
                   className={`min-h-9 flex-1 rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${scope === value ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-indigo-700'}`}>
                   {formatScopeLabel(value, locale, curriculum)}
                 </button>
@@ -416,16 +433,16 @@ export default function StudyQuestionBank({
               <p aria-live="polite" className="text-xs tabular-nums text-slate-600">{pageSummary}</p>
             </div>
 
-            {pageItems.some((item) => item.auditIncident) ? (
+            {!pagePending && pageItems.some((item) => item.auditIncident) ? (
               <p className="mb-3 text-xs font-semibold text-amber-800">
                 <span className="mr-1 font-black text-amber-600">*</span>
                 {t('El asterisco señala una incidencia o un matiz normativo. Consulta la explicación.', 'Izartxoak araudi-gorabehera edo ñabardura adierazten du. Ikusi azalpena.')}
               </p>
             ) : null}
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3">
-              {listLoading ? (
-                <div className="rounded-[1.5rem] border border-slate-100 bg-white p-6 text-slate-500 font-bold">
-                  {t('Cargando preguntas...', 'Galderak kargatzen...')}
+              {pagePending ? (
+                <div role="status" className="q-bank-skeleton" aria-label={t('Cargando preguntas…', 'Galderak kargatzen…')}>
+                  {Array.from({ length: Math.min(pageItems.length || pageSize, 40) }, (_, n) => <span key={n} aria-hidden="true" className="q-bank-skeleton-cell"/>)}
                 </div>
               ) : pageItems.length === 0 ? (
                 <div className="rounded-[1.5rem] border border-slate-100 bg-white p-6 text-slate-500 font-bold leading-relaxed">
@@ -495,13 +512,13 @@ export default function StudyQuestionBank({
             </label>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => changePage(-1)} aria-label={t('Página anterior', 'Aurreko orria')}
-                disabled={pageIndex === 0 || listLoading}
+                disabled={pageIndex === 0 || pagePending}
                 className="flex size-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-indigo-50 disabled:opacity-40">
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
               <span className="px-2 text-sm font-bold tabular-nums text-slate-800">{t('Página', 'Orria')} {pageIndex + 1}</span>
               <button type="button" onClick={() => changePage(1)} aria-label={t('Página siguiente', 'Hurrengo orria')}
-                disabled={!hasNextPage || listLoading}
+                disabled={!hasNextPage || pagePending}
                 className="flex size-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-indigo-50 disabled:opacity-40">
                 <ChevronRight size={18} aria-hidden="true" />
               </button>

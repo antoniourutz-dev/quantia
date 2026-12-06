@@ -6,6 +6,7 @@ import { computeDashboardMetrics } from '../../features/authenticatedShell/shell
 import type { DashboardBundle } from '../../lib/quantiaApi';
 import { isUnifiedSyllabusCurriculum } from '../../lib/locale';
 import { canPreloadStudentView } from '../../features/authenticatedShell/studentViewPreload';
+import { ViewMemoryContext, createViewMemory, useViewMemoryState, preservesScroll } from '../../features/authenticatedShell/viewContinuity';
 import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
 import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
@@ -284,5 +285,36 @@ describe('Original navigation preloading', () => {
     expect(canPreloadStudentView({effectiveType: '3g'}, true)).toBe(false);
     expect(canPreloadStudentView({effectiveType: '3g'}, false)).toBe(true);
     expect(canPreloadStudentView({effectiveType: '4g'}, true)).toBe(true);
+  });
+});
+
+
+describe('Design 006 navigation continuity', () => {
+  function Example() {
+    const [query, setQuery] = useViewMemoryState('bank:query', '');
+    return <input aria-label="Continuity query" value={query} onChange={(event) => setQuery(event.target.value)} />;
+  }
+  it('restores a filter only for the same authenticated memory and curriculum', () => {
+    const memory = createViewMemory();
+    const screenFor = (scope: string, store = memory) => <ViewMemoryContext.Provider value={{ memory: store, scope }}><Example key={scope}/></ViewMemoryContext.Provider>;
+    const first = render(screenFor('c1'));
+    fireEvent.change(screen.getByRole('textbox', {name:'Continuity query'}), {target:{value:'contratos'}});
+    first.unmount();
+    const second = render(screenFor('c1'));
+    expect(screen.getByRole('textbox',{name:'Continuity query'})).toHaveValue('contratos');
+    second.unmount();
+    const third = render(screenFor('other'));
+    expect(screen.getByRole('textbox',{name:'Continuity query'})).toHaveValue('');
+    third.unmount();
+    render(screenFor('c1', createViewMemory()));
+    expect(screen.getByRole('textbox',{name:'Continuity query'})).toHaveValue('');
+  });
+  it('never applies general scroll restoration to timed exams or reader sessions', () => {
+    expect(preservesScroll('study-bank')).toBe(true);
+    expect(preservesScroll('study-topics')).toBe(true);
+    expect(preservesScroll('stats')).toBe(true);
+    expect(preservesScroll('test-active')).toBe(false);
+    expect(preservesScroll('test-results')).toBe(false);
+    expect(preservesScroll('test-selection')).toBe(false);
   });
 });
