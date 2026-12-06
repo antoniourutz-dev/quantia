@@ -3,7 +3,7 @@ import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import PostTestStats from './PostTestStats';
 import type {FinishedTestPayload,Question} from '../types';
 
-vi.mock('./GoldAiTutorPanel',()=>({default:({questionId}:{questionId:string})=><div>Ayuda GOLD AI para {questionId}</div>}));
+vi.mock('./GoldAiMistakeReview',()=>({default:({mistakes}:{mistakes:{question:Question}[]})=><section aria-label="GOLD AI errores">{mistakes.map(m=><p key={m.question.id}>Ayuda GOLD AI para {m.question.id}</p>)}</section>}));
 vi.mock('../hooks/useStudyAnnotations',()=>({useStudyAnnotations:()=>({highlightsMap:{},notesMap:{},addHighlight:vi.fn(),removeHighlight:vi.fn()})}));
 const questions:Question[]=Array.from({length:3},(_,i)=>({id:String(i+1),number:i+1,text:'Pregunta del bloque '+(i+1),options:[{id:'a',text:'Respuesta correcta'},{id:'b',text:'Respuesta incorrecta'}],correctAnswer:'a',explanation:'Explicación del bloque',syllabus:'specific',category:'Tema '+(i+1),questionScope:'specific'}));
 const payload=(allCorrect=false):FinishedTestPayload=>({score:allCorrect?3:1,flaggedQuestionIds:['1'],answers:questions.slice(0,allCorrect?3:2).map((q,i)=>({questionId:q.id,selectedOption:allCorrect||i===0?'a':'b',correctOption:'a',isCorrect:allCorrect||i===0,answeredAt:'2026-12-05T10:00:00Z',responseTimeMs:1000,timeToFirstSelectionMs:500,changedAnswer:false}))} as FinishedTestPayload);
@@ -38,15 +38,18 @@ describe('GOLD block completion menu',()=>{
   expect(screen.queryByRole('heading',{name:'Revisión de preguntas'})).toBeNull();
   for(const callback of [home,next,restart,start])expect(callback).not.toHaveBeenCalled();
  });
- it('makes practical AI help visible on an incorrect answer without requiring a second explanation click',()=>{
+ it('makes AI help visible before the itinerary without opening the review',()=>{
   setup(false,true);
-  fireEvent.click(screen.getByRole('button',{name:'Revisar errores'}));
+  const ai=screen.getByRole('region',{name:'GOLD AI errores'});
+  const journey=screen.getByRole('region',{name:'Continuación del profesor'});
+  expect(ai.compareDocumentPosition(journey)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText('Ayuda GOLD AI para 2')).toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Ver explicación'})).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('tab',{name:'En blanco (1)'}));
-  expect(screen.queryByText(/Ayuda GOLD AI para/)).toBeNull();
-  fireEvent.click(screen.getByRole('tab',{name:'Con duda (1)'}));
-  expect(screen.queryByText(/Ayuda GOLD AI para/)).toBeNull();
+  expect(screen.queryByText('Ayuda GOLD AI para 1')).toBeNull();
+  expect(screen.queryByText('Ayuda GOLD AI para 3')).toBeNull();
+  expect(screen.queryByRole('heading',{name:'Revisión de preguntas'})).toBeNull();
+ });
+ it('does not present GOLD AI for an all-correct session',()=>{
+  setup(true,true);expect(screen.queryByRole('region',{name:'GOLD AI errores'})).toBeNull();
  });
  it('can review correct answers too and returns to GOLD using the existing navigation',()=>{
   const {home,stats}=setup(true);

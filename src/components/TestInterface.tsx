@@ -32,6 +32,8 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
+import {useGoldAiPermission} from '../hooks/useGoldAiPermission';
+import {isGoldAiBankQuestion} from '../lib/goldAiTutorApi';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -74,6 +76,7 @@ const SimulacroTimer = memo(function SimulacroTimer({
 interface TestInterfaceProps {
   attempt?: SimulacroAttempt;
   goldGuided?: boolean;
+  goldAiEnabled?: boolean;
   questions: Question[];
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
@@ -100,6 +103,7 @@ export default function TestInterface({
   questions,
   attempt,
   goldGuided=false,
+  goldAiEnabled=false,
   mode,
   reviewPriority = null,
   frictionByQuestionId = null,
@@ -114,6 +118,7 @@ export default function TestInterface({
 }: TestInterfaceProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
+  const goldAiPermitted=useGoldAiPermission(activityContext?.userId,goldAiEnabled&&mode!=='simulacro'&&!localOnly&&!isBasque&&activityContext?.curriculum==='gv_adm_c1_2026');
   const simulacroDraftKey = useMemo(
     () =>
       mode === 'simulacro' && !attempt
@@ -1506,6 +1511,8 @@ export default function TestInterface({
               </div>
             )}
 
+            {goldAiPermitted&&!isSimulacro&&!isMistakeReview&&selectedAnswer!==null&&currentQuestion.correctAnswer!==null&&selectedAnswer!==currentQuestion.correctAnswer&&isGoldAiBankQuestion(currentQuestion.id)&&Boolean(currentQuestion.explanation?.trim())&&
+              <div className="mx-4 sm:mx-0 mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900" role="status"><b>GOLD AI</b> · Podrás pedir un ejemplo práctico de este error al finalizar y guardar el bloque.</div>}
             {canActiveStudyCurrent ? (
               <div className="px-4 sm:px-0 pt-3">
                   <p className="text-xs font-medium text-slate-500">

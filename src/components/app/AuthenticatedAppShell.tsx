@@ -1962,6 +1962,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 supportMode={activeTestSupport?.supportMode ?? null}
                 studyData={activeTestSupport?.studyData ?? null}
                 goldGuided={Boolean(activeSession.goldJourneyId)}
+                goldAiEnabled={goldAiUiEnabled(curriculum)}
                 allowInSessionMistakeReview={!activeSession.goldJourneyId && activeSession.mode === 'custom' && activeQuestions.length > 40}
                 activityContext={{ userId: session.user.id, curriculum, sessionId: activeSession.id }}
                 onFinish={handleFinishTest}
