@@ -43,17 +43,24 @@ type ShellSidebarProps = {
   t: (es: string, eu: string) => string;
 };
 
+import { warmStudentView } from '../../features/authenticatedShell/studentViewPreload';
+
 type NavButtonProps = {
   active: boolean;
   label: string;
   Icon: typeof BookOpen;
   onClick: () => void;
+  previewView?: View;
 };
 
-function SidebarNavButton({ active, label, Icon, onClick }: NavButtonProps) {
+function SidebarNavButton({ active, label, Icon, onClick, previewView }: NavButtonProps) {
+  const warm = () => { if (!active && previewView) warmStudentView(previewView); };
   return (
     <button
       type="button"
+      onPointerEnter={warm}
+      onPointerDown={warm}
+      onFocus={warm}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={`q-side-link relative w-full flex items-center gap-3 px-3 py-2.5 text-[13.5px] transition-colors group ${
@@ -454,12 +461,14 @@ export default function ShellSidebar({
                     active={isStudyView && currentView !== 'study-memory'}
                     label={t('Estudio', 'Ikasketa')}
                     Icon={BookOpen}
+                    previewView={studyHomeView}
                     onClick={() => navigate(studyHomeView)}
                   />
                   <SidebarNavButton
                     active={currentView === 'test-selection' || currentView === 'test-results'}
                     label={t('Realizar test', 'Testa egin')}
                     Icon={ClipboardList}
+                    previewView="test-selection"
                     onClick={() => navigate('test-selection')}
                   />
                 </div>
@@ -474,6 +483,7 @@ export default function ShellSidebar({
                     active={currentView === 'stats'}
                     label={t('Estadísticas', 'Estatistikak')}
                     Icon={TrendingUp}
+                    previewView="stats"
                     onClick={() => navigate('stats')}
                   />
                 </div>
@@ -489,6 +499,7 @@ export default function ShellSidebar({
             active={currentView === 'settings'}
             label={t('Ajustes', 'Doikuntzak')}
             Icon={Settings}
+            previewView="settings"
             onClick={() => navigate('settings')}
           />
           {canManageQuestions ? (

@@ -99,7 +99,7 @@ export default function ShellDesktopHeader({
 
   return (
     <header
-      className={`hidden lg:flex max-w-7xl mx-auto flex-row items-start justify-between gap-4 ${
+      className={`hidden lg:flex q-content-width flex-row items-start justify-between gap-4 ${
         isTestSelectionView || isStudyView ? 'mb-5 [@media(max-height:800px)]:mb-3' : 'mb-5 lg:mb-6'
       }`}
     >

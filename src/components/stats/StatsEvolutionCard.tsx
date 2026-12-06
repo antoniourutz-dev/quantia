@@ -165,7 +165,7 @@ export default function StatsEvolutionCard({
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900">
               {t('Evolución de acierto y volumen', 'Doitasunaren eta bolumenaren bilakaera')}
             </h2>
             {evolutionData.deltaPp != null ? (
@@ -222,7 +222,7 @@ export default function StatsEvolutionCard({
                   setPinnedEvolutionDate(null);
                 }}
                 aria-pressed={effectiveEvolutionLens === item.id}
-                className={`min-h-[44px] sm:min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                className={`q-choice min-h-[44px] px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   effectiveEvolutionLens === item.id
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-white'
@@ -247,7 +247,7 @@ export default function StatsEvolutionCard({
                   setPinnedEvolutionDate(null);
                 }}
                 aria-pressed={evolutionWindow === days}
-                className={`min-h-[44px] sm:min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 ${
+                className={`q-choice min-h-[44px] px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 ${
                   evolutionWindow === days
                     ? 'bg-slate-900 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-white'
@@ -260,7 +260,7 @@ export default function StatsEvolutionCard({
         </div>
       </div>
 
-      <div className="h-[250px] w-full">
+      <div className="h-[220px] sm:h-[250px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={evolutionData.points}
@@ -294,6 +294,7 @@ export default function StatsEvolutionCard({
             <Bar
               yAxisId="vol"
               dataKey="questions"
+              isAnimationActive={false}
               fill="#4f46e5"
               fillOpacity={0.14}
               radius={[6, 6, 0, 0]}
@@ -303,6 +304,7 @@ export default function StatsEvolutionCard({
               yAxisId="acc"
               type="monotone"
               dataKey="movingAvg"
+              isAnimationActive={false}
               connectNulls
               stroke="#0ea5e9"
               strokeWidth={2}
@@ -313,6 +315,7 @@ export default function StatsEvolutionCard({
               yAxisId="acc"
               type="monotone"
               dataKey="accuracy"
+              isAnimationActive={false}
               connectNulls={false}
               stroke="#4f46e5"
               strokeWidth={3}

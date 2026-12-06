@@ -170,7 +170,7 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
   ]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 sm:space-y-10 sm:pb-20">
+    <div className="mx-auto max-w-4xl q-view-enter space-y-4 pb-10 sm:space-y-5 sm:pb-20">
       <div className="q-panel q-section-pad">
         <div className="flex items-start justify-between gap-6">
           <div>

@@ -2,6 +2,7 @@ import { BookOpen, Brain, Headphones, Highlighter, Library } from 'lucide-react'
 import { useStudyTopicsAvailable } from '../features/studyTopics/availability';
 import { useAudioNavigation } from '../features/audio/AudioProvider';
 import { useAppLocale } from '../lib/locale';
+import { warmStudentView } from '../features/authenticatedShell/studentViewPreload';
 import { useMemoryNavigation } from '../features/memory/memoryAccess';
 
 export type StudySubView = 'study-bank' | 'study' | 'study-notes' | 'study-topics' | 'study-audio' | 'study-memory';
@@ -71,11 +72,15 @@ export default function StudySubNav({
     >
       {tabs.map(({ id, label, Icon }) => {
         const isActive = current === id;
+        const warm = () => { if (!isActive) warmStudentView(id); };
         return (
           <button
             key={id}
             type="button"
             aria-current={isActive ? 'page' : undefined}
+            onPointerEnter={warm}
+            onPointerDown={warm}
+            onFocus={warm}
             onClick={() => select(id)}
             className={`q-nav-tab inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm transition-colors ${
               isActive

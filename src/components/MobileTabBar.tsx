@@ -4,6 +4,8 @@ import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
 import Settings from 'lucide-react/dist/esm/icons/settings';
 import TrendingUp from 'lucide-react/dist/esm/icons/trending-up';
 import { useAppLocale } from '../lib/locale';
+import { warmStudentView } from '../features/authenticatedShell/studentViewPreload';
+import type { ShellView } from '../features/authenticatedShell/shellTypes';
 
 type MobileTabKey = 'dashboard' | 'test-selection' | 'stats' | 'study' | 'settings';
 
@@ -11,10 +13,12 @@ export default function MobileTabBar({
   active,
   onChange,
   showDashboard,
+  studyView = 'study-bank',
 }: {
   active: MobileTabKey;
   onChange: (next: MobileTabKey) => void;
   showDashboard: boolean;
+  studyView?: ShellView;
 }) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
@@ -42,10 +46,14 @@ export default function MobileTabBar({
       <div className="q-mobile-nav-inner mx-auto flex max-w-lg items-center justify-between gap-0.5 px-2">
         {visibleTabs.map(({ key, label, Icon }) => {
           const selected = key === active;
+          const warm = () => { if (!selected) warmStudentView(key === 'study' ? studyView : key); };
           return (
             <button
               key={key}
               type="button"
+              onPointerEnter={warm}
+              onPointerDown={warm}
+              onFocus={warm}
               onClick={() => onChange(key)}
               aria-current={selected ? 'page' : undefined}
               className={`flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors ${

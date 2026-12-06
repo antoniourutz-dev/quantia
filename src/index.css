@@ -245,9 +245,12 @@ body {
   --qt-gap: 16px;
   --qt-elevation: 0 1px 3px rgb(15 23 42 / .05);
   --qt-duration: 200ms;
+  --qt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --qt-page-duration: 160ms;
+  --qt-content-width: 1140px;
   --qt-sidebar-width: 240px;
   --qt-mobile-nav-height: 64px;
-  /* Original font names, with local/system fallbacks. No external font requests. */
+  /* Original typefaces, bundled locally from the pinned OFL sources. */
   --qt-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --qt-font-body: var(--qt-font-display);
   --qt-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -271,18 +274,18 @@ body {
 .q-title, .quantia-home-heading { font-family: var(--qt-font-display); font-size: .95rem; line-height: 1.4; font-weight: 650; color: var(--qt-ink); letter-spacing: -.015em; }
 .q-stat-number, .quantia-home-number { font-family: var(--qt-font-mono); font-size: clamp(1.25rem, 2.4vw, 1.55rem); line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--qt-ink); letter-spacing: -.035em; }
 .q-status { border: 1px solid var(--qt-border); border-radius: var(--qt-radius-control); background: var(--qt-accent-soft); color: var(--qt-ink-secondary); }
-.q-button { min-height: 44px; border-radius: var(--qt-radius-control); font-weight: 600; transition: background-color var(--qt-duration), border-color var(--qt-duration), color var(--qt-duration); }
+.q-button { min-height: 44px; border-radius: var(--qt-radius-control); font-weight: 600; transition: background-color var(--qt-duration) var(--qt-ease), border-color var(--qt-duration) var(--qt-ease), color var(--qt-duration) var(--qt-ease); }
 .q-button--primary { background-color: var(--qt-accent); border: 1px solid transparent; color: white; }
 .q-button--primary:hover:not(:disabled) { background-color: var(--qt-accent-hover); }
 .q-button--secondary { background-color: var(--qt-surface); border: 1px solid var(--qt-border-strong); color: var(--qt-ink-secondary); }
 .q-button--secondary:hover:not(:disabled) { border-color: var(--qt-accent); background-color: var(--qt-accent-soft); color: var(--qt-accent-hover); }
 .q-button:disabled { cursor: not-allowed; opacity: .55; }
-.q-control { min-height: 44px; border: 1px solid var(--qt-border-strong); border-radius: var(--qt-radius-control); background-color: var(--qt-surface); color: var(--qt-ink); transition: border-color var(--qt-duration); }
+.q-control { min-height: 44px; border: 1px solid var(--qt-border-strong); border-radius: var(--qt-radius-control); background-color: var(--qt-surface); color: var(--qt-ink); transition: border-color var(--qt-duration) var(--qt-ease); }
 .q-control:focus { border-color: var(--qt-accent); }
 .q-nav-group { border: 1px solid var(--qt-border); border-radius: var(--qt-radius-control); background: var(--qt-surface); box-shadow: var(--qt-elevation); }
-.q-nav-tab { min-height: 44px; border-radius: calc(var(--qt-radius-control) - 3px); font-weight: 600; transition: background-color var(--qt-duration), color var(--qt-duration); }
+.q-nav-tab { min-height: 44px; border-radius: calc(var(--qt-radius-control) - 3px); font-weight: 600; transition: background-color var(--qt-duration) var(--qt-ease), color var(--qt-duration) var(--qt-ease); }
 .q-nav-tab:is([aria-current='page'],[aria-selected='true']) { background-color: var(--qt-accent); color: white; }
-.q-choice { min-height: 44px; border-radius: var(--qt-radius-control); transition: background-color var(--qt-duration), border-color var(--qt-duration); }
+.q-choice { min-height: 44px; border-radius: var(--qt-radius-control); transition: background-color var(--qt-duration) var(--qt-ease), border-color var(--qt-duration) var(--qt-ease); }
 .quantia-coach-hero { background-color: var(--qt-surface); }
 .q-home-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; color: var(--qt-accent); background-color: var(--qt-accent-soft); }
 .q-progress, .quantia-home-progress { appearance: none; display: block; width: 100%; height: 8px; border: 0; border-radius: 9999px; overflow: hidden; background: var(--qt-surface-muted); color: var(--qt-accent); }
@@ -298,3 +301,44 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .q-button, .q-choice, .q-control, .q-side-link, .q-nav-tab { transition: none; }
 }
+
+/* DESIGN 005 — local typography, navigation and restrained page entry. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+.q-content-width { width: 100%; max-width: var(--qt-content-width); margin-inline: auto; }
+.q-number-font { font-family: var(--qt-font-mono); font-variant-numeric: tabular-nums; }
+.q-side-link, .q-button, .q-control, .q-nav-tab, .q-choice { transition-timing-function: var(--qt-ease); }
+.q-choice:active:not(:disabled), .q-button:active:not(:disabled) { filter: brightness(.97); }
+@keyframes qt-view-enter { from { opacity: .92; } to { opacity: 1; } }
+.q-view-enter { animation: qt-view-enter var(--qt-page-duration) var(--qt-ease) both; }
+[data-qt-gold-flow='true'] .q-view-enter { animation: none; }
+.q-screen-loader { display: grid; gap: var(--qt-gap); min-height: 12rem; }
+.q-skeleton-line { border-radius: 6px; background: var(--qt-surface-muted); height: .75rem; }
+.q-mode-description { font-size: .73rem; font-weight: 500; line-height: 1.4; color: var(--qt-ink-muted); }
+@media (prefers-reduced-motion: reduce) { .q-view-enter { animation: none; } }

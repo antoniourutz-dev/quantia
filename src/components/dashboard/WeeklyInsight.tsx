@@ -32,7 +32,7 @@ export default function WeeklyInsight({ data, summary, deltaLabel: delta }: Week
               }}
               itemStyle={{ color: '#fff', fontWeight: '900', fontSize: '14px' }}
             />
-            <Bar dataKey="questions" fill="#4f46e5" radius={[5, 5, 5, 5]} barSize={26}>
+            <Bar dataKey="questions" isAnimationActive={false} fill="#4f46e5" radius={[5, 5, 5, 5]} barSize={26}>
               {data.map((_, index) => (
                 <Cell key={`cell-${index}`} fill={index === new Date().getDay() ? '#4f46e5' : '#e2e8f0'} />
               ))}

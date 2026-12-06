@@ -180,7 +180,7 @@ export default function StudyExplorer({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 lg:space-y-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="q-content-width q-view-enter space-y-4 lg:space-y-5 pb-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="hidden lg:block text-sm font-medium text-slate-600 max-w-xl">
           {isBasque
@@ -204,7 +204,7 @@ export default function StudyExplorer({
           <button
             type="button"
             onClick={onOpenQuestionBank}
-            className="inline-flex items-center justify-center gap-3 rounded-[2rem] border border-slate-200 bg-white px-5 py-4 text-slate-700 font-black text-base shadow-sm hover:bg-slate-50 transition-all"
+            className="q-button q-button--secondary inline-flex items-center justify-center gap-2 px-4 py-3 text-sm"
           >
             <BookOpen size={18} className="text-indigo-600" />
             <span className="hidden sm:inline">{isBasque ? 'Galdera-bankua' : 'Banco de preguntas'}</span>
@@ -214,7 +214,7 @@ export default function StudyExplorer({
       </div>
 
       {lastVisitedId && (
-        <div className="bg-indigo-900 rounded-[2rem] p-6 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-indigo-900/20 animate-in zoom-in-95 duration-500">
+        <div className="q-panel-dark q-card-pad flex flex-col md:flex-row items-center justify-between gap-4">
            <div className="flex items-center gap-5">
               <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
                  <History className="text-indigo-200" size={28} />
@@ -229,7 +229,7 @@ export default function StudyExplorer({
            <button 
              onClick={handleResume}
              disabled={loading}
-             className="w-full md:w-auto bg-white text-indigo-900 px-8 py-4 rounded-2xl font-black flex items-center justify-center gap-3 hover:bg-indigo-50 transition-all hover:scale-[1.03] active:scale-[0.98] disabled:opacity-50"
+             className="q-button q-button--secondary w-full md:w-auto flex items-center justify-center gap-2 px-4 py-3 text-sm"
            >
               {loading ? <Loader2 size={20} className="animate-spin" /> : <Sparkles size={20} className="text-indigo-600" />}
               {isBasque ? 'Jarraitu orain' : 'Continuar ahora'}
@@ -237,8 +237,8 @@ export default function StudyExplorer({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8 space-y-8 relative overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 q-layout-gap">
+        <div className="q-panel q-card-pad space-y-5 relative overflow-hidden">
           
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-slate-700">

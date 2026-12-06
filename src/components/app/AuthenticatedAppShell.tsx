@@ -17,6 +17,7 @@ import {
 } from '../../features/authenticatedShell/restrictedCurriculum';
 import type { HomeFirstPaintModel } from '../../features/authenticatedShell/homeFirstPaintStorage';
 import { cancelIdle, requestIdle, type IdleHandle } from '../../features/authenticatedShell/shellIdle';
+import { canPreloadStudentView, warmStudentView } from '../../features/authenticatedShell/studentViewPreload';
 import type { ShellView as View, TestReturnTarget } from '../../features/authenticatedShell/shellTypes';
 import {
   CURRICULUM_STORAGE_KEY,
@@ -154,6 +155,7 @@ const AdminQuality = lazy(loadAdminQuality);
 type NavigatorWithConnection = Navigator & {
   connection?: {
     saveData?: boolean;
+    effectiveType?: string;
   };
 };
 
@@ -453,58 +455,39 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     }
   }, [currentView]);
 
+  const primaryReadyForWarmup = Boolean(bundle) && !dataLoading;
   useEffect(() => {
-    if (!session) return;
-    const shouldWarmup = hasManagementAccess ? currentView === 'dashboard' : currentView === 'test-selection';
-    if (!shouldWarmup) return;
-    if (import.meta.env.DEV) return;
+    if (!primaryReadyForWarmup || import.meta.env.DEV) return;
+    if (currentView !== 'dashboard' && currentView !== 'test-selection') return;
+    const connection = typeof navigator !== 'undefined' ? (navigator as NavigatorWithConnection).connection : undefined;
+    if (!canPreloadStudentView(connection, true)) return;
 
-    const connection =
-      typeof navigator !== 'undefined' ? (navigator as NavigatorWithConnection).connection : undefined;
-    if (connection?.saveData) return;
-
-    let secondaryHandle: IdleHandle | null = null;
-    let primaryHandle: IdleHandle | null = null;
-    let warmupStarted = false;
-    let warmupTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const scheduleWarmup = () => {
-      if (warmupStarted) return;
-      warmupStarted = true;
-
-      primaryHandle = requestIdle(() => {
-        void Promise.allSettled([
-          loadTestSelection(),
-          loadStudyQuestionBank(),
-          loadSettingsPanel(),
-        ]);
-
-        secondaryHandle = requestIdle(() => {
-          void Promise.allSettled([
-            loadStudyInterface(),
-            loadTestInterface(),
-            loadPostTestStats(),
-          ]);
-        }, 6500);
-      }, 3500);
-    };
-
-    const handleUserIntent = () => {
-      scheduleWarmup();
-    };
-
-    warmupTimer = setTimeout(scheduleWarmup, 3500);
-    window.addEventListener('pointerdown', handleUserIntent, { passive: true, once: true });
-    window.addEventListener('keydown', handleUserIntent, { once: true });
-
+    let first: IdleHandle | null = null;
+    let second: IdleHandle | null = null;
+    let cancelled = false;
+    // Keep the initial authenticated data request ahead of speculative modules.
+    const timer = window.setTimeout(() => {
+      first = requestIdle(() => {
+        if (cancelled) return;
+        warmStudentView(hasStudyTopics ? 'study-topics' : 'study-bank');
+        warmStudentView('stats');
+        if (currentView !== 'test-selection') warmStudentView('test-selection');
+        second = requestIdle(() => {
+          if (cancelled) return;
+          warmStudentView('settings');
+          if (hasStudyTopics) warmStudentView('study-bank');
+          // These existing practice chunks are warmed only after primary navigation.
+          void Promise.allSettled([loadTestInterface(), loadPostTestStats()]);
+        }, 4500);
+      }, 2000);
+    }, 1400);
     return () => {
-      if (warmupTimer) clearTimeout(warmupTimer);
-      window.removeEventListener('pointerdown', handleUserIntent);
-      window.removeEventListener('keydown', handleUserIntent);
-      cancelIdle(primaryHandle);
-      cancelIdle(secondaryHandle);
+      cancelled = true;
+      window.clearTimeout(timer);
+      cancelIdle(first);
+      cancelIdle(second);
     };
-  }, [currentView, hasManagementAccess, session]);
+  }, [primaryReadyForWarmup, currentView, hasStudyTopics, session.user.id]);
 
   const telemetryEnabled = useMemo(() => {
     if (bundle?.identity.is_admin) return true;
@@ -1232,9 +1215,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return () => window.cancelAnimationFrame(frame);
   }, [currentView]);
 
-  const screenLoader = (
-    <div className="flex min-h-[40vh] items-center justify-center py-16 text-slate-500">
-      <Loader2 className="h-7 w-7 animate-spin" />
+  const screenLoader = isTesting || currentView === 'study-topics' || currentView === 'test-results' ? (
+    <div role="status" className="flex min-h-[40vh] items-center justify-center gap-2 py-16 text-sm text-slate-600">
+      <Loader2 className="h-6 w-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      {t('Cargando…', 'Kargatzen…')}
+    </div>
+  ) : (
+    <div role="status" aria-live="polite" className="q-content-width q-screen-loader">
+      <div className="q-panel q-card-pad space-y-3">
+        <p className="text-sm font-medium text-slate-600">{t('Cargando…', 'Kargatzen…')}</p>
+        <div aria-hidden="true" className="space-y-3"><div className="q-skeleton-line w-2/3"/><div className="q-skeleton-line w-1/3"/></div>
+      </div>
+      <div aria-hidden="true" className="grid grid-cols-2 q-layout-gap"><div className="q-panel q-card-pad h-20"><div className="q-skeleton-line w-2/3"/></div><div className="q-panel q-card-pad h-20"><div className="q-skeleton-line w-1/2"/></div></div>
     </div>
   );
 
@@ -1425,7 +1417,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           id="main-content"
           ref={mainScrollRef}
           data-app-scroll-container="true"
-          className={`flex-1 overflow-y-auto relative z-10 ${goldFlowActive?'':'transition-all duration-700'} ${
+          data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
+          className={`flex-1 min-w-0 overflow-y-auto relative z-10 ${
             isTesting
               ? 'p-3 sm:p-4 lg:p-10'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
@@ -1599,7 +1592,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'test-selection' ? (
-            <div className="mx-auto max-w-7xl space-y-4">
+            <div className="q-content-width space-y-4">
               {(simExam.legacy || simExam.draft || simExam.prepared || simExam.message || simExam.loading) && (
                 <section aria-label={t('Preparación del simulacro','Simulakroaren prestaketa')} className="space-y-3 rounded-2xl border bg-white p-5">
                   {simExam.legacy && <p>{t('Hay un borrador de una versión anterior en esta pestaña. Solo se puede recuperar si coincide el bloque completo.', 'Aurreko bertsioko zirriborroa galdera multzo osoa bat datorrenean berreskura daiteke.')}</p>}
@@ -1782,7 +1775,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'study-topics' ? (
             <Suspense fallback={screenLoader}>
-              <div className="space-y-5">
+              <div className="q-content-width space-y-4">
                 <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
                 <StudyTopicsLibrary
                   curriculum={curriculum}
@@ -2203,6 +2196,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         {showMobileBottomNav ? (
           <MobileTabBar
             active={activeMobileTab}
+            studyView={studyHomeView}
             onChange={(next) => {
               setCurrentView(next === 'study' ? studyHomeView : next);
               setSidebarOpen(false);

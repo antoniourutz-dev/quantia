@@ -5,6 +5,7 @@ import ProgressOverview from '../dashboard/ProgressOverview';
 import { computeDashboardMetrics } from '../../features/authenticatedShell/shellMetrics';
 import type { DashboardBundle } from '../../lib/quantiaApi';
 import { isUnifiedSyllabusCurriculum } from '../../lib/locale';
+import { canPreloadStudentView } from '../../features/authenticatedShell/studentViewPreload';
 import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
 import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
@@ -271,5 +272,17 @@ describe('Original home syllabus presentation', () => {
     const params = { locale: 'es' as const, weekdayLabels: ['D','L','M','X','J','V','S'], statsSurfaceCopy: { line1: '' }, t: (es: string) => es };
     expect(computeDashboardMetrics({ ...params, bundle })).toMatchObject({totalProgress: 12, commonProgress: null, specificProgress: 12});
     expect(computeDashboardMetrics({ ...params, bundle: { ...bundle, practiceState: { ...bundle.practiceState, learningDashboardV2: null } } })).toMatchObject({totalProgress: null, commonProgress: null, specificProgress: null});
+  });
+});
+
+
+describe('Original navigation preloading', () => {
+  it('respects data saving and slow connections', () => {
+    expect(canPreloadStudentView(undefined, true)).toBe(true);
+    expect(canPreloadStudentView({saveData: true}, false)).toBe(false);
+    expect(canPreloadStudentView({effectiveType: 'slow-2g'}, false)).toBe(false);
+    expect(canPreloadStudentView({effectiveType: '3g'}, true)).toBe(false);
+    expect(canPreloadStudentView({effectiveType: '3g'}, false)).toBe(true);
+    expect(canPreloadStudentView({effectiveType: '4g'}, true)).toBe(true);
   });
 });

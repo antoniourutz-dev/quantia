@@ -102,7 +102,7 @@ export default function Dashboard({
   const openPractice = onOpenPractice ?? (() => onStartTest('specific'));
 
   return (
-    <div className="quantia-home q-home-flow mx-auto max-w-7xl pb-4 lg:pb-10" data-testid="original-home">
+    <div className="quantia-home q-home-flow q-content-width q-view-enter pb-4 lg:pb-10" data-testid="original-home">
       <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
         onAction={onCoachAction} onSecondaryAction={onOpenStudy} secondaryCtaLabel={studyLabel ?? t('Abrir temario', 'Gai-zerrenda ireki')}
         sessionMeta={sessionMeta} disabled={actionsDisabled}/>

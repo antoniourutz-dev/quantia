@@ -298,6 +298,16 @@ export default function TestSelection({
     cases: { Icon: BookOpen, label: isBasque ? 'Kasu praktikoak' : 'Casos prácticos' },
   } satisfies Record<SelectionMode, { Icon: typeof Zap; label: string }>;
 
+  const modeDescriptions: Record<SelectionMode, string> = {
+    standard: isBasque ? 'Aukeratu galderak eta praktikatu.' : 'Configura las preguntas y practica.',
+    errors: isBasque ? 'Berrikusi egindako akatsak.' : 'Vuelve a trabajar tus errores registrados.',
+    topics: isBasque ? 'Landu gai jakin bat.' : 'Entrena un tema concreto.',
+    simulacro: isBasque ? 'Azterketa-baldintzetan entrenatu.' : 'Entrena en condiciones de examen.',
+    challenge: isBasque ? 'Egin galdera-bloke bat.' : 'Ponte a prueba con bloques de preguntas.',
+    custom: isBasque ? 'Egokitu saioa zure beharretara.' : 'Personaliza la sesión y sus filtros.',
+    cases: isBasque ? 'Ebatzi kasu praktikoak.' : 'Resuelve los casos prácticos disponibles.',
+  };
+
   const modeNeedsConfig =
     selectionMode === 'standard' ||
     selectionMode === 'errors' ||
@@ -1266,14 +1276,14 @@ export default function TestSelection({
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 pb-16 sm:space-y-5 sm:pb-20 lg:pb-4">
+    <div className="q-content-width q-view-enter space-y-4 pb-16 sm:space-y-5 sm:pb-20 lg:pb-4">
       <div className="q-panel q-card-pad">
-        <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
+        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-900 sm:mb-4 sm:text-lg">
           <Zap className="text-indigo-600 w-5 h-5" />
           {isGvC1 ? 'Elige qué practicar' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
         </h2>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+        <div className="grid grid-cols-2 q-layout-gap lg:grid-cols-3">
           {normalizedVisiblePracticeModeIds.map((mode) => {
             const { Icon, label } = practiceModes[mode];
             const selected = selectionMode === mode;
@@ -1282,6 +1292,8 @@ export default function TestSelection({
                 key={mode}
                 type="button"
                 aria-pressed={selected}
+                aria-label={label}
+                aria-describedby={`qt-mode-${mode}`}
                 onClick={() => {
                   setSelectionMode(mode);
                   if (mode === 'errors' && !REVIEW_COUNT_OPTIONS.includes(questionCount as 10 | 20 | 50)) {
@@ -1289,7 +1301,7 @@ export default function TestSelection({
                   }
                   if (mode === 'custom') setCustomError(null);
                 }}
-                className={`q-choice flex min-h-16 min-w-0 items-center gap-2 border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:gap-3 sm:p-3 ${
+                className={`q-choice flex min-h-16 min-w-0 items-center gap-2 border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:min-h-[82px] sm:gap-3 sm:p-3 ${
                   selected
                     ? 'border-indigo-600 bg-indigo-50'
                     : 'border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50'
@@ -1302,7 +1314,7 @@ export default function TestSelection({
                 >
                   <Icon size={21} aria-hidden="true" />
                 </span>
-                <span>{label}</span>
+                <span className="min-w-0 flex-1"><span className="block">{label}</span><span id={`qt-mode-${mode}`} className="q-mode-description mt-1 hidden sm:block">{modeDescriptions[mode]}</span></span>
               </button>
             );
           })}

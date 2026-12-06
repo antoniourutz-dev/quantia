@@ -287,7 +287,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const studyPercent = Math.round(overall * 100);
 
   return (
-    <div className={compact ? 'q-study-library' : 'space-y-4'}>
+    <div className={compact ? 'q-study-library q-view-enter' : 'space-y-4 q-view-enter'}>
       {compact ? <section className="q-study-hero" aria-label="Tu recorrido de estudio">
         <div className="q-study-hero-intro">
           <p className="q-study-kicker"><span aria-hidden="true" /> Administrativo C1 · Gobierno Vasco</p>
@@ -308,7 +308,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             {lastTopic && resumeAt ? 'Continuar estudiando' : 'Empezar a estudiar'}<ArrowUpRight size={17} aria-hidden="true" />
           </button>
         </div>
-      </section> : <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-5">
+      </section> : <section className="q-panel q-card-pad">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-slate-600">
@@ -326,7 +326,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             <button
               type="button"
               onClick={() => open({ ...resumeAt, anchor: null })}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-indigo-700"
+              className="q-button q-button--primary inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-sm"
             >
               <BookOpen size={16} aria-hidden="true" />
               Seguir: Tema {lastTopic.topicNumber} · {DOCUMENT_KIND_LABEL[resumeAt.kind]}
@@ -335,7 +335,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             <button
               type="button"
               onClick={() => open({ code: firstPending.code, kind: firstPending.documents[0].kind, anchor: null })}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-indigo-700"
+              className="q-button q-button--primary inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-sm"
             >
               <BookOpen size={16} aria-hidden="true" />
               Empezar por el tema {firstPending.topicNumber}
@@ -385,17 +385,17 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por número o título"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-base shadow-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm"
+            className="q-control w-full py-2.5 pl-9 pr-3 text-base sm:text-sm"
           />
         </label>
-        <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:flex" role="group" aria-label="Filtrar temas">
+        <div className="q-nav-group grid grid-cols-4 gap-1 p-1 sm:flex" role="group" aria-label="Filtrar temas">
           {FILTERS.map(([id, label]) => (
             <button
               key={id}
               type="button"
               aria-pressed={filter === id}
               onClick={() => setFilter(id)}
-              className={`flex shrink-0 flex-col items-center rounded-lg px-1 py-1 text-[11px] font-bold leading-tight sm:flex-row sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[13px] ${
+              className={`q-choice flex shrink-0 flex-col items-center justify-center px-1 py-1 text-[11px] font-semibold leading-tight sm:flex-row sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[13px] ${
                 filter === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -428,6 +428,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
             const materialClass = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100';
             return (
               <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="q-study-card" data-study-state={st?.done ? 'done' : st?.started ? 'started' : 'new'}>
+                <div className="q-study-card-copy">
                 <div className="q-study-card-meta">
                   <span className="q-study-card-code">Tema {String(topic.topicNumber).padStart(2, '0')}</span>
                   <span className="q-study-state"><span aria-hidden="true" />{st?.done ? 'Estudiado' : st?.started ? `${pct} % leído` : 'Sin empezar'}</span>
@@ -438,6 +439,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                   {manual.current?.wordCount ? `Manual · ${formatMinutes(readingMinutes(manual.current.wordCount))}` : 'Manual'}
                   {updated(manual) ? ' · Actualizado' : ''}
                 </p>}
+                </div>
+                <div className="q-study-card-end">
                 <div className="q-study-card-actions">
                   <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-${manual.kind}`}
                     onClick={() => openMaterial(manual.kind)}
@@ -463,11 +466,12 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600"><strong>Enunciado oficial:</strong> {topic.title}</p>
                 </details>
+                </div>
               </li>
             );
           }
           return (
-            <li key={topic.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <li key={topic.id} className="q-panel q-card-pad flex flex-col">
               <button
                 type="button"
                 onClick={() => open({ code: topic.code, kind: resume, anchor: null })}

@@ -807,7 +807,7 @@ export default function StatsDashboard({
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 pb-8 sm:space-y-5 lg:pb-12">
+    <div className="q-content-width q-view-enter space-y-4 pb-8 sm:space-y-5 lg:pb-12">
       <h2 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
       </h2>
@@ -905,7 +905,7 @@ export default function StatsDashboard({
       {activeSection === 'overview' ? (
         <>
       {/* BLOQUE 1: PULSO DEL OPOSITOR */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 q-layout-gap">
         <div className="xl:col-span-7 relative overflow-hidden q-panel-dark q-section-pad flex flex-col justify-between gap-6">
 
           <div className="relative z-10 space-y-5">
@@ -967,7 +967,7 @@ export default function StatsDashboard({
                   {readinessStateLabel}
                 </h2>
                 <div className="mt-1 flex items-baseline gap-3">
-                  <span className="text-4xl sm:text-5xl font-black tracking-tight tabular-nums">
+                  <span className="q-number-font text-3xl sm:text-4xl font-semibold tracking-tight">
                     {hasReadiness ? `${readiness}%` : '—'}
                   </span>
                   <span className="text-xs font-bold text-indigo-200/80">
@@ -995,13 +995,13 @@ export default function StatsDashboard({
                   <div className="text-xs font-bold text-slate-300">
                     {t('Esta semana', 'Aste honetan')}
                   </div>
-                  <div className="text-lg font-black tabular-nums">{weeklyQuestions}</div>
+                  <div className="q-number-font text-lg font-semibold">{weeklyQuestions}</div>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-center">
                   <div className="text-xs font-bold text-slate-300">
                     {t('Por repasar', 'Errepasatzeko')}
                   </div>
-                  <div className="text-lg font-black tabular-nums">
+                  <div className="q-number-font text-lg font-semibold">
                     {learningV2?.backlogOverdueCount ?? '—'}
                   </div>
                 </div>
@@ -1096,7 +1096,7 @@ export default function StatsDashboard({
         </div>
 
         {/* Right Column: Siguiente Paso (priority on mobile) + Temarios (Común vs Específico) */}
-        <div className="xl:col-span-5 flex flex-col gap-5">
+        <div className="xl:col-span-5 flex flex-col q-layout-gap">
           {/* Single Actionable Coach Card (first on mobile so CTA isn't buried) */}
           {recommendation ? <div className="order-first xl:order-last">{recommendation}</div> : (
           <div className="order-first xl:order-last q-panel q-card-pad flex flex-col justify-between gap-4">
@@ -1121,7 +1121,7 @@ export default function StatsDashboard({
             {(hasRecommendation ? onStartRecommended : onChoosePractice) && <button
               type="button"
               onClick={hasRecommendation ? onStartRecommended : onChoosePractice}
-              className="min-h-[44px] w-full rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm sm:text-base font-black text-white shadow-lg shadow-indigo-200 transition-all hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+              className="q-button q-button--primary w-full px-4 py-3 text-sm sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
               {hasRecommendation ? actionCopy.cta ?? t('Practicar por aquí', 'Hemendik praktikatu') : t('Elegir práctica', 'Aukeratu praktika')}
             </button>}
@@ -1673,7 +1673,7 @@ export default function StatsDashboard({
           )
         ) : effectiveTopicView === 'matrix' ? (
           /* View 2: Priority Matrix (Coverage x Accuracy) with keyboard-accessible topic selector */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 q-layout-gap items-start">
             <div className="lg:col-span-8 rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-3">
               {matrixData.length === 0 ? (
                 <div className="p-6 text-sm font-bold text-slate-600">
@@ -1937,7 +1937,7 @@ export default function StatsDashboard({
       />
 
       {/* BLOQUE 4: TRANSFERENCIA, COMPORTAMIENTO Y HÁBITO (SIN DEPENDER DE SIMULACROS) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 q-layout-gap">
         {/* Card A: En Foco vs Mezclado / Largo */}
         <div className="lg:col-span-6 q-panel q-card-pad space-y-4">
           <div className="flex items-start justify-between gap-3">

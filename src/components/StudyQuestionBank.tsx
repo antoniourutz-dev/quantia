@@ -300,7 +300,7 @@ export default function StudyQuestionBank({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 pb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="q-content-width q-view-enter space-y-4 pb-8">
       <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
