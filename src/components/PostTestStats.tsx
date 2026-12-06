@@ -1290,7 +1290,7 @@ export default function PostTestStats({
                     )}
                   </div>
                 ) : null}
-                {goldAiEnabled && Boolean(goldContinuation) && curriculum === 'gv_adm_c1_2026' && !isBasque && !localOnly &&
+                {goldAiEnabled && curriculum === 'gv_adm_c1_2026' && !isBasque && !localOnly &&
                   mode !== 'simulacro' && !syncingSession && showReviewExplanation && !item.isCorrect &&
                   !item.isUnanswered && Boolean(item.explanation?.trim()) && userId && goldAiSessionId &&
                   isGoldAiBankQuestion(item.id) && (

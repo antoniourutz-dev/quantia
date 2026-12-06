@@ -127,12 +127,12 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
       <h3 className="flex items-center gap-2 font-black text-indigo-900"><Brain size={19}/> GOLD AI</h3>
       {state.status==='available'?(
         <>
-          <p className="text-sm text-slate-600">Trabaja este error con otra explicación y una pregunta de comprobación.</p>
+          <p className="text-sm text-slate-600">Entiende este error mediante un ejemplo práctico y una reflexión.</p>
           <button type="button" className={primary} disabled={busy} onClick={()=>void teach()}>
             {busy?'Preparando explicación…':'Explícamelo de otra manera'}
           </button>
         </>
-      ):state.stage==='learn'||state.stage==='practice'?(
+      ):state.stage==='learn'||state.stage==='practice'||state.stage==='practical'?(
         <>
           <p className="text-xs text-slate-500">Explicación complementaria generada por IA. La solución auditada sigue siendo la referencia.</p>
           <p className="whitespace-pre-wrap text-sm text-slate-800">{state.lesson.explanation}</p>
@@ -152,9 +152,10 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
             <p className="flex items-center gap-2 font-bold"><BookOpen size={15}/>{state.lesson.source.label}</p>
             <p>{state.lesson.source.lawReference}</p><p className="whitespace-pre-wrap">{state.lesson.source.quote}</p>
           </div>
-          <button type="button" className={primary} disabled={busy} onClick={()=>void begin(state)}>
-            {busy?'Preparando…':state.stage==='practice'?'Continuar comprobación':'Comprobar sin ayuda'}
-          </button>
+          {state.stage==='practical'?<p className="text-xs text-slate-500">Continúa tu práctica habitual. Esta explicación no registra una evaluación ni una comprobación de retención independiente.</p>:
+            <button type="button" className={primary} disabled={busy} onClick={()=>void begin(state)}>
+              {busy?'Preparando…':state.stage==='practice'?'Continuar comprobación':'Comprobar sin ayuda'}
+            </button>}
         </>
       ):(
         <div className="space-y-2 text-sm text-slate-700">

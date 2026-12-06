@@ -37,6 +37,7 @@ insert into public.study_document_versions values ('00000000-0000-4000-8000-0000
 insert into public.preguntas
 select n,'2026-01-01T00:00:00Z'::timestamptz,'00000000-0000-4000-8000-000000000010'::uuid,'00000000-0000-4000-8000-000000000020'::uuid,'gv_adm_c1_2026','approved','own',null,'Synthetic question '||n,'Choice A','Choice B','Choice C','Choice D','a','Synthetic reference','Synthetic audited explanation.',null
 from generate_series(1,3) n;
+alter table public.preguntas add column audit_metadata jsonb;
 insert into app.practice_sessions values ('00000000-0000-4000-8000-000000000030','00000000-0000-4000-8000-000000000001','gv_adm_c1_2026','custom',now()),('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000002','gv_adm_c1_2026','custom',now());
 insert into app.question_attempt_events values
 ('00000000-0000-4000-8000-000000000040','00000000-0000-4000-8000-000000000030','00000000-0000-4000-8000-000000000001','gv_adm_c1_2026','1',false,now()-interval '1 minute','a','b'),

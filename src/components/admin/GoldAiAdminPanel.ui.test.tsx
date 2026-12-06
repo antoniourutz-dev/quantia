@@ -45,6 +45,18 @@ describe('GOLD AI owner approval panel',()=>{
    expect(screen.getByText(/0\.000596/)).toBeInTheDocument();
    expect(actions()).toEqual([{action:'status'}]);
  });
+ it('requires a separate explicit approval for mapped corpus coverage',async()=>{
+   const state={...snapshot(true,true),coverage:{enabled:false,own:2048,academy:673,eligible:1991,topics:34,missing:57}};
+   fetchMock.mockImplementation(async (_url:string,options:RequestInit)=>({ok:true,json:async()=>({...state,coverage:{...state.coverage,enabled:JSON.parse(String(options.body)).action==='expand'}})}));
+   const user=userEvent.setup();render(<GoldAiAdminPanel actorId="owner"/>);
+   const button=await screen.findByRole('button',{name:'Habilitar cobertura de todo C1 disponible'});
+   expect(button).toBeDisabled();
+   await user.click(screen.getByRole('checkbox',{name:/Autorizo utilizar las correspondencias/}));
+   expect(button).toBeEnabled();
+   await user.click(button);
+   await screen.findByRole('button',{name:'Volver al piloto de tres preguntas'});
+   expect(actions()).toEqual([{action:'status'},{action:'expand',confirmExpansion:true}]);
+ });
  it('requires review confirmation even after three completed examples',async()=>{
    fetchMock.mockImplementation(async (_url:string,options:RequestInit)=>({ok:true,json:async()=>snapshot(true,JSON.parse(String(options.body)).action==='activate')}));
    const user=userEvent.setup();render(<GoldAiAdminPanel actorId="owner"/>);

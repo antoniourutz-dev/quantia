@@ -57,6 +57,14 @@ describe('GOLD AI contextual tutor',()=>{
     expect(screen.getByText(/Comprobación inicial registrada/)).toBeInTheDocument();
     expect(call.mock.calls.map(c=>c[1].action)).toEqual(['probe','teach','begin','answer']);
   });
+  it('shows practical-only explanations without inventing a retention cycle',async()=>{
+    call.mockResolvedValue({...lesson,stage:'practical'});
+    render(<GoldAiTutorPanel userId={userId} sessionId={cycleId} questionId="1234"/>);
+    await screen.findByText('Explicación complementaria.');
+    expect(screen.getByText(/no registra una evaluación/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Comprobar sin ayuda'})).not.toBeInTheDocument();
+    expect(call.mock.calls.map(c=>c[1].action)).toEqual(['probe']);
+  });
   it('retrieves a due question without generating another explanation',async()=>{
     call.mockResolvedValue({...question,phase:'retention'});
     const user=userEvent.setup();

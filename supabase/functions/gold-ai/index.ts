@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
-import { executeTutor, MODEL } from './core.ts';
+import { executeTutor, MODEL, parseContext, buildRequest } from './core.ts';
 import { parseTutorAction } from './protocol.ts';
 
 Deno.serve(async (req: Request) => {
@@ -66,12 +66,17 @@ Deno.serve(async (req: Request) => {
     if(state.error || !state.data) return unavailable();
     if(state.data.status==='lesson') return await reply(state); // no duplicate consumption
     if(state.data.status!=='available' || !modelReady) return unavailable();
-    if(action.action==='probe') return await reply(state);
+    if(action.action==='probe'){
+      // No paid call: hide the help button if the complete source cannot fit.
+      const probe=await service.rpc('gold_ai_pilot_context',{p_user_id:userId,p_attempt_id:attemptId});
+      const ctx=parseContext(probe.data);
+      return !probe.error&&ctx&&buildRequest(ctx)?await reply(state):unavailable();
+    }
 
     const result=await executeTutor(attemptId,{
       authorize,
       context:async (id) => {
-        // The attempt and all three reviewed question revisions must still match.
+        // The recorded attempt and current source must still match.
         const current=await resolve();
         if(current.error || current.data!==id) return null;
         const {data,error}=await service.rpc('gold_ai_pilot_context',{p_user_id:userId,p_attempt_id:id});
