@@ -58,7 +58,7 @@ export default function GoldAiAdminPanel({actorId}:{actorId:string}){
         <details><summary className="cursor-pointer text-sm font-bold">{c.context.sourceLabel} · {c.context.lawReference}</summary><p className="text-xs whitespace-pre-wrap">{c.context.excerpt}</p></details>
         {c.lesson?<div className="rounded-xl bg-indigo-50 p-3 text-sm space-y-2">
           <p className="font-bold">Respuesta real del tutor (pendiente de tu revisión)</p>
-          <p>{c.lesson.explanation}</p>{c.lesson.contrast&&<p><b>Contraste:</b> {c.lesson.contrast}</p>}
+          <p className="whitespace-pre-wrap">{c.lesson.explanation}</p>{c.lesson.contrast&&<p><b>Contraste:</b> {c.lesson.contrast}</p>}
           <p><b>Recuerda:</b> {c.lesson.remember}</p><p><b>Reflexión:</b> {c.lesson.selfCheck}</p>
           <p className="text-xs whitespace-pre-wrap"><b>Cita:</b> {c.lesson.source.quote}</p>
         </div>:<button type="button" className={btn} disabled={busy||!state.configured||state.engineEnabled||c.state==='reserved'||c.state==='uncertain'||c.state==='completed'||(c.revisionAttempts??c.attempts)>=1||c.attempts>=3||state.spent+650000>state.budget} onClick={()=>void run({action:'validate',questionId:c.id})}>{c.attempts>0?'Probar versión corregida (consume API)':'Generar ejemplo real (consume API)'}</button>}

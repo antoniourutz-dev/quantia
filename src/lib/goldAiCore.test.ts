@@ -36,6 +36,18 @@ describe('GOLD AI CORE',()=>{
     expect(r.input).not.toContain('1000');
     expect(r.max_output_tokens).toBe(1000);
   });
+  it('requests a faithful everyday example and transfer prompt in the same bounded call',()=>{
+    const r=buildRequest(context)!;
+    expect(r.instructions).toContain('ejemplo cotidiano hipotético');
+    expect(r.instructions).toContain('diferente del enunciado');
+    expect(r.instructions).toContain('conecta explícitamente');
+    expect(r.instructions).toContain('sin forzarla');
+    expect(r.instructions).toContain('No inventes requisitos, fechas');
+    expect(r.instructions).toContain('cambie un elemento relevante');
+    expect(Object.keys(r.text.format.schema.properties).sort()).toEqual(
+      ['status','explanation','contrast','remember','self_check','supporting_ref'].sort());
+    expect(r.max_output_tokens).toBe(1000);
+  });
   it('rejects invalid source and oversized context without spending',()=>{
     expect(parseContext({...context,excerpt:''})).toBeNull();
     expect(parseContext({...context,selected:'a'})).toBeNull();
