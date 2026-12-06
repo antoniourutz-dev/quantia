@@ -21,6 +21,8 @@ function setup(){
 async function openTopic(){fireEvent.click(await screen.findByRole('button',{name:/Tema 1\. Constitución/}));}
 describe('C1 topic practice learner flow',()=>{
  it('presents the topic list as one catalog with actual question counts',async()=>{
+  load.mockResolvedValue(sample);
+  manuals.mockResolvedValue([]);
   const start=vi.fn();
   render(<C1TopicPractice userId={null} randomize={false} onRandomizeChange={()=>{}} onStart={start}/>);
   const catalog=await screen.findByRole('list',{name:'Temas de práctica'});

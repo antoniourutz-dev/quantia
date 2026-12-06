@@ -1,0 +1,42 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import StudyTopicsLibrary from './StudyTopicsLibrary';
+import type { StudyTopicSummary } from './types';
+
+const { loadTopics, loadProgress } = vi.hoisted(()=>({loadTopics:vi.fn(),loadProgress:vi.fn()}));
+vi.mock('./studyTopicsApi',()=>({listStudyTopics:loadTopics,listStudyProgress:loadProgress}));
+vi.mock('../audio/AudioProvider',()=>({AudioTopicButton:()=>null}));
+vi.mock('./StudyTopicReader',()=>({default:()=> <div>Reader</div>}));
+
+const createDoc=(topic:number,kind:'manual'|'repaso',words:number)=>({id:topic+'-'+kind,kind,title:kind,sortOrder:kind==='manual'?0:1,current:{id:topic+'-'+kind+'-v1',version:'1',versionDate:null,status:'published' as const,wordCount:words,normativeNote:null,sourcesNote:null}});
+const topics:StudyTopicSummary[]=[
+  {id:'topic-1',code:'T01',topicNumber:1,title:'Constitución',status:'published',documents:[createDoc(1,'manual',300),createDoc(1,'repaso',100)]},
+  {id:'topic-2',code:'T02',topicNumber:2,title:'Contratación pública',status:'published',documents:[createDoc(2,'manual',200)]},
+];
+beforeEach(()=>{window.history.replaceState(null,'','/');window.localStorage.clear();loadTopics.mockReset().mockResolvedValue(topics);loadProgress.mockReset().mockResolvedValue([{documentId:'1-manual',versionId:'1-manual-v1',progress:0.5,lastBlock:null,completedAt:null,updatedAt:'2026-01-01'}]);});
+afterEach(()=>cleanup());
+
+describe('Original catalog presentation',()=>{
+  it('uses the single list, correct reading metric and existing secondary actions',async()=>{
+    const practice=vi.fn().mockResolvedValue(undefined);
+    render(<StudyTopicsLibrary curriculum="gv_adm_c1_2026" userId="student" onPracticeTopic={practice}/>);
+    const list=await screen.findByRole('list',{name:'Temas y recursos'});
+    const row=within(list).getByTestId('study-topic-card-1');
+    expect(within(row).getByRole('progressbar',{name:'Lectura del tema 1'})).toHaveAttribute('aria-valuenow','38');
+    expect(within(row).queryByRole('button',{name:/Practicar Tema/})).not.toBeInTheDocument();
+    fireEvent.click(within(row).getByRole('button',{name:'Más materiales del Tema 1'}));
+    fireEvent.click(within(row).getByRole('button',{name:/Practicar Tema 1/}));
+    expect(practice).toHaveBeenCalledWith(topics[0],undefined);
+    fireEvent.change(screen.getByRole('searchbox',{name:'Buscar tema'}),{target:{value:'Contratación'}});
+    expect(within(list).queryByTestId('study-topic-card-1')).not.toBeInTheDocument();
+    expect(within(list).getByTestId('study-topic-card-2')).toBeInTheDocument();
+  });
+  it('does not present unavailable reading metrics as zero or enable misleading status filters',async()=>{
+    loadProgress.mockRejectedValue(new Error('offline'));
+    render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+    const list=await screen.findByRole('list',{name:'Temas y recursos'});
+    expect(within(list).queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Sin empezar'})).toBeDisabled();
+    expect(within(list).getByRole('button',{name:/Estudiar Tema 1/})).toBeEnabled();
+  });
+});

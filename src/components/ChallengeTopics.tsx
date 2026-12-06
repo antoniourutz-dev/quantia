@@ -150,7 +150,7 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           </button>;
         })}
       </div>}
-      <ul className="q-catalog-list">
+      <ul className="q-catalog-list" aria-label={isBasque?'Praktikatzeko gaiak':'Temas de práctica'}>
         {scopeTopics.map((entry, index) => {
           const { label, questions, scope } = entry;
           const styles = scopeStyles[scope];
@@ -159,7 +159,7 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           const topic = { label, questions, randomize };
           const progress = energy && !energyError ? summarizeTopicEnergy(questions, energy) : null;
           const rate = progress?.rate ?? null;
-          const status = rate != null ? `${rate}%` : (energyError || (!energy && userId)) ? '—' : isBasque ? 'Entrenatu gabe' : 'Sin entrenar';
+          const status = rate != null ? `${rate}%` : (energyError || !energy || syncing) ? '—' : isBasque ? 'Entrenatu gabe' : 'Sin entrenar';
           return (
             <li key={key} className="q-catalog-item">
               <div className="q-catalog-row">

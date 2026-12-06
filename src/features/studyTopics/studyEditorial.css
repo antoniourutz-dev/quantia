@@ -201,11 +201,8 @@ details[open] > .q-reader-official::after { content: '−'; }
 .q-catalog-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .q-catalog-review { padding: 2px 0; }
 .q-catalog-review summary { min-height: 36px; display: flex; align-items: center; }
-.q-catalog-extra { display: contents; }
-.q-catalog-extra > summary { grid-column: 4; grid-row: 1; display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 3px; cursor: pointer; list-style: none; color: var(--qt-ink-muted); font-size: .73rem; }
-.q-catalog-extra > summary::-webkit-details-marker { display: none; }
-.q-catalog-extra[open] > summary svg { transform: rotate(180deg); }
-.q-catalog-extra-label { display:none; }
-.q-catalog-resources { grid-column: 1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding: 10px 0 2px 42px; border-top: 1px solid var(--qt-border); }
+.q-catalog-extra { display: flex; min-width: 44px; align-items: center; justify-content: center; }
+.q-catalog-extra[aria-expanded='true'] svg { transform: rotate(180deg); }
+.q-catalog-resources { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding: 10px 0 12px 42px; border-top: 1px solid var(--qt-border); }
 .q-catalog-resources .q-button { display: inline-flex; align-items:center; gap:4px; }
-@media (max-width: 700px) { .q-original-catalog .q-catalog-row { grid-template-columns: minmax(0,1fr) auto auto; } .q-original-catalog .q-catalog-copy { grid-column:1/-1; } .q-original-catalog .q-catalog-progress { grid-row:2; grid-column:1; } .q-original-catalog .q-catalog-action { grid-column:2; grid-row:2; } .q-catalog-extra > summary { grid-column:3; grid-row:2; } .q-catalog-resources { padding-left:0; } }
+@media (max-width: 700px) { .q-original-catalog .q-catalog-row { grid-template-columns: minmax(0,1fr) auto auto; } .q-original-catalog .q-catalog-copy { grid-column:1/-1; } .q-original-catalog .q-catalog-progress { grid-row:2; grid-column:1; } .q-original-catalog .q-catalog-action { grid-column:2; grid-row:2; } .q-catalog-extra { grid-column:3; grid-row:2; } .q-catalog-resources { padding-left:0; } }

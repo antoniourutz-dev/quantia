@@ -64,6 +64,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
   const [query, setQuery] = useViewMemoryState('catalog:query', '');
   const [filter, setFilter] = useViewMemoryState<Filter>('catalog:filter', 'todos');
+  const [expandedTopic, setExpandedTopic] = useViewMemoryState<string|null>('catalog:expanded', null);
   const [progressReady, setProgressReady] = useState(false);
   const [progressUnavailable, setProgressUnavailable] = useState(false);
   const [location, setLocation] = useState<ReaderLocation | null>(null);
@@ -337,9 +338,9 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
               <button type="button" data-testid={`study-topic-material-${topic.topicNumber}-${primary.kind}`}
                 onClick={()=>openMaterial(primary.kind)} aria-label={`${primaryLabel} Tema ${topic.topicNumber}: ${title}`}
                 className="q-button q-button--secondary q-catalog-action px-3 text-xs">{primaryLabel}</button>
-              <details className="q-catalog-extra">
-                <summary aria-label={`Más materiales del Tema ${topic.topicNumber}`}><ArrowDown size={16} aria-hidden="true"/><span className="q-catalog-extra-label">Más</span></summary>
-                <div className="q-catalog-resources">
+              <button type="button" className="q-button q-button--secondary q-catalog-extra" aria-expanded={expandedTopic===topic.id} aria-controls={expandedTopic===topic.id?'materials-'+topic.id:undefined} aria-label={`Más materiales del Tema ${topic.topicNumber}`} onClick={()=>setExpandedTopic(current=>current===topic.id?null:topic.id)}><ArrowDown size={16} aria-hidden="true"/></button>
+            </div>
+            {expandedTopic===topic.id && <div id={'materials-'+topic.id} className="q-catalog-resources">
                   {resumeKind && resumeKind!==primary.kind && topic.documents.some(doc=>doc.kind===resumeKind) && <button type="button" className="q-button q-button--secondary px-3 text-xs" onClick={()=>openMaterial(resumeKind)}>Retomar {DOCUMENT_KIND_LABEL[resumeKind]}</button>}
                   {topic.documents.filter(doc=>doc.id!==primary.id).map(doc=><button key={doc.id} type="button" data-testid={`study-topic-material-${topic.topicNumber}-${doc.kind}`} onClick={()=>openMaterial(doc.kind)}
                     aria-label={`${doc.kind==='repaso'?'Repasar':DOCUMENT_KIND_LABEL[doc.kind]} Tema ${topic.topicNumber}: ${title}`}
@@ -348,9 +349,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                   <AudioTopicButton topicId={topic.id}/>
                   {title!==topic.title && <p className="basis-full text-xs leading-relaxed text-slate-600"><strong>Enunciado oficial:</strong> {topic.title}</p>}
                   {!progressUnavailable && st?.done && <p className="basis-full text-xs text-emerald-700">Todos los materiales marcados como estudiados.</p>}
-                </div>
-              </details>
-            </div>
+                </div>}
           </li>;
         })}
         {filtered.length===0 && <li className="p-5 text-sm text-slate-600">{query?`Ningún tema coincide con «${query}».`:'No hay temas en este filtro.'}</li>}
