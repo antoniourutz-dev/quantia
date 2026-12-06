@@ -831,7 +831,8 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
     return r.fulfill(reply({status:'unavailable'}));
   });
   await page.getByRole('button',{name:/La solidaridad, la legalidad y la seguridad jurídica/}).click();
-  await page.getByRole('button',{name:/^Finalizar$/i}).first().click();
+  // Desktop and mobile use different labels for the same final action.
+  await page.getByRole('button',{name:/^Finalizar(?: test)?$/i}).first().click();
   const review=page.getByRole('region',{name:'Revisión de preguntas'});
   const tutor=review.getByRole('complementary',{name:'Profesor personal'});
   await expect(tutor.getByRole('heading',{name:'Ejemplo práctico'})).toBeVisible();
