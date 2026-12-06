@@ -810,4 +810,46 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
   await dialog.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
   await inline.click();
   await expect(page.getByText('¿Qué permite la firma electrónica?',{exact:true})).toBeVisible();
+
+  // Exercise the real C1 result workspace with one authorized learner and a
+  // previously saved fictional lesson. All requests stay in the mock transport.
+  const calls:string[]=[];
+  await page.route('**/rpc/kuantia_feature_enabled',r=>{
+    if(r.request().method()!=='POST')return r.fallback();
+    const body=r.request().postDataJSON() as {p_feature_key?:string};
+    return r.fulfill(reply(body.p_feature_key==='gold_learning'||body.p_feature_key==='gold_ai'));
+  });
+  await page.route('**/functions/v1/gold-ai',r=>{
+    if(r.request().method()!=='POST')return r.fallback();
+    const body=r.request().postDataJSON() as {action:string};
+    calls.push(body.action);
+    if(body.action==='availability')return r.fulfill(reply({status:'available'}));
+    if(body.action==='probe')return r.fulfill(reply({
+      status:'lesson',cycleId:'7c90df01-1f30-4e27-a6a8-fc3ab23304ea',stage:'practical',dueAt:null,
+      lesson:{status:'ok',explanation:'Ejemplo ficticio de una solicitud electrónica. El alumno distingue la identificación de la firma.',contrast:'La identificación y la firma cumplen funciones diferentes.',remember:'Identifica primero qué función se está ejerciendo.',selfCheck:'¿Qué cambiaría en el ejemplo si solo se pidiera identificarte?',source:{versionId:'7c90df01-1f30-4e27-a6a8-fc3ab23304eb',label:'Manual ficticio',lawReference:'Referencia de prueba',quote:'Texto de prueba para la fuente.'}}
+    }));
+    return r.fulfill(reply({status:'unavailable'}));
+  });
+  await page.getByRole('button',{name:/La solidaridad, la legalidad y la seguridad jurídica/}).click();
+  await page.getByRole('button',{name:/^Finalizar$/i}).first().click();
+  const review=page.getByRole('region',{name:'Revisión de preguntas'});
+  const tutor=review.getByRole('complementary',{name:'Profesor personal'});
+  await expect(tutor.getByRole('heading',{name:'Ejemplo práctico'})).toBeVisible();
+  await expect(review.getByText('¿Qué permite la firma electrónica?',{exact:true})).toHaveCount(1);
+  await expect(review.getByText('Tu respuesta',{exact:true})).toBeVisible();
+  await expect(review.getByText('Respuesta correcta',{exact:true})).toBeVisible();
+  await expect(tutor.locator('details')).not.toHaveAttribute('open','');
+  const layout=await review.evaluate(el=>{
+    const help=el.querySelector('aside[aria-label="Profesor personal"]')!;
+    const question=help.previousElementSibling!;
+    const a=question.getBoundingClientRect(),b=help.getBoundingClientRect();
+    return {desktop:window.innerWidth>=1024,columns:b.x>=a.right-1&&Math.abs(b.y-a.y)<2,stack:b.y>=a.bottom-1,overflow:el.scrollWidth-el.clientWidth,pageOverflow:document.documentElement.scrollWidth-window.innerWidth};
+  });
+  expect(layout.desktop?layout.columns:layout.stack).toBe(true);
+  expect(layout.overflow).toBeLessThanOrEqual(2);
+  expect(layout.pageOverflow).toBeLessThanOrEqual(2);
+  expect(calls.filter(action=>action==='teach')).toHaveLength(0);
+  expect(calls.filter(action=>action==='probe')).toHaveLength(1);
+  await tutor.getByText('Fundamento normativo',{exact:true}).click();
+  await expect(tutor.getByText('Texto de prueba para la fuente.')).toBeVisible();
 });

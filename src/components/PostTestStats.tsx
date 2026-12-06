@@ -712,7 +712,7 @@ export default function PostTestStats({
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
           {topicReview}
-          {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
+          {simpleC1?(goldAiPermitted&&failed>0?null:<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-50">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>):!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
               syncingSession &&
               sessionEnd.nextMove.kind === 'start_session' &&
@@ -1340,13 +1340,15 @@ export default function PostTestStats({
     <div className={'mx-auto w-full space-y-4 pb-20 sm:space-y-6 sm:pb-24 pt-4 sm:pt-6 '+(goldAiPermitted?'max-w-6xl':'max-w-3xl')+' '+(goldContinuation?'':'animate-in fade-in duration-150')}>
       {goldAiPermitted&&<div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-baseline gap-2"><span className="text-sm font-semibold text-slate-600">Resultado del bloque</span><strong className="text-xl font-bold tabular-nums text-slate-900">{score}/{total}</strong></div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold"><span className="text-emerald-700">{score} aciertos</span><span className="text-rose-700">{failed} {failed===1?'fallo':'fallos'}</span>{unansweredCount>0&&<span className="text-slate-500">{unansweredCount} en blanco</span>}</div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold"><span className="text-emerald-700">{score} {score===1?'acierto':'aciertos'}</span><span className="text-rose-700">{failed} {failed===1?'fallo':'fallos'}</span>{unansweredCount>0&&<span className="text-slate-500">{unansweredCount} en blanco</span>}
+          <button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview('incorrect')} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">{showReview?'Cerrar revisión':'Revisar errores'}</button>
+        </div>
       </div>}
       {goldAiPermitted&&reviewPanel}
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':goldAiPermitted&&failed>0?'Revisar errores':'Revisar respuestas'}</button>}
+          {total>0&&!goldAiPermitted&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':'Revisar respuestas'}</button>}
           <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
         </nav>
         <details className="rounded-2xl border border-slate-200 bg-white">
