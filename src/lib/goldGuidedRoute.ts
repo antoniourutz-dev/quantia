@@ -38,7 +38,7 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const reviews=buildGoldStudyPriority(pool.filter(q=>earlierKeys.has(sectionKey(q))&&!deferredFamilies.has(q.family)),valid,pool.length,now)
   .filter(c=>byFamily.get(c.family)?.reviewDue).sort((a,b)=>(a.reviewDueAt??Infinity)-(b.reviewDueAt??Infinity)||a.family.localeCompare(b.family));
  const review=(frontier<0||last&&!lastWasReview)?reviews[0]:undefined;
- let section=review?sections.find(s=>sectionKey(s[0])===sectionKey(byId.get(review.questionId)!)):frontier<0?undefined:sections[frontier];
+ const section=review?sections.find(s=>sectionKey(s[0])===sectionKey(byId.get(review.questionId)!)):frontier<0?undefined:sections[frontier];
  let stage:GoldLearningRoute['stage']=review?'review':section?'learning':pool.length?'complete':'unavailable';
  let ids:string[]=[],focus:GoldEligible|undefined;
  const pending=section?[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!)):[];

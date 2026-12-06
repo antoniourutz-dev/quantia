@@ -280,7 +280,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      </div>
 
      {surface==='coach'&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
-     {dark&&(dailyPlan||(surface==='results'&&feedback))}?<details className="rounded-xl border border-white/10">
+     {dark&&(dailyPlan||(surface==='results'&&feedback))?<details className="rounded-xl border border-white/10">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-white/10 p-3 sm:p-4">
          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
