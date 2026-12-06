@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import AdminStudents from './AdminStudents';
 const api=vi.hoisted(()=>({list:vi.fn(),detail:vi.fn()}));
 vi.mock('../../lib/locale',()=>({useAppLocale:()=> 'es'}));
