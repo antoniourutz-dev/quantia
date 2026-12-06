@@ -1,0 +1,3 @@
+# JWT is validated using Auth getUser(token) in the function, as in the
+# project's other explicitly authenticated functions. Never deploy without it.
+verify_jwt = false

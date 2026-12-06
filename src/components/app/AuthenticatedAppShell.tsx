@@ -53,6 +53,7 @@ import Dashboard from '../dashboard/Dashboard';
 import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
 import GoldPilotCoach from '../GoldPilotCoach';
+import {goldAiUiEnabled} from '../../lib/goldAiTutorApi';
 import {readGoldChoice,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
 import {GoldLearningContinuity,type GoldSurface} from '../../lib/goldLearningContinuity';
 import { createId } from '../../lib/id';
@@ -1972,6 +1973,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
                 syncingSession={syncingSession}
                 userId={session.user.id}
+                goldAiEnabled={goldAiUiEnabled(curriculum)&&Boolean(activeSession.goldJourneyId)}
+                goldAiSessionId={activeSession.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}
