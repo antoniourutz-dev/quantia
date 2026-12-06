@@ -31,10 +31,11 @@ Deno.serve(async(req:Request)=>{
    const body=JSON.parse(raw);
    if(!body||typeof body!=='object'||Array.isArray(body))return reply({status:'invalid'},400);
    const action=body.action;
-   if(!['status','validate','activate','stop'].includes(action)||
-      Object.keys(body).length!==(action==='validate'||action==='activate'?2:1)||
+   if(!['status','validate','activate','stop','expand','contract'].includes(action)||
+      Object.keys(body).length!==(action==='validate'||action==='activate'||action==='expand'?2:1)||
       (action==='validate'&&(typeof body.questionId!=='string'||!/^[1-9]\d{0,14}$/.test(body.questionId)))||
-      (action==='activate'&&body.confirmReviewed!==true))return reply({status:'invalid'},400);
+      (action==='activate'&&body.confirmReviewed!==true)||
+      (action==='expand'&&body.confirmExpansion!==true))return reply({status:'invalid'},400);
    const service=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
    const auth=await service.auth.getUser(token);const actor=auth.data.user?.id;
    if(auth.error||!actor)return reply({status:'forbidden'},401);
@@ -53,14 +54,24 @@ Deno.serve(async(req:Request)=>{
       if(!(await authorized()))return reply({status:'forbidden'},403);
       const s=await service.rpc('gold_ai_admin_status',{p_actor:actor});
       if(s.error||!s.data)return reply({status:'unavailable'},503);
-      return reply({status:'ok',configured:modelReady,model:MODEL,...s.data,message});
+      const coverage=await service.rpc('gold_ai_admin_coverage',{p_actor:actor});
+      if(coverage.error||!coverage.data)return reply({status:'unavailable'},503);
+      return reply({status:'ok',configured:modelReady,model:MODEL,...s.data,coverage:coverage.data,message});
    };
    if(action==='status')return await snapshot();
    if(action==='stop'){
       const r=await service.rpc('gold_ai_admin_stop',{p_actor:actor});
       return await snapshot(!r.error&&r.data===true?'Motor detenido.':'No se ha podido detener.');
    }
+   if(action==='contract'){
+     const r=await service.rpc('gold_ai_admin_set_expansion',{p_actor:actor,p_enabled:false});
+     return await snapshot(!r.error&&r.data===true?'Cobertura ampliada detenida.':'No se ha podido confirmar el cambio.');
+   }
    if(!modelReady)return await snapshot('Comprueba la clave, el modelo y el interruptor de emergencia.');
+   if(action==='expand'){
+     const r=await service.rpc('gold_ai_admin_set_expansion',{p_actor:actor,p_enabled:true});
+     return await snapshot(!r.error&&r.data===true?'Cobertura documental de C1 habilitada.':'Activa primero el piloto y comprueba la cobertura.');
+   }
    if(action==='activate'){
       const r=await service.rpc('gold_ai_admin_activate',{p_actor:actor});
       return await snapshot(!r.error&&r.data===true?'Piloto habilitado.':'No se cumplen todavía las condiciones de activación.');

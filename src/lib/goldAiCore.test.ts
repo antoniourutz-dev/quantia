@@ -48,6 +48,16 @@ describe('GOLD AI CORE',()=>{
       ['status','explanation','contrast','remember','self_check','supporting_ref'].sort());
     expect(r.max_output_tokens).toBe(1000);
   });
+  it('accepts a complete long anchored section without increasing output tokens',()=>{
+    const long=Array.from({length:60},(_,i)=>'Regla '+i+': '+('Ejemplo de una condición legal. ').repeat(5)).join('\n');
+    const ctx=parseContext({...context,excerpt:long});
+    expect(ctx).not.toBeNull();
+    const req=buildRequest(ctx!)!;
+    expect(req).not.toBeNull();
+    expect(req.max_output_tokens).toBe(1000);
+    expect(evidenceFragments(long).every(f=>long.includes(f.text))).toBe(true);
+    expect(parseContext({...context,excerpt:'x'.repeat(12501)})).toBeNull();
+  });
   it('rejects invalid source and oversized context without spending',()=>{
     expect(parseContext({...context,excerpt:''})).toBeNull();
     expect(parseContext({...context,selected:'a'})).toBeNull();

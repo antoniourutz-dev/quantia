@@ -2010,7 +2010,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
                 syncingSession={syncingSession}
                 userId={session.user.id}
-                goldAiEnabled={goldAiUiEnabled(curriculum)&&Boolean(activeSession.goldJourneyId)}
+                goldAiEnabled={goldAiUiEnabled(curriculum)}
                 goldAiSessionId={activeSession.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}

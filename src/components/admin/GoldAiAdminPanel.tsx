@@ -6,8 +6,9 @@ import {supabaseUrl,supabaseAnonKey} from '../../lib/supabaseConfig';
 type Lesson={explanation:string;contrast:string;remember:string;selfCheck:string;source:{quote:string;lawReference:string}};
 type Candidate={id:string;context:null|{statement:string;options:Record<string,string>;correct:string;selected:string;explanation:string;lawReference:string;sourceLabel:string;excerpt:string};
  approved:boolean;transferId:string;retentionId:string;state:string;lesson:Lesson|null;attempts:number;revisionAttempts?:number;charged:number|null};
-type State={status:'ok';configured:boolean;model:string;engineEnabled:boolean;budget:number;spent:number;grantCount:number;candidates:Candidate[];message?:string};
-type Action={action:'status'|'stop'}|{action:'validate';questionId:string}|{action:'activate';confirmReviewed:true};
+type Coverage={enabled:boolean;own:number;academy:number;eligible:number;topics:number;missing:number};
+type State={coverage?:Coverage;status:'ok';configured:boolean;model:string;engineEnabled:boolean;budget:number;spent:number;grantCount:number;candidates:Candidate[];message?:string};
+type Action={action:'status'|'stop'|'contract'}|{action:'validate';questionId:string}|{action:'activate';confirmReviewed:true}|{action:'expand';confirmExpansion:true};
 const btn='rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 disabled:opacity-50';
 async function request(actor:string,body:Action,signal:AbortSignal):Promise<State>{
  const s=await getFreshSessionForFunctionInvoke();if(s.user.id!==actor||signal.aborted)throw Error('Sesión cambiada.');
@@ -20,11 +21,11 @@ async function request(actor:string,body:Action,signal:AbortSignal):Promise<Stat
  return data as State;
 }
 export default function GoldAiAdminPanel({actorId}:{actorId:string}){
- const [state,setState]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reviewed,setReviewed]=useState(false);
+ const [state,setState]=useState<State|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[expansionReviewed,setExpansionReviewed]=useState(false);
  const current=useRef<AbortController|null>(null);
  const run=async(body:Action)=>{
    if(current.current)return;
-   const c=new AbortController();current.current=c;setBusy(true);setError('');setReviewed(false);
+   const c=new AbortController();current.current=c;setBusy(true);setError('');setReviewed(false);setExpansionReviewed(false);
    try{const data=await request(actorId,body,c.signal);if(!c.signal.aborted)setState(data);}
    catch(e){if(!c.signal.aborted){setState(null);setError(e instanceof Error?e.message:'Servicio no disponible.');}}
    finally{if(current.current===c){current.current=null;if(!c.signal.aborted)setBusy(false);}}
@@ -46,6 +47,18 @@ export default function GoldAiAdminPanel({actorId}:{actorId:string}){
       <p><b>Permisos individuales:</b> {state.grantCount} (el piloto exige uno y acceso GOLD-LEARNING C1).</p>
     </div>
     {state.message&&<p role="status" className="text-sm font-bold">{state.message}</p>}
+    {state.coverage&&<div className="rounded-xl border bg-white p-3 space-y-2 text-sm">
+      <h5 className="font-bold text-indigo-900">Cobertura del temario C1</h5>
+      <p>{state.coverage.topics} temas · {state.coverage.eligible.toLocaleString('es-ES')} de {state.coverage.own.toLocaleString('es-ES')} preguntas propias auditadas con enlace directo al manual vigente.</p>
+      <p className="text-xs text-slate-600">{state.coverage.missing} propias necesitan completar su enlace documental. {state.coverage.academy} de academia permanecen fuera del envío a IA.</p>
+      <p><b>Ampliación:</b> {state.coverage.enabled&&state.engineEnabled?'Habilitada':'Desactivada'}</p>
+      <p className="text-xs text-slate-600">La ayuda se genera solo al solicitarla tras un fallo, nunca durante el simulacro. Se reutiliza para el mismo alumno y contexto sin volver a pagar. Los pares de retención siguen requiriendo revisión específica.</p>
+      {state.coverage.enabled?<button type="button" className={btn} disabled={busy} onClick={()=>void run({action:'contract'})}>Volver al piloto de tres preguntas</button>:<>
+        <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={expansionReviewed} disabled={busy||!state.engineEnabled||!state.configured||state.coverage.eligible===0} onChange={e=>setExpansionReviewed(e.target.checked)}/>Autorizo utilizar las correspondencias directas del banco propio auditado con el manual publicado. Entiendo que el ejemplo generado es complementario y no una nueva auditoría jurídica.</label>
+        <button type="button" className="rounded-xl bg-indigo-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50" disabled={busy||!expansionReviewed||!state.engineEnabled||!state.configured||state.coverage.eligible===0} onClick={()=>void run({action:'expand',confirmExpansion:true})}>Habilitar cobertura de todo C1 disponible</button>
+        {!state.engineEnabled&&<p className="text-xs text-slate-500">Activa primero el piloto con los tres ejemplos ya revisados.</p>}
+      </>}
+    </div>}
     {state.candidates.map(c=><details key={c.id} className="rounded-xl border bg-white p-3 space-y-2">
       <summary className="font-bold cursor-pointer text-sm">Pregunta {c.id} · {c.lesson?'Ejemplo disponible':c.state==='reserved'?'Reserva pendiente':c.state==='not_tested'?'Sin probar':c.state==='rejected'?'Respuesta descartada':c.state==='uncertain'?'Consumo pendiente de conciliación':'Revisar prueba'}</summary>
       {!c.context?<p className="text-sm text-rose-700">La versión documental ha cambiado. Se requiere revisión.</p>:<>
