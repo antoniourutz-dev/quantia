@@ -1511,6 +1511,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   ? homeHeroFinalModel?.ctaLabel ?? heroCopy.cta ?? t('Practicar ahora', 'Orain praktikatu')
                   : homeFirstPaintModel?.coachCtaLabel ?? t('Preparando recomendación', 'Gomendioa prestatzen')
               }
+              totalProgress={dashboardMetrics.totalProgress}
               commonProgress={dashboardMetrics.commonProgress}
               specificProgress={dashboardMetrics.specificProgress}
               weeklyQuestions={dashboardMetrics.weeklyQuestions}

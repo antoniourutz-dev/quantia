@@ -225,6 +225,18 @@ const results: TestResult[] = [
 ];
 
 describe('StatsDashboard', () => {
+  it('muestra C1 como un temario único y mantiene visibles sus temas', async () => {
+    const user = userEvent.setup();
+    render(<LocaleProvider locale="es"><StatsDashboard results={results} bundle={buildBundle()} curriculum="gv_adm_c1_2026" /></LocaleProvider>);
+    expect(screen.queryByText('Común vs. Específico')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Temario y bloques/i }));
+    expect(screen.queryByRole('group', {name: /Filtrar temas por temario/i})).not.toBeInTheDocument();
+    const group = screen.getByRole('button', { name: /Temario completo.*Ver temas/i });
+    await user.click(group);
+    expect(screen.getByRole('button', { name: /Tema 1 · Constitución/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tema 6 · Contratación/i })).toBeInTheDocument();
+  });
+
   it('mantiene el desglose por temas comprimido inicialmente y permite desplegar temarios y temas', async () => {
     const user = userEvent.setup();
     const onPracticeTopic = vi.fn();

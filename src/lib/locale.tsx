@@ -29,6 +29,14 @@ export const isSingleScopeCurriculum = (curriculum: string | null | undefined) =
 export const isLawSelectionCurriculum = (curriculum: string | null | undefined) =>
   normalizeCurriculumId(curriculum) === 'leyes-generales';
 
+// Presentation follows the official programme, never the learner's current activity
+// or a legacy storage scope. Goi-teknikaria retains its two real exam parts.
+export const isC1UnifiedCurriculum = (curriculum: string | null | undefined) =>
+  ['gv-adm-c1-2026', 'gv-administrativo-c1-2026'].includes(normalizeCurriculumId(curriculum));
+
+export const isUnifiedSyllabusCurriculum = (curriculum: string | null | undefined) =>
+  isC1UnifiedCurriculum(curriculum) || isSingleScopeCurriculum(curriculum) || isLawSelectionCurriculum(curriculum);
+
 export const getLocaleForCurriculum = (curriculum: string | null | undefined): AppLocale => {
   return isBasqueCurriculum(curriculum) ? 'eu' : 'es';
 };

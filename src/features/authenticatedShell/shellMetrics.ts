@@ -158,6 +158,7 @@ export const computeDashboardMetrics = (params: {
   const { bundle, locale, weekdayLabels, statsSurfaceCopy, t } = params;
   if (!bundle) {
     return {
+      totalProgress: null as number | null,
       commonProgress: null as number | null,
       specificProgress: null as number | null,
       weeklyQuestions: 0,
@@ -173,18 +174,21 @@ export const computeDashboardMetrics = (params: {
   }
 
   const topicBreakdown = bundle.practiceState.learningDashboardV2?.topicBreakdown ?? [];
-  const buildScopeProgress = (scope: SyllabusType) => {
+  const buildScopeProgress = (scope?: SyllabusType) => {
     let total = 0;
     let seen = 0;
     for (const topic of topicBreakdown) {
-      if (topic.scope !== scope) continue;
-      const questionCount = topic.questionCount ?? 0;
-      const unseenCount = topic.unseenCount ?? 0;
+      if (scope && topic.scope !== scope) continue;
+      const questionCount = topic.questionCount;
+      const unseenCount = topic.unseenCount;
+      if (typeof questionCount !== 'number' || typeof unseenCount !== 'number' ||
+          !Number.isFinite(questionCount) || !Number.isFinite(unseenCount) ||
+          questionCount <= 0 || unseenCount < 0 || unseenCount > questionCount) continue;
       total += questionCount;
-      seen += Math.max(0, questionCount - unseenCount);
+      seen += questionCount - unseenCount;
     }
     if (total > 0) return Math.round((seen / total) * 100);
-    return (bundle.questionsCount ?? 0) > 0 ? 0 : null;
+    return null;
   };
 
   const now = new Date();
@@ -215,6 +219,12 @@ export const computeDashboardMetrics = (params: {
 
   const learningV2 = bundle.practiceState.learningDashboardV2;
   const pressureV2 = bundle.practiceState.pressureInsightsV2;
+  const bankTotal = learningV2?.totalQuestions;
+  const bankSeen = learningV2?.seenQuestions;
+  const totalProgress = typeof bankTotal === 'number' && bankTotal > 0 && Number.isFinite(bankTotal) &&
+    typeof bankSeen === 'number' && Number.isFinite(bankSeen) && bankSeen >= 0 && bankSeen <= bankTotal
+      ? Math.round(bankSeen / bankTotal * 100)
+      : buildScopeProgress();
   const observedOk = Boolean(learningV2?.observedAccuracySampleOk) && (learningV2?.observedAccuracyN ?? 0) >= 15;
   const pressureOk = Boolean(pressureV2?.sampleOk) && (pressureV2?.learningQuestionN ?? 0) >= 15;
 
@@ -226,6 +236,7 @@ export const computeDashboardMetrics = (params: {
         : null;
 
   return {
+    totalProgress,
     commonProgress: buildScopeProgress('common'),
     specificProgress: buildScopeProgress('specific'),
     weeklyQuestions: currentWeekQuestions,

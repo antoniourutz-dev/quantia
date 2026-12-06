@@ -11,7 +11,7 @@ import {
   type Question,
   type QuestionBankListItem,
 } from '../types';
-import { isLawSelectionCurriculum, isSingleScopeCurriculum, useAppLocale } from '../lib/locale';
+import { isLawSelectionCurriculum, isUnifiedSyllabusCurriculum, useAppLocale } from '../lib/locale';
 import { getCurriculumCategoryGroupLabel, getQuestionBankPage, getQuestionBankQuestionDetail, getQuestionBankTopicOptions, type CurriculumTopicOption } from '../lib/quantiaApi';
 import EditorialExplanation from './EditorialExplanation';
 import GeneralLawStudySelector from './general-laws/GeneralLawStudySelector';
@@ -19,7 +19,6 @@ import ExternalQuestionPreview from './ExternalQuestionPreview';
 import StudySubNav, { type StudySubView } from './StudySubNav';
 import { createId } from '../lib/id';
 import { recordQuestionView } from '../lib/questionActivity';
-import { isC1TopicCurriculum } from '../lib/c1TopicPractice';
 
 type StudyScope = PracticeQuestionScopeFilter;
 
@@ -97,8 +96,8 @@ export default function StudyQuestionBank({
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   const t = (es: string, eu: string) => (isBasque ? eu : es);
-  const usesOnlySpecificScope = isC1TopicCurriculum(curriculum) || isSingleScopeCurriculum(curriculum) || isLawSelectionCurriculum(curriculum);
-  const initialScope = usesOnlySpecificScope ? 'specific' : 'common';
+  const unifiedSyllabus = isUnifiedSyllabusCurriculum(curriculum);
+  const initialScope = unifiedSyllabus ? 'all' : 'common';
 
   const [scope, setScope] = useState<StudyScope>(initialScope);
   const [selectedTopic, setSelectedTopic] = useState('');
@@ -150,8 +149,8 @@ export default function StudyQuestionBank({
   );
 
   const scopeLabels = useMemo<StudyScope[]>(
-    () => (usesOnlySpecificScope ? ['specific'] : ['common', 'specific']),
-    [usesOnlySpecificScope],
+    () => (unifiedSyllabus ? ['all'] : ['common', 'specific']),
+    [unifiedSyllabus],
   );
 
   useEffect(() => {
@@ -309,7 +308,7 @@ export default function StudyQuestionBank({
             {t('Banco de preguntas', 'Galdera-bankua')}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            {t('Filtra por temario o tema y abre una pregunta para consultar su respuesta y explicación.', 'Iragazi gai-zerrendaren edo gaiaren arabera, eta ireki galdera bat erantzuna eta azalpena ikusteko.')}
+            {unifiedSyllabus ? t('Filtra por tema y consulta las respuestas y explicaciones.', 'Iragazi gaika eta kontsultatu erantzunak eta azalpenak.') : t('Filtra por temario o tema y consulta las respuestas y explicaciones.', 'Iragazi gai-zerrendaren edo gaiaren arabera eta kontsultatu erantzunak eta azalpenak.')}
           </p>
           {onOpenNotesLibrary && <button type="button" onClick={onOpenNotesLibrary} className="mt-2 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-indigo-700">{t('Consultar mis notas', 'Nire oharrak kontsultatu')}</button>}
         </div>
@@ -373,9 +372,9 @@ export default function StudyQuestionBank({
         </div>
       ) : null}
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5 space-y-5">
-        <div className="grid gap-3 border-b border-slate-200 pb-4 sm:grid-cols-2 xl:grid-cols-[auto_minmax(0,1.25fr)_minmax(0,1fr)] xl:items-end">
-          <fieldset className="min-w-0">
+      <div className="quantia-home-panel p-3 sm:p-5 space-y-4">
+        <div className={`grid gap-3 border-b border-slate-200 pb-4 sm:grid-cols-2 xl:items-end ${unifiedSyllabus ? '' : 'xl:grid-cols-[auto_minmax(0,1.25fr)_minmax(0,1fr)]'}`}>
+          {!unifiedSyllabus && <fieldset className="min-w-0">
             <legend className="mb-1.5 text-xs font-semibold text-slate-700">{t('Temario', 'Gai-zerrenda')}</legend>
             <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
               {scopeLabels.map(value => (
@@ -385,7 +384,7 @@ export default function StudyQuestionBank({
                 </button>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}
           <label className="min-w-0 space-y-1.5 text-xs font-semibold text-slate-700">
             <span className="block">{t('Tema', 'Gaia')}</span>
             <select value={selectedTopic} onChange={event => setSelectedTopic(event.target.value)} disabled={topicOptionsLoading}
@@ -394,7 +393,7 @@ export default function StudyQuestionBank({
               {topicOptions.map(({ label, count }) => <option value={label} key={label}>{label} ({count})</option>)}
             </select>
           </label>
-          <label className="min-w-0 space-y-1.5 text-xs font-semibold text-slate-700 sm:col-span-2 xl:col-span-1">
+          <label className={`min-w-0 space-y-1.5 text-xs font-semibold text-slate-700 ${unifiedSyllabus ? '' : 'sm:col-span-2 xl:col-span-1'}`}>
             <span className="block">{t('Buscar', 'Bilatu')}</span>
             <span className="relative block">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
@@ -546,9 +545,9 @@ export default function StudyQuestionBank({
                         </div>
                       ) : null}
                     </div>
-                    <div className="shrink-0 px-3 py-2 rounded-2xl border border-slate-200 bg-white text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">
+                    {!unifiedSyllabus && <div className="shrink-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600">
                       {formatScopeLabel(selectedQuestion.syllabus, locale, curriculum)}
-                    </div>
+                    </div>}
                   </div>
 
                 <div className="flex flex-col divide-y divide-slate-100 overflow-hidden rounded-[1.5rem] border border-slate-100 bg-white">

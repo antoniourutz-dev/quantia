@@ -3,9 +3,10 @@ import { supabase } from './supabaseClient';
 import { mapQuestion } from './quantiaMappers';
 import { allowedQuestionOrigins, getQuestionOriginContext, type QuestionOriginPreference } from './questionOriginPreference';
 import type { Question, OptionKey } from '../types';
+import { isC1UnifiedCurriculum } from './locale';
 
 export const isC1TopicCurriculum = (curriculum: string) =>
-  ['gv-adm-c1-2026','gv-administrativo-c1-2026'].includes(curriculum.toLowerCase().replace(/_/g,'-'));
+  isC1UnifiedCurriculum(curriculum);
 
 export type C1Topic = { id: string; topic_number: number; title: string };
 export const c1TopicLabel = (topic: C1Topic) => 'Tema ' + topic.topic_number + '. ' + topic.title;

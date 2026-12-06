@@ -27,7 +27,7 @@ export default function StatsBlocksMosaicCard({
 
   const [blocksExpanded, setBlocksExpanded] = useState(false);
   const [blockScope, setBlockScope] = useState<'common' | 'specific'>('common');
-  const [selectedBlockStart, setSelectedBlockStart] = useState<number | null>(null);
+  const [selectedBlockKey, setSelectedBlockKey] = useState<string | null>(null);
   const [questionStatsView, setQuestionStatsView] = useState<'blocks' | 'ranking'>('blocks');
   const [questionRankingSort, setQuestionRankingSort] = useState<QuestionRankingSort>('most_viewed');
 
@@ -44,27 +44,28 @@ export default function StatsBlocksMosaicCard({
         ? blockScope
         : availableBlockScopes[0];
 
+  const unified = singleScope || lawCurriculum;
   const visibleQuestionBlocks = useMemo(
-    () => questionBlocks.filter((block) => block.scope === effectiveBlockScope),
-    [effectiveBlockScope, questionBlocks],
+    () => unified ? questionBlocks : questionBlocks.filter((block) => block.scope === effectiveBlockScope),
+    [effectiveBlockScope, questionBlocks, unified],
   );
 
   const selectedQuestionBlock = useMemo(
     () =>
-      visibleQuestionBlocks.find((block) => block.start === selectedBlockStart) ??
+      visibleQuestionBlocks.find((block) => `${block.scope}:${block.start}` === selectedBlockKey) ??
       visibleQuestionBlocks[0] ??
       null,
-    [selectedBlockStart, visibleQuestionBlocks],
+    [selectedBlockKey, visibleQuestionBlocks],
   );
 
   const rankedQuestions = useMemo(
     () =>
       blocksExpanded && questionStatsView === 'ranking'
-        ? rankQuestionPerformance(questionBlocks, effectiveBlockScope, questionRankingSort, {
+        ? rankQuestionPerformance(questionBlocks, unified ? null : effectiveBlockScope, questionRankingSort, {
             strategy: 'wilson',
           })
         : [],
-    [blocksExpanded, effectiveBlockScope, questionBlocks, questionRankingSort, questionStatsView],
+    [blocksExpanded, effectiveBlockScope, questionBlocks, questionRankingSort, questionStatsView, unified],
   );
 
   const blocksWorkedCount = useMemo(
@@ -133,7 +134,7 @@ export default function StatsBlocksMosaicCard({
                       type="button"
                       onClick={() => {
                         setBlockScope(scope);
-                        setSelectedBlockStart(null);
+                        setSelectedBlockKey(null);
                       }}
                       aria-pressed={effectiveBlockScope === scope}
                       className={`rounded-lg px-3 py-2 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
@@ -177,7 +178,7 @@ export default function StatsBlocksMosaicCard({
                   {visibleQuestionBlocks.map((block) => {
                     const acc =
                       block.accuracyRate == null ? null : Math.round(block.accuracyRate * 100);
-                    const isSel = selectedQuestionBlock?.start === block.start;
+                    const isSel = selectedQuestionBlock?.start === block.start && selectedQuestionBlock?.scope === block.scope;
                     const tone =
                       acc == null
                         ? 'border-slate-200 bg-slate-50 text-slate-400'
@@ -190,7 +191,7 @@ export default function StatsBlocksMosaicCard({
                       <button
                         key={`${block.scope}:${block.start}`}
                         type="button"
-                        onClick={() => setSelectedBlockStart(block.start)}
+                        onClick={() => setSelectedBlockKey(`${block.scope}:${block.start}`)}
                         className={`rounded-xl border p-2 text-center transition-all ${tone} ${
                           isSel ? 'ring-2 ring-indigo-600' : ''
                         }`}

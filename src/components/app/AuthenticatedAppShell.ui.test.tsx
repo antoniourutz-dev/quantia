@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import AuthenticatedAppShell from './AuthenticatedAppShell';
+import ProgressOverview from '../dashboard/ProgressOverview';
+import { computeDashboardMetrics } from '../../features/authenticatedShell/shellMetrics';
+import type { DashboardBundle } from '../../lib/quantiaApi';
+import { isUnifiedSyllabusCurriculum } from '../../lib/locale';
 import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
 import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
@@ -230,5 +234,39 @@ describe('AuthenticatedAppShell (student)', () => {
     await screen.findByTestId('today-plan-strip');
 
     expect(loadDashboardPrimaryBundleMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe('Original home syllabus presentation', () => {
+  const values = { totalProgress: 12, commonProgress: 0, specificProgress: 12, weeklyQuestions: 20, accuracyRate: 80 };
+  it('uses one real programme for C1 and preserves two official exam parts', () => {
+    expect(isUnifiedSyllabusCurriculum('gv_adm_c1_2026')).toBe(true);
+    expect(isUnifiedSyllabusCurriculum('gv-administrativo-c1-2026')).toBe(true);
+    expect(isUnifiedSyllabusCurriculum('leyes_generales')).toBe(true);
+    expect(isUnifiedSyllabusCurriculum('goi-teknikaria')).toBe(false);
+    expect(isUnifiedSyllabusCurriculum('osakidetza_admin')).toBe(false);
+    const view = render(<ProgressOverview curriculum="gv_adm_c1_2026" {...values} />);
+    expect(screen.getByText('Temario trabajado')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Temario trabajado' })).toHaveAttribute('value', '12');
+    expect(screen.queryByText('Parte común')).not.toBeInTheDocument();
+    expect(screen.queryByText('Parte específica')).not.toBeInTheDocument();
+    view.rerender(<ProgressOverview curriculum="osakidetza_admin" {...values} />);
+    expect(screen.getByRole('progressbar', { name: 'Parte común' })).toHaveAttribute('value', '0');
+    expect(screen.getByRole('progressbar', { name: 'Parte específica' })).toHaveAttribute('value', '12');
+    expect(screen.queryByText('Temario trabajado')).not.toBeInTheDocument();
+  });
+  it('calculates total coverage from bank counts and distinguishes missing data from zero', () => {
+    const bundle = {
+      questionsCount: 100,
+      weakCategories: [],
+      practiceState: { recentSessions: [], learningDashboardV2: {
+        totalQuestions: 100, seenQuestions: 12,
+        topicBreakdown: [{ scope: 'specific', questionCount: 100, unseenCount: 88 }]
+      } }
+    } as unknown as DashboardBundle;
+    const params = { locale: 'es' as const, weekdayLabels: ['D','L','M','X','J','V','S'], statsSurfaceCopy: { line1: '' }, t: (es: string) => es };
+    expect(computeDashboardMetrics({ ...params, bundle })).toMatchObject({totalProgress: 12, commonProgress: null, specificProgress: 12});
+    expect(computeDashboardMetrics({ ...params, bundle: { ...bundle, practiceState: { ...bundle.practiceState, learningDashboardV2: null } } })).toMatchObject({totalProgress: null, commonProgress: null, specificProgress: null});
   });
 });

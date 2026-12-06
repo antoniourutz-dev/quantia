@@ -25,7 +25,7 @@ import {
   type ActivePracticeSession,
   type TopicPracticeContext,
 } from '../types';
-import { isLawSelectionCurriculum, isSingleScopeCurriculum, useAppLocale } from '../lib/locale';
+import { isLawSelectionCurriculum, isUnifiedSyllabusCurriculum, isC1UnifiedCurriculum, useAppLocale } from '../lib/locale';
 import type {
   CustomPracticeConfig,
   CustomPracticeContentScope,
@@ -183,7 +183,7 @@ export default function TestSelection({
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   // The official C1 programme is a single syllabus; do not change legacy curricula.
-  const isGvC1 = curriculum === 'gv_adm_c1_2026';
+  const isGvC1 = isC1UnifiedCurriculum(curriculum);
   const caseCatalogKey = JSON.stringify([curriculum, userId]);
   const [caseCatalog, setCaseCatalog] = useState<{ key: string; cases: PracticalCase[]; error: boolean } | null>(null);
   const [caseRetry, setCaseRetry] = useState(0);
@@ -273,7 +273,7 @@ export default function TestSelection({
   );
 
   const usesLawSelection = useMemo(() => isLawSelectionCurriculum(curriculum), [curriculum]);
-  const usesSingleScope = useMemo(() => isGvC1 || isSingleScopeCurriculum(curriculum), [curriculum, isGvC1]);
+  const usesSingleScope = useMemo(() => isUnifiedSyllabusCurriculum(curriculum), [curriculum]);
 
   const practiceModes = {
     standard: {
@@ -477,7 +477,7 @@ export default function TestSelection({
     if (selectionMode !== 'custom') return;
     if (customTopicMode !== 'single') return;
     const scope =
-      isGvC1 ? 'all' : customContentScope === 'common_only'
+      usesSingleScope ? 'all' : customContentScope === 'common_only'
         ? 'common'
         : customContentScope === 'specific_only'
           ? 'specific'
@@ -502,7 +502,7 @@ export default function TestSelection({
         );
       })
       .finally(() => setCustomTopicsLoading(false));
-  }, [curriculum, customContentScope, customTopic, customTopicMode, isBasque, isGvC1, selectionMode]);
+  }, [curriculum, customContentScope, customTopic, customTopicMode, isBasque, usesSingleScope, selectionMode]);
 
   const handleStart = () => {
     if (selectionMode === 'standard') {
@@ -780,7 +780,7 @@ export default function TestSelection({
 
   const renderStandardConfiguration = () => (
     <div className="space-y-6 lg:space-y-4">
-      {!usesSingleScope ? (
+      {(!usesSingleScope || usesLawSelection) ? (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <BookOpen className="hidden h-5 w-5 text-indigo-600 lg:block" aria-hidden="true" />
@@ -1267,7 +1267,7 @@ export default function TestSelection({
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-16 sm:space-y-8 sm:pb-20 lg:space-y-3 lg:pb-4">
-      <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm sm:rounded-[2.5rem] sm:p-8 lg:rounded-[1.75rem] lg:p-4">
+      <div className="quantia-home-panel p-4 sm:p-5 lg:p-4">
         <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-800 sm:mb-8 sm:text-xl lg:mb-3">
           <Zap className="text-indigo-600 w-5 h-5" />
           {isGvC1 ? 'Elige qué practicar' : isBasque ? 'Praktika modua' : 'Modo de práctica'}
@@ -1289,7 +1289,7 @@ export default function TestSelection({
                   }
                   if (mode === 'custom') setCustomError(null);
                 }}
-                className={`flex min-h-16 min-w-0 items-center gap-2 rounded-2xl border-2 p-2.5 text-left text-sm font-bold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:gap-3 sm:p-3 ${
+                className={`flex min-h-16 min-w-0 items-center gap-2 rounded-xl border p-2.5 text-left text-sm font-semibold leading-tight text-slate-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:gap-3 sm:p-3 ${
                   selected
                     ? 'border-indigo-600 bg-indigo-50'
                     : 'border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50'
@@ -1354,7 +1354,7 @@ export default function TestSelection({
       )}
 
       {modeNeedsConfig ? (
-        <div className="rounded-[2.25rem] border border-slate-100 bg-white p-5 shadow-sm animate-in fade-in slide-in-from-top-4 duration-500 sm:rounded-[2.5rem] sm:p-8 lg:rounded-[1.75rem] lg:p-5">
+        <div className="quantia-home-panel p-4 sm:p-5 lg:p-5">
           {selectionMode === 'standard' ? renderStandardConfiguration() : null}
           {selectionMode === 'errors' ? renderReviewConfiguration() : null}
           {selectionMode === 'simulacro' ? renderSimulacroConfiguration() : null}
@@ -1395,7 +1395,7 @@ export default function TestSelection({
       ) : null}
 
       {selectionMode !== 'challenge' && selectionMode !== 'topics' && selectionMode !== 'cases' && (
-        <div className="fixed left-0 right-0 bottom-[calc(3.85rem+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
+        <div className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 sm:px-6 lg:static lg:mx-auto lg:max-w-xl">
           <button
             type="button"
             onClick={handleStart}
@@ -1405,7 +1405,7 @@ export default function TestSelection({
               !activeGeneralLaw &&
               (!selectedLaw || lawOptions.length === 0)
             }
-            className={`flex w-full items-center justify-center gap-4 rounded-[1.75rem] py-4 text-base font-black shadow-2xl transition-all duration-500 sm:rounded-[2rem] sm:py-6 sm:text-2xl lg:rounded-2xl lg:py-3 lg:text-lg ${
+            className={`flex w-full items-center justify-center gap-4 rounded-xl py-3.5 text-base font-semibold shadow-md transition-colors sm:py-4 sm:text-lg lg:py-3 ${
               selectionMode === 'standard'
                 ? 'bg-indigo-600 text-white shadow-indigo-200 hover:bg-indigo-700'
                 : selectionMode === 'errors'

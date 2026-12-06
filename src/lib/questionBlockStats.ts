@@ -100,13 +100,13 @@ export const wilsonLowerBound = (successes: number, total: number, z = 1.96): nu
 
 export const rankQuestionPerformance = (
   blocks: QuestionBlockPerformance[],
-  scope: SyllabusType,
+  scope: SyllabusType | null,
   sort: QuestionRankingSort,
   options?: { strategy?: 'raw' | 'wilson' },
 ): QuestionPerformance[] => {
   const strategy = options?.strategy ?? 'raw';
   const questions = blocks
-    .filter((block) => block.scope === scope)
+    .filter((block) => scope === null || block.scope === scope)
     .flatMap((block) => block.questions);
 
   const compareStableFallback = (left: QuestionPerformance, right: QuestionPerformance) => {

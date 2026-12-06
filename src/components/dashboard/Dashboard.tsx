@@ -3,14 +3,12 @@ import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
 import BookOpen from 'lucide-react/dist/esm/icons/book-open';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import PlayCircle from 'lucide-react/dist/esm/icons/play-circle';
-import Sparkles from 'lucide-react/dist/esm/icons/sparkles';
 import TrendingUp from 'lucide-react/dist/esm/icons/trending-up';
 import CoachHero from './CoachHero';
 import ProgressOverview from './ProgressOverview';
 import PrimaryActionCard from './PrimaryActionCard';
-import SecondaryActions from './SecondaryActions';
 import { SyllabusType } from '../../types';
-import { useAppLocale, isSingleScopeCurriculum, isLawSelectionCurriculum } from '../../lib/locale';
+import { useAppLocale, isUnifiedSyllabusCurriculum } from '../../lib/locale';
 import type { DailyExamStrategy } from '../../lib/dailyExamStrategy';
 
 const WeeklyInsight = lazy(() => import('./WeeklyInsight'));
@@ -23,6 +21,7 @@ interface DashboardProps {
   coachTitle: string;
   coachDescription: string;
   coachCtaLabel: string;
+  totalProgress?: number | null;
   commonProgress: number | null;
   specificProgress: number | null;
   weeklyQuestions: number;
@@ -62,6 +61,7 @@ export default function Dashboard({
   coachTitle,
   coachDescription,
   coachCtaLabel,
+  totalProgress = null,
   commonProgress,
   specificProgress,
   weeklyQuestions,
@@ -98,7 +98,7 @@ export default function Dashboard({
   const t = useMemo(() => (es: string, eu: string) => (isBasque ? eu : es), [isBasque]);
 
   const areas = priorityAreas.filter((area) => area.attempts > 0 && area.incorrectAttempts > 0);
-  const singleScope = isSingleScopeCurriculum(curriculum) || isLawSelectionCurriculum(curriculum);
+  const singleScope = isUnifiedSyllabusCurriculum(curriculum);
   const openPractice = onOpenPractice ?? (() => onStartTest('specific'));
 
   return (
@@ -129,7 +129,6 @@ export default function Dashboard({
               <h2 id="home-priority-title" className="quantia-home-heading">{t('Temas a reforzar', 'Sendotu beharreko gaiak')}</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">{t('Según tus errores e intentos registrados.', 'Erregistratutako akatsen eta saiakeren arabera.')}</p>
             </div>
-            {secondaryHydrated && areas.length > 0 && <button type="button" onClick={onShowStats} disabled={actionsDisabled} className="shrink-0 rounded-lg px-2 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50">{t('Diagnóstico', 'Diagnostikoa')}</button>}
           </div>
           {!secondaryHydrated ? (
             <div className="mt-4 space-y-4" aria-hidden="true">{[0,1,2].map(n => <div key={n} className="h-10 rounded-lg bg-slate-100"/>)}</div>
@@ -168,11 +167,10 @@ export default function Dashboard({
           <section aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="quantia-home-heading">{t('Tu progreso', 'Zure aurrerapena')}</h2>
-              <button type="button" onClick={onShowStats} disabled={actionsDisabled} className="min-h-10 rounded-lg px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50">{t('Ver estadísticas', 'Estatistikak ikusi')}</button>
             </div>
-            {secondaryHydrated ? <ProgressOverview curriculum={curriculum} commonProgress={commonProgress} specificProgress={specificProgress} weeklyQuestions={weeklyQuestions} accuracyRate={accuracyRate} compact/> : (
+            {secondaryHydrated ? <ProgressOverview curriculum={curriculum} totalProgress={totalProgress} commonProgress={commonProgress} specificProgress={specificProgress} weeklyQuestions={weeklyQuestions} accuracyRate={accuracyRate} compact/> : (
               <div className="grid grid-cols-2 gap-2.5" aria-hidden="true">
-                {Array.from({ length: singleScope ? 3 : 4 }, (_, n) => <div key={n} className="quantia-home-panel h-24 p-3"><div className="h-3 w-16 rounded bg-slate-100"/><div className="mt-4 h-6 w-12 rounded bg-slate-100"/></div>)}
+                {Array.from({ length: singleScope ? 3 : 4 }, (_, n) => <div key={n} className={`quantia-home-panel h-24 p-3 ${singleScope && n === 0 ? 'col-span-2' : ''}`}><div className="h-3 w-16 rounded bg-slate-100"/><div className="mt-4 h-6 w-12 rounded bg-slate-100"/></div>)}
               </div>
             )}
           </section>
@@ -193,7 +191,7 @@ export default function Dashboard({
       </div>
 
       <button type="button" onClick={() => setMobileExpanded((previous) => !previous)} disabled={!secondaryHydrated} aria-expanded={mobileExpanded} aria-controls="home-extra-detail" className="quantia-home-panel flex min-h-12 w-full items-center justify-between px-4 py-2 text-sm font-semibold text-slate-700 lg:hidden disabled:opacity-50">
-        <span>{mobileExpanded ? t('Ocultar evolución y actividades', 'Ezkutatu bilakaera eta jarduerak') : t('Ver evolución y actividades', 'Ikusi bilakaera eta jarduerak')}</span>
+        <span>{mobileExpanded ? t('Ocultar detalles', 'Ezkutatu xehetasunak') : t('Más opciones de estudio', 'Ikasteko aukera gehiago')}</span>
         <ChevronDown className={`h-5 w-5 transition-transform ${mobileExpanded ? 'rotate-180' : ''}`} aria-hidden="true"/>
       </button>
 
@@ -201,7 +199,7 @@ export default function Dashboard({
         <div id="home-extra-detail" className={`space-y-5 ${mobileExpanded ? 'block' : 'hidden lg:block'}`}>
           <section aria-label={t('Entrenamiento recomendado', 'Gomendatutako entrenamendua')}>
             <h2 className="quantia-home-heading mb-3">{t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-3 ${areas.length > 0 ? 'md:grid-cols-2' : ''}`}>
               <PrimaryActionCard title={primaryCardTitle} description={primaryCardDescription} icon={<BookOpen size={22}/>} progressLabel={primaryCardProgressLabel} progressValue={primaryCardProgressValue} ctaText={primaryCardCtaLabel} onAction={onPrimaryCardAction} variant="indigo" disabled={actionsDisabled}/>
               {areas.length > 0 && <PrimaryActionCard title={weakTitle} description={weakDescription} icon={<AlertCircle size={22}/>} ctaText={weakCardCtaLabel} onAction={onWeakCardAction} variant="rose" disabled={actionsDisabled}/>}
             </div>
@@ -212,10 +210,7 @@ export default function Dashboard({
               <WeeklyInsight data={weeklyInsightData} summary={weeklyInsightSummary} deltaLabel={weeklyInsightDelta}/>
             </Suspense>
           </section>
-          <section aria-label={t('Más acciones', 'Ekintza gehiago')}>
-            <h2 className="quantia-home-heading mb-3 flex items-center gap-2"><Sparkles size={16} aria-hidden="true"/>{t('Más acciones', 'Ekintza gehiago')}</h2>
-            <SecondaryActions onSimulation={openPractice} onStats={onShowStats} onWeakAreas={onReviewErrors} weakAreasBadge={weakAreasBadge}/>
-          </section>
+
         </div>
       )}
     </div>

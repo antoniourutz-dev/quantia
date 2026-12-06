@@ -49,7 +49,7 @@ import {
   formatMonthYear,
   getCalendarWeekdayLabels,
   isLawSelectionCurriculum,
-  isSingleScopeCurriculum,
+  isUnifiedSyllabusCurriculum,
   useAppLocale,
 } from '../lib/locale';
 import {
@@ -175,7 +175,7 @@ export default function StatsDashboard({
   const isBasque = locale === 'eu';
   const t = useCallback((es: string, eu: string) => (isBasque ? eu : es), [isBasque]);
 
-  const singleScope = isSingleScopeCurriculum(curriculum);
+  const singleScope = isUnifiedSyllabusCurriculum(curriculum);
   const lawCurriculum = isLawSelectionCurriculum(curriculum);
 
   const learningV2 = bundle?.practiceState.learningDashboardV2 ?? null;
@@ -808,7 +808,7 @@ export default function StatsDashboard({
   }
 
   return (
-    <div className="space-y-5 pb-12 sm:space-y-6 lg:pb-20">
+    <div className="mx-auto max-w-7xl space-y-4 pb-8 sm:space-y-5 lg:pb-12">
       <h2 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
       </h2>
@@ -839,7 +839,7 @@ export default function StatsDashboard({
       {/* NAVEGACIÓN POR PESTAÑAS LIGERAS */}
       <nav
         aria-label={t('Secciones de estadísticas', 'Estatistiken atalak')}
-        className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+        className="quantia-home-panel p-1.5"
       >
         <div role="tablist" className="grid grid-cols-3 gap-1.5">
           {(
@@ -878,7 +878,7 @@ export default function StatsDashboard({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveSection(id)}
-                className={`min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                className={`min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   isSelected
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -1294,16 +1294,13 @@ export default function StatsDashboard({
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               <Layers size={14} className="text-indigo-600" />
-              {t('Desglose por temarios y temas', 'Gai-zerrenda eta gaikako banaketa')}
+              {singleScope ? t('Desglose por temas', 'Gaikako banaketa') : t('Desglose por temarios y temas', 'Gai-zerrenda eta gaikako banaketa')}
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900">
               {t('Tu mapa completo de temas', 'Zure gaien mapa osoa')}
             </h2>
             <p className="text-xs font-medium text-slate-600">
-              {t(
-                'Los temarios empiezan comprimidos para evitar scroll largo: despliega cada bloque o tema para ver su detalle.',
-                'Gai-zerrendak tolestuta hasten dira: zabaldu bloke edo gai bakoitza xehetasunak ikusteko.',
-              )}
+              {singleScope ? t('Despliega el temario para explorar el detalle de cada tema.', 'Zabaldu gai-zerrenda gai bakoitzaren xehetasunak ikusteko.') : t('Despliega cada temario para explorar sus temas.', 'Zabaldu gai-zerrenda bakoitza bere gaiak ikusteko.')}
             </p>
           </div>
 
