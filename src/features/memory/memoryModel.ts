@@ -1,5 +1,8 @@
 // OPE MEMORIA v0.1: stable proposed Spanish mnemonic code.
-export const sounds = ['S / Z / C suave','T / D','N / Ñ','M','R / RR','L','J / CH / G suave','K / Q / C fuerte / G fuerte','F','P / B / V'] as const;
+export { sounds, wordToDigits, phraseToDigits, encodeWord, encodePronunciation, phoneticVersion } from './memoryPhonetics';
+import { wordToDigits } from './memoryPhonetics';
+import { parseDatum } from './memoryGrammar';
+
 const single = ['oso','té','ñu','humo','aro','ola','ajo','oca','feo','uva'];
 const pairs = ('seso|seta|seno|sima|sierra|sal|soja|saco|sofá|sapo|taza|dado|atún|tomo|toro|tela|teja|taco|tufo|tubo|nuez|nido|nana|Nemo|noria|Nilo|nicho|nuca|naíf|nave|mesa|moto|mano|momia|muro|mula|mecha|moco|mafia|mapa|rosa|rueda|rana|rama|raro|riel|reja|roca|rifa|ropa|lazo|lata|luna|lima|loro|lila|lija|lago|lufa|lobo|choza|chato|chino|gema|jarra|chal|chucho|chico|jefe|chapa|casa|gato|cuna|cama|cara|cola|caja|coco|café|cubo|fosa|foto|faena|fama|faro|fila|faja|foca|fofo|fobia|vaso|bota|pino|puma|pera|pala|paja|pico|bife|pipa').split('|');
 const alternatives: Record<string,string[]> = {'0':['asa'],'1':['día'],'2':['nau'],'3':['ama'],'4':['río'],'5':['ala'],'6':['ojo'],'7':['eco'],'9':['boa'],'10':['diosa'],'12':['duna'],'13':['dama'],'14':['torre','tiro'],'15':['tila'],'20':['nasa'],'21':['nata','nudo'],'23':['ánima'],'30':['masa'],'35':['miel'],'39':['mopa'],'40':['risa'],'53':['lomo'],'55':['lulo'],'72':['cono'],'98':['bofe'],'152':['telón']};
@@ -10,68 +13,71 @@ export const entries = [
   {code:'152',word:'talón'},
 ].map(entry=>({...entry,icon:marks[entry.code]||null}));
 const wordsByCode = new Map(entries.map(e=>[e.code,e.word]));
-export function wordToDigits(input: string): string | null {
-  const word = input.trim().toLocaleLowerCase('es-ES').normalize('NFC');
-  if (!word || !/^[a-záéíóúüñ]+$/u.test(word) || /ll|gn|[yxw]/u.test(word)) return null;
-  let digits = '';
-  for (let i=0;i<word.length;i++) {
-    const ch=word[i], next=word[i+1]||'';
-    const digraph=ch+next;
-    if (digraph==='ch' || digraph==='rr') { digits += digraph==='ch'?'6':'4'; i++; continue; }
-    if ('aeiouáéíóúüh'.includes(ch)) continue;
-    if ('sz'.includes(ch)) digits+='0';
-    else if ('td'.includes(ch)) digits+='1';
-    else if ('nñ'.includes(ch)) digits+='2';
-    else if (ch==='m') digits+='3';
-    else if (ch==='r') digits+='4';
-    else if (ch==='l') digits+='5';
-    else if (ch==='j') digits+='6';
-    else if (ch==='c' || ch==='g') digits+= 'eiéí'.includes(next) && next!=='' ? (ch==='c'?'0':'6') : '7';
-    else if ('kq'.includes(ch)) digits+='7';
-    else if (ch==='f') digits+='8';
-    else if ('pbv'.includes(ch)) digits+='9';
-    else return null;
-  }
-  return digits || null;
+export type DictionaryVersion='v0.1'|'v1.0';
+export const dictionaryVersions = ['v0.1','v1.0'] as const;
+// Editorial candidates. Never silently replace a user's learned v0.1 anchor.
+const revisions:Record<string,{word:string;icon:string|null;meaning:string}>={
+  '8':{word:'efe',icon:'F',meaning:'Letra F como objeto gráfico'},
+  '18':{word:'tofu',icon:null,meaning:'Bloque de tofu'},
+  '22':{word:'nene',icon:'👶',meaning:'Bebé'},
+  '25':{word:'anillo',icon:'💍',meaning:'Anillo de dedo'},
+  '44':{word:'aurora',icon:'🌌',meaning:'Aurora boreal'},
+  '58':{word:'alfa',icon:'α',meaning:'Letra griega alfa'},
+  '61':{word:'chut',icon:null,meaning:'Balón chutado a portería'},
+  '67':{word:'cheque',icon:null,meaning:'Cheque bancario'},
+  '68':{word:'chufa',icon:null,meaning:'Tubérculo de chufa'},
+  '82':{word:'fauno',icon:null,meaning:'Fauno mitológico'},
+  '88':{word:'fufú',icon:null,meaning:'Masa alimentaria de fufú; familiaridad por comprobar'},
+  '89':{word:'faba',icon:'🫘',meaning:'Alubia, faba'},
+  '98':{word:'puf',icon:null,meaning:'Asiento acolchado sin respaldo'},
+};
+const reviewNotes:Record<string,string>={
+  '02':'Seno: fijar una acepción visual inequívoca; candidato provisional.',
+  '23':'Nemo: nombre propio; alternativa nomo. No usar una pronunciación dudosa de gnomo sin confirmarla.',
+  '28':'Naíf: asociación visual poco familiar; se admite Ñu + Efe como composición explícita del 28.',
+  '38':'Mafia: sustantivo colectivo; necesita una escena distintiva, no un estereotipo.',
+  '48':'Rifa: usar papeleta de rifa, no un objeto ambiguo.',
+  '53':'Lima: fijar como herramienta de limar, no fruta.',
+  '62':'Chino: si se usa, fijar acepción de piedra pequeña; no representar una etnia.',
+  '83':'Fama: abstracto; se admite Efe + Humo como composición explícita del 83.',
+  '88':'Fufú: comprobar familiaridad antes de consolidarlo; alternativamente Efe + Efe.',
+  '89':'Faba: comprobar familiaridad en el público objetivo.',
+  '99':'Pipa: fijar la acepción de pipa de fumar, no cigarrillo ni semilla.',
+};
+const removedIcons=new Set(['2','33','53','55','72','78','84','93','99']);
+const preferredAlternatives:Record<string,string[]>={'23':['nomo','ánima'],'103':['décimo'],'123':['dinamo','dínamo'],'124':['tenor'],'152':['telón']};
+export function dictionaryEntries(version:DictionaryVersion='v0.1'){
+  return entries.map(e=>{
+    const edit=version==='v1.0'?revisions[e.code]:undefined;
+    return {...e,word:edit?.word||e.word,icon:edit?edit.icon:version==='v1.0'&&removedIcons.has(e.code)?null:e.icon,legacyWord:e.word,meaning:edit?.meaning,review:reviewNotes[e.code]};
+  });
 }
-export function candidates(code:string): string[] {
-  if (!/^\d{1,32}$/.test(code)) return [];
-  const all=[wordsByCode.get(code),...(alternatives[code]||[])].filter((w):w is string=>Boolean(w));
-  return [...new Set(all)].filter(w=>wordToDigits(w)===code);
+const revisedWords = new Map(dictionaryEntries('v1.0').map(e=>[e.code,e.word]));
+export function candidates(code:string,version:DictionaryVersion='v0.1'):string[]{
+  if(!/^\d{1,32}$/u.test(code))return [];
+  const original=wordsByCode.get(code),preferred=revisedWords.get(code);
+  const all=version==='v1.0'?[preferred,original,...(preferredAlternatives[code]||[]),...(alternatives[code]||[])]:[original,...(alternatives[code]||[]),...(preferredAlternatives[code]||[]).filter(()=>Boolean(original)),preferred];
+  return [...new Set(all.filter((w):w is string=>Boolean(w)))].filter(w=>wordToDigits(w)===code);
 }
-export function blocks(code:string):string[] {
-  if (!/^\d{1,32}$/.test(code)) return [];
-  if (candidates(code).length) return [code];
+export function blocks(code:string,version:DictionaryVersion='v0.1'):string[]{
+  if(!/^\d{1,32}$/u.test(code))return [];
+  if(candidates(code,version).length)return [code];
   const parts:string[]=[];
   let i=0;
-  if (code.length%2) {parts.push(code[0]);i=1;}
-  for (;i<code.length;i+=2) parts.push(code.slice(i,i+2));
+  if(code.length%2){parts.push(code[0]);i=1;}
+  for(;i<code.length;i+=2)parts.push(code.slice(i,i+2));
   return parts;
 }
-export type ReferencePart = {kind:'Artículo'|'Apartado'|'Letra'|'Sufijo'; value:string};
-export function parseReference(input:string): ReferencePart[] | null {
-  const normalized=input.trim().toLowerCase().replace(/^art(?:ículo|iculo)?\.?\s*/u,'').replace(/\s*\.\s*/g,'.');
-  const match=/^(\d{1,32})(?:\s+(bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies))?((?:\.\d{1,32}){0,6})(?:\.([a-zñ])\)?)?$/u.exec(normalized);
-  if (!match) return null;
-  const result:ReferencePart[]=[{kind:'Artículo',value:match[1]}];
-  if(match[2]) result.push({kind:'Sufijo',value:match[2]});
-  for(const value of match[3].split('.').filter(Boolean)) result.push({kind:'Apartado',value});
-  if(match[4]) result.push({kind:'Letra',value:match[4]});
-  return result;
-}
-export function phraseToDigits(input:string):string|null {
-  const segments=input.trim().split('.');
-  if(!segments.length||segments.length>7) return null;
-  const output:string[]=[];
-  for(const segment of segments) {
-    const words=segment.trim().split(/[\s+]+/);
-    const numbers=words.map(wordToDigits);
-    if(numbers.some(n=>n===null)) return null;
-    const value=numbers.join('');
-    if(!value||value.length>32) return null;
-    output.push(value);
+export type ReferencePart={kind:'Artículo'|'Apartado'|'Subapartado'|'Letra'|'Sufijo';value:string};
+export function parseReference(input:string):ReferencePart[]|null{
+  const parsed=parseDatum('article',input);
+  if(!parsed.ok)return null;
+  const result:ReferencePart[]=[];
+  for(const p of parsed.value.segments){
+    if(p.kind==='number'&&(p.role==='Artículo'||p.role==='Apartado'||p.role==='Subapartado'))result.push({kind:p.role,value:p.code});
+    if(p.kind==='marker'&&(p.role==='Sufijo'||p.role==='Letra'))result.push({kind:p.role,value:p.literal.replace(/\)$/u,'')});
   }
-  return output.join('.');
+  return result;
 }
 export { laws, type LawId } from './lawAtlas';
 export const examples = [
