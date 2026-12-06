@@ -42,6 +42,7 @@ import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import AppErrorBoundary from './AppErrorBoundary';
 import StudySubNav from '../StudySubNav';
+import { MemoryNavigationContext, useMemoryAccess } from '../../features/memory/memoryAccess';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
 import { resolveQuestionTopicLabelForStudyTopic } from '../../features/studyTopics/topicBridge';
@@ -139,6 +140,7 @@ const StatsDashboard = lazy(loadStatsDashboard);
 const StudyQuestionBank = lazy(loadStudyQuestionBank);
 const MyNotesAndHighlights = lazy(loadMyNotesAndHighlights);
 const StudyTopicsLibrary = lazy(loadStudyTopicsLibrary);
+const MemoryPage = lazy(() => import('../../features/memory/MemoryPage'));
 const StudyTopicNotes = lazy(() => import('../../features/studyTopics/StudyTopicNotes'));
 const TelemetryDebugPanel = lazy(loadTelemetryDebugPanel);
 const AdminQuestions = lazy(loadAdminQuestions);
@@ -230,6 +232,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
+  const memoryAccess = useMemoryAccess(session.user.id, currentView === 'study-memory');
+  const memoryAllowed = memoryAccess === 'allowed';
   const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
   const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {
     testSelectionStateRef.current = next;
@@ -1143,8 +1147,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'study' ||
     currentView === 'study-bank' ||
     currentView === 'study-notes' ||
-    currentView === 'study-topics' || currentView === 'study-audio';
+    currentView === 'study-topics' || currentView === 'study-audio' || currentView === 'study-memory';
   const studyHomeView: View = hasStudyTopics ? 'study-topics' : 'study-bank';
+  useEffect(() => {
+    if (currentView === 'study-memory' && memoryAccess === 'denied') setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView);
+  }, [currentView, memoryAccess, hasManagementAccess, studyHomeView]);
   const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
   const activeMobileTab = (() => {
@@ -1329,6 +1336,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   return (
     <LocaleProvider locale={locale}>
+      <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
       <div className="flex h-[100svh] bg-slate-50 text-slate-900 font-sans overflow-hidden">
         <a
@@ -1358,6 +1366,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             canManageQuestions={canManageQuestions}
             currentView={currentView}
             isStudyView={isStudyView}
+            memoryAllowed={memoryAllowed}
             studyHomeView={studyHomeView}
             userEmail={session.user.email}
             username={bundle?.identity.current_username ?? null}
@@ -1767,6 +1776,19 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </Suspense>
           ) : null}
 
+          {currentView === 'study-memory' ? (
+            memoryAllowed ? (
+              <div className="space-y-5">
+                <StudySubNav activeView="study-memory" onSelectView={setCurrentView} />
+                <AppErrorBoundary onBack={() => setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView)}>
+                  <Suspense fallback={screenLoader}>
+                    <MemoryPage key={session.user.id} userId={session.user.id} />
+                  </Suspense>
+                </AppErrorBoundary>
+              </div>
+            ) : memoryAccess === 'checking' ? screenLoader : null
+          ) : null}
+
           {currentView === 'study-audio' ? (
             <div className="space-y-5">
               <StudySubNav activeView="study-audio" onSelectView={setCurrentView} />
@@ -2171,6 +2193,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         ) : null}
       </div>
       </AudioProvider>
+      </MemoryNavigationContext.Provider>
     </LocaleProvider>
   );
 }

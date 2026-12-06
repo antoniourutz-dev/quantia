@@ -5,6 +5,7 @@ import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
+import Brain from 'lucide-react/dist/esm/icons/brain';
 import Database from 'lucide-react/dist/esm/icons/database';
 import Settings from 'lucide-react/dist/esm/icons/settings';
 import Users from 'lucide-react/dist/esm/icons/users';
@@ -33,6 +34,7 @@ type ShellSidebarProps = {
   canManageQuestions: boolean;
   currentView: View;
   isStudyView: boolean;
+  memoryAllowed?: boolean;
   studyHomeView: View;
   userEmail?: string;
   username?: string | null;
@@ -95,6 +97,7 @@ export default function ShellSidebar({
   canManageQuestions,
   currentView,
   isStudyView,
+  memoryAllowed = false,
   studyHomeView,
   userEmail,
   username,
@@ -447,7 +450,7 @@ export default function ShellSidebar({
                 </div>
                 <div className="space-y-1">
                   <SidebarNavButton
-                    active={isStudyView}
+                    active={isStudyView && currentView !== 'study-memory'}
                     label={t('Estudio', 'Ikasketa')}
                     Icon={BookOpen}
                     onClick={() => navigate(studyHomeView)}
@@ -476,6 +479,7 @@ export default function ShellSidebar({
               </div>
             </>
           )}
+          {memoryAllowed && <div className="space-y-1"><SidebarNavButton active={currentView === 'study-memory'} label="Memoria" Icon={Brain} onClick={() => navigate('study-memory')} /></div>}
         </nav>
 
         {/* Pie: Ajustes + Perfil compacto + Cerrar sesión discreto */}

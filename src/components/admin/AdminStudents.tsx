@@ -35,7 +35,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const listRequest = useRef(0);
-  const [section, setSection] = useState<'students' | 'gold'>('students');
+  const [section, setSection] = useState<'students' | 'gold' | 'memory'>('students');
   const [goldTarget, setGoldTarget] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [items, setItems] = useState<AdminUserListItem[]>([]);
@@ -288,15 +288,18 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
         </div>
       </div>
 
-      <nav aria-label={t('Áreas de gestión','Kudeaketa atalak')} className="grid gap-3 sm:grid-cols-2">
+      <nav aria-label={t('Áreas de gestión','Kudeaketa atalak')} className="grid gap-3 sm:grid-cols-3">
         <button type="button" aria-pressed={section==='students'} onClick={()=>setSection('students')} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='students'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
           <Users size={22} aria-hidden="true"/><span><span className="block font-black">{t('Alumnos y cuentas','Ikasleak eta kontuak')}</span><span className="block mt-1 text-xs font-medium">{t('Listado, ficha, oposiciones y progreso','Zerrenda, fitxa, oposizioak eta aurrerapena')}</span></span>
         </button>
         <button type="button" aria-pressed={section==='gold'} onClick={()=>{setGoldTarget(null);setSection('gold');}} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='gold'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
           <ShieldCheck size={22} aria-hidden="true"/><span><span className="block font-black">GOLD-LEARNING</span><span className="block mt-1 text-xs font-medium">{isOwner?t('Autorizar o revocar acceso · Piloto de un alumno','Baimena eman edo kendu · Ikasle bakarreko pilotua'):t('Permisos reservados al propietario','Jabearentzako baimenak')}</span></span>
         </button>
+        <button type="button" aria-pressed={section==='memory'} onClick={()=>{setGoldTarget(null);setSection('memory');}} className={'flex items-start gap-3 rounded-2xl border p-4 text-left '+(section==='memory'?'border-indigo-500 bg-indigo-50 text-indigo-900':'border-slate-200 bg-white text-slate-700')}>
+          <ShieldCheck size={22} aria-hidden="true"/><span><span className="block font-black">MEMORIA</span><span className="block mt-1 text-xs font-medium">{isOwner?t('Gestionar el acceso individual de los alumnos','Ikasleen banakako sarbidea kudeatu'):t('Permisos reservados al propietario','Jabearentzako baimenak')}</span></span>
+        </button>
       </nav>
-      {section==='gold'&&!isOwner&&<section aria-label="GOLD-LEARNING" className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="font-black text-slate-900">{t('Acceso reservado al administrador propietario','Administratzaile jabearentzako sarbidea')}</h3><p className="mt-2 text-sm text-slate-600">{t('Puedes gestionar alumnos, pero esta cuenta no puede conceder ni revocar permisos experimentales. El propietario debe hacerlo desde su cuenta.','Ikasleak kudea ditzakezu, baina kontu honek ezin du baimen esperimentalik eman edo kendu. Jabeak bere kontutik egin behar du.')}</p></section>}
+      {(section==='gold'||section==='memory')&&!isOwner&&<section aria-label={section==='memory'?'MEMORIA':'GOLD-LEARNING'} className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="font-black text-slate-900">{t('Acceso reservado al administrador propietario','Administratzaile jabearentzako sarbidea')}</h3><p className="mt-2 text-sm text-slate-600">{t('Puedes gestionar alumnos, pero esta cuenta no puede conceder ni revocar permisos experimentales. El propietario debe hacerlo desde su cuenta.','Ikasleak kudea ditzakezu, baina kontu honek ezin du baimen esperimentalik eman edo kendu. Jabeak bere kontutik egin behar du.')}</p></section>}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div className="md:col-span-6">
@@ -356,7 +359,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
         ) : null}
       </div>
 
-      {section==='gold'&&isOwner&&<FeatureFlagsAdminCenter users={items} usersLoading={loading||!!listError} initialUserId={goldTarget}/>}
+      {(section==='gold'||section==='memory')&&isOwner&&<FeatureFlagsAdminCenter key={section} users={items} usersLoading={loading||!!listError} initialUserId={goldTarget} initialFeatureKey={section==='memory'?'memory_learning':'gold_learning'}/>}
       {section==='students'&&
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_520px] gap-6 items-start">
@@ -470,6 +473,7 @@ export default function AdminStudents({ onClose, isOwner = false, canReadStatist
               </div>
 
               {isOwner&&<button type="button" onClick={()=>{setGoldTarget(detail.userId);setSection('gold');}} className="flex items-center justify-center gap-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-900"><ShieldCheck size={18} aria-hidden="true"/>{t('Gestionar permiso GOLD-LEARNING','Kudeatu GOLD-LEARNING baimena')}</button>}
+              {isOwner&&<button type="button" onClick={()=>{setGoldTarget(detail.userId);setSection('memory');}} className="flex items-center justify-center gap-2 w-full rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-900"><ShieldCheck size={18} aria-hidden="true"/>{t('Gestionar permiso MEMORIA','Kudeatu MEMORIA baimena')}</button>}
               {canReadStatistics && <StudentProgress key={detail.userId} userId={detail.userId} />}
 
               <div className="space-y-2">

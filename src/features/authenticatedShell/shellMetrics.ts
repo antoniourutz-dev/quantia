@@ -282,6 +282,7 @@ export const getMobileViewSubtitle = (
   if (currentView === 'study-notes') return t('Mis notas y subrayados', 'Nire oharrak eta azpimarrak');
   if (currentView === 'study-topics') return t('Temario', 'Gai-zerrenda');
   if (currentView === 'study-audio') return 'Kuantia Audio';
+  if (currentView === 'study-memory') return 'Memoria';
   if (currentView === 'test-selection') {
     return t('Prepara el bloque exacto que quieres hacer', 'Prestatu egin nahi duzun bloke zehatza');
   }

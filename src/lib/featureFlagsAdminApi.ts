@@ -2,6 +2,7 @@
 // never service-role credentials. FF-02 RLS/RPCs enforce owner authorization.
 import {getSafeSupabaseSession,supabase} from './supabaseClient';
 import {getFreshSessionForFunctionInvoke} from './quantia/cloudHelpers';
+const notifyMemoryChange=(key:string)=>{if(key==='memory_learning'&&typeof window!=='undefined')window.dispatchEvent(new Event('quantia:memory-access-changed'));};
 export type FeatureFlag={feature_key:string;label:string;description:string;opposition_id:string|null;enabled:boolean};
 export type FeatureAudit={audit_id:number;feature_key:string;actor_user_id:string|null;subject_user_id:string|null;action:string;previous_enabled:boolean|null;new_enabled:boolean|null;occurred_at:string};
 export type FeatureAdminSnapshot={actorId:string;targetUserId:string|null;flags:FeatureFlag[];feature:FeatureFlag|null;granted:boolean;grantCount:number;audit:FeatureAudit[];auditCount:number;page:number};
@@ -44,6 +45,7 @@ export async function setFeatureState(actorId:string,featureKey:string,enabled:b
  assertResult(r);
  if(r.data!==enabled)throw Error('No se ha confirmado el cambio global.');
  await assertOwner(actorId);
+ notifyMemoryChange(featureKey);
 }
 export async function setFeatureGrant(actorId:string,featureKey:string,userId:string,enabled:boolean):Promise<void>{
  await assertOwner(actorId);
@@ -51,4 +53,5 @@ export async function setFeatureGrant(actorId:string,featureKey:string,userId:st
  assertResult(r);
  if(r.data!==enabled)throw Error('No se ha confirmado el cambio individual.');
  await assertOwner(actorId);
+ notifyMemoryChange(featureKey);
 }

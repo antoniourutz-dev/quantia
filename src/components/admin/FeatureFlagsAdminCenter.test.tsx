@@ -8,13 +8,13 @@ vi.mock('../../lib/locale',()=>({useAppLocale:()=> 'es'}));
 vi.mock('../../lib/featureFlagsAdminApi',()=>({FEATURE_AUDIT_PAGE_SIZE:25,loadFeatureAdmin:api.load,setFeatureState:api.state,setFeatureGrant:api.grant}));
 const users=[{userId:'student-a',email:'a@example.test',currentUsername:'Alumno A'},{userId:'student-b',email:'b@example.test',currentUsername:'Alumno B'}] as AdminUserListItem[];
 let globalEnabled=false,granted:Set<string>;
-function snapshot(target:string|null,page=0):FeatureAdminSnapshot{
- const feature={feature_key:'gold_learning',label:'GOLD-LEARNING',description:'Piloto',opposition_id:'c1',enabled:globalEnabled};
+function snapshot(target:string|null,page=0,key='gold_learning'):FeatureAdminSnapshot{
+ const feature={feature_key:key,label:key==='memory_learning'?'MEMORIA':'GOLD-LEARNING',description:'Piloto',opposition_id:key==='memory_learning'?null:'c1',enabled:globalEnabled};
  return {actorId:'owner',targetUserId:target,flags:[feature],feature,granted:!!target&&granted.has(target),grantCount:granted.size,audit:[{audit_id:1,feature_key:'gold_learning',actor_user_id:null,subject_user_id:null,action:'feature_created',previous_enabled:null,new_enabled:false,occurred_at:'2026-12-03T00:00:00Z'}],auditCount:30,page};
 }
 beforeEach(()=>{
  globalEnabled=false;granted=new Set();
- api.load.mockImplementation(async (_key:string|null,target:string|null,page=0)=>snapshot(target,page));
+ api.load.mockImplementation(async (_key:string|null,target:string|null,page=0)=>snapshot(target,page,_key??'gold_learning'));
  api.state.mockImplementation(async (_a:string,_f:string,v:boolean)=>{globalEnabled=v;});
  api.grant.mockImplementation(async (_a:string,_f:string,id:string,v:boolean)=>{if(v)granted.add(id);else granted.delete(id);});
 });
@@ -22,6 +22,20 @@ afterEach(()=>{cleanup();vi.resetAllMocks();});
 const button=(name:string)=>screen.findByRole('button',{name});
 const choose=async(id:string)=>fireEvent.change(await screen.findByRole('combobox',{name:'Usuario destinatario'}),{target:{value:id}});
 describe('FF-03 administrative controls',()=>{
+ it('permits multiple independent MEMORIA grants without changing GOLD restrictions',async()=>{
+   render(<FeatureFlagsAdminCenter users={users} initialFeatureKey="memory_learning"/>);
+   expect(await button('Activar globalmente')).toBeEnabled();
+   await choose('student-a');fireEvent.click(await button('Conceder autorización'));fireEvent.click(await button('Confirmar cambio'));await button('Revocar autorización');
+   await choose('student-b');expect(await button('Conceder autorización')).toBeEnabled();
+   fireEvent.click(await button('Conceder autorización'));fireEvent.click(await button('Confirmar cambio'));await button('Revocar autorización');
+   expect(api.grant).toHaveBeenCalledWith('owner','memory_learning','student-a',true);
+   expect(api.grant).toHaveBeenCalledWith('owner','memory_learning','student-b',true);
+   fireEvent.click(await button('Activar globalmente'));fireEvent.click(await button('Confirmar cambio'));await button('Desactivar globalmente');
+   expect(api.state).toHaveBeenCalledWith('owner','memory_learning',true);
+   fireEvent.click(await button('Revocar autorización'));fireEvent.click(await button('Confirmar cambio'));await button('Conceder autorización');
+   expect(api.grant).toHaveBeenLastCalledWith('owner','memory_learning','student-b',false);
+   expect(granted.has('student-a')).toBe(true);
+ });
  it('starts on the selected student when opened from their record',async()=>{
    render(<FeatureFlagsAdminCenter users={users} initialUserId="student-a"/>);
    await button('Conceder autorización');
