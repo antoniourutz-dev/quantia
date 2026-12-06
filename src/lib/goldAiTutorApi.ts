@@ -23,7 +23,7 @@ export type Grade = {
   status:'graded'; phase:ReviewPhase; correct:boolean; correctOption:OptionKey;
   dueAt:string|null; explanation:string; lawReference:string;
 };
-export type TutorResponse = Lesson|ReviewQuestion|Grade|{status:'available'|'none'|'unavailable'};
+export type TutorResponse = Lesson|ReviewQuestion|Grade|{status:'available'}|{status:'none'}|{status:'unavailable'};
 const record=(x:unknown):Record<string,unknown>|null =>
   x && typeof x==='object' && !Array.isArray(x)?x as Record<string,unknown>:null;
 const text=(x:unknown,max:number):x is string=>typeof x==='string' && x.length>0 && x.length<=max;
