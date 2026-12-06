@@ -77,8 +77,8 @@ export default function ShellDesktopHeader({
   const subtitle =
     currentView === 'dashboard'
       ? t(
-          'Tu centro de mando para avanzar en esta oposición.',
-          'Zure aginte-zentroa oposizio honetan aurrera egiteko.',
+          'Tu preparación, un paso cada día.',
+          'Zure prestaketa, urrats bat egunero.',
         )
       : currentView === 'study'
         ? t(
@@ -104,7 +104,7 @@ export default function ShellDesktopHeader({
       }`}
     >
       <div className="min-w-0">
-        <h1 className="text-2xl xl:text-3xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl xl:text-[1.85rem] font-bold leading-tight text-slate-900 tracking-[-0.025em]">
           {title}
         </h1>
         {subtitle && !isTestSelectionView ? (
@@ -117,7 +117,7 @@ export default function ShellDesktopHeader({
           <span className="sr-only">
             {t('Estado', 'Egoera')}
           </span>
-          <div className="bg-indigo-50 text-indigo-800 px-3 py-2 rounded-xl text-xs font-semibold flex flex-wrap items-center gap-2 border border-indigo-100 max-w-full">
+          <div className="bg-white text-slate-700 px-3 py-2 rounded-xl text-xs font-medium flex flex-wrap items-center gap-2 border border-slate-200 max-w-full">
             {dataLoading || syncingSession ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -125,11 +125,11 @@ export default function ShellDesktopHeader({
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2 border-r border-indigo-200 pr-2">
+                <div className="flex items-center gap-2 border-r border-slate-200 pr-2">
                   <div className={`w-2 h-2 ${headerStatus.dotClass} rounded-full`} />
                   {headerStatus.readingLabel}
                 </div>
-                <div className="flex items-center gap-2 border-r border-indigo-200 pr-2 min-w-0">
+                <div className="flex items-center gap-2 border-r border-slate-200 pr-2 min-w-0">
                   <GraduationCap size={16} className="text-indigo-600 shrink-0" aria-hidden="true" />
                   <span className="font-semibold text-slate-900/90 truncate max-w-[140px] sm:max-w-[200px]">
                     {activeCurriculumLabel}

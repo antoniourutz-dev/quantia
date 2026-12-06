@@ -63,7 +63,7 @@ export default function MobileTopBar({
 
   return (
     <>
-      <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/94 backdrop-blur-xl shadow-[0_10px_30px_-28px_rgba(15,23,42,0.45)]">
+      <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white">
         <div
           className={`mx-auto max-w-7xl px-4 transition-[padding] duration-200 ${
             compact
@@ -73,10 +73,10 @@ export default function MobileTopBar({
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className={`truncate font-black tracking-tight text-slate-900 ${compact ? 'text-[1rem]' : 'text-[1.08rem]'}`}>
+              <h1 className={`truncate font-bold tracking-tight text-slate-900 ${compact ? 'text-[1rem]' : 'text-[1.08rem]'}`}>
                 {title}
               </h1>
-              <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] font-bold leading-none text-slate-600">
+              <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] font-medium leading-tight text-slate-600">
                 {statusLabel ? <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} /> : null}
                 {statusLabel ? <span className="truncate">{statusLabel}</span> : null}
                 {statusLabel ? <span className="shrink-0 text-slate-400" aria-hidden="true">/</span> : null}
@@ -89,8 +89,8 @@ export default function MobileTopBar({
                 type="button"
                 onClick={() => setSheetOpen(true)}
                 aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
-                className={`inline-flex items-center gap-2 rounded-[1.15rem] border border-indigo-100 bg-indigo-50 px-3 font-black text-indigo-700 shadow-sm shadow-indigo-100/50 transition-all ${
-                  compact ? 'h-10 max-w-[8.5rem] text-[11px]' : 'h-11 max-w-[9.75rem] text-[11px]'
+                className={`inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 font-semibold text-slate-800 transition-colors ${
+                  compact ? 'h-11 max-w-[8.5rem] text-xs' : 'h-11 max-w-[9.75rem] text-xs'
                 }`}
               >
                 <span className="min-w-0 truncate">{t('Oposición', 'Oposizioa')}</span>
@@ -101,8 +101,8 @@ export default function MobileTopBar({
                 type="button"
                 onClick={() => setAccountOpen(true)}
                 aria-label={t('Abrir cuenta', 'Kontua ireki')}
-                className={`flex items-center justify-center rounded-[1.15rem] border border-slate-200 bg-white text-slate-600 shadow-sm transition-all ${
-                  compact ? 'h-10 w-10' : 'h-11 w-11'
+                className={`flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors ${
+                  compact ? 'h-11 w-11' : 'h-11 w-11'
                 }`}
               >
                 <User size={16} aria-hidden="true" />
@@ -127,14 +127,14 @@ export default function MobileTopBar({
             aria-modal="true"
             aria-labelledby="mobile-account-sheet-title"
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl outline-none"
+            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl outline-none"
           >
             <div className="px-6 pt-3">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
             </div>
             <div className="px-6 pt-5 pb-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">{t('Cuenta', 'Kontua')}</div>
-              <h2 id="mobile-account-sheet-title" className="mt-2 text-2xl font-black tracking-tight text-slate-900">
+              <div className="text-xs font-semibold text-slate-600">{t('Cuenta', 'Kontua')}</div>
+              <h2 id="mobile-account-sheet-title" className="mt-2 text-xl font-bold tracking-tight text-slate-900">
                 {t('Acciones rápidas', 'Ekintza azkarrak')}
               </h2>
             </div>
@@ -145,7 +145,7 @@ export default function MobileTopBar({
                   setAccountOpen(false);
                   onLogout();
                 }}
-                className="flex w-full items-center justify-center gap-3 rounded-[1.75rem] border border-rose-200 bg-rose-50 px-6 py-5 text-lg font-black text-rose-700"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-sm font-semibold text-rose-700"
               >
                 <LogOut size={18} aria-hidden="true" />
                 {t('Cerrar sesión', 'Saioa itxi')}
@@ -170,16 +170,16 @@ export default function MobileTopBar({
             aria-modal="true"
             aria-labelledby="mobile-curriculum-sheet-title"
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[2.5rem] border border-slate-200 bg-white shadow-2xl outline-none"
+            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl outline-none"
           >
             <div className="px-6 pt-3">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
             </div>
             <div className="px-6 pt-5 pb-4">
-              <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
+              <div className="text-xs font-semibold text-slate-600">
                 {t('Selecciona oposición', 'Hautatu oposizioa')}
               </div>
-              <h2 id="mobile-curriculum-sheet-title" className="mt-2 text-2xl font-black tracking-tight text-slate-900">
+              <h2 id="mobile-curriculum-sheet-title" className="mt-2 text-xl font-bold tracking-tight text-slate-900">
                 {t('Mis oposiciones', 'Nire oposizioak')}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('Elige la oposición que quieres preparar.', 'Aukeratu prestatu nahi duzun oposizioa.')}</p>
@@ -188,7 +188,7 @@ export default function MobileTopBar({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label={t('Buscar oposición', 'Bilatu oposizioa')}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
                   placeholder={t('Buscar...', 'Bilatu...')}
                 />
               </div>
@@ -214,7 +214,7 @@ export default function MobileTopBar({
                       className="flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 text-left transition-all hover:bg-slate-100"
                     >
                       <div className="min-w-0">
-                        <div className="break-words text-sm font-black leading-snug text-slate-900">{opt.label}</div>
+                        <div className="break-words text-sm font-semibold leading-snug text-slate-900">{opt.label}</div>
                         {opt.id === curriculumId ? <div className="mt-1 text-xs font-bold text-emerald-700">{t('Oposición activa', 'Oposizio aktiboa')}</div> : null}
                       </div>
                       {opt.id === curriculumId ? (

@@ -1162,13 +1162,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return hasManagementAccess ? 'dashboard' : 'test-selection';
   })();
 
-  const mobileTitle = getMobileViewTitle(currentView, isStudyView, isAdminView, t);
+  const mobileTitle = currentView === 'dashboard'
+    ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
+    : getMobileViewTitle(currentView, isStudyView, isAdminView, t);
   const mobileSubtitle = useMemo(
-    () => getMobileViewSubtitle(currentView, headerStatus.readingLabel, t),
-    [currentView, headerStatus.readingLabel, t],
+    () => currentView === 'dashboard' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, headerStatus.readingLabel, t),
+    [currentView, headerStatus.readingLabel, activeCurriculumLabel, t],
   );
   const mobileStatusLabel =
-    currentView === 'dashboard' || currentView === 'stats' ? headerStatus.readingLabel : null;
+    currentView === 'stats' ? headerStatus.readingLabel : null;
 
   useEffect(() => {
     if (!showMobileTopBar) {
@@ -1575,6 +1577,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               }}
               onShowStats={() => setCurrentView('stats')}
               onOpenStudy={() => setCurrentView(studyHomeView)}
+              studyLabel={hasStudyTopics ? t('Abrir temario', 'Gai-zerrenda ireki') : t('Abrir banco de preguntas', 'Galdera-bankua ireki')}
+              sessionMeta={bundle ? todayPlanSessionMeta : null}
+              examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
+              onEditExamDate={() => setCurrentView('settings')}
+              onOpenPractice={() => {
+                setSelectedSyllabus(null);
+                setSelectedLawFilter(null);
+                setCurrentView('test-selection');
+              }}
               priorityAreas={(bundle?.weakCategories ?? []).slice(0, 4).map((area) => ({
                 label: getCurriculumCategoryGroupLabel(curriculum, area.category) ?? area.category,
                 attempts: area.attempts,
