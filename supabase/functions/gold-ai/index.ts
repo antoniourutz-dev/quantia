@@ -1,13 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
-import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
+import { goldAiCorsHeaders, goldAiPreflight } from './http.ts';
 import { executeTutor, MODEL, parseContext, buildRequest } from './core.ts';
 import { parseTutorAction } from './protocol.ts';
 
 Deno.serve(async (req: Request) => {
-  const preflight = corsPreflightResponse(req);
+  const preflight = goldAiPreflight(req);
   if (preflight) return preflight;
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
-    status, headers:{...buildCorsHeaders(req),'content-type':'application/json; charset=utf-8','cache-control':'no-store'},
+    status, headers:{...goldAiCorsHeaders(req),'content-type':'application/json; charset=utf-8','cache-control':'no-store'},
   });
   const unavailable=()=>json({status:'unavailable'});
   if (req.method !== 'POST') return json({status:'invalid'},405);

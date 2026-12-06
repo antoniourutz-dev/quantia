@@ -3,12 +3,13 @@ import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import PostTestStats from './PostTestStats';
 import type {FinishedTestPayload,Question} from '../types';
 
+vi.mock('./GoldAiTutorPanel',()=>({default:({questionId}:{questionId:string})=><div>Ayuda GOLD AI para {questionId}</div>}));
 vi.mock('../hooks/useStudyAnnotations',()=>({useStudyAnnotations:()=>({highlightsMap:{},notesMap:{},addHighlight:vi.fn(),removeHighlight:vi.fn()})}));
 const questions:Question[]=Array.from({length:3},(_,i)=>({id:String(i+1),number:i+1,text:'Pregunta del bloque '+(i+1),options:[{id:'a',text:'Respuesta correcta'},{id:'b',text:'Respuesta incorrecta'}],correctAnswer:'a',explanation:'Explicación del bloque',syllabus:'specific',category:'Tema '+(i+1),questionScope:'specific'}));
 const payload=(allCorrect=false):FinishedTestPayload=>({score:allCorrect?3:1,flaggedQuestionIds:['1'],answers:questions.slice(0,allCorrect?3:2).map((q,i)=>({questionId:q.id,selectedOption:allCorrect||i===0?'a':'b',correctOption:'a',isCorrect:allCorrect||i===0,answeredAt:'2026-12-05T10:00:00Z',responseTimeMs:1000,timeToFirstSelectionMs:500,changedAnswer:false}))} as FinishedTestPayload);
-function setup(allCorrect=false){
+function setup(allCorrect=false,ai=false){
  const next=vi.fn(),home=vi.fn(),stats=vi.fn(),restart=vi.fn(),start=vi.fn();
- const view=render(<PostTestStats payload={payload(allCorrect)} questions={questions} mode="custom" curriculum="gv_adm_c1_2026" goldContinuation={<section aria-label="Continuación del profesor"><button onClick={next}>Continuar aprendiendo</button></section>} onGoHome={home} onGoBack={vi.fn()} onOpenStats={stats} onOpenSettings={vi.fn()} onRestart={restart} onStartNextSession={start}/>);
+ const view=render(<PostTestStats payload={payload(allCorrect)} questions={questions} mode="custom" curriculum="gv_adm_c1_2026" goldAiEnabled={ai} userId="learner" goldAiSessionId="saved-session" goldContinuation={<section aria-label="Continuación del profesor"><button onClick={next}>Continuar aprendiendo</button></section>} onGoHome={home} onGoBack={vi.fn()} onOpenStats={stats} onOpenSettings={vi.fn()} onRestart={restart} onStartNextSession={start}/>);
  return {...view,next,home,stats,restart,start};
 }
 afterEach(cleanup);
@@ -36,6 +37,16 @@ describe('GOLD block completion menu',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Cerrar revisión'}));
   expect(screen.queryByRole('heading',{name:'Revisión de preguntas'})).toBeNull();
   for(const callback of [home,next,restart,start])expect(callback).not.toHaveBeenCalled();
+ });
+ it('makes practical AI help visible on an incorrect answer without requiring a second explanation click',()=>{
+  setup(false,true);
+  fireEvent.click(screen.getByRole('button',{name:'Revisar errores'}));
+  expect(screen.getByText('Ayuda GOLD AI para 2')).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:'Ver explicación'})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab',{name:'En blanco (1)'}));
+  expect(screen.queryByText(/Ayuda GOLD AI para/)).toBeNull();
+  fireEvent.click(screen.getByRole('tab',{name:'Con duda (1)'}));
+  expect(screen.queryByText(/Ayuda GOLD AI para/)).toBeNull();
  });
  it('can review correct answers too and returns to GOLD using the existing navigation',()=>{
   const {home,stats}=setup(true);

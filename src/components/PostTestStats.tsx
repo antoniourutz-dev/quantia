@@ -1036,7 +1036,7 @@ export default function PostTestStats({
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':'Revisar respuestas'}</button>}
+          {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':goldAiEnabled&&failed>0?'Revisar errores':'Revisar respuestas'}</button>}
           <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
         </nav>
         <details className="rounded-2xl border border-slate-200 bg-white">
@@ -1291,7 +1291,7 @@ export default function PostTestStats({
                   </div>
                 ) : null}
                 {goldAiEnabled && curriculum === 'gv_adm_c1_2026' && !isBasque && !localOnly &&
-                  mode !== 'simulacro' && !syncingSession && showReviewExplanation && !item.isCorrect &&
+                  mode !== 'simulacro' && !syncingSession && !item.isCorrect &&
                   !item.isUnanswered && Boolean(item.explanation?.trim()) && userId && goldAiSessionId &&
                   isGoldAiBankQuestion(item.id) && (
                   <GoldAiTutorPanel key={userId + ':' + goldAiSessionId + ':' + item.id}
