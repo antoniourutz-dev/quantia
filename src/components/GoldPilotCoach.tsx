@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowRight,Brain,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import GoldTeachingSupport from './GoldTeachingSupport';
+import {GoldAiDuePanel} from './GoldAiTutorPanel';
+import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
 import {readGoldPlannerGoal,saveGoldPlannerGoal} from '../lib/goldPlannerGoal';
@@ -277,6 +279,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>}
      </div>
 
+     {surface==='coach'&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
      {dark&&(dailyPlan||(surface==='results'&&feedback))?<details className="rounded-xl border border-white/10">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-white/10 p-3 sm:p-4">

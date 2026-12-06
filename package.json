@@ -7,7 +7,7 @@
     "dev": "vite",
     "check:c1-editorial": "node scripts/check-c1-editorial.mjs",
     "test:c1-editorial": "vitest run src/lib/c1TopicSections.test.ts src/lib/c1TopicSections.coverage.test.ts src/features/studyTopics/manualPracticeBridge.test.ts src/components/C1TopicPractice.test.tsx",
-    "prebuild": "npm run test:c1-editorial && npm run test:gold-learning && npm run test:ff-03 && npm run test:production-regression",
+    "prebuild": "npm run test:c1-editorial && npm run test:gold-learning && npm run test:ff-03 && npm run test:production-regression && npm run test:gold-ai",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "import:azterketa-2026": "node scripts/import-azterketa-2026.mjs",
@@ -18,7 +18,8 @@
     "preview": "vite preview",
     "test:gold-learning": "vitest run src/lib/goldFamilyEvidence.test.ts src/lib/goldStudyPriority.test.ts src/lib/goldCoachPlan.test.ts src/components/C1PersonalCoach.gold.test.tsx src/lib/goldCoachApi.test.ts src/lib/goldJourneyApi.test.ts src/lib/goldPracticeDraft.test.ts src/components/GoldJourneyContinuation.test.tsx src/lib/goldJourneyPresentation.test.ts src/features/studyTopics/goldReaderAnchor.test.ts src/lib/goldKnowledgeProfile.test.ts src/lib/goldLearningContinuity.test.ts src/lib/goldTeaching.test.ts src/lib/goldTeachingApi.test.ts src/components/GoldTeachingSupport.test.tsx src/lib/goldMemory.test.ts src/lib/goldDailyPlanner.test.ts src/components/GoldDailyPlanSummary.test.tsx src/components/PostTestStats.gold.test.tsx src/lib/goldGuidedRoute.test.ts",
     "test:ff-03": "vitest run src/components/admin/FeatureFlagsAdminCenter.test.tsx src/components/admin/AdminStudents.gold.test.tsx",
-    "test:production-regression": "vitest run src/components/C1PersonalCoach.ui.test.tsx src/lib/c1TrainingProgressApi.test.ts src/lib/c1QuestionKind.test.ts src/lib/simulacroAttempt.test.ts src/components/StatsDashboard.ui.test.tsx src/components/PostTestStats.ui.test.tsx src/components/app/AuthenticatedAppShell.ui.test.tsx src/features/studyTopics/readerExperience.ui.test.tsx src/features/studyTopics/readerPosition.test.ts"
+    "test:production-regression": "vitest run src/components/C1PersonalCoach.ui.test.tsx src/lib/c1TrainingProgressApi.test.ts src/lib/c1QuestionKind.test.ts src/lib/simulacroAttempt.test.ts src/components/StatsDashboard.ui.test.tsx src/components/PostTestStats.ui.test.tsx src/components/app/AuthenticatedAppShell.ui.test.tsx src/features/studyTopics/readerExperience.ui.test.tsx src/features/studyTopics/readerPosition.test.ts",
+    "test:gold-ai": "vitest run src/lib/goldAiCore.test.ts src/lib/goldAiTutorProtocol.test.ts src/components/GoldAiTutorPanel.ui.test.tsx"
   },
   "dependencies": {
     "@ffmpeg/core": "0.12.10",
