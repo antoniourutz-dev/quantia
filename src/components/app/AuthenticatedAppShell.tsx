@@ -145,6 +145,7 @@ const AdminDashboard = lazy(loadAdminDashboard);
 const AdminStudents = lazy(loadAdminStudents);
 const AdminCatalogs = lazy(loadAdminCatalogs);
 const AdminAudio = lazy(() => import('../admin/AdminAudio'));
+const AdminContentCenter = lazy(() => import('../admin/AdminContentCenter'));
 const AdminQuality = lazy(loadAdminQuality);
 
 type NavigatorWithConnection = Navigator & {
@@ -261,6 +262,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const isSingleScopePracticeCurriculum = useMemo(() => isSingleScopeCurriculum(curriculum), [curriculum]);
 
   const [isManagementOwner, setIsManagementOwner] = useState(false);
+  const [contentCurriculum,setContentCurriculum]=useState('');
   const [managementPermissions, setManagementPermissions] = useState<Record<string, boolean> | null>(null);
   useEffect(() => {
     let active = true;
@@ -341,7 +343,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         currentView === 'admin-questions' ||
         currentView === 'admin-dashboard' ||
         currentView === 'admin-students' ||
-        currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
+        currentView === 'admin-catalogs' || currentView === 'admin-audio' || currentView === 'admin-content' ||
         currentView === 'admin-quality'
       ) {
         setCurrentView('test-selection');
@@ -357,6 +359,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     } else if (currentView === 'dashboard') {
       setCurrentView('admin-dashboard');
     }
+    if (hasManagementAccess && currentView === 'admin-content' && !canManageQuestions && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-questions' && !canManageQuestions) setCurrentView('admin-dashboard');
     if (hasManagementAccess && (currentView === 'admin-catalogs' || currentView === 'admin-audio') && !canManageCatalogs) setCurrentView('admin-dashboard');
     if (hasManagementAccess && currentView === 'admin-students' && !canManageUsers) setCurrentView('admin-dashboard');
@@ -1133,7 +1136,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     currentView === 'admin-dashboard' ||
     currentView === 'admin-students' ||
     currentView === 'admin-questions' ||
-    currentView === 'admin-catalogs' || currentView === 'admin-audio' ||
+    currentView === 'admin-catalogs' || currentView === 'admin-audio' || currentView === 'admin-content' ||
     currentView === 'admin-quality';
   const isStudyView =
     currentView === 'study' ||
@@ -1816,6 +1819,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                     if (canManageCatalogs) setCurrentView('admin-catalogs');
                   }}
                   onOpenAudio={() => { if (canManageCatalogs) setCurrentView('admin-audio'); }}
+                  onOpenContent={key=>{if(canManageQuestions||canManageCatalogs){setContentCurriculum(key||curriculum);setCurrentView('admin-content');}}}
                   onOpenQuality={() => {
                     if (canManageQuality) setCurrentView('admin-quality');
                   }}
@@ -1827,6 +1831,17 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 />
               </Suspense>
             ) : null
+          ) : null}
+
+          {currentView === 'admin-content' && (canManageQuestions || canManageCatalogs) ? (
+            <Suspense fallback={screenLoader}>
+              <AdminContentCenter curriculumOptions={curriculumOptions} curriculum={contentCurriculum||curriculum}
+                onCurriculumChange={setContentCurriculum} canManageCatalogs={canManageCatalogs} canManageQuestions={canManageQuestions}
+                onClose={()=>setCurrentView('admin-dashboard')}
+                onOpenAudio={()=>{if(canManageCatalogs)setCurrentView('admin-audio');}}
+                onOpenQuestions={()=>{if(canManageQuestions)setCurrentView('admin-questions');}}
+                onOpenCatalogs={()=>{if(canManageCatalogs)setCurrentView('admin-catalogs');}}/>
+            </Suspense>
           ) : null}
 
           {currentView === 'admin-students' ? (
@@ -1846,8 +1861,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               <Suspense fallback={screenLoader}>
                 <AdminQuestions
                   curriculumOptions={curriculumOptions}
-                  defaultCurriculum={curriculum}
-                  onClose={() => setCurrentView('admin-dashboard')}
+                  defaultCurriculum={contentCurriculum||curriculum}
+                  onClose={() => setCurrentView('admin-content')}
                 />
               </Suspense>
             ) : null
@@ -1856,13 +1871,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'admin-catalogs' ? (
             canManageCatalogs ? (
               <Suspense fallback={screenLoader}>
-                <AdminCatalogs onClose={() => setCurrentView('admin-dashboard')} />
+                <AdminCatalogs onClose={() => setCurrentView('admin-content')} />
               </Suspense>
             ) : null
           ) : null}
 
           {currentView === 'admin-audio' && canManageCatalogs ? (
-            <Suspense fallback={screenLoader}><AdminAudio onClose={() => setCurrentView('admin-dashboard')} /></Suspense>
+            <Suspense fallback={screenLoader}><AdminAudio defaultCurriculum={contentCurriculum||curriculum} onClose={() => setCurrentView('admin-content')} /></Suspense>
           ) : null}
 
           {currentView === 'admin-quality' ? (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Database, Loader2, Save, X } from 'lucide-react';
 import { useAppLocale } from '../../lib/locale';
 import { adminGetTableColumns, adminListCatalogTables, adminUpsertCatalogRow } from '../../lib/quantia/adminApi';
@@ -51,6 +51,9 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
 
   const [tables, setTables] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>(`${DEFAULT_TABLES[0].schema}.${DEFAULT_TABLES[0].table}`);
+  const [page,setPage]=useState(1),[hasNext,setHasNext]=useState(false),[createOpen,setCreateOpen]=useState(false),[expanded,setExpanded]=useState<string|null>(null);
+  const requestId=useRef(0);
+  const PAGE_SIZE=20;
   const [state, setState] = useState<TableState>({
     loading: false,
     notice: null,
@@ -75,22 +78,27 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const loadSelected = async () => {
+  const loadSelected = async (nextPage=page, resetForm=false) => {
+    const request=++requestId.current;
+    setExpanded(null);
     setState((prev) => ({ ...prev, loading: true, notice: null }));
     try {
       const [schema, table] = selected.split('.');
       const columns = await adminGetTableColumns({ schema, table });
-      const rows = await adminUpsertCatalogRow({ schema: schema as 'public' | 'app', table, action: 'list' });
+      const rows = await adminUpsertCatalogRow({ schema: schema as 'public' | 'app', table, action: 'list',page:nextPage,pageSize:PAGE_SIZE });
+      if(request!==requestId.current)return;
+      setPage(nextPage);setHasNext(rows.length>PAGE_SIZE);
       const newRow: Record<string, string> = {};
       for (const col of columns) {
         if (!isEditableColumn(col)) continue;
         newRow[col.columnName] = '';
       }
-      setState((prev) => ({ ...prev, columns, rows, newRow, loading: false }));
+      setState((prev) => ({ ...prev, columns, rows:rows.slice(0,PAGE_SIZE), newRow:resetForm?newRow:prev.newRow, loading: false }));
     } catch (error) {
+      if(request!==requestId.current)return;
       setState((prev) => ({
         ...prev,
-        loading: false,
+        rows:[],loading: false,
         notice: { kind: 'error', text: error instanceof Error ? error.message : t('Error cargando catálogo.', 'Errorea katalogoa kargatzean.') },
       }));
     }
@@ -102,7 +110,9 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (!selected) return;
-    void loadSelected();
+    setPage(1);setHasNext(false);setCreateOpen(false);
+    void loadSelected(1,true);
+    return ()=>{requestId.current+=1;};
   }, [selected]);
 
   const setNewValue = (key: string, value: string) => {
@@ -128,7 +138,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
       const [schema, table] = selected.split('.');
       await adminUpsertCatalogRow({ schema: schema as 'public' | 'app', table, action: 'insert', row: payload });
       setState((prev) => ({ ...prev, notice: { kind: 'success', text: t('Guardado.', 'Gordeta.') } }));
-      await loadSelected();
+      await loadSelected(page,true);setCreateOpen(false);
     } catch (error) {
       setState((prev) => ({
         ...prev,
@@ -162,7 +172,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
             <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Tabla', 'Taula')}</div>
             <select
               value={selected}
-              onChange={(e) => setSelected(e.target.value)}
+              disabled={state.loading||state.saving} onChange={(e)=>{if(Object.values(state.newRow).some(v=>v.trim())&&!window.confirm(t('Hay un formulario sin guardar. ¿Cambiar de catálogo?','Gorde gabeko formulario bat dago. Katalogoa aldatu?')))return;setSelected(e.target.value);}}
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm font-black text-slate-800 outline-none focus:border-indigo-400 focus:bg-white"
             >
               {tables.map((name) => (
@@ -175,7 +185,7 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
           <div className="flex items-end justify-end">
             <button
               type="button"
-              onClick={loadSelected}
+              onClick={()=>void loadSelected(page)} disabled={state.loading||state.saving}
               className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-black text-slate-700 hover:bg-slate-50 transition-all"
             >
               {t('Recargar', 'Berriz kargatu')}
@@ -196,7 +206,10 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
         ) : null}
       </div>
 
-      <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <button type="button" aria-expanded={createOpen} disabled={state.loading||state.saving} onClick={()=>setCreateOpen(v=>!v)} className="w-full text-left text-sm font-bold text-indigo-700">{createOpen?t('Ocultar formulario','Ezkutatu formularioa'):t('Nuevo registro','Erregistro berria')}</button>
+      </div>
+      {createOpen&&<div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm p-6">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="min-w-0">
             <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('Crear', 'Sortu')}</div>
@@ -271,25 +284,21 @@ export default function AdminCatalogs({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="rounded-[2.5rem] border border-slate-100 bg-white shadow-sm overflow-hidden">
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-4">
           <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
-            {t('Registros', 'Erregistroak')}: {state.rows.length}
+            {t('Registros en esta página', 'Orrialde honetako erregistroak')}: {state.rows.length}
           </div>
+          <nav aria-label={t('Páginas','Orrialdeak')} className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1||state.loading||state.saving} onClick={()=>void loadSelected(page-1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">{t('Anterior','Aurrekoa')}</button><span>{page}</span><button type="button" disabled={!hasNext||state.loading||state.saving} onClick={()=>void loadSelected(page+1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">{t('Siguiente','Hurrengoa')}</button></nav>
         </div>
         <div className="divide-y divide-slate-100">
-          {state.rows.slice(0, 50).map((row, index) => (
-            <div key={index} className="px-6 py-4">
-              <div className="text-xs font-bold text-slate-700 break-all">
-                {state.columns
-                  .slice(0, 6)
-                  .map((c) => `${c.columnName}: ${String((row as Record<string, unknown>)[c.columnName] ?? '—')}`)
-                  .join(' • ')}
-              </div>
-            </div>
-          ))}
+          {state.loading?<p role="status" className="p-4 text-sm text-slate-500">{t('Cargando…','Kargatzen…')}</p>:state.rows.map((row, index) => {
+            const id=String(row.id??index),name=String(row.name??row.title??row.label??row.code??row.key??row.id??'—');
+            const valueText=(value:unknown)=>typeof value==='object'&&value!==null?JSON.stringify(value):String(value??'—');
+            return <div key={id}><button type="button" aria-expanded={expanded===id} onClick={()=>setExpanded(old=>old===id?null:id)} className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left hover:bg-slate-50"><span className="min-w-0 break-words text-sm font-semibold text-slate-800">{name}</span><span className="shrink-0 text-xs text-indigo-700">{expanded===id?t('Cerrar','Itxi'):t('Ver detalle','Ikusi xehetasunak')}</span></button>{expanded===id&&<dl className="grid gap-2 bg-slate-50 p-4 sm:grid-cols-2">{state.columns.map(col=><div key={col.columnName} className="min-w-0"><dt className="text-xs font-bold text-slate-500">{labelFor(col.columnName)}</dt><dd className="max-h-40 overflow-auto break-words whitespace-pre-wrap text-sm">{valueText(row[col.columnName])}</dd></div>)}</dl>}</div>;
+          })}
           {state.rows.length === 0 && !state.loading ? (
             <div className="px-6 py-10 text-slate-500 font-bold">{t('Sin registros.', 'Erregistrorik ez.')}</div>
           ) : null}
