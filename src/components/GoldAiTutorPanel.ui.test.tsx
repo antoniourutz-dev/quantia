@@ -17,7 +17,7 @@ const question:ReviewQuestion={status:'question',cycleId,phase:'transfer',text:'
 const grade:Grade={status:'graded',phase:'transfer',correct:true,correctOption:'b',dueAt:'2026-12-13T10:00:00Z',
   explanation:'Explicación auditada de la comprobación.',lawReference:'Referencia de prueba'};
 describe('GOLD AI contextual tutor',()=>{
-  beforeEach(()=>call.mockReset());
+  beforeEach(()=>{call.mockReset();});
   it('does not request paid inference before a deliberate click',async()=>{
     call.mockResolvedValue({status:'available'});
     render(<GoldAiTutorPanel userId={userId} sessionId={cycleId} questionId="9255"/>);
