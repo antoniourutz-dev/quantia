@@ -33,7 +33,10 @@ begin
  if not public.gold_ai_admin_activate(a) then raise exception 'owner activation failed';end if;
  if not public.gold_ai_pilot_authorized(a) or public.gold_ai_pilot_authorized(b) then raise exception 'learner gate failed';end if;
  if (select count(*) from public.gold_ai_source_links where approved and reviewed_by=a and reviewed_at is not null)<>3 then raise exception 'review attribution';end if;
- if not public.gold_ai_admin_stop(a) or public.gold_ai_pilot_authorized(a) then raise exception 'emergency stop failed';end if;
+ -- Evaluate the STABLE authorization function in a separate SQL statement,
+ -- after the VOLATILE stop mutation has completed and the snapshot is fresh.
+ if not public.gold_ai_admin_stop(a) then raise exception 'emergency stop mutation failed';end if;
+ if public.gold_ai_pilot_authorized(a) then raise exception 'authorization remained enabled after stop';end if;
 end $$;
 reset role;
 do $$begin
