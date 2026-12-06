@@ -1,0 +1,36 @@
+name: GOLD AI isolated PostgreSQL validation
+on:
+  pull_request:
+    paths:
+      - 'docs/operations/gold-ai-*.sql'
+      - 'tests/gold-ai-sql/**'
+      - '.github/workflows/gold-ai-sql.yml'
+permissions:
+  contents: read
+jobs:
+  sql-pilot:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: gold_ai_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gold_ai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test SQL in isolated database (no application secrets)
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in tests/gold-ai-sql/fixture.sql docs/operations/gold-ai-pilot-schema.sql docs/operations/gold-ai-tutor-schema.sql tests/gold-ai-sql/assertions.sql; do
+            echo "Testing $file"
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d gold_ai_test -X -v ON_ERROR_STOP=1 < "$file"
+          done
