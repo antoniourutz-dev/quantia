@@ -14,7 +14,7 @@ const context={
 const payload=(overrides:Record<string,unknown>={})=>({
   model:MODEL,status:'completed',usage:{input_tokens:1000,output_tokens:100},
   output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({
-    status:'explanation',explanation:'La condición específica determina la aplicación.',
+    status:'explanation',explanation:'La condición específica determina la aplicación.',contrast:'',
     remember:'Comprueba la condición.',self_check:'¿Qué condición se exige?',supporting_quote:excerpt,
   })}]}],...overrides,
 });
@@ -49,7 +49,7 @@ describe('GOLD AI CORE',()=>{
   it('requires an exact quotation from the approved source',()=>{
     expect(parseTutorResult(payload(),context).status).toBe('ok');
     const invalid=payload({output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({
-      status:'explanation',explanation:'Una regla inventada completamente.',remember:'Recordar regla.',
+      status:'explanation',explanation:'Una regla inventada completamente.',contrast:'',remember:'Recordar regla.',
       self_check:'¿Qué regla se exige?',supporting_quote:'Cita que no existe.',
     })}]}]});
     expect(parseTutorResult(invalid,context).status).toBe('unavailable');

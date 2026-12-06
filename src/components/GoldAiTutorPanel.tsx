@@ -91,6 +91,7 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
   userId:string;sessionId:string;questionId:string;
 }){
   const [state,setState]=useState<TutorResponse|null>(null);
+  const [requested,setRequested]=useState(false);
   const [question,setQuestion]=useState<ReviewQuestion|null>(null);
   const {send,busy}=useGoldAiAction(userId);
   useEffect(()=>{
@@ -101,6 +102,7 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
     return ()=>controller.abort();
   },[userId,sessionId,questionId]);
   const teach=async()=>{
+    setRequested(true);
     const result=await send({action:'teach',sessionId,questionId});
     if(result)setState(result);
   };
@@ -117,7 +119,9 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
   // No UI for missing/unauthorized content. If a clicked request fails, the
   // existing audited explanation above remains intact.
   if(!state||state.status==='none')return null;
-  if(state.status!=='available'&&state.status!=='lesson')return null;
+  if(state.status!=='available'&&state.status!=='lesson')return requested
+    ? <p role="status" className="mt-3 text-sm text-slate-600">El tutor no está disponible. Conserva la explicación auditada y continúa estudiando.</p>
+    : null;
   return (
     <section aria-label="Preparador GOLD AI" className="mt-4 rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-3">
       <h3 className="flex items-center gap-2 font-black text-indigo-900"><Brain size={19}/> GOLD AI</h3>
@@ -132,6 +136,10 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId}:{
         <>
           <p className="text-xs text-slate-500">Explicación complementaria generada por IA. La solución auditada sigue siendo la referencia.</p>
           <p className="whitespace-pre-wrap text-sm text-slate-800">{state.lesson.explanation}</p>
+          {state.lesson.contrast&&<div className="rounded-xl border border-slate-200 p-3 text-sm text-slate-800">
+            <p className="font-bold mb-1">Distingue los conceptos</p>
+            <p className="whitespace-pre-wrap">{state.lesson.contrast}</p>
+          </div>}
           <div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-950">
             <b>Recuerda:</b> {state.lesson.remember}
           </div>

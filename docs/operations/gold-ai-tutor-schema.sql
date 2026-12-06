@@ -29,6 +29,10 @@ create table public.gold_ai_cycles (
   lesson jsonb not null check(jsonb_typeof(lesson)='object' and octet_length(lesson::text)<=10000),
   created_at timestamptz not null default now(),
   started_at timestamptz,
+  transfer_opened_at timestamptz,
+  transfer_previous_exposure boolean,
+  retention_opened_at timestamptz,
+  retention_previous_exposure boolean,
   transfer_answered_at timestamptz,
   transfer_selected text check(transfer_selected in ('a','b','c','d')),
   transfer_correct boolean,
@@ -157,32 +161,47 @@ $$;
 -- An assessment is separate from the official test score. The answer key is
 -- never returned by this RPC. A logged prior exposure is labelled, not called novel.
 create function public.gold_ai_review_next(p_user_id uuid,p_cycle_id uuid default null)
-returns jsonb language sql stable security invoker set search_path='' as $$
- with eligible as (
-  select c.*,case when c.transfer_answered_at is null then 'transfer' else 'retention' end phase,
-    case when c.transfer_answered_at is null then c.transfer_id else c.retention_id end target_id
-  from public.gold_ai_cycles c
-  where c.user_id=p_user_id and (p_cycle_id is null or c.id=p_cycle_id)
-    and c.started_at is not null and c.retention_answered_at is null
-    and (c.transfer_answered_at is null or c.retention_due_at<=now())
-    and public.gold_ai_cycle_valid(p_user_id,c.id)
-  order by case when c.transfer_answered_at is not null then 0 else 1 end,
-    coalesce(c.retention_due_at,c.started_at),c.id limit 1
- )
- select coalesce((select jsonb_build_object(
-   'status','question','cycleId',e.id,'phase',e.phase,'text',q.pregunta,
-   'options',jsonb_build_array(jsonb_build_object('id','a','text',q.opcion_a),
-     jsonb_build_object('id','b','text',q.opcion_b),jsonb_build_object('id','c','text',q.opcion_c),
-     jsonb_build_object('id','d','text',q.opcion_d)),
-   'previousExposure',exists(select 1 from app.question_attempt_events a where a.user_id=p_user_id
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare c public.gold_ai_cycles%rowtype; q public.preguntas%rowtype;
+        phase text; target_id bigint; exposure boolean;
+begin
+ select * into c from public.gold_ai_cycles z
+ where z.user_id=p_user_id and (p_cycle_id is null or z.id=p_cycle_id)
+   and z.started_at is not null and z.retention_answered_at is null
+   and (z.transfer_answered_at is null or z.retention_due_at<=now())
+   and public.gold_ai_cycle_valid(p_user_id,z.id)
+ order by case when z.transfer_answered_at is not null then 0 else 1 end,
+   coalesce(z.retention_due_at,z.started_at),z.id limit 1 for update;
+ if not found then return jsonb_build_object('status','none'); end if;
+ if c.transfer_answered_at is null then phase:='transfer'; target_id:=c.transfer_id;
+ else phase:='retention'; target_id:=c.retention_id; end if;
+ select * into q from public.preguntas where id=target_id
+   and updated_at=(case when phase='transfer' then c.transfer_revision else c.retention_revision end);
+ if not found or not public.gold_ai_cycle_valid(p_user_id,c.id) then return jsonb_build_object('status','unavailable'); end if;
+ -- Snapshot logged exposure on first presentation. Reopening the dialog does
+ -- not rewrite this flag, and prior appearances in other cycles count as exposure.
+ exposure:=exists(select 1 from app.question_attempt_events a where a.user_id=p_user_id
        and a.curriculum='gv_adm_c1_2026' and a.question_id=q.id::text)
        or exists(select 1 from public.user_question_activity a where a.user_id=p_user_id
        and a.curriculum='gv_adm_c1_2026' and a.question_id=q.id::text)
        or exists(select 1 from public.gold_ai_cycles other where other.user_id=p_user_id
-       and other.id<>e.id and ((other.transfer_id=q.id and other.transfer_answered_at is not null)
-         or (other.retention_id=q.id and other.retention_answered_at is not null)))
- ) from eligible e join public.preguntas q on q.id=e.target_id),jsonb_build_object('status','none'))
-$$;
+       and other.id<>c.id and ((other.transfer_id=q.id and other.transfer_opened_at is not null)
+         or (other.retention_id=q.id and other.retention_opened_at is not null)));
+ if phase='transfer' then
+   if c.transfer_opened_at is null then
+     update public.gold_ai_cycles set transfer_opened_at=now(),transfer_previous_exposure=exposure where id=c.id;
+   else exposure:=c.transfer_previous_exposure; end if;
+ else
+   if c.retention_opened_at is null then
+     update public.gold_ai_cycles set retention_opened_at=now(),retention_previous_exposure=exposure where id=c.id;
+   else exposure:=c.retention_previous_exposure; end if;
+ end if;
+ return jsonb_build_object('status','question','cycleId',c.id,'phase',phase,'text',q.pregunta,
+   'options',jsonb_build_array(jsonb_build_object('id','a','text',q.opcion_a),
+     jsonb_build_object('id','b','text',q.opcion_b),jsonb_build_object('id','c','text',q.opcion_c),
+     jsonb_build_object('id','d','text',q.opcion_d)),
+   'previousExposure',coalesce(exposure,true));
+end $$;
 
 create function public.gold_ai_review_begin(p_user_id uuid,p_cycle_id uuid)
 returns jsonb language plpgsql security invoker set search_path='' as $$
@@ -204,11 +223,11 @@ begin
  if not found or c.started_at is null or not public.gold_ai_cycle_valid(p_user_id,p_cycle_id) then
    return jsonb_build_object('status','unavailable'); end if;
  if p_phase='transfer' then
-   if c.transfer_answered_at is not null then return jsonb_build_object('status','unavailable'); end if;
+   if c.transfer_opened_at is null or c.transfer_answered_at is not null then return jsonb_build_object('status','unavailable'); end if;
    select * into q from public.preguntas where id=c.transfer_id and updated_at=c.transfer_revision;
  else
    if c.transfer_answered_at is null or c.retention_due_at is null or c.retention_due_at>now()
-      or c.retention_answered_at is not null then return jsonb_build_object('status','unavailable'); end if;
+      or c.retention_opened_at is null or c.retention_answered_at is not null then return jsonb_build_object('status','unavailable'); end if;
    select * into q from public.preguntas where id=c.retention_id and updated_at=c.retention_revision;
  end if;
  if not found or lower(trim(q.respuesta_correcta)) not in ('a','b','c','d') then

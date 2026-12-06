@@ -12,7 +12,7 @@ export type TutorAction =
   | { action:'answer'; cycleId:string; phase:ReviewPhase; selected:OptionKey };
 export type Lesson = {
   status:'lesson'; cycleId:string; stage:'learn'|'practice'|'scheduled'|'finished'; dueAt:string|null;
-  lesson:{ status:'ok'; explanation:string; remember:string; selfCheck:string;
+  lesson:{ status:'ok'; explanation:string; contrast:string; remember:string; selfCheck:string;
     source:{versionId:string;label:string;lawReference:string;quote:string} };
 };
 export type ReviewQuestion = {
@@ -40,10 +40,10 @@ export function parseTutorResponse(value:unknown):TutorResponse {
     const l=record(r.lesson), s=record(l?.source);
     if(l?.status==='ok' && s && uuid(r.cycleId) && uuid(s.versionId) && date(r.dueAt) &&
       (r.stage==='learn'||r.stage==='practice'||r.stage==='scheduled'||r.stage==='finished') &&
-      text(l.explanation,1600)&&text(l.remember,400)&&text(l.selfCheck,500)&&
+      text(l.explanation,1600)&&(l.contrast===''||text(l.contrast,600))&&text(l.remember,400)&&text(l.selfCheck,500)&&
       text(s.label,350)&&text(s.lawReference,500)&&text(s.quote,350)){
       return {status:'lesson',cycleId:r.cycleId,stage:r.stage,dueAt:r.dueAt,
-        lesson:{status:'ok',explanation:l.explanation,remember:l.remember,selfCheck:l.selfCheck,
+        lesson:{status:'ok',explanation:l.explanation,contrast:l.contrast as string,remember:l.remember,selfCheck:l.selfCheck,
           source:{versionId:s.versionId,label:s.label,lawReference:s.lawReference,quote:s.quote}}};
     }
   }
