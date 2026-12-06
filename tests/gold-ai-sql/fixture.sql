@@ -5,6 +5,8 @@ create role service_role nologin bypassrls;
 create schema auth;
 create schema app;
 create table auth.users(id uuid primary key);
+create table public.admin_users(user_id uuid primary key);
+create table app.user_roles(user_id uuid,role text);
 create table public.oppositions(id uuid primary key,slug text not null,is_active boolean not null);
 create table public.kuantia_feature_flags(feature_key text primary key,label text not null,description text not null default '',opposition_id uuid,enabled boolean not null default false);
 create table public.kuantia_feature_grants(feature_key text not null,user_id uuid not null,enabled boolean not null,primary key(feature_key,user_id));
@@ -22,6 +24,8 @@ create table public.user_question_activity(user_id uuid not null,curriculum text
 grant usage on schema public,app,auth to service_role;
 grant select on all tables in schema public,app,auth to service_role;
 insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+insert into public.admin_users values ('00000000-0000-4000-8000-000000000001');
+insert into app.user_roles values ('00000000-0000-4000-8000-000000000001','admin');
 insert into public.oppositions values ('00000000-0000-4000-8000-000000000010','gv-administrativo-c1-2026',true);
 insert into public.kuantia_feature_flags values ('gold_learning','GOLD-LEARNING','','00000000-0000-4000-8000-000000000010',true);
 insert into public.kuantia_feature_grants select 'gold_learning',id,true from auth.users;

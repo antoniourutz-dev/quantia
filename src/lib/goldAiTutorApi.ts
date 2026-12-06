@@ -8,7 +8,7 @@ export type ReviewPhase = 'transfer' | 'retention';
 export type TutorAction =
   | { action:'probe'|'teach'; sessionId:string; questionId:string }
   | { action:'begin'; cycleId:string }
-  | { action:'due' }
+  | { action:'due'|'availability' }
   | { action:'answer'; cycleId:string; phase:ReviewPhase; selected:OptionKey };
 export type Lesson = {
   status:'lesson'; cycleId:string; stage:'learn'|'practice'|'scheduled'|'finished'; dueAt:string|null;
@@ -66,15 +66,15 @@ export function parseTutorResponse(value:unknown):TutorResponse {
 // UI flag is only a display hint; server performs the real authorization.
 // A grant or revocation is re-read server-side for every action.
 export const goldAiUiEnabled = (curriculum:string) =>
-  import.meta.env.VITE_GOLD_AI_PILOT_UI==='true' && curriculum==='gv_adm_c1_2026';
+  import.meta.env.VITE_GOLD_AI_PILOT_UI!=='false' && curriculum==='gv_adm_c1_2026';
 
 export async function checkGoldAiAccess(userId:string):Promise<boolean>{
   try{
     if((await getSafeSupabaseSession())?.user.id!==userId)return false;
     const checks=await Promise.all(['gold_learning','gold_ai'].map(p_feature_key=>
       supabase.rpc('kuantia_feature_enabled',{p_feature_key})));
-    return checks.every(r=>!r.error&&r.data===true)
-      &&(await getSafeSupabaseSession())?.user.id===userId;
+    if(!checks.every(r=>!r.error&&r.data===true)||(await getSafeSupabaseSession())?.user.id!==userId)return false;
+    return (await callGoldAi(userId,{action:'availability'})).status==='available';
   }catch{return false;}
 }
 export const isGoldAiBankQuestion = (id:string) => /^[1-9]\d{0,14}$/.test(id);
