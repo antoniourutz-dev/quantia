@@ -59,6 +59,14 @@ describe('Ordered guided route UI',()=>{
  });
 });
 describe('Gold guided continuation',()=>{
+ it('reserves the result area when a different saved session requires safe itinerary recovery',async()=>{
+  m.get.mockResolvedValue(state({...feedback,session_id:'newer-session'}));
+  render(<GoldPilotCoach {...props()} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  await screen.findByRole('button',{name:'Volver a mi aprendizaje'});
+  expect(screen.getByTestId('gold-result-layout')).toHaveClass('min-h-[22rem]');
+  expect(screen.queryByRole('button',{name:'Continuar aprendiendo'})).toBeNull();
+  expect(m.advance).not.toHaveBeenCalled();
+ });
  it('keeps results in the reserved layout while saving and validating, without presenting the old practicing snapshot',async()=>{
   const p=props(),continuity=new GoldLearningContinuity();continuity.remember(practicing);
   let resolve!:(value:ReturnType<typeof state>)=>void;

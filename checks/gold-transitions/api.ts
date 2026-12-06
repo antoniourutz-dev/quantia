@@ -14,5 +14,5 @@ export const journeyManual=(j:GoldJourney)=>j.kind==='focus'?manual:null;
 export const sameGoldManual=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 export async function reviewGoldJourney(){await delay();journey={...journey!,phase:'ready',reviewed_at:'2026-12-05'};return journey;}
 export async function launchGoldJourney(){await delay();journey={...journey!,phase:'practicing',session_id:'s1',launched_at:'2026-12-05T12:00:00Z'};return {journey,launch:{journeyId:journey.id,sessionId:'s1',startedAt:journey.launched_at,questions,title:'GOLD-LEARNING · Práctica sintética'}};}
-export function finish(){journey={...journey!,phase:'feedback',correct_count:location.search.includes('reinforce')?1:3,answered_count:3};}
+export function finish(){journey={...journey!,phase:'feedback',session_id:location.search.includes('stale')?'different-saved-session':'s1',correct_count:location.search.includes('reinforce')?1:3,answered_count:3};}
 export async function advanceGoldJourney(){await delay();journey=journey!.correct_count===3?null:{...reading,id:'j2',round:2};return {journey};}

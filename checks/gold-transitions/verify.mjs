@@ -4,8 +4,9 @@ import {fileURLToPath} from 'node:url';
 const out=new URL('./evidence/',import.meta.url);await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true}),results=[];
 const resizeOnly=process.argv.includes('--resize-only');
+const staleOnly=process.argv.includes('--stale-only');
 try{
- for(const viewport of resizeOnly?[]:[{width:320,height:568},{width:375,height:667},{width:1280,height:800}])for(const reducedMotion of ['no-preference','reduce'])for(const mode of ['complete','reinforce']){
+ for(const viewport of resizeOnly?[]:[{width:320,height:568},{width:375,height:667},{width:1280,height:800}])for(const reducedMotion of ['no-preference','reduce'])for(const mode of staleOnly?['stale']:['complete','reinforce','stale']){
   const context=await browser.newContext({viewport,reducedMotion}),page=await context.newPage(),errors=[];
   page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));await page.route(/https:\/\//,r=>r.abort());
@@ -37,12 +38,16 @@ try{
   }
   await page.getByText('Guardando respuestas…').waitFor();
   await page.screenshot({path:fileURLToPath(new URL(`${viewport.width}-${mode}-${reducedMotion}-saving.png`,out))});
-  await page.getByRole('button',{name:mode==='reinforce'?'Reforzar este conocimiento':'Continuar aprendiendo',exact:true}).waitFor();
+  const next=page.getByRole('button',{name:mode==='stale'?'Volver a mi aprendizaje':mode==='reinforce'?'Reforzar este conocimiento':'Continuar aprendiendo',exact:true});
+  await next.waitFor();
   await page.screenshot({path:fileURLToPath(new URL(`${viewport.width}-${mode}-${reducedMotion}-saved.png`,out))});
-  await page.getByRole('button',{name:mode==='reinforce'?'Reforzar este conocimiento':'Continuar aprendiendo',exact:true}).click();
-  if(mode==='reinforce')await page.getByText('Refuerzo alternativo',{exact:true}).waitFor();else await page.getByRole('button',{name:'Empezar lectura'}).waitFor();
+  if(mode!=='stale'){
+   await next.click();
+   if(mode==='reinforce')await page.getByText('Refuerzo alternativo',{exact:true}).waitFor();else await page.getByRole('button',{name:'Empezar lectura'}).waitFor();
+  }else if(await page.getByRole('button',{name:'Continuar aprendiendo',exact:true}).count())throw Error('Stale session offered unsafe continuation');
   const trace=await page.evaluate(()=>window.frameTrace);
-  if(trace.some(f=>f.stage==='catalog'||f.wrongSession))throw Error('Intermediate screen: '+JSON.stringify(trace));
+  if(trace.some(f=>f.stage==='catalog'||(mode!=='stale'&&f.wrongSession)))throw Error('Intermediate screen: '+JSON.stringify(trace));
+  if(mode==='stale'&&!trace.some(f=>f.wrongSession))throw Error('Recovery safeguard missing');
   const visible=trace.filter(f=>f.stage==='manual'&&f.top!==null);
   if(!visible.length||Math.max(...visible.map(f=>f.top))-Math.min(...visible.map(f=>f.top))>2)throw Error('Anchor jumped: '+JSON.stringify(visible));
   if(errors.length)throw Error(errors.join('; '));
@@ -52,7 +57,7 @@ try{
   const opacity=trace.filter(f=>f.practiceOpacity!==null).map(f=>f.practiceOpacity),animated=opacity.filter(n=>n>0.65&&n<1);
   if(reducedMotion==='no-preference'?(animated.length<2||Math.max(...animated)-Math.min(...animated)<0.05):opacity.some(n=>n!==1))throw Error('Normal/reduced animation did not run as expected: '+JSON.stringify(opacity));
   const feedback=await page.evaluate(()=>window.feedbackTrace);
-  if(feedback.length!==3||feedback.some(f=>f.latency>200||f.busy!=='true'||['x','y','width','height'].some(k=>Math.abs(f.before[k]-f.after[k])>1)))throw Error('Action feedback shifted or delayed: '+JSON.stringify(feedback));
+  if(feedback.length!==(mode==='stale'?2:3)||feedback.some(f=>f.latency>200||f.busy!=='true'||['x','y','width','height'].some(k=>Math.abs(f.before[k]-f.after[k])>1)))throw Error('Action feedback shifted or delayed: '+JSON.stringify(feedback));
   const backgrounds=[...new Set(trace.filter(f=>f.pendingBackground).map(f=>f.pendingBackground))];
   if(backgrounds.some(c=>c!==(mode==='reinforce'?'rgb(15, 23, 42)':'rgb(255, 255, 255)')))throw Error('Loading flashed wrong theme: '+backgrounds);
   results.push({viewport,mode,reducedMotion,frames:trace.length,stages:[...new Set(trace.map(f=>f.stage))],anchorTop:visible[0].top,feedbackLatencyMs:feedback.map(f=>f.latency),buttonGeometryStable:true,resultHeightDelta,navDelta,animatedFrames:animated.length,motion,pendingBackground:backgrounds,browserErrors:errors.length});
@@ -67,7 +72,7 @@ try{
   }
   await context.close();
  }
- for(const reducedMotion of ['no-preference','reduce']){
+ for(const reducedMotion of staleOnly?[]:['no-preference','reduce']){
   const context=await browser.newContext({viewport:{width:375,height:667},reducedMotion}),page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/https:\/\//,r=>r.abort());
   await page.goto('http://127.0.0.1:4178/checks/gold-transitions/?direct#temario/1/manual?ancla=T01-E01-R001');
@@ -90,5 +95,5 @@ try{
   await page.screenshot({path:fileURLToPath(new URL(`reader-resize-${reducedMotion}.png`,out))});
   results.push({mode:'reader-resize',reducedMotion,resizes,preservedScrolledBlock:currentId,browserErrors:errors.length});await context.close();
  }
- await fs.writeFile(new URL(resizeOnly?'resize-results.json':'results.json',out),JSON.stringify({fixture:'Real GOLD panels, library, reader, practice and results; synthetic RPCs/data; delays; no external writes',results},null,2));console.log(JSON.stringify({passed:true,results}));
+ await fs.writeFile(new URL(staleOnly?'stale-results.json':resizeOnly?'resize-results.json':'results.json',out),JSON.stringify({fixture:'Real GOLD panels, library, reader, practice and results; synthetic RPCs/data; delays; no external writes',results},null,2));console.log(JSON.stringify({passed:true,results}));
 }finally{await browser.close();}

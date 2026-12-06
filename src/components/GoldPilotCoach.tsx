@@ -238,7 +238,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
 
     </div>
    </div>
-   <div data-testid={surface==='results'?'gold-result-layout':undefined} className={(stableResult?'gold-result-layout ': 'space-y-3 ')+(dark?'p-4 sm:p-5':'p-4')}>
+   <div data-testid={surface==='results'?'gold-result-layout':undefined} className={(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(dark?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {waitingForResult?<GoldResultPending saving={disabled}/>:
     !model&&!error?<div role="status" className="flex min-h-[18rem] items-center justify-center gap-2 text-sm"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:

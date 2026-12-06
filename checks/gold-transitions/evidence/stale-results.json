@@ -1,0 +1,215 @@
+{
+  "fixture": "Real GOLD panels, library, reader, practice and results; synthetic RPCs/data; delays; no external writes",
+  "results": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "mode": "stale",
+      "reducedMotion": "no-preference",
+      "frames": 261,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "feedbackLatencyMs": [
+        3,
+        1
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 3,
+      "motion": {
+        "animation": "gold-flow-enter",
+        "duration": "0.16s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "mode": "stale",
+      "reducedMotion": "reduce",
+      "frames": 292,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "feedbackLatencyMs": [
+        5,
+        2
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 0,
+      "motion": {
+        "animation": "none",
+        "duration": "1e-05s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mode": "stale",
+      "reducedMotion": "no-preference",
+      "frames": 296,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "feedbackLatencyMs": [
+        4,
+        2
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 9,
+      "motion": {
+        "animation": "gold-flow-enter",
+        "duration": "0.16s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mode": "stale",
+      "reducedMotion": "reduce",
+      "frames": 297,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 150,
+      "feedbackLatencyMs": [
+        4,
+        2
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 0,
+      "motion": {
+        "animation": "none",
+        "duration": "1e-05s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mode": "stale",
+      "reducedMotion": "no-preference",
+      "frames": 303,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 136,
+      "feedbackLatencyMs": [
+        4,
+        1
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 9,
+      "motion": {
+        "animation": "gold-flow-enter",
+        "duration": "0.16s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mode": "stale",
+      "reducedMotion": "reduce",
+      "frames": 307,
+      "stages": [
+        null,
+        "coach",
+        "pending",
+        "manual",
+        "practice",
+        "results"
+      ],
+      "anchorTop": 136,
+      "feedbackLatencyMs": [
+        5,
+        1
+      ],
+      "buttonGeometryStable": true,
+      "resultHeightDelta": 0,
+      "navDelta": 0,
+      "animatedFrames": 0,
+      "motion": {
+        "animation": "none",
+        "duration": "1e-05s",
+        "transform": "none"
+      },
+      "pendingBackground": [
+        "rgb(255, 255, 255)"
+      ],
+      "browserErrors": 0
+    }
+  ]
+}
