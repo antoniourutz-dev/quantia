@@ -14,7 +14,7 @@ const snapshot=(tested:boolean,enabled=false)=>({
  sourceLabel:'Synthetic manual',excerpt:'Synthetic source.'},approved:enabled,transferId:'2',retentionId:'3',
  state:tested?'completed':'not_tested',lesson:tested?{explanation:'Synthetic generated explanation.',contrast:'',
  remember:'Synthetic cue',selfCheck:'Explain it',source:{quote:'Synthetic source.',lawReference:'Synthetic reference'}}:null,
- attempts:tested?1:0,charged:tested?1000:null}))
+ attempts:tested?1:0,revisionAttempts:0,charged:tested?1000:null}))
 });
 describe('GOLD AI owner approval panel',()=>{
  const fetchMock=vi.fn();
@@ -30,6 +30,20 @@ describe('GOLD AI owner approval panel',()=>{
    await user.click(screen.getByText('Pregunta 1 · Sin probar'));
    await user.click(screen.getAllByRole('button',{name:'Generar ejemplo real (consume API)'})[0]);
    await waitFor(()=>expect(actions()).toEqual([{action:'status'},{action:'validate',questionId:'1'}]));
+ });
+ it('shows rejected cost and allows just one corrected-version attempt',async()=>{
+   const state=snapshot(false);
+   Object.assign(state.candidates[0],{state:'rejected',attempts:2,revisionAttempts:0,charged:596});
+   Object.assign(state.candidates[1],{state:'rejected',attempts:2,revisionAttempts:1,charged:582});
+   fetchMock.mockImplementation(async()=>({ok:true,json:async()=>state}));
+   const user=userEvent.setup();render(<GoldAiAdminPanel actorId="owner"/>);
+   await screen.findByText('Pregunta 1 · Respuesta descartada');
+   await user.click(screen.getByText('Pregunta 1 · Respuesta descartada'));
+   await user.click(screen.getByText('Pregunta 2 · Respuesta descartada'));
+   const retry=screen.getAllByRole('button',{name:'Probar versión corregida (consume API)'});
+   expect(retry[0]).toBeEnabled();expect(retry[1]).toBeDisabled();
+   expect(screen.getByText(/0\.000596/)).toBeInTheDocument();
+   expect(actions()).toEqual([{action:'status'}]);
  });
  it('requires review confirmation even after three completed examples',async()=>{
    fetchMock.mockImplementation(async (_url:string,options:RequestInit)=>({ok:true,json:async()=>snapshot(true,JSON.parse(String(options.body)).action==='activate')}));
