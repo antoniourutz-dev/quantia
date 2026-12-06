@@ -6,7 +6,8 @@ export type ReviewPhase = 'transfer' | 'retention';
 export type TutorAction =
   | { action:'probe'|'teach'; sessionId:string; questionId:string }
   | { action:'begin'; cycleId:string }
-  | { action:'due'|'availability' }
+  | { action:'due' }
+  | { action:'availability' }
   | { action:'answer'; cycleId:string; phase:ReviewPhase; selected:'a'|'b'|'c'|'d' };
 export function parseTutorAction(value: unknown): TutorAction | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;

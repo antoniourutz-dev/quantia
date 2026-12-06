@@ -8,7 +8,8 @@ export type ReviewPhase = 'transfer' | 'retention';
 export type TutorAction =
   | { action:'probe'|'teach'; sessionId:string; questionId:string }
   | { action:'begin'; cycleId:string }
-  | { action:'due'|'availability' }
+  | { action:'due' }
+  | { action:'availability' }
   | { action:'answer'; cycleId:string; phase:ReviewPhase; selected:OptionKey };
 export type Lesson = {
   status:'lesson'; cycleId:string; stage:'learn'|'practice'|'scheduled'|'finished'; dueAt:string|null;
