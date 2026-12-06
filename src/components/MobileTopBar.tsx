@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Check from 'lucide-react/dist/esm/icons/check';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
@@ -17,6 +17,7 @@ export default function MobileTopBar({
   curriculumOptions,
   curriculumOptionsLoading,
   compact = false,
+  practiceLocked = false,
   onSelectCurriculum,
   onManageCurriculums,
   onLogout,
@@ -29,6 +30,7 @@ export default function MobileTopBar({
   curriculumOptions: CurriculumOption[];
   curriculumOptionsLoading: boolean;
   compact?: boolean;
+  practiceLocked?: boolean;
   onSelectCurriculum: (next: string) => void;
   onManageCurriculums: () => void;
   onLogout: () => void;
@@ -42,15 +44,16 @@ export default function MobileTopBar({
   const [query, setQuery] = useState('');
   const accountDialogRef = useRef<HTMLDivElement>(null);
   const curriculumDialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (practiceLocked) { setAccountOpen(false); setSheetOpen(false); } }, [practiceLocked]);
 
   useDialogA11y({
-    open: accountOpen,
+    open: accountOpen && !practiceLocked,
     onClose: () => setAccountOpen(false),
     containerRef: accountDialogRef,
   });
 
   useDialogA11y({
-    open: sheetOpen,
+    open: sheetOpen && !practiceLocked,
     onClose: () => setSheetOpen(false),
     containerRef: curriculumDialogRef,
   });
@@ -87,6 +90,7 @@ export default function MobileTopBar({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={practiceLocked}
                 onClick={() => setSheetOpen(true)}
                 aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
                 className={`inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 font-semibold text-slate-800 transition-colors ${
@@ -99,6 +103,7 @@ export default function MobileTopBar({
 
               <button
                 type="button"
+                disabled={practiceLocked}
                 onClick={() => setAccountOpen(true)}
                 aria-label={t('Abrir cuenta', 'Kontua ireki')}
                 className={`flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors ${
@@ -112,7 +117,7 @@ export default function MobileTopBar({
         </div>
       </div>
 
-      {accountOpen ? (
+      {accountOpen && !practiceLocked ? (
         <div className="lg:hidden fixed inset-0 z-50">
           <button
             type="button"
@@ -155,7 +160,7 @@ export default function MobileTopBar({
         </div>
       ) : null}
 
-      {sheetOpen ? (
+      {sheetOpen && !practiceLocked ? (
         <div className="lg:hidden fixed inset-0 z-50">
           <button
             type="button"

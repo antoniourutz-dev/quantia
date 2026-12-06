@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   extractTopicNumberFromLabel,
   resolveQuestionTopicLabelForStudyTopic,
+  findPublishedManualTopicNumber,
 } from './topicBridge';
+import type { StudyTopicSummary } from './types';
 
 describe('topicBridge', () => {
   it('extracts topic numbers from Spanish and Basque labels without false positives on laws', () => {
@@ -35,5 +37,22 @@ describe('topicBridge', () => {
         available,
       ),
     ).toBe('Seguridad y Salud en el Trabajo');
+  });
+});
+
+
+describe('published manual links from results', () => {
+  const topic = (number: number, status: 'published' | 'draft' = 'published', title = 'Procedimiento administrativo'): StudyTopicSummary => ({
+    id: String(number), code: String(number), topicNumber: number, title, status,
+    documents: [{id: 'manual-'+number, kind: 'manual', title: 'Manual', sortOrder: 1, current: {id:'version-'+number,version:'1',versionDate:null,status,wordCount:100,normativeNote:null,sourcesNote:null}}],
+  });
+  it('only links a unique published manual from a single topic number or exact title', () => {
+    const topics = [topic(12), topic(21, 'draft'), topic(16, 'published', 'Contratos')];
+    expect(findPublishedManualTopicNumber(topics, 'Tema 12 · Procedimiento administrativo')).toBe(12);
+    expect(findPublishedManualTopicNumber(topics, 'Contratos')).toBe(16);
+    expect(findPublishedManualTopicNumber(topics, 'Tema 21')).toBeNull();
+    expect(findPublishedManualTopicNumber(topics, 'Temas 12 y 16')).toBeNull();
+    expect(findPublishedManualTopicNumber(topics, 'Ley 39/2015')).toBeNull();
+    expect(findPublishedManualTopicNumber([...topics, topic(12)], 'Tema 12')).toBeNull();
   });
 });

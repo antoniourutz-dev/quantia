@@ -49,7 +49,9 @@ import {
   PENALTY_RULES,
   type PenaltyRuleId,
 } from '../lib/netScore';
-import { extractTopicNumberFromLabel } from '../features/studyTopics/topicBridge';
+import { findPublishedManualTopicNumber } from '../features/studyTopics/topicBridge';
+import type { StudyTopicSummary } from '../features/studyTopics/types';
+import { useViewMemoryState } from '../features/authenticatedShell/viewContinuity';
 
 type ReviewFilter = 'all' | 'incorrect' | 'unanswered' | 'flagged';
 
@@ -179,8 +181,8 @@ export default function PostTestStats({
   const avgTimeSec = (avgTimeMs / 1000).toFixed(1);
   const analysisTrace = useMemo(() => createAnalysisLoadTrace(`${curriculum}:${mode}`), [curriculum, mode]);
   const [analysisHydrated, setAnalysisHydrated] = useState(true);
-  const [showReview, setShowReview] = useState(false);
-  const [reviewIndex, setReviewIndex] = useState(0);
+  const [showReview, setShowReview] = useViewMemoryState(`results:${goldAiSessionId ?? 'local'}:open`, false);
+  const [reviewIndex, setReviewIndex] = useViewMemoryState(`results:${goldAiSessionId ?? 'local'}:index`, 0);
   const [showReviewExplanation, setShowReviewExplanation] = useState(false);
 
   const scorableQuestionIds = useMemo(
@@ -275,7 +277,15 @@ export default function PostTestStats({
       .sort((a, b) => b.total - a.total || b.accuracy - a.accuracy);
   }, [analysisHydrated, answerMap, curriculum, isBasque, penaltyRule, scorableQuestions]);
 
-  const [showTopicBreakdown, setShowTopicBreakdown] = useState(false);
+  const [showTopicBreakdown, setShowTopicBreakdown] = useViewMemoryState(`results:${goldAiSessionId ?? 'local'}:breakdown`, false);
+  const [manualCatalog, setManualCatalog] = useState<StudyTopicSummary[] | null>(null);
+  const needsManualLinks = Boolean(onOpenStudyTopic) && (showReview || showTopicBreakdown);
+  useEffect(() => {
+    if (!needsManualLinks || manualCatalog !== null) return;
+    let cancelled = false;
+    void import('../features/studyTopics/studyTopicsApi').then(({listStudyTopics}) => listStudyTopics(curriculum)).then((topics) => { if (!cancelled) setManualCatalog(topics); }).catch(() => { if (!cancelled) setManualCatalog([]); });
+    return () => { cancelled = true; };
+  }, [curriculum, needsManualLinks, manualCatalog]);
   const [topicBreakdownFilter, setTopicBreakdownFilter] = useState<'all' | 'weak' | 'strong'>('all');
   const [topicBreakdownSort, setTopicBreakdownSort] = useState<'weakest' | 'volume'>('weakest');
 
@@ -312,7 +322,7 @@ export default function PostTestStats({
     });
   }, [hasPenalty, lawData, topicBreakdownFilter, topicBreakdownSort]);
 
-  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [reviewFilter, setReviewFilter] = useViewMemoryState<ReviewFilter>(`results:${goldAiSessionId ?? 'local'}:filter`, 'all');
 
   const reviewItems = useMemo(() => {
     return scorableQuestions.map((q, index) => {
@@ -326,6 +336,7 @@ export default function PostTestStats({
       return {
         index: index + 1,
         id: q.id,
+        rawCategory: q.category,
         topic:
           getCurriculumCategoryGroupLabel(curriculum, q.category) ??
           q.category ??
@@ -420,9 +431,13 @@ export default function PostTestStats({
     markAnalysisReviewVisible(analysisTrace);
   }, [analysisTrace, showReview]);
 
+  // Both entry and filter handlers reset the index explicitly. Do not reset on
+  // mount: returning from a verified manual must preserve the reviewed question.
   useEffect(() => {
-    setReviewIndex(0);
-  }, [reviewFilter, showReview]);
+    if (!showReview) return;
+    const frame = requestAnimationFrame(() => document.getElementById('session-end-review')?.scrollIntoView?.({behavior: 'auto', block: 'start'}));
+    return () => cancelAnimationFrame(frame);
+  }, [showReview]);
 
   useEffect(() => {
     setShowReviewExplanation(false);
@@ -1015,7 +1030,7 @@ export default function PostTestStats({
                           </div>
                           <div className="flex items-center gap-2">
                             {(() => {
-                              const topicNumber = onOpenStudyTopic ? extractTopicNumberFromLabel(law.fullName) : null;
+                              const topicNumber = onOpenStudyTopic && manualCatalog ? findPublishedManualTopicNumber(manualCatalog, law.fullName) : null;
                               if (!topicNumber || !onOpenStudyTopic) return null;
                               return (
                                 <button
@@ -1046,7 +1061,7 @@ export default function PostTestStats({
   </>;
 
   return (
-    <div className="q-practice-width space-y-4 pb-10 sm:space-y-5">
+    <div className={`${goldContinuation ? 'q-practice-width' : 'q-content-width'} space-y-4 pb-10 sm:space-y-5`}>
       {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
         <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
       {goldContinuation ? <>
@@ -1241,6 +1256,13 @@ export default function PostTestStats({
                     </div>
                   ) : null}
                 </div>
+
+                {onOpenStudyTopic && manualCatalog && !item.isCorrect && (() => {
+                  const direct = findPublishedManualTopicNumber(manualCatalog, item.rawCategory);
+                  const grouped = findPublishedManualTopicNumber(manualCatalog, item.topic);
+                  const topicNumber = direct && grouped && direct !== grouped ? null : direct ?? grouped;
+                  return topicNumber ? <button type="button" data-testid={`review-open-manual-${topicNumber}`} className="q-button q-button--secondary mt-4 px-4 py-2 text-sm text-indigo-700" onClick={() => onOpenStudyTopic(topicNumber)}>{isBasque ? 'Dagokion eskuliburua ikusi' : 'Consultar teoría del tema'} · {topicNumber}</button> : null;
+                })()}
 
                 {/* Existing notes remain readable during the review. */}
                 <div className="mt-5 border-t border-slate-200/80 pt-4">

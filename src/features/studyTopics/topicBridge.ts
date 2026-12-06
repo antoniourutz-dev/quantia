@@ -75,3 +75,16 @@ export const resolveQuestionTopicLabelForStudyTopic = (
 
   return null;
 };
+
+/** Inverse bridge for result review. Only expose a unique, published manual.
+ * Do not interpret group labels or use approximate keyword matching here. */
+export const findPublishedManualTopicNumber = (topics: StudyTopicSummary[], label: string | null | undefined): number | null => {
+  const raw = String(label ?? '').trim();
+  if (!raw || /\b(?:temas|gaiak)\s+\d/i.test(raw) || /\b(?:tema|gai)\s*\d{1,3}\s*(?:y|eta|,|\/|[-–])\s*\d/i.test(raw)) return null;
+  const number = extractTopicNumberFromLabel(raw);
+  const normalized = normalizeMatchText(raw);
+  const eligible = topics.filter(topic => topic.status === 'published' && topic.documents.some(doc => doc.kind === 'manual' && doc.current?.status === 'published'));
+  const matches = eligible.filter(topic => number !== null ? topic.topicNumber === number : normalizeMatchText(topic.title) === normalized);
+  if (matches.length !== 1 || topics.filter(topic => topic.topicNumber === matches[0].topicNumber).length !== 1) return null;
+  return matches[0].topicNumber;
+};

@@ -460,3 +460,30 @@ describe('TestInterface', () => {
 });
 
 
+
+
+describe('integrated practice navigation', () => {
+  it('requires confirmation before leaving via the persistent shell', async () => {
+    const onCancel = vi.fn();
+    const onDismissExitRequest = vi.fn();
+    const onFinish = vi.fn();
+    const user = userEvent.setup();
+    const props = {questions: sampleQuestions, mode: 'standard' as const, onCancel, onFinish, integrated: true, onDismissExitRequest};
+    const screenView = render(<TestInterface {...props}/>);
+    await user.click(screen.getByRole('button', {name:/Opción A1/i}));
+    screenView.rerender(<TestInterface {...props} navigationExitRequested/>);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:'Seguir en el test'}));
+    expect(onDismissExitRequest).toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onFinish).not.toHaveBeenCalled();
+    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    screenView.rerender(<TestInterface {...props} navigationExitRequested={false}/>);
+    await user.click(screen.getByRole('button', {name:'Finalizar y evaluar'}));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name:'Salir sin guardar'})).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:'Finalizar y ver resultados'}));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+});

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import AuthenticatedAppShell from './AuthenticatedAppShell';
 import ProgressOverview from '../dashboard/ProgressOverview';
@@ -21,7 +21,7 @@ vi.mock('../TestSelection', () => ({
   default: () => <div>TestSelectionMock</div>,
 }));
 vi.mock('../TestInterface', () => ({
-  default: () => <div>TestInterfaceMock</div>,
+  default: (props: {navigationExitRequested?:boolean;onDismissExitRequest?:()=>void;onCancel:()=>void}) => <div>TestInterfaceMock{props.navigationExitRequested && <div role="dialog"><button onClick={props.onDismissExitRequest}>Seguir en test de prueba</button><button onClick={props.onCancel}>Descartar test de prueba</button></div>}</div>,
 }));
 vi.mock('../StudyExplorer', () => ({
   default: () => <div>StudyExplorerMock</div>,
@@ -183,12 +183,23 @@ describe('AuthenticatedAppShell (student)', () => {
     });
 
     const ctaButton = screen.getByTestId('today-plan-start');
+    const sidebar = screen.getByRole('complementary', {name:'Navegación principal'});
     await waitFor(() => expect(ctaButton).toBeEnabled());
     expect(screen.getByRole('button', { name: 'Automático' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(ctaButton);
 
     expect(await screen.findByText('TestInterfaceMock')).toBeInTheDocument();
     expect(getRandomPracticeBatchMock).toHaveBeenCalled();
+    expect(screen.getByRole('complementary', {name:'Navegación principal'})).toBe(sidebar);
+    expect(within(sidebar).getByRole('button', {name:'Realizar test'})).toHaveAttribute('aria-current','page');
+    fireEvent.click(within(sidebar).getByRole('button', {name:'Estadísticas'}));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name:'Seguir en test de prueba'}));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('TestInterfaceMock')).toBeInTheDocument();
+    fireEvent.click(within(sidebar).getByRole('button', {name:'Estadísticas'}));
+    fireEvent.click(screen.getByRole('button', {name:'Descartar test de prueba'}));
+    expect(await screen.findByText('StatsDashboardMock')).toBeInTheDocument();
   });
 
   it('permite configurar la fecha de examen sin impedir la práctica sin fecha', async () => {

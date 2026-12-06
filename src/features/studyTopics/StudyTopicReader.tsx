@@ -114,6 +114,7 @@ interface Props {
   userId: string;
   onNavigate: (location: ReaderLocation) => void;
   onClose: () => void;
+  closeLabel?: string;
   onPracticeTopic?: (topic: StudyTopicSummary) => void;
   onPracticeSection?: (topic: StudyTopicSummary, selection:ManualPracticeSelection) => void;
   practicePending?: boolean;
@@ -167,6 +168,7 @@ export default function StudyTopicReader({
   userId,
   onNavigate,
   onClose,
+  closeLabel,
   onPracticeTopic,
   onPracticeSection,
   practicePending = false,
@@ -1641,11 +1643,11 @@ export default function StudyTopicReader({
             type="button"
             onClick={onClose}
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2 text-sm font-bold hover:bg-[color:var(--sr-surface)]"
-            aria-label="Volver al temario"
-            title="Volver al temario (Esc)"
+            aria-label={closeLabel ?? "Volver al temario"}
+            title={`${closeLabel ?? "Volver al temario"} (Esc)`}
           >
             <ArrowLeft size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">Temario</span>
+            <span className="hidden sm:inline">{closeLabel ? "Resultados" : "Temario"}</span>
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-black uppercase tracking-wider text-[color:var(--sr-accent)]">

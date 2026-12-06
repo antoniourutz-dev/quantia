@@ -29,6 +29,7 @@ interface Props {
   curriculum: string;
   userId: string;
   onPracticeTopic?: (topic: StudyTopicSummary, section?:ManualPracticeSelection) => void | Promise<void>;
+  onReturnToResults?: () => void;
   goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
 }
 
@@ -57,7 +58,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
-export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic, goldContinuation }: Props) {
+export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic, onReturnToResults, goldContinuation }: Props) {
   const compact = isC1TopicCurriculum(curriculum);
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -555,7 +556,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 find={location.find ?? null}
                 userId={userId}
                 onNavigate={open}
-                onClose={close}
+                onClose={onReturnToResults ?? close}
+                closeLabel={onReturnToResults ? 'Volver a resultados' : undefined}
                 onPracticeTopic={onPracticeTopic ? (targetTopic) => void practice(targetTopic) : undefined}
                 onPracticeSection={onPracticeTopic && isC1TopicCurriculum(curriculum) ? (targetTopic,section)=>void practice(targetTopic,section):undefined}
                 practicePending={practicePending}

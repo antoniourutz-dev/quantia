@@ -5,6 +5,7 @@ import type { ShellView as View } from '../../features/authenticatedShell/shellT
 
 type ShellDesktopHeaderProps = {
   currentView: View;
+  titleOverride?: string;
   isTestSelectionView: boolean;
   isStudyView: boolean;
   userEmail: string | undefined;
@@ -23,6 +24,7 @@ type ShellDesktopHeaderProps = {
 
 export default function ShellDesktopHeader({
   currentView,
+  titleOverride,
   isTestSelectionView,
   isStudyView,
   userEmail,
@@ -49,7 +51,7 @@ export default function ShellDesktopHeader({
     userEmail?.split('@')[0]?.trim() ||
     t('Opositor', 'Oposiziogilea');
 
-  const title =
+  const title = titleOverride ?? (
     currentView === 'dashboard'
       ? `${t('Hola', 'Kaixo')}, ${displayName}`
       : currentView === 'study-memory'
@@ -72,7 +74,7 @@ export default function ShellDesktopHeader({
                     ? t('Análisis de sesión', 'Saioaren analisia')
                     : currentView === 'settings'
                       ? t('Ajustes', 'Doikuntzak')
-                      : '';
+                      : '');
 
   const subtitle =
     currentView === 'dashboard'
@@ -99,7 +101,7 @@ export default function ShellDesktopHeader({
 
   return (
     <header
-      className={`hidden lg:flex q-content-width flex-row items-start justify-between gap-4 ${
+      className={`q-shell-desktop-header hidden lg:flex q-content-width flex-row items-start justify-between gap-4 ${
         isTestSelectionView || isStudyView ? 'mb-5 [@media(max-height:800px)]:mb-3' : 'mb-5 lg:mb-6'
       }`}
     >

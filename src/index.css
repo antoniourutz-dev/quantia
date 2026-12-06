@@ -364,3 +364,12 @@ body {
 .q-practice-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)); box-shadow: 0 -3px 12px rgb(15 23 42 / .05); }
 @media (min-width: 1024px) and (max-height: 820px) { .q-practice-card { padding: 18px; } .q-answer-option { padding-block: 11px; } }
 @media (prefers-reduced-motion: reduce) { .q-answer-option { transition: none; } }
+
+/* DESIGN 008: practice is a normal workspace surface, Focus is opt-in. */
+.q-practice-inline { --qt-practice-pad: var(--qt-card-pad); background: var(--qt-surface); border: 1px solid var(--qt-border); border-radius: var(--qt-radius-card); padding: var(--qt-practice-pad); box-shadow: var(--qt-elevation); }
+.q-practice-inline .q-practice-toolbar, .q-practice-inline .q-practice-card, .q-practice-inline .q-practice-map { padding: 0; border: 0; box-shadow: none; background: transparent; border-radius: 0; }
+.q-practice-inline .q-practice-toolbar { padding-bottom: 12px; border-bottom: 1px solid var(--qt-border); }
+.q-practice-inline .q-practice-nav { border-top: 1px solid var(--qt-border); padding-top: 14px; }
+.q-practice-inline .q-answer-option { min-height: 48px; }
+.q-design-shell[data-qt-practice-focus='true'] .q-sidebar, .q-design-shell[data-qt-practice-focus='true'] .q-shell-desktop-header { display: none; }
+@media (max-width: 639px) { .q-practice-inline { --qt-practice-pad: 12px; padding-bottom: 16px; margin-bottom: 88px; } .q-practice-inline .q-answer-option { min-height: 48px; } }

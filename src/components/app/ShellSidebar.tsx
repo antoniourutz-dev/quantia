@@ -21,6 +21,7 @@ import { curriculumHasActivity } from '../../features/authenticatedShell/shellMe
 
 type ShellSidebarProps = {
   sidebarOpen: boolean;
+  practiceLocked?: boolean;
   onCloseSidebar: () => void;
   curriculum: string;
   activeCurriculumLabel: string;
@@ -91,6 +92,7 @@ function SidebarNavButton({ active, label, Icon, onClick, previewView }: NavButt
 
 export default function ShellSidebar({
   sidebarOpen,
+  practiceLocked = false,
   onCloseSidebar,
   curriculum,
   activeCurriculumLabel,
@@ -197,6 +199,8 @@ export default function ShellSidebar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [sidebarOpen, onCloseSidebar]);
 
+  useEffect(() => { if (practiceLocked) setCurriculumMenuOpen(false); }, [practiceLocked]);
+
   const navigate = (view: View) => {
     onSelectView(view);
     onCloseSidebar();
@@ -243,7 +247,8 @@ export default function ShellSidebar({
             ref={curriculumTriggerRef}
             type="button"
             onClick={() => setCurriculumMenuOpen((prev) => !prev)}
-            disabled={curriculumOptionsLoading}
+            disabled={curriculumOptionsLoading || practiceLocked}
+            title={practiceLocked ? t('Finaliza el test antes de cambiar de oposición', 'Amaitu testa oposizioa aldatu aurretik') : undefined}
             className="w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
@@ -266,7 +271,7 @@ export default function ShellSidebar({
             )}
           </button>
 
-          {curriculumMenuOpen
+          {curriculumMenuOpen && !practiceLocked
             ? createPortal(
                 <div
                   ref={curriculumMenuPanelRef}
@@ -465,7 +470,7 @@ export default function ShellSidebar({
                     onClick={() => navigate(studyHomeView)}
                   />
                   <SidebarNavButton
-                    active={currentView === 'test-selection' || currentView === 'test-results'}
+                    active={currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active'}
                     label={t('Realizar test', 'Testa egin')}
                     Icon={ClipboardList}
                     previewView="test-selection"
@@ -533,8 +538,9 @@ export default function ShellSidebar({
                   onCloseSidebar();
                   onLogout();
                 }}
+                disabled={practiceLocked}
                 aria-label={t('Cerrar sesión', 'Saioa itxi')}
-                title={t('Cerrar sesión', 'Saioa itxi')}
+                title={practiceLocked ? t('Finaliza el test antes de cerrar sesión', 'Amaitu testa saioa itxi aurretik') : t('Cerrar sesión', 'Saioa itxi')}
                 className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400"
               >
                 <LogOut size={16} aria-hidden="true" />

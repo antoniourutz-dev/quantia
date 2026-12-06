@@ -233,6 +233,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [session.user.id]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [practiceFocus, setPracticeFocus] = useState(false);
+  const [pendingPracticeNavigation, setPendingPracticeNavigation] = useState<View | null>(null);
+  const [theoryReturnSessionId, setTheoryReturnSessionId] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'test-selection');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
   const memoryAccess = useMemoryAccess(session.user.id, currentView === 'study-memory');
@@ -447,15 +450,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   useEffect(() => {
     if (!hasStudyTopics) return;
     const onHash = () => {
-      if (isStudyHash(window.location.hash)) setCurrentView('study-topics');
+      if (isStudyHash(window.location.hash) && currentView !== 'test-active') setCurrentView('study-topics');
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, [hasStudyTopics]);
+  }, [hasStudyTopics, currentView]);
 
   useEffect(() => {
     if (currentView === 'test-active' || currentView === 'study-active') {
       setSidebarOpen(false);
+    } else {
+      setPendingPracticeNavigation(null);
+      setPracticeFocus(false);
     }
   }, [currentView]);
 
@@ -1120,6 +1126,27 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const activeQuestions = activeSession?.questions ?? [];
   const activeStudyQuestions = activeStudySession?.questions ?? [];
   const isTesting = currentView === 'test-active' || currentView === 'study-active';
+  // Ordinary practice is part of the same workspace. GOLD and the legacy study
+  // session retain their dedicated flow; Focus is an explicit user choice.
+  const inlinePractice = currentView === 'test-active' && Boolean(activeSession) && !activeSession?.goldJourneyId;
+  const focusActive = inlinePractice && practiceFocus;
+  const showShellChrome = !isTesting || inlinePractice;
+  const practiceTitle = inlinePractice ? (activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
+  const theoryReturnActive = currentView === 'study-topics' && Boolean(theoryReturnSessionId && activeSession?.id === theoryReturnSessionId && lastTestPayload);
+  const returnFromTheory = useCallback(() => {
+    if (!theoryReturnSessionId || activeSession?.id !== theoryReturnSessionId || !lastTestPayload) return;
+    if (isStudyHash(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    setTheoryReturnSessionId(null);
+    setCurrentView('test-results');
+  }, [theoryReturnSessionId, activeSession?.id, lastTestPayload]);
+  const selectShellView = useCallback((next: View) => {
+    if (currentView === 'test-active') {
+      if (inlinePractice) setPendingPracticeNavigation(next);
+      return;
+    }
+    if (isStudyHash(window.location.hash) && next !== 'study-topics') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    setCurrentView(next);
+  }, [currentView, inlinePractice]);
   const isTestSelectionView = currentView === 'test-selection';
   const isAdminView =
     currentView === 'admin-dashboard' ||
@@ -1136,10 +1163,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   useEffect(() => {
     if (currentView === 'study-memory' && memoryAccess === 'denied') setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView);
   }, [currentView, memoryAccess, hasManagementAccess, studyHomeView]);
-  const showMobileTopBar = !isTesting && !isAdminView && currentView !== 'telemetry';
-  const showMobileBottomNav = showMobileTopBar && currentView !== 'test-results';
+  const showMobileTopBar = showShellChrome && !focusActive && !isAdminView && currentView !== 'telemetry';
+  const showMobileBottomNav = showMobileTopBar && !isTesting;
   const activeMobileTab = (() => {
-    if (currentView === 'test-selection' || currentView === 'test-results') return 'test-selection';
+    if (currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active') return 'test-selection';
     if (currentView === 'stats') return 'stats';
     if (isStudyView) return 'study';
     if (currentView === 'settings') return 'settings';
@@ -1147,11 +1174,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return hasManagementAccess ? 'dashboard' : 'test-selection';
   })();
 
-  const mobileTitle = currentView === 'dashboard'
+  const mobileTitle = practiceTitle ?? (currentView === 'dashboard'
     ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
-    : getMobileViewTitle(currentView, isStudyView, isAdminView, t);
+    : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
   const mobileSubtitle = useMemo(
-    () => currentView === 'dashboard' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, headerStatus.readingLabel, t),
+    () => currentView === 'dashboard' || currentView === 'test-active' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, headerStatus.readingLabel, t),
     [currentView, headerStatus.readingLabel, activeCurriculumLabel, t],
   );
   const mobileStatusLabel =
@@ -1323,14 +1350,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
-      <div className="q-design-shell flex h-[100svh] overflow-hidden">
+      <div className="q-design-shell flex h-[100svh] overflow-hidden" data-qt-practice-focus={focusActive ? 'true' : undefined}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-black focus:text-white focus:shadow-xl"
         >
           {t('Saltar al contenido principal', 'Eduki nagusira joan')}
         </a>
-        {!isTesting && (
+        {showShellChrome && (
           <ShellSidebar
             sidebarOpen={sidebarOpen}
             onCloseSidebar={() => setSidebarOpen(false)}
@@ -1338,7 +1365,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             activeCurriculumLabel={activeCurriculumLabel}
             visibleCurriculumOptions={visibleCurriculumOptions}
             curriculumOptionsLoading={curriculumOptionsLoading}
-            onCurriculumChange={handleCurriculumChange}
+            practiceLocked={inlinePractice}
+            onCurriculumChange={(next) => { if (!isTesting) handleCurriculumChange(next); }}
             showStreakCard={Boolean(
               bundle &&
                 (bundle.hydrationStatus === 'ready' ||
@@ -1355,14 +1383,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             studyHomeView={studyHomeView}
             userEmail={session.user.email}
             username={bundle?.identity.current_username ?? null}
-            onSelectView={setCurrentView}
-            onLogout={() => void handleLogout()}
+            onSelectView={selectShellView}
+            onLogout={() => { if (!isTesting) void handleLogout(); }}
             t={t}
           />
         )}
 
-        {showMobileTopBar && !isTesting ? (
+        {showMobileTopBar ? (
           <MobileTopBar
+            practiceLocked={inlinePractice}
             title={mobileTitle}
             subtitle={mobileSubtitle}
             statusLabel={mobileStatusLabel}
@@ -1372,10 +1401,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             curriculumOptionsLoading={curriculumOptionsLoading}
             compact={mobileChromeCompact}
             onSelectCurriculum={(next) => {
-              if (next !== curriculum) handleCurriculumChange(next);
+              if (!isTesting && next !== curriculum) handleCurriculumChange(next);
             }}
-            onManageCurriculums={() => setCurrentView('settings')}
+            onManageCurriculums={() => selectShellView('settings')}
             onLogout={() => {
+              if (isTesting) return;
               setSidebarOpen(false);
               void handleLogout();
             }}
@@ -1410,7 +1440,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           data-app-scroll-container="true"
           data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
           className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${
-            isTesting
+            isTesting && (!inlinePractice || focusActive)
               ? 'px-3 pt-[calc(.75rem+env(safe-area-inset-top))] sm:p-4 lg:px-8 lg:py-6'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
                   showMobileTopBar
@@ -1431,10 +1461,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 : ''
           }`}
         >
-          {!isTesting && (
+          {showShellChrome && (
             <ShellDesktopHeader
+              titleOverride={practiceTitle}
               currentView={currentView}
-              isTestSelectionView={isTestSelectionView}
+              isTestSelectionView={isTestSelectionView || inlinePractice}
               isStudyView={isStudyView}
               userEmail={session.user.email}
               username={bundle?.identity.current_username ?? null}
@@ -1764,11 +1795,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <div className="q-content-width space-y-4">
                 <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
+                {theoryReturnActive && <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-slate-700">{t('Estás consultando la teoría desde tu último test.', 'Azken testeko teoria kontsultatzen ari zara.')}</p><button type="button" className="q-button q-button--secondary px-4 py-2 text-sm" onClick={returnFromTheory}>{t('Volver a resultados', 'Emaitzetara itzuli')}</button></div>}
                 <StudyTopicsLibrary
                   key={session.user.id + ':' + curriculum}
                   curriculum={curriculum}
                   userId={session.user.id}
                   onPracticeTopic={handlePracticeStudyTopic}
+                  onReturnToResults={theoryReturnActive ? returnFromTheory : undefined}
                   goldContinuation={goldReaderContinuation}
                 />
               </div>
@@ -1953,6 +1986,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               <div className="contents" data-qt-ready-view="test-active">
               <TestInterface
                 key={activeSession.id}
+                integrated={inlinePractice}
+                navigationExitRequested={pendingPracticeNavigation !== null}
+                onDismissExitRequest={() => setPendingPracticeNavigation(null)}
+                onFocusChange={setPracticeFocus}
                 attempt={activeSession.simulacroAttempt}
                 questions={activeQuestions}
                 sessionTitle={activeSession.title}
@@ -1966,16 +2003,20 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 goldAiEnabled={goldAiUiEnabled(curriculum)}
                 allowInSessionMistakeReview={!activeSession.goldJourneyId && activeSession.mode === 'custom' && activeQuestions.length > 40}
                 activityContext={{ userId: session.user.id, curriculum, sessionId: activeSession.id }}
-                onFinish={handleFinishTest}
+                onFinish={(payload) => { setPendingPracticeNavigation(null); return handleFinishTest(payload); }}
                 isFinishing={syncingSession}
                 onCancel={() => {
+                  const destination = pendingPracticeNavigation;
+                  setPendingPracticeNavigation(null);
                   if(activeSession.goldJourneyId){returnToGold();return;}
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
-                  if (testReturnTarget?.view === 'study-topics') { handleBackFromTestResults(); return; }
+                  if ((!destination && testReturnTarget?.view === 'study-topics') || (destination && destination === testReturnTarget?.view)) { handleBackFromTestResults(); return; }
                   setActiveSession(null);
                   setActiveTestSupport(null);
-                  setCurrentView('test-selection');
+                  setLastTestPayload(null);
+                  setTestReturnTarget(null);
+                  setCurrentView(destination ?? 'test-selection');
                 }}
               />
               </div>
@@ -2006,6 +2047,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <div className="contents" data-qt-ready-view="test-results">
               <PostTestStats
+                key={activeSession.id}
                 payload={lastTestPayload}
                 localOnly={hasPrivatePreviewQuestions(activeSession.questions)}
                 questions={activeSession.questions}
@@ -2086,7 +2128,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
                 onGoBack={activeSession.goldJourneyId?returnToGold:handleBackFromTestResults}
-                onOpenStudyTopic={hasStudyTopics ? handleOpenStudyTopic : undefined}
+                onOpenStudyTopic={hasStudyTopics ? (topicNumber) => {
+                  if (!activeSession.goldJourneyId) setTheoryReturnSessionId(activeSession.id);
+                  handleOpenStudyTopic(topicNumber);
+                } : undefined}
                 onGoHome={() => {
                   if(activeSession.goldJourneyId){returnToGold();return;}
                   if (!hasManagementAccess && testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; }
@@ -2198,7 +2243,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             active={activeMobileTab}
             studyView={studyHomeView}
             onChange={(next) => {
-              setCurrentView(next === 'study' ? studyHomeView : next);
+              selectShellView(next === 'study' ? studyHomeView : next);
               setSidebarOpen(false);
             }}
             showDashboard

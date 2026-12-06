@@ -79,6 +79,10 @@ interface TestInterfaceProps {
   goldAiEnabled?: boolean;
   questions: Question[];
   sessionTitle?: string;
+  integrated?: boolean;
+  navigationExitRequested?: boolean;
+  onDismissExitRequest?: () => void;
+  onFocusChange?: (active: boolean) => void;
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
   frictionByQuestionId?: Record<
@@ -103,6 +107,10 @@ type FocusTextSize = 'compact' | 'normal' | 'large';
 export default function TestInterface({
   questions,
   sessionTitle,
+  integrated = false,
+  navigationExitRequested = false,
+  onDismissExitRequest,
+  onFocusChange,
   attempt,
   goldGuided=false,
   goldAiEnabled=false,
@@ -169,12 +177,17 @@ export default function TestInterface({
   );
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [finishOnly, setFinishOnly] = useState(false);
+  useEffect(() => {
+    if (navigationExitRequested) { setFinishOnly(false); setExitConfirmOpen(true); }
+  }, [navigationExitRequested]);
+  const closeExitDialog = () => { setExitConfirmOpen(false); setFinishOnly(false); onDismissExitRequest?.(); };
   const exitConfirmDialogRef = useRef<HTMLDivElement>(null);
   const finishStartedRef = useRef(false);
 
   useDialogA11y({
     open: exitConfirmOpen,
-    onClose: () => setExitConfirmOpen(false),
+    onClose: closeExitDialog,
     containerRef: exitConfirmDialogRef,
   });
   const wasFinishingRef = useRef(false);
@@ -825,13 +838,13 @@ export default function TestInterface({
   }
 
   return (
-    <div className={`q-practice-width ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
+    <div className={`${integrated && !isFocusMode ? 'q-content-width q-practice-inline' : 'q-practice-width'} ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
       {goldGuided&&<div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"><strong>GOLD-LEARNING · Práctica dirigida</strong><p>Al terminar, tu profesor comprobará las respuestas y te indicará el siguiente paso. {saveFailed?'No se ha podido guardar el borrador en este dispositivo.':'Puedes retomar este bloque en este dispositivo.'}</p></div>}
       <div
         aria-hidden={isFocusMode || undefined}
         className={isFocusMode ? 'hidden' : ''}
       >
-        <div className="q-panel p-3 sm:p-4">
+        <div className="q-panel q-practice-toolbar p-3 sm:p-4">
           {sessionTitle && <p className="mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{sessionTitle}</p>}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-3">
@@ -865,7 +878,7 @@ export default function TestInterface({
               <div className="flex items-center gap-2 sm:gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsFocusMode(true)}
+                  onClick={() => { setIsFocusMode(true); onFocusChange?.(true); }}
                   disabled={closingSession}
                   className={`hidden sm:flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold transition-all ${
                     closingSession
@@ -928,6 +941,7 @@ export default function TestInterface({
                   type="button"
                   onClick={() => {
                     if (answeredCount > 0 && !isMistakeReview) {
+                      setFinishOnly(false);
                       setExitConfirmOpen(true);
                     } else {
                       discardDraft();
@@ -989,7 +1003,7 @@ export default function TestInterface({
         </div>
 
       {isGridOpen && !isMistakeReview && !closingSession ? (
-        <div className="q-panel q-card-pad">
+        <div className="q-panel q-practice-map q-card-pad">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
@@ -1552,7 +1566,7 @@ export default function TestInterface({
         </div>
       ) : (
         <>
-          <div className="hidden flex-wrap items-center justify-between gap-3 pt-1 mb-safe sm:flex">
+          <div className="q-practice-nav hidden flex-wrap items-center justify-between gap-3 pt-1 mb-safe sm:flex">
             {!isFocusMode ? (
               <button
                 onClick={prevQuestion}
@@ -1572,7 +1586,7 @@ export default function TestInterface({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsFocusMode(false)}
+                  onClick={() => { setIsFocusMode(false); onFocusChange?.(false); }}
                   disabled={closingSession}
                   className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
                     closingSession
@@ -1664,6 +1678,7 @@ export default function TestInterface({
               </div>
             ) : null}
 
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <button
               onClick={nextQuestion}
               disabled={closingSession || (isMistakeReview && selectedAnswer === null)}
@@ -1699,6 +1714,8 @@ export default function TestInterface({
                 </>
               )}
             </button>
+            {integrated && !isFocusMode && !isMistakeReview && currentIndex < activeQuestions.length - 1 && <button type="button" className="q-button q-button--primary px-4 py-2.5 text-sm" disabled={closingSession} onClick={() => { setFinishOnly(true); setExitConfirmOpen(true); }}>{isBasque ? 'Amaitu eta ebaluatu' : 'Finalizar y evaluar'}</button>}
+            </div>
           </div>
 
           {/* ÚNICA NAVEGACIÓN EN MÓVIL (flotante) */}
@@ -1756,10 +1773,10 @@ export default function TestInterface({
                 id="test-exit-confirm-title"
                 className="text-lg font-black tracking-tight text-slate-900"
               >
-                {isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?'}
+                {finishOnly ? (isBasque ? 'Testa amaitu nahi duzu?' : '¿Finalizar el test?') : (isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?')}
               </h2>
               <p className="text-sm font-medium leading-relaxed text-slate-600">
-                {isBasque
+                {finishOnly ? (isBasque ? `${answeredCount}/${activeQuestions.length} erantzunda. Gainerakoak zuri geratuko dira.` : `Has respondido ${answeredCount} de ${activeQuestions.length} preguntas. Las restantes se contabilizarán como no respondidas.`) : isBasque
                   ? `${answeredCount} ${answeredCount === 1 ? 'galdera erantzun duzu' : 'galdera erantzun dituzu'} (${activeQuestions.length}tik). Gorde gabe irteten bazara, saio hau ez da estatistiketan zenbatuko.`
                   : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesión no contará en tus estadísticas.`}
               </p>
@@ -1767,7 +1784,7 @@ export default function TestInterface({
             <div className="flex flex-col gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setExitConfirmOpen(false)}
+                onClick={closeExitDialog}
                 className="w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-black text-white transition hover:bg-indigo-700"
               >
                 {isBasque ? 'Testean jarraitu' : 'Seguir en el test'}
@@ -1775,14 +1792,14 @@ export default function TestInterface({
               <button
                 type="button"
                 onClick={() => {
-                  setExitConfirmOpen(false);
+                  closeExitDialog();
                   requestFinish();
                 }}
                 className="w-full rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
               >
                 {isBasque ? 'Amaitu eta emaitzak ikusi' : 'Finalizar y ver resultados'}
               </button>
-              <button
+              {!finishOnly && <button
                 type="button"
                 onClick={() => {
                   setExitConfirmOpen(false);
@@ -1792,7 +1809,7 @@ export default function TestInterface({
                 className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
               >
                 {isBasque ? 'Irten gorde gabe' : 'Salir sin guardar'}
-              </button>
+              </button>}
             </div>
           </div>
         </div>
