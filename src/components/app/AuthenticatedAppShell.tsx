@@ -52,6 +52,7 @@ import MobileTopBar from '../MobileTopBar';
 import Dashboard from '../dashboard/Dashboard';
 import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
+import { goldAiUiEnabled } from '../../lib/goldAiTutorApi';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -1205,10 +1206,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     </div>
   );
 
+  const goldAiEnabled = goldAiUiEnabled(curriculum, session.user.app_metadata?.gold_ai_enabled);
   const c1Recommendation = isC1TopicCurriculum(curriculum) && locale === 'es' ? (
     <C1PersonalCoach
       key={session.user.id + ':' + curriculum + ':' + questionOriginPreference}
       userId={session.user.id}
+      goldAiEnabled={goldAiEnabled}
       minutes={dailyDuration ?? 20}
       onMinutes={setDailyDuration}
       disabled={syncingSession}
@@ -1920,6 +1923,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
                 syncingSession={syncingSession}
                 userId={session.user.id}
+                goldAiEnabled={goldAiEnabled}
+                goldAiSessionId={activeSession.id}
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}

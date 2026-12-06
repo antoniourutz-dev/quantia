@@ -32,6 +32,8 @@ import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
+import GoldAiTutorPanel from './GoldAiTutorPanel';
+import { isGoldAiBankQuestion } from '../lib/goldAiTutorApi';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import {
   createAnalysisLoadTrace,
@@ -77,6 +79,8 @@ interface PostTestStatsProps {
   homeVariant?: 'dashboard' | 'test-selection';
   penaltyRule?: PenaltyRuleId;
   userId?: string | null;
+  goldAiEnabled?: boolean;
+  goldAiSessionId?: string;
 }
 
 export default function PostTestStats({
@@ -100,6 +104,9 @@ export default function PostTestStats({
   syncingSession = false,
   homeVariant = 'dashboard',
   penaltyRule = DEFAULT_PENALTY_RULE,
+  userId,
+  goldAiEnabled = false,
+  goldAiSessionId,
 }: PostTestStatsProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
@@ -1263,6 +1270,13 @@ export default function PostTestStats({
                     )}
                   </div>
                 ) : null}
+                {goldAiEnabled && curriculum === 'gv_adm_c1_2026' && !isBasque && !localOnly &&
+                  mode !== 'simulacro' && !syncingSession && showReviewExplanation && !item.isCorrect &&
+                  !item.isUnanswered && Boolean(item.explanation?.trim()) && userId && goldAiSessionId &&
+                  isGoldAiBankQuestion(item.id) && (
+                  <GoldAiTutorPanel key={userId + ':' + goldAiSessionId + ':' + item.id}
+                    userId={userId} sessionId={goldAiSessionId} questionId={item.id} />
+                )}
               </div>
             ))}
             {!currentReviewItem ? (

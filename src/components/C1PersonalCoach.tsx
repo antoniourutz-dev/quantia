@@ -7,8 +7,11 @@ import type { C1PersonalCoachContext } from '../lib/c1TrainingProgressApi';
 import { startCaseQuestions } from '../lib/practicalCases';
 import { getSafeSupabaseSession } from '../lib/supabaseClient';
 
+import { GoldAiDuePanel } from './GoldAiTutorPanel';
+
 export default function C1PersonalCoach({
   userId,
+  goldAiEnabled = false,
   minutes,
   onMinutes,
   disabled,
@@ -17,6 +20,7 @@ export default function C1PersonalCoach({
   onStudy,
 }: {
   userId: string;
+  goldAiEnabled?: boolean;
   minutes: DailyDuration;
   onMinutes: (n: DailyDuration) => void;
   disabled: boolean;
@@ -252,6 +256,7 @@ export default function C1PersonalCoach({
           )}
         </div>
       )}
+      {goldAiEnabled && !disabled && <GoldAiDuePanel key={userId} userId={userId} />}
     </section>
   );
 }

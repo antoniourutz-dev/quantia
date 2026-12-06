@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
-import { executeTutor, MODEL, parseAttemptRequest } from './core.ts';
+import { executeTutor, MODEL } from './core.ts';
+import { parseTutorAction } from './protocol.ts';
 
 Deno.serve(async (req: Request) => {
   const preflight = corsPreflightResponse(req);
@@ -8,15 +9,14 @@ Deno.serve(async (req: Request) => {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
     status, headers:{...buildCorsHeaders(req),'content-type':'application/json; charset=utf-8','cache-control':'no-store'},
   });
+  const unavailable=()=>json({status:'unavailable'});
   if (req.method !== 'POST') return json({status:'invalid'},405);
-  // The SQL control also starts disabled. Never silently enable this service.
-  if (Deno.env.get('GOLD_AI_ENABLED') !== 'true' || Deno.env.get('GOLD_AI_MODEL') !== MODEL) {
-    return json({status:'unavailable'});
-  }
+  if (Deno.env.get('GOLD_AI_ENABLED') !== 'true') return unavailable();
   const key = Deno.env.get('GOLD_AI_OPENAI_KEY')?.trim();
+  const modelReady = Boolean(key) && Deno.env.get('GOLD_AI_MODEL') === MODEL;
   const url = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!key || !url || !serviceKey) return json({status:'unavailable'});
+  if (!url || !serviceKey) return unavailable();
   const token = req.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
   if (!token) return json({status:'forbidden'},401);
   try {
@@ -24,14 +24,13 @@ Deno.serve(async (req: Request) => {
     if (new TextEncoder().encode(raw).length > 1024) return json({status:'invalid'},400);
     let parsed:unknown;
     try { parsed=JSON.parse(raw); } catch { return json({status:'invalid'},400); }
-    const attemptId = parseAttemptRequest(parsed);
-    if (!attemptId) return json({status:'invalid'},400);
+    const action = parseTutorAction(parsed);
+    if (!action) return json({status:'invalid'},400);
     const service = createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:session,error:sessionError} = await service.auth.getUser(token);
     const userId=session.user?.id;
     if (sessionError || !userId) return json({status:'forbidden'},401);
     const authorize = async () => {
-      // Verify the identity and current server-managed entitlement, never a cached browser claim.
       const current = await service.auth.getUser(token);
       if (current.error || current.data.user?.id !== userId) return false;
       const {data,error} = await service.auth.admin.getUserById(userId);
@@ -42,9 +41,38 @@ Deno.serve(async (req: Request) => {
       const gate=await service.rpc('gold_ai_pilot_authorized',{p_user_id:userId});
       return !gate.error && gate.data===true;
     };
+    if (!(await authorize())) return json({status:'forbidden'},403);
+    const reply = async (result: {data:unknown;error:unknown}) =>
+      result.error || !result.data ? unavailable() :
+        (await authorize()) ? json(result.data) : json({status:'forbidden'},403);
+
+    // Assessment, including retrieval seven days later, never invokes OpenAI.
+    if(action.action==='due') return await reply(await service.rpc('gold_ai_review_next',{p_user_id:userId}));
+    if(action.action==='begin') return await reply(await service.rpc('gold_ai_review_begin',{
+      p_user_id:userId,p_cycle_id:action.cycleId,
+    }));
+    if(action.action==='answer') return await reply(await service.rpc('gold_ai_review_answer',{
+      p_user_id:userId,p_cycle_id:action.cycleId,p_phase:action.phase,p_selected:action.selected,
+    }));
+
+    const resolve=async()=>await service.rpc('gold_ai_tutor_resolve',{
+      p_user_id:userId,p_session_id:action.sessionId,p_question_id:action.questionId,
+    });
+    const resolved=await resolve();
+    const attemptId=resolved.data;
+    if(resolved.error || typeof attemptId!=='string') return unavailable();
+    const state=await service.rpc('gold_ai_tutor_state',{p_user_id:userId,p_attempt_id:attemptId});
+    if(state.error || !state.data) return unavailable();
+    if(state.data.status==='lesson') return await reply(state); // no duplicate consumption
+    if(state.data.status!=='available' || !modelReady) return unavailable();
+    if(action.action==='probe') return await reply(state);
+
     const result=await executeTutor(attemptId,{
       authorize,
       context:async (id) => {
+        // The attempt and all three reviewed question revisions must still match.
+        const current=await resolve();
+        if(current.error || current.data!==id) return null;
         const {data,error}=await service.rpc('gold_ai_pilot_context',{p_user_id:userId,p_attempt_id:id});
         if(error) throw new Error('context unavailable');
         return data;
@@ -62,7 +90,6 @@ Deno.serve(async (req: Request) => {
           method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},
           body:JSON.stringify(body),signal:AbortSignal.timeout(20000),redirect:'error',
         });
-        // No retries or alternate providers. Unknown billable usage keeps the full hold.
         if(!response.ok) throw new Error('provider unavailable');
         return await response.json();
       },
@@ -74,9 +101,15 @@ Deno.serve(async (req: Request) => {
         return !error && data===true;
       },
     });
-    return json(result,result.status==='forbidden'?403:result.status==='invalid'?400:200);
+    if(result.status!=='ok') return json(result,result.status==='forbidden'?403:result.status==='invalid'?400:200);
+    if(!(await authorize())) return json({status:'forbidden'},403);
+    const saved=await service.rpc('gold_ai_tutor_create',{
+      p_user_id:userId,p_attempt_id:attemptId,p_lesson:result,
+    });
+    if(saved.error || typeof saved.data!=='string') return unavailable();
+    return await reply(await service.rpc('gold_ai_tutor_state',{p_user_id:userId,p_attempt_id:attemptId}));
   } catch {
-    // Never log credentials, source text, student answers or model output.
-    return json({status:'unavailable'});
+    // No credential, student history, source text or generated answer in logs.
+    return unavailable();
   }
 });
