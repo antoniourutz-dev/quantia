@@ -1,8 +1,23 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
-import { executeTutor, MODEL, type TutorResult } from '../gold-ai/core.ts';
+import { executeTutor, MODEL, type TutorResult, type TutorFailureReason } from '../gold-ai/core.ts';
 
 const origins=['https://kuantia.vercel.app'];
+const diagnostic:Record<TutorFailureReason,string>={
+ response_incomplete:'Respuesta incompleta del proveedor.',
+ response_structure:'Formato de respuesta inesperado.',
+ response_refused:'El proveedor no entregó una explicación.',
+ invalid_json:'Respuesta no interpretable.',
+ insufficient_evidence:'El modelo no encontró fundamento suficiente para este error.',
+ invalid_fields:'La explicación no cumple los requisitos de formato o extensión.',
+ invalid_reference:'Referencia a un fragmento no disponible.',
+ usage_unverified:'Consumo no conciliado: se conserva la reserva.',
+ transport_unknown:'Error de comunicación; el consumo puede haberse producido.',
+ context_unavailable:'Contexto o fuentes no disponibles.',
+ reservation_unavailable:'Presupuesto o intento de esta versión no disponible.',
+ settlement_failed:'No se pudo contabilizar la respuesta.',
+ source_changed:'El documento o pregunta cambió durante la solicitud.',
+};
 Deno.serve(async(req:Request)=>{
  const pre=corsPreflightResponse(req,origins);if(pre)return pre;
  const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{
@@ -61,7 +76,7 @@ Deno.serve(async(req:Request)=>{
        if(r.error)throw new Error('context unavailable');return r.data;
      },
      reserve:async(_,ctx)=>{
-       const r=await service.rpc('gold_ai_admin_reserve',{p_actor:actor,p_question_id:questionId,
+       const r=await service.rpc('gold_ai_admin_reserve_v2',{p_actor:actor,p_question_id:questionId,
          p_revision:ctx.questionRevision,p_version:ctx.versionId});
        reserved=!r.error&&typeof r.data==='string'?r.data:null;return reserved;
      },
@@ -77,7 +92,13 @@ Deno.serve(async(req:Request)=>{
        return !r.error&&r.data===true;
      }
    });
-   if(result.status!=='ok'||!reserved)return await snapshot('No se ha podido validar la respuesta. Consulta su estado y el presupuesto antes de repetir.');
+   if(result.status!=='ok'){
+     const reason=result.reason;
+     // Only a fixed categorical code, never the source, provider payload or credentials.
+     if(reason)console.warn('gold_ai_validation:'+reason);
+     return await snapshot((reason?diagnostic[reason]:'Solicitud no disponible.')+' No se ha mostrado ninguna explicación. Si hubo tokens facturados, se contabilizan. No hay reintento automático.');
+   }
+   if(!reserved)return await snapshot('No se ha podido confirmar la reserva.');
    if(!(await authorized()))return reply({status:'forbidden'},403);
    const saved=await service.rpc('gold_ai_admin_save',{p_actor:actor,p_request:reserved,p_lesson:result});
    return await snapshot(!saved.error&&saved.data===true?'Ejemplo recibido. Revisa su contenido antes de activar.':'No se ha podido guardar el ejemplo.');

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {describe,it,expect,vi} from 'vitest';
-import {buildRequest,parseContext,parseAttemptRequest,parseTutorResult,parseUsage,executeTutor,conservativeCharge,MODEL,RESERVATION_MICRO_USD} from '../../supabase/functions/gold-ai/core';
+import {evidenceFragments,buildRequest,parseContext,parseAttemptRequest,parseTutorResult,parseUsage,executeTutor,conservativeCharge,MODEL,RESERVATION_MICRO_USD} from '../../supabase/functions/gold-ai/core';
 
 const attempt='f90bdb94-07e6-4151-92e3-7d6a86a51fee';
 const version='7c90df01-1f30-4e27-a6a8-fc3ab23304ea';
@@ -15,7 +15,7 @@ const payload=(overrides:Record<string,unknown>={})=>({
   model:MODEL,status:'completed',usage:{input_tokens:1000,output_tokens:100},
   output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({
     status:'explanation',explanation:'La condición específica determina la aplicación.',contrast:'',
-    remember:'Comprueba la condición.',self_check:'¿Qué condición se exige?',supporting_quote:excerpt,
+    remember:'Comprueba la condición.',self_check:'¿Qué condición se exige?',supporting_ref:'s1',
   })}]}],...overrides,
 });
 const harness=()=>({
@@ -36,6 +36,18 @@ describe('GOLD AI CORE',()=>{
     expect(r.input).not.toContain('1000');
     expect(r.max_output_tokens).toBe(1000);
   });
+  it('requests a faithful everyday example and transfer prompt in the same bounded call',()=>{
+    const r=buildRequest(context)!;
+    expect(r.instructions).toContain('ejemplo cotidiano hipotético');
+    expect(r.instructions).toContain('diferente del enunciado');
+    expect(r.instructions).toContain('conecta explícitamente');
+    expect(r.instructions).toContain('sin forzarla');
+    expect(r.instructions).toContain('No inventes requisitos, fechas');
+    expect(r.instructions).toContain('cambie un elemento relevante');
+    expect(Object.keys(r.text.format.schema.properties).sort()).toEqual(
+      ['status','explanation','contrast','remember','self_check','supporting_ref'].sort());
+    expect(r.max_output_tokens).toBe(1000);
+  });
   it('rejects invalid source and oversized context without spending',()=>{
     expect(parseContext({...context,excerpt:''})).toBeNull();
     expect(parseContext({...context,selected:'a'})).toBeNull();
@@ -46,14 +58,38 @@ describe('GOLD AI CORE',()=>{
     expect(parseUsage(payload({usage:{input_tokens:100,output_tokens:1001}}))).toBeNull();
     expect(conservativeCharge({input:1050000,output:1000})).toBeLessThan(RESERVATION_MICRO_USD);
   });
-  it('requires an exact quotation from the approved source',()=>{
+  it('selects a verbatim quotation by source identifier and rejects fabricated references',()=>{
     expect(parseTutorResult(payload(),context).status).toBe('ok');
     const invalid=payload({output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({
       status:'explanation',explanation:'Una regla inventada completamente.',contrast:'',remember:'Recordar regla.',
-      self_check:'¿Qué regla se exige?',supporting_quote:'Cita que no existe.',
+      self_check:'¿Qué regla se exige?',supporting_ref:'s999',
     })}]}]});
     expect(parseTutorResult(invalid,context).status).toBe('unavailable');
     expect(parseTutorResult(payload({status:'incomplete'}),context).status).toBe('unavailable');
+  });
+  it('preserves Markdown table evidence without requiring the model to reproduce formatting',()=>{
+    const source='LPAC art. 47.1: causas de nulidad.\n\n| c) | Los que tengan un **contenido imposible** | No la mera dificultad de ejecución | R062 |';
+    const ctx={...context,excerpt:source};
+    const fragments=evidenceFragments(source);
+    expect(fragments.length).toBe(2);
+    expect(fragments.every(f=>source.includes(f.text))).toBe(true);
+    const req=buildRequest(ctx)!;
+    expect(req.text.format.schema.properties.supporting_ref.enum).toEqual(['none','s1','s2']);
+    const raw=payload({output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({
+      status:'explanation',explanation:'El defecto consiste en que el contenido es imposible.',
+      contrast:'No equivale a una mera dificultad.',remember:'Distingue lo imposible.',self_check:'¿Qué hace imposible el contenido?',supporting_ref:'s2',
+    })}]}]});
+    const result=parseTutorResult(raw,ctx);
+    expect(result.status).toBe('ok');
+    if(result.status==='ok')expect(result.source.quote).toBe(fragments[1].text);
+  });
+  it('reports safe diagnostics without retrying paid failures',async()=>{
+    expect(parseTutorResult(payload({status:'incomplete'}),context)).toEqual({status:'unavailable',reason:'response_incomplete'});
+    const h=harness();
+    h.generate.mockResolvedValue(payload({output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'{"status":"insufficient"}'}]}]}));
+    expect(await executeTutor(attempt,h)).toEqual({status:'unavailable',reason:'insufficient_evidence'});
+    expect(h.generate).toHaveBeenCalledTimes(1);
+    expect(h.finalize).toHaveBeenCalledWith(version,{state:'rejected',usage:{input:1000,output:100}});
   });
   it('reserves before calling and settles the usage before returning',async()=>{
     const h=harness();

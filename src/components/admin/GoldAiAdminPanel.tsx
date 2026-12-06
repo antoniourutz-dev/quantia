@@ -5,7 +5,7 @@ import {supabaseUrl,supabaseAnonKey} from '../../lib/supabaseConfig';
 
 type Lesson={explanation:string;contrast:string;remember:string;selfCheck:string;source:{quote:string;lawReference:string}};
 type Candidate={id:string;context:null|{statement:string;options:Record<string,string>;correct:string;selected:string;explanation:string;lawReference:string;sourceLabel:string;excerpt:string};
- approved:boolean;transferId:string;retentionId:string;state:string;lesson:Lesson|null;attempts:number;charged:number|null};
+ approved:boolean;transferId:string;retentionId:string;state:string;lesson:Lesson|null;attempts:number;revisionAttempts?:number;charged:number|null};
 type State={status:'ok';configured:boolean;model:string;engineEnabled:boolean;budget:number;spent:number;grantCount:number;candidates:Candidate[];message?:string};
 type Action={action:'status'|'stop'}|{action:'validate';questionId:string}|{action:'activate';confirmReviewed:true};
 const btn='rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 disabled:opacity-50';
@@ -42,24 +42,26 @@ export default function GoldAiAdminPanel({actorId}:{actorId:string}){
       <p><b>Motor:</b> {state.engineEnabled?'Habilitado':'Desactivado'}</p>
       <p><b>Configuración OpenAI:</b> {state.configured?'Clave y modelo presentes; la generación verifica la conexión':'Pendiente de configuración'}</p>
       <p><b>Modelo:</b> {state.model}</p>
-      <p><b>Presupuesto contabilizado y reservado:</b> {(Number(state.spent)/1e6).toFixed(4)} $ / {(Number(state.budget)/1e6).toFixed(2)} $</p>
+      <p><b>Consumo estimado contabilizado y reservas:</b> {(Number(state.spent)/1e6).toFixed(4)} $ / {(Number(state.budget)/1e6).toFixed(2)} $</p>
       <p><b>Permisos individuales:</b> {state.grantCount} (el piloto exige uno y acceso GOLD-LEARNING C1).</p>
     </div>
     {state.message&&<p role="status" className="text-sm font-bold">{state.message}</p>}
     {state.candidates.map(c=><details key={c.id} className="rounded-xl border bg-white p-3 space-y-2">
-      <summary className="font-bold cursor-pointer text-sm">Pregunta {c.id} · {c.lesson?'Ejemplo disponible':c.state==='reserved'?'Reserva pendiente':c.state==='not_tested'?'Sin probar':'Revisar prueba'}</summary>
+      <summary className="font-bold cursor-pointer text-sm">Pregunta {c.id} · {c.lesson?'Ejemplo disponible':c.state==='reserved'?'Reserva pendiente':c.state==='not_tested'?'Sin probar':c.state==='rejected'?'Respuesta descartada':c.state==='uncertain'?'Consumo pendiente de conciliación':'Revisar prueba'}</summary>
       {!c.context?<p className="text-sm text-rose-700">La versión documental ha cambiado. Se requiere revisión.</p>:<>
         <p className="text-sm font-bold">{c.context.statement}</p>
         <div className="text-sm space-y-1">{Object.entries(c.context.options).map(([id,label])=><p key={id}>{id.toUpperCase()}. {label}{id===c.context?.correct?' · Correcta':''}</p>)}</div>
         <p className="text-xs">Error de prueba: {c.context.selected.toUpperCase()}. Comprobaciones posteriores: {c.transferId} y {c.retentionId}.</p>
         <p className="text-sm whitespace-pre-wrap">{c.context.explanation}</p>
+        <p className="text-xs text-slate-600">Intentos totales: {c.attempts}. {c.charged!==null?'Último consumo estimado: '+(Number(c.charged)/1e6).toFixed(6)+' $.':'Sin consumo confirmado.'}</p>
+        {c.state==='rejected'&&<p role="status" className="text-sm text-rose-700">La respuesta fue descartada por la validación. El consumo no se elimina. No se repite automáticamente.</p>}
         <details><summary className="cursor-pointer text-sm font-bold">{c.context.sourceLabel} · {c.context.lawReference}</summary><p className="text-xs whitespace-pre-wrap">{c.context.excerpt}</p></details>
         {c.lesson?<div className="rounded-xl bg-indigo-50 p-3 text-sm space-y-2">
           <p className="font-bold">Respuesta real del tutor (pendiente de tu revisión)</p>
-          <p>{c.lesson.explanation}</p>{c.lesson.contrast&&<p><b>Contraste:</b> {c.lesson.contrast}</p>}
+          <p className="whitespace-pre-wrap">{c.lesson.explanation}</p>{c.lesson.contrast&&<p><b>Contraste:</b> {c.lesson.contrast}</p>}
           <p><b>Recuerda:</b> {c.lesson.remember}</p><p><b>Reflexión:</b> {c.lesson.selfCheck}</p>
           <p className="text-xs whitespace-pre-wrap"><b>Cita:</b> {c.lesson.source.quote}</p>
-        </div>:<button type="button" className={btn} disabled={busy||!state.configured||state.engineEnabled||c.state==='reserved'||c.state==='completed'||c.attempts>=2||state.spent+650000>state.budget} onClick={()=>void run({action:'validate',questionId:c.id})}>Generar ejemplo real (consume API)</button>}
+        </div>:<button type="button" className={btn} disabled={busy||!state.configured||state.engineEnabled||c.state==='reserved'||c.state==='uncertain'||c.state==='completed'||(c.revisionAttempts??c.attempts)>=1||c.attempts>=3||state.spent+650000>state.budget} onClick={()=>void run({action:'validate',questionId:c.id})}>{c.attempts>0?'Probar versión corregida (consume API)':'Generar ejemplo real (consume API)'}</button>}
       </>}
     </details>)}
     {state.engineEnabled?<button type="button" className={btn} disabled={busy} onClick={()=>void run({action:'stop'})}>Detener motor GOLD AI</button>:<>
