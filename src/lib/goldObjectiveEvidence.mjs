@@ -17,7 +17,7 @@ function dimension(available,observations,strong,minGap=0){
   for(const e of observations){
     const u=e.item.independenceKey;
     if(!e.isCorrect){latest.set(u,e);firstProof.delete(u);}
-    else if(latest.get(u)?.at!==e.at||latest.get(u)?.isCorrect!==false){latest.set(u,e);}
+    else if(!(latest.get(u)?.isCorrect===false&&(latest.get(u).at===e.at||e.assistance!=='none'))){latest.set(u,e);}
   }
   // Strong proof is a first unaided retrieval, after any error on that unit.
   const lastError=new Map();
@@ -81,20 +81,20 @@ export function buildObjectiveEvidence(objectives,items,activity,now){
       responses.set(k,{...first,isCorrect:old.isCorrect&&a.isCorrect,assistance:'unknown',novelty:'unknown',purpose:'practice',gapVerified:false,retentionAnchorAt:undefined});
     }
   }
+  const firstUnitAt=new Map(),firstUnitCount=new Map();
   for(const e of responses.values()){
     const id=e.item.objectiveId,list=eventsByObjective.get(id)??[];list.push(e);eventsByObjective.set(id,list);
+    // Independence keys are globally namespaced by the authoritative catalog.
+    const u=e.item.independenceKey,old=firstUnitAt.get(u);
+    if(old===undefined||e.at<old){firstUnitAt.set(u,e.at);firstUnitCount.set(u,1);}
+    else if(old===e.at)firstUnitCount.set(u,(firstUnitCount.get(u)??0)+1);
   }
   return [...definitions.values()].map(o=>{
     const pool=poolByObjective.get(o.id)??[];
     const events=(eventsByObjective.get(o.id)??[]).sort((a,b)=>a.at-b.at||Number(b.isCorrect)-Number(a.isCorrect)||a.item.id.localeCompare(b.item.id)||a.sessionId.localeCompare(b.sessionId));
-    const firstUnitAt=new Map(),firstUnitCount=new Map(),priorCorrect=[];
+    const priorCorrect=[];
     // Never infer novelty from an absent scored event. Require server proof,
     // and reject it if the local authorized snapshot contradicts that proof.
-    for(const e of events){
-      const u=e.item.independenceKey;
-      if(!firstUnitAt.has(u)){firstUnitAt.set(u,e.at);firstUnitCount.set(u,1);}
-      else if(firstUnitAt.get(u)===e.at)firstUnitCount.set(u,(firstUnitCount.get(u)??0)+1);
-    }
     const strong=e=>e.assistance==='none'&&e.novelty==='verified_unseen'&&firstUnitAt.get(e.item.independenceKey)===e.at&&firstUnitCount.get(e.item.independenceKey)===1;
     const transfer=[],retention=[];
     for(const e of events){
@@ -107,7 +107,7 @@ export function buildObjectiveEvidence(objectives,items,activity,now){
         // a scored event after the anchor contradicts the asserted study gap.
         if(Number.isFinite(anchor)&&gap>=OBJECTIVE_EVIDENCE_POLICY.retentionMinDays&&
           priorCorrect.some(p=>p.at===anchor&&separate(p))&&
-          !events.some(p=>p.at>anchor&&p.at<e.at))retention.push({...e,gapDays:gap});
+          !events.some(p=>(p.at===anchor&&!p.isCorrect)||(p.at>anchor&&p.at<e.at)))retention.push({...e,gapDays:gap});
       }
       if(e.isCorrect&&e.assistance==='none'&&e.purpose==='practice')priorCorrect.push(e);
       else if(e.isCorrect&&transfer.includes(e))priorCorrect.push(e);
@@ -122,7 +122,11 @@ export function buildObjectiveEvidence(objectives,items,activity,now){
     dimensions.transfer=dimension(canProbe?pool.filter(i=>i.operation==='aplicacion'):[],transfer,transfer);
     dimensions.retention=dimension(canProbe?pool:[],retention,retention,OBJECTIVE_EVIDENCE_POLICY.retentionStrongDays);
     // Expose an objective-level caution separately from dimension-level evidence.
-    const allLatest=new Map();for(const e of events)allLatest.set(e.item.independenceKey,e);
+    const allLatest=new Map();for(const e of events){
+      const u=e.item.independenceKey,previous=allLatest.get(u);
+      if(e.isCorrect&&previous?.isCorrect===false&&(previous.at===e.at||e.assistance!=='none'))continue;
+      allLatest.set(u,e);
+    }
     const reviewRequired=[...allLatest.values()].some(e=>!e.isCorrect);
     return {objectiveId:o.id,sourceVersionId:o.sourceVersionId,editorialStatus:o.status,
       eligibleQuestions:pool.length,reviewRequired,dimensions,policyVersion:OBJECTIVE_EVIDENCE_POLICY.version};
