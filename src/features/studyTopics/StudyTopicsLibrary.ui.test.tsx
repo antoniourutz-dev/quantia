@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import StudyTopicsLibrary from './StudyTopicsLibrary';
 import type { StudyTopicSummary } from './types';
 
 const { loadTopics, loadProgress } = vi.hoisted(()=>({loadTopics:vi.fn(),loadProgress:vi.fn()}));
 vi.mock('./studyTopicsApi',()=>({listStudyTopics:loadTopics,listStudyProgress:loadProgress}));
 vi.mock('../audio/AudioProvider',()=>({AudioTopicButton:()=>null}));
-vi.mock('./StudyTopicReader',()=>({default:()=> <div>Reader</div>}));
+vi.mock('./StudyTopicReader',()=>({default:({embedded,onClose}:{embedded?:boolean;onClose:()=>void})=> <div data-testid="reader-content" data-embedded={String(embedded)}><button onClick={onClose}>Cerrar lector de prueba</button></div>}));
 
 const createDoc=(topic:number,kind:'manual'|'repaso',words:number)=>({id:topic+'-'+kind,kind,title:kind,sortOrder:kind==='manual'?0:1,current:{id:topic+'-'+kind+'-v1',version:'1',versionDate:null,status:'published' as const,wordCount:words,normativeNote:null,sourcesNote:null}});
 const topics:StudyTopicSummary[]=[
@@ -33,6 +33,23 @@ describe('Original catalog presentation',()=>{
     expect(within(list).queryByTestId('study-topic-card-1')).not.toBeInTheDocument();
     expect(within(list).getByTestId('study-topic-card-2')).toBeInTheDocument();
   });
+  it('mounts the reader inside the workspace host and retains the catalogue search on return',async()=>{
+    const host=document.createElement('div');document.body.appendChild(host);
+    try {
+      render(<div data-app-scroll-container="true"><StudyTopicsLibrary curriculum="other" userId="student" readerHost={host}/></div>);
+      const list=await screen.findByRole('list',{name:'Temas y recursos'});
+      fireEvent.change(screen.getByRole('searchbox',{name:'Buscar tema'}),{target:{value:'Contratación'}});
+      fireEvent.click(within(list).getByRole('button',{name:/Estudiar Tema 2/}));
+      expect(await within(host).findByTestId('reader-content')).toHaveAttribute('data-embedded','true');
+      expect(window.location.hash).toContain('#temario/2/manual');
+      window.history.replaceState(null,'','/');
+      fireEvent(window,new PopStateEvent('popstate'));
+      await waitFor(()=>expect(within(host).queryByTestId('reader-content')).not.toBeInTheDocument());
+      expect(screen.getByRole('searchbox',{name:'Buscar tema'})).toHaveValue('Contratación');
+      expect(within(list).queryByTestId('study-topic-card-1')).not.toBeInTheDocument();
+    } finally {cleanup();host.remove();}
+  });
+
   it('does not present unavailable reading metrics as zero or enable misleading status filters',async()=>{
     loadProgress.mockRejectedValue(new Error('offline'));
     render(<StudyTopicsLibrary curriculum="other" userId="student"/>);

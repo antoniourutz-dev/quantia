@@ -424,3 +424,26 @@ body {
 .q-gold-mode input { cursor:pointer; }
 .q-daily-plan select { min-width:85px; }
 @media (max-width:639px) { .q-daily-plan .q-button--primary { width:100%; } .q-gold-mode { padding-inline:10px; } }
+
+/* DESIGN 011.2: a real reader workspace slot, not a second application layer. */
+.q-reader-host { display:flex; flex-direction:column; width:100%; height:100%; min-width:0; min-height:0; position:relative; }
+.q-reader-host:empty { display:none; }
+.q-main-scroll:has(> .q-reader-host:not(:empty)) { padding:0; overflow:hidden; scrollbar-gutter:auto; }
+.q-main-scroll:has(> .q-reader-host:not(:empty)) > .q-workspace-content { display:none; }
+.q-integrated-reader { flex:1; }
+.q-integrated-reader .study-reader-chrome { font-family:var(--qt-font-body); }
+.q-integrated-reader[data-font='sans'] { --sr-font:var(--qt-font-body); }
+.q-integrated-reader:not([data-theme='dark']):not([data-theme='sepia']) { --sr-accent:var(--qt-accent); --sr-border:var(--qt-border); --sr-surface:var(--qt-bg); }
+@media (min-width:1024px) {
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-sidebar { width:72px; padding:16px 10px; scrollbar-gutter:auto; }
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-sidebar :is(.q-side-label,.q-side-context) { display:none; }
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-brand { justify-content:center; padding:0; margin-bottom:12px; }
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-navigation { margin-top:4px; display:flex; flex-direction:column; gap:8px; }
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-link { min-height:44px; padding:8px; justify-content:center; gap:0; }
+  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-link svg { width:19px; height:19px; }
+  .q-integrated-reader .study-column { padding-inline:clamp(20px,3vw,48px); }
+}
+@media (max-width:1023px) {
+  .q-design-shell:has(.q-reader-host:not(:empty)) :is(.q-mobile-header,.q-mobile-nav,.q-sidebar) { display:none; }
+  .q-main-scroll:has(> .q-reader-host:not(:empty)) { z-index:60; }
+}

@@ -1,5 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { createPortal } from 'react-dom';
+import StudyReaderPending from '../../features/studyTopics/StudyReaderPending';
 import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
@@ -264,6 +266,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const preferredCurriculumAppliedRef = useRef<string | null>(null);
   const initialManagerLandingAppliedRef = useRef(false);
   const mainScrollRef = useRef<HTMLElement | null>(null);
+  const [readerHost,setReaderHost] = useState<HTMLDivElement|null>(null);
   const viewMemory = useMemo(() => createViewMemory(), [session.user.id]);
   const viewMemoryContext = useMemo(() => ({ memory: viewMemory, scope: curriculum }), [viewMemory, curriculum]);
   useNavigationTiming(currentView, mainScrollRef, curriculum);
@@ -1102,6 +1105,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   const handleCurriculumChange = useCallback(
     (next: string) => {
+      if (isStudyHash(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       setCurriculum(next);
       try {
         window.localStorage.setItem(CURRICULUM_STORAGE_KEY, next);
@@ -1144,7 +1148,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       if (inlinePractice) setPendingPracticeNavigation(next);
       return;
     }
-    if (isStudyHash(window.location.hash) && next !== 'study-topics') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    if (isStudyHash(window.location.hash) && (currentView === 'study-topics' || next !== 'study-topics')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      // Clicking Study while reading returns to the existing filtered catalogue.
+      window.dispatchEvent(new Event('hashchange'));
+    }
     setCurrentView(next);
   }, [currentView, inlinePractice]);
   const isTestSelectionView = currentView === 'test-selection';
@@ -1571,6 +1579,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 : ''
           }`}
         >
+          <div className="q-workspace-content">
           {showShellChrome && (
             <ShellDesktopHeader
               titleOverride={practiceTitle}
@@ -1795,7 +1804,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'study-topics' ? (
-            <Suspense fallback={screenLoader}>
+            <Suspense fallback={readerHost && isStudyHash(window.location.hash) ? createPortal(<StudyReaderPending embedded/>,readerHost) : screenLoader}>
               <div className="q-content-width space-y-4">
                 <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
                 {theoryReturnActive && <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-slate-700">{t('Estás consultando la teoría desde tu último test.', 'Azken testeko teoria kontsultatzen ari zara.')}</p><button type="button" className="q-button q-button--secondary px-4 py-2 text-sm" onClick={returnFromTheory}>{t('Volver a resultados', 'Emaitzetara itzuli')}</button></div>}
@@ -1803,6 +1812,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   key={session.user.id + ':' + curriculum}
                   curriculum={curriculum}
                   userId={session.user.id}
+                  readerHost={readerHost}
                   onPracticeTopic={handlePracticeStudyTopic}
                   onReturnToResults={theoryReturnActive ? returnFromTheory : undefined}
                   goldContinuation={goldReaderContinuation}
@@ -2246,6 +2256,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </Suspense>
             </AppErrorBoundary>
           ) : null}
+          </div>
+          <div ref={setReaderHost} className="q-reader-host" data-testid="study-reader-host"/>
         </main>
         {showMobileBottomNav ? (
           <MobileTabBar

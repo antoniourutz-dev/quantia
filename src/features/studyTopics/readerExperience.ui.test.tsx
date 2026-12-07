@@ -57,6 +57,22 @@ describe('reader on a wide desktop', () => {
     await screen.findByText('Texto del manual de prueba.');
     expect(screen.queryByText('Abriendo el apartado…')).toBeNull();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','false');
   });
+  it('uses a non-modal region in the desktop workspace and keeps outside navigation accessible', async () => {
+    const onClose=vi.fn(),navigate=vi.fn();
+    render(<><button onClick={navigate}>Inicio</button><StudyTopicReader embedded topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={onClose}/></>);
+    await screen.findByText('Texto del manual de prueba.');
+    const region=screen.getByRole('region',{name:'Tema 1. Tema de prueba'});
+    expect(region).toHaveClass('q-integrated-reader');
+    expect(region).not.toHaveAttribute('aria-modal');
+    const home=screen.getByRole('button',{name:'Inicio'});
+    home.focus();
+    expect(home).toHaveFocus();
+    fireEvent.keyDown(home,{key:'Escape'});
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(home);
+    expect(navigate).toHaveBeenCalledOnce();
+  });
+  
   it('starts with marks closed and closes them with Escape before leaving the reader', async () => {
     const onClose = vi.fn();
     render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={onClose} />);

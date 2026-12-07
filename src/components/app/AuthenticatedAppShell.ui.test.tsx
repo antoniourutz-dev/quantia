@@ -11,7 +11,7 @@ import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
 import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
 vi.mock('../../features/studyTopics/availability',()=>({fetchStudyTopicsAvailable:vi.fn(async()=>false),setStudyTopicsAvailable:vi.fn(),useStudyTopicsAvailable:()=>false}));
-vi.mock('../../features/studyTopics/StudyTopicsLibrary',()=>({default:()=> <div>StudyTopicsLibraryMock</div>}));
+vi.mock('../../features/studyTopics/StudyTopicsLibrary',async()=>{const {createPortal}=await import('react-dom');return {default:({readerHost}:{readerHost?:HTMLElement|null})=> <div>StudyTopicsLibraryMock{readerHost&&window.location.hash.startsWith('#temario/')&&createPortal(<div data-testid="embedded-reader-mock">Reader</div>,readerHost)}</div>};});
 
 const getRandomPracticeBatchMock = vi.fn();
 const loadDashboardPrimaryBundleMock = vi.fn();
@@ -162,6 +162,12 @@ describe('AuthenticatedAppShell (student)', () => {
       render(<AuthenticatedAppShell session={createStudentSession()}/>);
       expect(screen.queryByText('TestSelectionMock')).toBeNull();
       expect(await screen.findByText('StudyTopicsLibraryMock')).toBeInTheDocument();
+      expect(await within(screen.getByTestId('study-reader-host')).findByTestId('embedded-reader-mock')).toBeInTheDocument();
+      const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+      fireEvent.click(within(sidebar).getByRole('button',{name:'Inicio'}));
+      expect(window.location.hash).toBe('');
+      expect(screen.queryByTestId('embedded-reader-mock')).not.toBeInTheDocument();
+      expect(screen.getByRole('complementary',{name:'Navegación principal'})).toBe(sidebar);
       expect(screen.queryByText('TestSelectionMock')).toBeNull();
     }finally{window.history.replaceState({},'','/');}
   });

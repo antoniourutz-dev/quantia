@@ -64,6 +64,8 @@ function SidebarNavButton({ active, label, Icon, onClick, previewView }: NavButt
       onFocus={warm}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      aria-label={label}
+      title={label}
       className={`q-side-link relative w-full flex items-center gap-3 px-3 py-2.5 text-[13.5px] transition-colors group ${
         active
           ? 'bg-white/10 text-white border border-white/5 font-semibold'
@@ -85,7 +87,7 @@ function SidebarNavButton({ active, label, Icon, onClick, previewView }: NavButt
             : 'text-slate-400 group-hover:text-slate-200 transition-colors shrink-0'
         }
       />
-      <span className="truncate">{label}</span>
+      <span className="q-side-label truncate">{label}</span>
     </button>
   );
 }
@@ -224,12 +226,12 @@ export default function ShellSidebar({
         } lg:translate-x-0 overflow-y-auto`}
       >
         {/* Cabecera de marca */}
-        <div className="flex items-center justify-between px-1.5 mb-5 shrink-0">
+        <div className="q-side-brand flex items-center justify-between px-1.5 mb-5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
               <GraduationCap className="text-white w-[18px] h-[18px]" aria-hidden="true" />
             </div>
-            <span className="font-bold text-[19px] tracking-tight text-white">kuantia</span>
+            <span className="q-side-label font-bold text-[19px] tracking-tight text-white">kuantia</span>
           </div>
           <button
             type="button"
@@ -242,7 +244,7 @@ export default function ShellSidebar({
         </div>
 
         {/* Selector de oposición tipo workspace */}
-        <div ref={curriculumMenuRef} className="relative z-50 shrink-0">
+        <div ref={curriculumMenuRef} className="q-side-context relative z-50 shrink-0">
           <button
             ref={curriculumTriggerRef}
             type="button"
@@ -385,7 +387,7 @@ export default function ShellSidebar({
                     )
             }
             data-streak-active-today={streakActiveToday ? 'true' : 'false'}
-            className="mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0"
+            className="q-side-context mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0"
           >
             <div className="flex items-center gap-2 min-w-0">
               <Flame
@@ -420,11 +422,11 @@ export default function ShellSidebar({
         {/* Navegación estructurada por secciones */}
         <nav
           aria-label={t('Navegación principal', 'Nabigazio nagusia')}
-          className="mt-5 flex-1 space-y-4"
+          className="q-side-navigation mt-5 flex-1 space-y-4"
         >
           {hasManagementAccess ? (
             <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <div className="q-side-label px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {t('Gestión', 'Kudeaketa')}
               </div>
               <div className="space-y-1">
@@ -458,7 +460,7 @@ export default function ShellSidebar({
             <>
               <SidebarNavButton active={currentView === 'dashboard'} label={t('Inicio', 'Hasiera')} Icon={LayoutDashboard} onClick={() => navigate('dashboard')} />
               <div>
-                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <div className="q-side-label px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                   {t('Preparación', 'Prestakuntza')}
                 </div>
                 <div className="space-y-1">
@@ -480,7 +482,7 @@ export default function ShellSidebar({
               </div>
 
               <div>
-                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <div className="q-side-label px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                   {t('Seguimiento', 'Jarraipena')}
                 </div>
                 <div className="space-y-1">
@@ -516,7 +518,7 @@ export default function ShellSidebar({
             />
           ) : null}
 
-          <div className="pt-2">
+          <div className="q-side-context pt-2">
             <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div

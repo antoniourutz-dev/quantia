@@ -105,6 +105,7 @@ export interface ReaderLocation {
 
 interface Props {
   curriculum?: string;
+  embedded?: boolean;
   topic: StudyTopicSummary;
   topics: StudyTopicSummary[];
   kind: StudyDocumentKind;
@@ -159,6 +160,7 @@ const formatDate = (iso: string | null) => {
 
 export default function StudyTopicReader({
   curriculum = '',
+  embedded = false,
   topic,
   topics,
   kind,
@@ -243,7 +245,9 @@ export default function StudyTopicReader({
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
-  useDialogFocus(readerRef);
+  // Desktop workspace is non-modal: the real app navigation stays usable.
+  const readerModal = !embedded || !desktop;
+  useDialogFocus(readerRef, true, readerModal);
   useDialogFocus(panelColumnRef, panel !== null, !desktop);
   useDialogFocus(annotationDialogRef, openAnnotation !== null);
   const [readRatio, setReadRatio] = useState(0);
@@ -295,14 +299,15 @@ export default function StudyTopicReader({
     window.setTimeout(() => setToast((current) => (current === message ? null : current)), 2600);
   }, []);
 
-  // The reader is a full-screen layer: keep the page behind it from scrolling.
+  // Only standalone/mobile reading needs the document-wide modal scroll lock.
   useEffect(() => {
+    if (!readerModal) return;
     const previous = window.document.body.style.overflow;
     window.document.body.style.overflow = 'hidden';
     return () => {
       window.document.body.style.overflow = previous;
     };
-  }, []);
+  }, [readerModal]);
 
   // Load body, annotations of the whole topic and progress.
   useEffect(() => {
@@ -674,6 +679,7 @@ export default function StudyTopicReader({
     const onKey = (event: KeyboardEvent) => {
       if (cardsOpen) return;
       const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || (embedded && desktop && target && !readerRef.current?.contains(target))) return;
       const typing = target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
       if (event.key === 'Escape') {
         if (openAnnotation) setOpenAnnotation(null);
@@ -716,7 +722,7 @@ export default function StudyTopicReader({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openAnnotation, panel, selection, cardsOpen, documentIndex, topic, onNavigate, onClose]);
+  }, [openAnnotation, panel, selection, cardsOpen, documentIndex, topic, onNavigate, onClose, embedded, desktop]);
 
   // Que la pestaña del documento abierto se vea en el móvil aunque la fila no quepa.
   useEffect(() => {
@@ -1617,19 +1623,19 @@ export default function StudyTopicReader({
 
   return (
     <div
-      className={`study-reader fixed inset-0 z-[60] flex flex-col${compact ? ' q-reader-editorial' : ''}`}
+      className={`study-reader flex flex-col ${embedded ? 'q-integrated-reader relative h-full min-h-0 min-w-0' : 'fixed inset-0 z-[60]'}${compact ? ' q-reader-editorial' : ''}`}
       ref={readerRef}
       tabIndex={-1}
       data-theme={prefs.theme}
       data-font={prefs.font}
       data-width={prefs.width}
       style={{ ['--sr-font-size' as string]: `${FONT_SIZES[prefs.size]}px` }}
-      role="dialog"
-      aria-modal="true"
+      role={readerModal ? "dialog" : "region"}
+      aria-modal={readerModal ? true : undefined}
       aria-label={readerTitle}
       aria-busy={body===null&&!loadError}
     >
-      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending/>}
+      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending embedded={embedded}/>}
       {/* Barra superior */}
       <header
         className="study-reader-chrome z-20 border-b border-[color:var(--sr-border)]"

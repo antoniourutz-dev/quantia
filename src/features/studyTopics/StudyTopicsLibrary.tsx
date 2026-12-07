@@ -28,6 +28,8 @@ import {
 interface Props {
   curriculum: string;
   userId: string;
+  /** Optional workspace slot; omitted only for standalone reader hosts. */
+  readerHost?: HTMLElement | null;
   onPracticeTopic?: (topic: StudyTopicSummary, section?:ManualPracticeSelection) => void | Promise<void>;
   onReturnToResults?: () => void;
   goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
@@ -58,7 +60,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
-export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic, onReturnToResults, goldContinuation }: Props) {
+export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onPracticeTopic, onReturnToResults, goldContinuation }: Props) {
   const compact = isC1TopicCurriculum(curriculum);
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +74,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   const [last, setLast] = useState<ReaderLocation | null>(() => readLast(userId));
   /** Si abrimos el lector añadiendo una entrada al historial (Atrás debe cerrarlo). */
   const pushedRef = useRef(false);
+  const catalogScroll = useRef<number|null>(null);
+  const catalogTrigger = useRef<HTMLElement|null>(null);
+  const embedded = readerHost !== undefined;
+  const portalTarget = embedded ? readerHost : window.document.body;
   const practiceLock = useRef(false);
   const [practicePending, setPracticePending] = useState(false);
   const [practiceError, setPracticeError] = useState<string | null>(null);
@@ -130,8 +136,17 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
     [topics],
   );
 
+  const captureCatalog = () => {
+    if (!embedded || catalogScroll.current !== null || !catalogRef.current) return;
+    const container = catalogRef.current.closest<HTMLElement>('[data-app-scroll-container]');
+    if (container) catalogScroll.current = container.scrollTop;
+    const focused = window.document.activeElement;
+    if (focused instanceof HTMLElement && catalogRef.current.contains(focused)) catalogTrigger.current = focused;
+  };
+
   /** Abre (o cambia de documento dentro del lector) y lo refleja en la dirección. */
   const open = (next: ReaderLocation) => {
+    if (!location) captureCatalog();
     setPracticeError(null);
     const hash = hashFor(next);
     if (hash) {
@@ -165,12 +180,14 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
       const route = parseStudyHash(window.location.hash);
       const topic = route ? topics.find((t) => t.topicNumber === route.topicNumber) : null;
       if (route && topic) {
+        captureCatalog();
         const kind = topic.documents.some((d) => d.kind === route.kind) ? route.kind : topic.documents[0].kind;
         const next = { code: topic.code, kind, anchor: route.anchor, annotationId: route.annotationId };
         setLocation(next);
         remember(next);
       } else {
         pushedRef.current = false;
+        if (route && !topic) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
         setLocation((current) => {
           if (current) refreshProgress();
           return null;
@@ -219,6 +236,15 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
 
   const catalogReady = Boolean(topics && !error && progressReady && !location && !parseStudyHash(window.location.hash));
   const catalogRef = useViewScroll('study-topics', catalogReady);
+  useLayoutEffect(() => {
+    if (!catalogReady || !embedded || catalogScroll.current === null) return;
+    const container = catalogRef.current?.closest<HTMLElement>('[data-app-scroll-container]');
+    if (container) container.scrollTop = catalogScroll.current;
+    catalogScroll.current = null;
+    const trigger = catalogTrigger.current;
+    catalogTrigger.current = null;
+    if (trigger?.isConnected && window.document.activeElement === window.document.body) trigger.focus({preventScroll:true});
+  }, [catalogReady, embedded, catalogRef]);
 
   if (error) {
     return (
@@ -232,7 +258,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
   }
 
   if (!topics || (!progressReady && !parseStudyHash(window.location.hash))) {
-    if(parseStudyHash(window.location.hash))return <StudyReaderPending/>;
+    if(parseStudyHash(window.location.hash))return portalTarget ? createPortal(<StudyReaderPending embedded={embedded}/>,portalTarget) : null;
     return (
       <div role="status" className="q-panel q-card-pad space-y-3 min-h-40 text-sm text-slate-600">
         <div className="flex items-center gap-2"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Cargando temario…</div>
@@ -356,14 +382,15 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
         {filtered.length===0 && <li className="p-5 text-sm text-slate-600">{query?`Ningún tema coincide con «${query}».`:'No hay temas en este filtro.'}</li>}
       </ul>
 
-      {activeTopic && location
+      {activeTopic && location && portalTarget
         ? createPortal(
             <Suspense
-              fallback={<StudyReaderPending/>}
+              fallback={<StudyReaderPending embedded={embedded}/>}
             >
               <StudyTopicReader
                 key={`${activeTopic.code}:${location.kind}`}
                 curriculum={curriculum}
+                embedded={embedded}
                 topic={activeTopic}
                 topics={topics}
                 kind={location.kind}
@@ -381,7 +408,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
                 goldContinuation={goldContinuation}
               />
             </Suspense>,
-            window.document.body,
+            portalTarget,
           )
         : null}
     </div>

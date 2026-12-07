@@ -66,7 +66,7 @@ export default function MobileTopBar({
 
   return (
     <>
-      <div className="lg:hidden fixed inset-x-0 top-0 z-40 border-b border-[var(--qt-border)] bg-[var(--qt-surface)]">
+      <div className="q-mobile-header lg:hidden fixed inset-x-0 top-0 z-40 border-b border-[var(--qt-border)] bg-[var(--qt-surface)]">
         <div
           className={`mx-auto max-w-7xl px-4 transition-[padding] duration-200 ${
             compact
