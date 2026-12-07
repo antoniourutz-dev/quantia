@@ -524,7 +524,6 @@ export default function TestInterface({
         return;
       }
 
-      if (pedagogicalQuestionId) pedagogicalCapture?.answer(pedagogicalQuestionId,pedagogicalSurface,optionId,selectedAnswer);
       const answeredAt = new Date().toISOString();
       const responseTimeMs = Math.max(0, Date.now() - questionStartAt);
       const previousDetail = activeAnswerDetails[currentIndex];
@@ -548,6 +547,8 @@ export default function TestInterface({
         changedAnswer,
         changedFromCorrect,
       };
+      // Capture after calculating the canonical timing and score fields.
+      if (pedagogicalQuestionId) pedagogicalCapture?.answer(pedagogicalQuestionId,pedagogicalSurface,optionId,selectedAnswer);
       if (
         (!isSimulacro || isMistakeReview) &&
         currentQuestion.correctAnswer &&
