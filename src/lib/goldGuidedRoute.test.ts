@@ -97,7 +97,7 @@ describe('Ordered guided learning route',()=>{
   const p=plan(pool,[event('1'),event('2',false)]);
   expect(p.gold.intervention?.questionId).toBe('2');
   expect(p.gold.route?.checkedSections).toBe(0);
-  expect(plan(pool,[event('1'),event('2',false),{...event('2'),answeredAt:new Date(now-1).toISOString()},event('3')]).gold.route?.checkedSections).toBeLessThan(2);
+  expect(plan(pool,[event('1'),event('2',false,1,'failed'),event('2',true,0,'repair'),event('3')]).gold.route?.checkedSections).toBe(2);
  });
  it('moves to the anchor with missing independent evidence for a cross-anchor family',()=>{
   const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,3)];
