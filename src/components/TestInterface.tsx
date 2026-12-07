@@ -32,6 +32,7 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
+import { createTestPedagogicalCapture, type PedagogicalObservationSink } from '../lib/goldTestPedagogicalCapture.mjs';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -98,6 +99,8 @@ interface TestInterfaceProps {
   isFinishing?: boolean;
   localOnly?: boolean;
   activityContext?: { userId: string; curriculum: string; sessionId: string } | null;
+  /** Opt-in only. Must be supplied by a future server-authorized pilot. */
+  pedagogicalObservationSink?: PedagogicalObservationSink | null;
 }
 
 type FocusTextSize = 'compact' | 'normal' | 'large';
@@ -122,6 +125,7 @@ export default function TestInterface({
   isFinishing = false,
   localOnly = false,
   activityContext = null,
+  pedagogicalObservationSink = null,
 }: TestInterfaceProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
@@ -204,6 +208,27 @@ export default function TestInterface({
   const activityUserId = localOnly ? null : activityContext?.userId ?? null;
   const activityCurriculum = activityContext?.curriculum ?? null;
   const activitySessionId = activityContext?.sessionId ?? null;
+  // Persisted attempts have incomplete capture history (even an empty draft may
+  // have been cleared). Never classify their first untracked choice as first.
+  const incompleteCaptureHistory = Boolean(attempt || initialSimulacroDraft || goldDraft);
+  const pedagogicalCapture = useMemo(() => {
+    if (!pedagogicalObservationSink || !activityUserId || activityCurriculum !== 'gv_adm_c1_2026' || !activitySessionId) return null;
+    const context = {userId:activityUserId,curriculum:activityCurriculum,sessionId:activitySessionId};
+    return createTestPedagogicalCapture({sessionId:activitySessionId,resumed:incompleteCaptureHistory,
+      emit:event=>pedagogicalObservationSink.record(context,event)});
+  }, [pedagogicalObservationSink, activityUserId, activityCurriculum, activitySessionId, incompleteCaptureHistory]);
+  const pedagogicalSurface = isMistakeReview ? 'mistake-review' : 'test';
+  // This is a conservative UI filter, not authorization. The future service
+  // must validate the question and all restrictions on the server.
+  const pedagogicalQuestionId = !closingSession && currentQuestion?.correctAnswer && !currentQuestion.auditIncident && currentQuestion.practiceSource !== 'official' ? currentQuestion.id : null;
+  useEffect(() => {
+    if (!pedagogicalCapture) return;
+    if (!pedagogicalQuestionId) {pedagogicalCapture.hide();return;}
+    pedagogicalCapture.expose(pedagogicalQuestionId,pedagogicalSurface,selectedAnswer);
+    // Normal mode reveals the key on the options as soon as a choice is made.
+    // A solution is therefore exposed even if the explanation stays collapsed.
+    if (!isSimulacro && selectedAnswer !== null) pedagogicalCapture.solution(pedagogicalQuestionId,pedagogicalSurface);
+  }, [pedagogicalCapture,pedagogicalQuestionId,pedagogicalSurface,selectedAnswer,isSimulacro]);
   const [caseReadyQuestionId, setCaseReadyQuestionId] = useState<string | null>(null);
   const onCaseStatus = useCallback((id: string, ready: boolean) => {
     setCaseReadyQuestionId(ready ? id : null);
@@ -480,13 +505,14 @@ export default function TestInterface({
 
   const clearCurrentAnswer = useCallback(() => {
     if (closingSession || !isSimulacro || selectedAnswer === null) return;
+    if (pedagogicalQuestionId) pedagogicalCapture?.clear(pedagogicalQuestionId,pedagogicalSurface,selectedAnswer);
     const nextSelected = [...activeSelectedAnswers];
     nextSelected[currentIndex] = null;
     const nextDetails = [...activeAnswerDetails];
     nextDetails[currentIndex] = null;
     setSelectedAnswers(nextSelected);
     setAnswerDetails(nextDetails);
-  }, [activeAnswerDetails, activeSelectedAnswers, closingSession, currentIndex, isSimulacro, selectedAnswer]);
+  }, [activeAnswerDetails, activeSelectedAnswers, closingSession, currentIndex, isSimulacro, selectedAnswer, pedagogicalCapture, pedagogicalQuestionId, pedagogicalSurface]);
 
   const handleAnswer = useCallback(
     (optionId: OptionKey) => {
@@ -498,6 +524,7 @@ export default function TestInterface({
         return;
       }
 
+      if (pedagogicalQuestionId) pedagogicalCapture?.answer(pedagogicalQuestionId,pedagogicalSurface,optionId,selectedAnswer);
       const answeredAt = new Date().toISOString();
       const responseTimeMs = Math.max(0, Date.now() - questionStartAt);
       const previousDetail = activeAnswerDetails[currentIndex];
@@ -569,6 +596,9 @@ export default function TestInterface({
       requestFinish,
       closingSession,
       waitingForCase,
+      pedagogicalCapture,
+      pedagogicalQuestionId,
+      pedagogicalSurface,
       currentIndex,
       currentQuestion,
       isSimulacro,
@@ -775,6 +805,7 @@ export default function TestInterface({
 
   const startMistakeReview = () => {
     if (!canStartMistakeReview) return;
+    pedagogicalCapture?.reviewStarted();
     setMistakeReview({
       kind: 'pending',
       questions: accumulatedMistakeQuestions,
@@ -791,6 +822,7 @@ export default function TestInterface({
 
   const startFullMistakeReview = () => {
     if (!canStartFullMistakeReview) return;
+    pedagogicalCapture?.reviewStarted();
     setMistakeReview({
       kind: 'all',
       questions: allAccumulatedMistakeQuestions,
@@ -1203,7 +1235,12 @@ export default function TestInterface({
                     return (
                       <button
                         type="button"
-                        onClick={() => setNoteOpen((prev) => !prev)}
+                        onClick={() => {
+                          // Existing personal note, not a new hint feature. The
+                          // content is never captured; opening may be assistance.
+                          if (!noteOpen && pedagogicalQuestionId) pedagogicalCapture?.hint(pedagogicalQuestionId,pedagogicalSurface);
+                          setNoteOpen((prev) => !prev);
+                        }}
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:bg-slate-50"
                       >
                         <Info size={14} className="text-indigo-600" />
