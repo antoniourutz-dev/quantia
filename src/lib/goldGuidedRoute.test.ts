@@ -73,6 +73,26 @@ describe('Ordered guided learning route',()=>{
   const p=plan([item('1'),{...item('2'),reserved:true},item('3',2)]);
   expect(p.theory.map(q=>q.id)).toEqual(['1']);expect(p.gold.route?.totalSections).toBe(2);
  });
+ it('fills complementary places with unchecked families, not already correct ones',()=>{
+  const pool=Array.from({length:10},(_,i)=>item(String(i+1)));
+  const p=plan(pool,pool.slice(0,4).map(q=>event(q.id)));
+  expect(p.gold.intervention?.questionId).toBe('5');
+  expect(p.theory.map(q=>q.id)).toEqual(['6','7','8','9','5']);
+ });
+ it('does not reinsert a deferred family as a complementary question',()=>{
+  const pool=Array.from({length:6},(_,i)=>item(String(i+1)));
+  const p=plan(pool,[event('1',false)],new Set(['1']));
+  expect(p.theory.map(q=>q.id)).not.toContain('1');
+  expect(p.gold.route?.checkedSections).toBe(0);
+ });
+ it('moves to the anchor with missing independent evidence for a cross-anchor family',()=>{
+  const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,3)];
+  const p=plan(pool,[event('1')]);
+  expect(p.gold.manual?.anchor).toBe('T01-E01-R002');
+  expect(p.theory.map(q=>q.id)).toEqual(['2']);
+  expect(p.gold.route?.checkedSections).toBe(0);
+  expect(plan(pool,[event('1'),event('2')]).gold.route?.checkedSections).toBe(2);
+ });
  it('walks all 34 topics in section order, rebuilding from confirmed activity after every block',()=>{
   const pool=Array.from({length:34},(_,i)=>[item(String(i*4+1),i+1,1,'t'+i+'a'),item(String(i*4+2),i+1,1,'t'+i+'a'),item(String(i*4+3),i+1,2,'t'+i+'b'),item(String(i*4+4),i+1,2,'t'+i+'b')]).flat();
   const history:ScoredActivity[]=[];let previous=0;
