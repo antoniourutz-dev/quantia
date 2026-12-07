@@ -24,12 +24,18 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
   (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
  const pendingIn=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!));
+ // A family can span more than one anchor. A correct item at this anchor
+ // cannot supply missing independent evidence located in another section.
+ const needsLocalEvidence=(section:GoldEligible[],family:string)=>{
+  const evidence=byFamily.get(family)!;
+  return section.some(q=>q.family===family&&(evidence.incorrectIds.includes(q.id)||evidence.unansweredIds.includes(q.id)));
+ };
  const checked=(section:GoldEligible[])=>pendingIn(section).length===0;
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
  const firstPending=sections.findIndex(s=>!checked(s));
  // A server-scheduled deferral is not a pass. Continue with the next
  // actionable section and return to the earliest pending section when possible.
- const actionable=sections.findIndex(s=>pendingIn(s).some(f=>!deferredFamilies.has(f)));
+ const actionable=sections.findIndex(s=>pendingIn(s).some(f=>!deferredFamilies.has(f)&&needsLocalEvidence(s,f)));
  const frontier=actionable>=0?actionable:firstPending;
  const skippedDeferred=firstPending>=0&&frontier>firstPending;
  const checkedSections=sections.filter(checked).length;
@@ -50,7 +56,7 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const pending=section?pendingIn(section):[];
  if(stage==='review'&&section){ids=reviews.filter(c=>sectionKey(byId.get(c.questionId)!)===sectionKey(section![0])).slice(0,5).map(c=>c.questionId);}
  else if(section){
-  const family=pending.find(f=>!deferredFamilies.has(f));
+  const family=pending.find(f=>!deferredFamilies.has(f)&&needsLocalEvidence(section,f));
   if(!family)stage='waiting';
   else{
    const familyQuestions=section.filter(q=>q.family===family);
