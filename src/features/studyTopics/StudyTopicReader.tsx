@@ -1,3 +1,4 @@
+import { usePedagogicalReporter,usePedagogicalSurfaceSession } from '../../hooks/pedagogicalObservationContext';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import {hasGoldManualAnchor} from '../../lib/goldCoachPlan';
@@ -192,6 +193,9 @@ export default function StudyTopicReader({
   const [tocWidth, setTocWidth] = useColumnWidth(TOC_COLUMN);
   const [panelWidth, setPanelWidth] = useColumnWidth(SIDE_PANEL_COLUMN);
   const [body, setBody] = useState<string | null>(null);
+  const [observedBodyVersion,setObservedBodyVersion]=useState<string|null>(null);
+  const observationSession=usePedagogicalSurfaceSession('manual');
+  const report=usePedagogicalReporter(userId,curriculum,observationSession);
   const goldAnchor=goldContinuation&&document.kind==='manual'&&version.status==='published'&&anchor&&body&&hasGoldManualAnchor(body,anchor)?anchor:null;
   const locateGoldAnchor=(focus=false)=>!!(goldAnchor&&articleRef.current&&scrollRef.current&&locateGoldReaderHeading(articleRef.current,scrollRef.current,goldAnchor,focus));
   const [atlas, setAtlas] = useState<StudyAtlasData | null>(null);
@@ -313,6 +317,7 @@ export default function StudyTopicReader({
   useEffect(() => {
     let cancelled = false;
     setBody(null);
+    setObservedBodyVersion(null);
     setAtlas(null);
     setAtlasIssue(null);
     setLoadError(null);
@@ -347,6 +352,7 @@ export default function StudyTopicReader({
         setAtlas(valid);
         if(document.kind==='eskema'&&!valid)setAtlasIssue(atlasPayload.failed?'No se ha podido cargar el contenido visual.':atlasPayload.payload===null?'Este documento no contiene un atlas visual.':'El atlas visual no corresponde a esta versión del documento.');
         setBody(view);
+        setObservedBodyVersion(version.id);
       })
       .catch((error: Error) => !cancelled && setLoadError(error.message));
     return () => { cancelled = true; };
@@ -533,6 +539,25 @@ export default function StudyTopicReader({
     headings.forEach((h) => observer.observe(h));
     return () => observer.disconnect();
   }, [body]);
+
+  // Only actual visible headings of the currently loaded published manual.
+  // No draft, downloaded document, prefetched body, note or search text.
+  useEffect(()=>{
+    const root=articleRef.current;
+    if(!report||document.kind!=='manual'||version.status!=='published'||observedBodyVersion!==version.id||body===null||loadError||!root||typeof IntersectionObserver==='undefined')return;
+    const observed=new Set<string>();
+    const observer=new IntersectionObserver(entries=>{
+      if(window.document.visibilityState==='hidden')return;
+      for(const entry of entries){
+        const heading=entry.target as HTMLElement;
+        if(!entry.isIntersecting||!heading.id||observed.has(heading.id)||!root.contains(heading))continue;
+        observed.add(heading.id);
+        report({kind:'manual_section_viewed',surface:'study',manualVersionId:version.id,manualAnchor:heading.id});
+      }
+    });
+    root.querySelectorAll('h2[id],h3[id]').forEach(heading=>observer.observe(heading));
+    return ()=>observer.disconnect();
+  },[report,document.kind,version.status,version.id,observedBodyVersion,body,loadError]);
 
   // Scroll: progress bar, furthest point read, first visible block.
   useEffect(() => {
