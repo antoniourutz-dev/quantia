@@ -12,9 +12,9 @@ const optional=['attemptId','questionId','manualVersionId','manualAnchor','selec
 const allowed=new Set([...required,...optional]);
 const qKinds=new Set(['question_exposed','first_answer','answer_changed','hint_opened','solution_viewed']);
 const aKinds=new Set(['first_answer','answer_changed']);
-const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const uuid=v=>typeof v==='string'&&v.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const eventUuid=v=>uuid(v)&&v[14]==='4'&&/^[89ab]$/i.test(v[19]);
-const id=v=>typeof v==='string'&&v.length>=1&&v.length<=200&&/^[A-Za-z0-9._:/-]+$/.test(v);
+const id=v=>typeof v==='string'&&v.length>=1&&v.length<=200&&!/[^A-Za-z0-9._:/-]/.test(v);
 const utc=v=>{
  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v))return false;
  const n=Date.parse(v);return Number.isFinite(n)&&new Date(n).toISOString()===v;
