@@ -1258,8 +1258,9 @@ export function usePracticeSessionHandlers(params: {
 
     if (!testReturnTarget || testReturnTarget.view === 'dashboard') {
       setActiveSession(null);
+      setActiveTestSupport(null);
       setLastTestPayload(null);
-      setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
+      setCurrentView(testReturnTarget?.view === 'dashboard' ? 'dashboard' : hasManagementAccess ? 'dashboard' : 'test-selection');
       return;
     }
 

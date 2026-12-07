@@ -236,7 +236,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [practiceFocus, setPracticeFocus] = useState(false);
   const [pendingPracticeNavigation, setPendingPracticeNavigation] = useState<View | null>(null);
   const [theoryReturnSessionId, setTheoryReturnSessionId] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'test-selection');
+  const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'dashboard');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
   const memoryAccess = useMemoryAccess(session.user.id, currentView === 'study-memory');
   const memoryAllowed = memoryAccess === 'allowed';
@@ -1247,17 +1247,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
 
   const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
-  const goldFlowActive=Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['test-selection','study-topics'].includes(currentView));
+  const goldFlowActive=Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['dashboard','test-selection','study-topics'].includes(currentView));
   const openGoldStudy=(topicNumber:number,anchor:string)=>{
     goldNavRef.current='study-topics';
     setActiveSession(null);setLastTestPayload(null);
     openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
   };
   const returnToGold=()=>{
-    goldNavRef.current='test-selection';
-    setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);
+    const destination=hasManagementAccess?'test-selection':'dashboard';
+    goldNavRef.current=destination;
+    setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
-    setCurrentView('test-selection');
+    setCurrentView(destination);
   };
   const startGold=(launch:GoldLaunch)=>{
     goldNavRef.current='test-active';
@@ -1343,7 +1344,116 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       }}
     >{children}</C1PersonalCoach>
   ) : null;
-  const c1Recommendation=renderC1Recommendation();
+  const renderDailyRecommendation = () => {
+                const isFirstTimeUser =
+                  Boolean(bundle) &&
+                  !dashboardSecondaryHydrating &&
+                  (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
+                  (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
+
+                if (goldSurfaceEnabled) return renderC1Recommendation();
+                return (
+                  <TodayPlanStrip
+                    streakDays={gamification.streak}
+                    hydrated={Boolean(bundle)}
+                    disabled={syncingSession || dailyLaunchPending || !bundle || dashboardSecondaryHydrating}
+                    launching={dailyLaunchPending}
+                    durationMinutes={dailyDuration}
+                    onDurationChange={bundle && !isFirstTimeUser && !dashboardSecondaryHydrating ? setDailyDuration : undefined}
+                    eyebrow={
+                      isFirstTimeUser
+                        ? t('Primeros pasos', 'Lehen urratsak')
+                        : t('Tu plan de hoy', 'Zure gaurko plana')
+                    }
+                    title={
+                      isFirstTimeUser
+                        ? t(
+                            'Empieza con tu primer test diagnóstico de 10 preguntas',
+                            'Hasi zure 10 galderako lehen diagnostiko-testarekin',
+                          )
+                        : bundle
+                          ? heroCopy.line1
+                          : homeFirstPaintModel?.coachTitle ??
+                            t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
+                    }
+                    subtitle={
+                      isFirstTimeUser
+                        ? t(
+                            'Medirá tu punto de partida para activar tus estadísticas y tu plan diario. Si prefieres repasar teoría antes, abre Estudio.',
+                            'Zure abiapuntua neurtuko du estatistikak eta eguneroko plana aktibatzeko. Nahiago baduzu lehenik teoria ikusi, ireki Ikasketa.',
+                          )
+                        : bundle
+                          ? heroCopy.line2 ?? continuityLine ?? null
+                          : homeFirstPaintModel?.coachDescription ?? null
+                    }
+                    sessionMetaLabel={
+                      isFirstTimeUser
+                        ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
+                        : bundle
+                          ? displayedDailyCount !== null
+                            ? t(`Hasta ${displayedDailyCount} preg. · ~${displayedDailyMinutes} min`, `Gehienez ${displayedDailyCount} gald. · ~${displayedDailyMinutes} min`)
+                            : todayPlanSessionMeta
+                          : null
+                    }
+                    examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
+                    onEditExamDate={() => setCurrentView('settings')}
+                    goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
+                      ? []
+                      : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
+                    ctaLabel={
+                      isFirstTimeUser
+                        ? t('Empezar primer test', 'Lehen testa hasi')
+                        : bundle
+                          ? heroCopy.cta ?? t('Empezar sesión', 'Saioa hasi')
+                          : homeFirstPaintModel?.coachCtaLabel ?? t('Practicar ahora', 'Orain praktikatu')
+                    }
+                    secondaryCtaLabel={
+                      isFirstTimeUser ? t('Ir a Estudio', 'Ikasketara joan') : null
+                    }
+                    onSecondaryAction={
+                      isFirstTimeUser ? () => setCurrentView(studyHomeView) : null
+                    }
+                    tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
+                    locale={locale}
+                    onStartPlan={async () => {
+                      if (dailyLaunchLock.current || !bundle || dashboardSecondaryHydrating || syncingSession) return;
+                      dailyLaunchLock.current = true;
+                      setDailyLaunchPending(true);
+                      try {
+                      trackEffect({
+                        surface: 'home',
+                        curriculum,
+                        action: 'cta_clicked',
+                        context: {
+                          cta: isFirstTimeUser ? 'first_time_diagnostic_10' : heroCopy.cta ?? null,
+                          primaryAction: coachPlan?.primaryAction ?? null,
+                          source: 'todayPlanStrip',
+                          durationMinutes: isFirstTimeUser ? null : dailyDuration,
+                          examHorizon: examStrategy.horizon,
+                        },
+                      });
+                      if (isFirstTimeUser) {
+                        await handleStartTest('standard', undefined, 10);
+                        return;
+                      }
+                      if (selectedDailyQuestionCount === null) {
+                        await handleStartCoachSession();
+                      } else {
+                        await handleStartCoachSession({
+                          questionCount: selectedDailyQuestionCount,
+                          srsPlan: selectedDailySrsPlan,
+                        });
+                      }
+                      } finally {
+                        dailyLaunchLock.current = false;
+                        setDailyLaunchPending(false);
+                      }
+                    }}
+                  />
+                );
+              };
+  const dailyRecommendation = currentView==='dashboard' ? renderDailyRecommendation() : null;
+  const statsRecommendation = goldSurfaceEnabled ? (hasManagementAccess ? renderC1Recommendation() : <section className="q-panel q-card-pad space-y-2"><h2 className="q-title">Tu sesión de hoy</h2><p className="text-sm text-slate-600">Consulta tu recomendación personalizada y continúa tu itinerario desde Inicio.</p><button type="button" className="q-button q-button--secondary px-3 text-sm" onClick={()=>setCurrentView('dashboard')}>Ver mi sesión</button></section>) : undefined;
 
   return (
     <LocaleProvider locale={locale}>
@@ -1495,6 +1605,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'dashboard' ? (
             <Dashboard
               curriculum={curriculum}
+              dailyRecommendation={dailyRecommendation}
               secondaryHydrated={Boolean(bundle) && !dashboardSecondaryHydrating}
               actionsDisabled={!bundle}
               coachLabel={
@@ -1630,115 +1741,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   {simExam.loading && <p role="status">{t('Cargando preguntas del simulacro…','Simulakroko galderak kargatzen…')}</p>}
                 </section>
               )}
-              {(() => {
-                const isFirstTimeUser =
-                  Boolean(bundle) &&
-                  !dashboardSecondaryHydrating &&
-                  (bundle?.practiceState.recentSessions.length ?? 0) === 0 &&
-                  (bundle?.practiceState.learningDashboardV2?.seenQuestions ?? 0) === 0;
-
-                if (c1Recommendation) return renderC1Recommendation(testSelectionPanel);
-                return (
-                  <TodayPlanStrip
-                    streakDays={gamification.streak}
-                    hydrated={Boolean(bundle)}
-                    disabled={syncingSession || dailyLaunchPending || !bundle || dashboardSecondaryHydrating}
-                    launching={dailyLaunchPending}
-                    durationMinutes={dailyDuration}
-                    onDurationChange={bundle && !isFirstTimeUser && !dashboardSecondaryHydrating ? setDailyDuration : undefined}
-                    eyebrow={
-                      isFirstTimeUser
-                        ? t('Primeros pasos', 'Lehen urratsak')
-                        : t('Tu plan de hoy', 'Zure gaurko plana')
-                    }
-                    title={
-                      isFirstTimeUser
-                        ? t(
-                            'Empieza con tu primer test diagnóstico de 10 preguntas',
-                            'Hasi zure 10 galderako lehen diagnostiko-testarekin',
-                          )
-                        : bundle
-                          ? heroCopy.line1
-                          : homeFirstPaintModel?.coachTitle ??
-                            t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
-                    }
-                    subtitle={
-                      isFirstTimeUser
-                        ? t(
-                            'Medirá tu punto de partida para activar tus estadísticas y tu plan diario. Si prefieres repasar teoría antes, abre Estudio.',
-                            'Zure abiapuntua neurtuko du estatistikak eta eguneroko plana aktibatzeko. Nahiago baduzu lehenik teoria ikusi, ireki Ikasketa.',
-                          )
-                        : bundle
-                          ? heroCopy.line2 ?? continuityLine ?? null
-                          : homeFirstPaintModel?.coachDescription ?? null
-                    }
-                    sessionMetaLabel={
-                      isFirstTimeUser
-                        ? t('10 preg. · ~8 min', '10 gald. · ~8 min')
-                        : bundle
-                          ? displayedDailyCount !== null
-                            ? t(`Hasta ${displayedDailyCount} preg. · ~${displayedDailyMinutes} min`, `Gehienez ${displayedDailyCount} gald. · ~${displayedDailyMinutes} min`)
-                            : todayPlanSessionMeta
-                          : null
-                    }
-                    examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
-                    onEditExamDate={() => setCurrentView('settings')}
-                    goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
-                      ? []
-                      : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
-                    ctaLabel={
-                      isFirstTimeUser
-                        ? t('Empezar primer test', 'Lehen testa hasi')
-                        : bundle
-                          ? heroCopy.cta ?? t('Empezar sesión', 'Saioa hasi')
-                          : homeFirstPaintModel?.coachCtaLabel ?? t('Practicar ahora', 'Orain praktikatu')
-                    }
-                    secondaryCtaLabel={
-                      isFirstTimeUser ? t('Ir a Estudio', 'Ikasketara joan') : null
-                    }
-                    onSecondaryAction={
-                      isFirstTimeUser ? () => setCurrentView(studyHomeView) : null
-                    }
-                    tone={isFirstTimeUser ? 'build' : coachPlan?.tone ?? 'maintain'}
-                    locale={locale}
-                    onStartPlan={async () => {
-                      if (dailyLaunchLock.current || !bundle || dashboardSecondaryHydrating || syncingSession) return;
-                      dailyLaunchLock.current = true;
-                      setDailyLaunchPending(true);
-                      try {
-                      trackEffect({
-                        surface: 'home',
-                        curriculum,
-                        action: 'cta_clicked',
-                        context: {
-                          cta: isFirstTimeUser ? 'first_time_diagnostic_10' : heroCopy.cta ?? null,
-                          primaryAction: coachPlan?.primaryAction ?? null,
-                          source: 'todayPlanStrip',
-                          durationMinutes: isFirstTimeUser ? null : dailyDuration,
-                          examHorizon: examStrategy.horizon,
-                        },
-                      });
-                      if (isFirstTimeUser) {
-                        await handleStartTest('standard', undefined, 10);
-                        return;
-                      }
-                      if (selectedDailyQuestionCount === null) {
-                        await handleStartCoachSession();
-                      } else {
-                        await handleStartCoachSession({
-                          questionCount: selectedDailyQuestionCount,
-                          srsPlan: selectedDailySrsPlan,
-                        });
-                      }
-                      } finally {
-                        dailyLaunchLock.current = false;
-                        setDailyLaunchPending(false);
-                      }
-                    }}
-                  />
-                );
-              })()}
-              {!c1Recommendation&&testSelectionPanel}
+              {hasManagementAccess ? (goldSurfaceEnabled ? renderC1Recommendation(testSelectionPanel) : <>{renderDailyRecommendation()}{testSelectionPanel}</>) : <>{testSelectionPanel}</>}
             </div>
           ) : null}
 
@@ -2012,7 +2015,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
                   const canRestoreOrigin = testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-selection';
-                  if ((!destination && (testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-results')) || (canRestoreOrigin && destination === testReturnTarget?.view)) { handleBackFromTestResults(); return; }
+                  if ((!destination && (testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-results' || testReturnTarget?.view === 'dashboard')) || (canRestoreOrigin && destination === testReturnTarget?.view)) { handleBackFromTestResults(); return; }
                   if (isStudyHash(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
                   setActiveSession(null);
                   setActiveTestSupport(null);
@@ -2067,7 +2070,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 username={bundle?.identity.current_username ?? session?.user.email ?? null}
                 coachContext={activeSession.coach ?? null}
                 dailyPractice={activeSession.dailyPractice}
-                homeVariant={hasManagementAccess ? 'dashboard' : 'test-selection'}
+                homeVariant={hasManagementAccess || testReturnTarget?.view === 'dashboard' ? 'dashboard' : 'test-selection'}
                 returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
                 goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
                 onOpenStats={() => {
@@ -2145,7 +2148,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   setActiveTestSupport(null);
                   setLastTestPayload(null);
                   setTestReturnTarget(null);
-                  setCurrentView(hasManagementAccess ? 'dashboard' : 'test-selection');
+                  setCurrentView('dashboard');
                 }}
               />
               </div>
@@ -2159,7 +2162,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             >
             <Suspense fallback={screenLoader}>
               <StatsDashboard
-                recommendation={c1Recommendation}
+                recommendation={statsRecommendation}
                 key={session.user.id + ':' + curriculum}
                 results={statsResults}
                 bundle={bundle}

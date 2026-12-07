@@ -129,10 +129,10 @@ describe('AuthenticatedAppShell (student)', () => {
     ]);
   });
 
-  it('permite abrir Inicio sin alterar la entrada directa a Realizar test', async () => {
+  it('abre Inicio con una sola sesión diaria y mantiene Realizar test como catálogo libre', async () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
-    const home = await screen.findAllByRole('button', { name: /Inicio/i });
-    fireEvent.click(home[0]);
+    await screen.findByTestId('today-plan-strip');
+    expect(screen.getAllByTestId('today-plan-strip')).toHaveLength(1);
     await waitFor(() => {
       expect(document.querySelector('[data-home-lcp-title="true"]')).toBeInTheDocument();
     });
@@ -143,6 +143,10 @@ describe('AuthenticatedAppShell (student)', () => {
     await waitFor(() => expect(practice).toBeEnabled());
     fireEvent.click(practice);
     await waitFor(() => expect(document.querySelector('[data-home-lcp-title="true"]')).not.toBeInTheDocument());
+    expect(await screen.findByText('TestSelectionMock')).toBeInTheDocument();
+    expect(screen.queryByTestId('today-plan-strip')).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button',{name:/Inicio/i})[0]);
+    expect(await screen.findByTestId('today-plan-strip')).toBeInTheDocument();
   });
 
   it('no muestra el boton "Dashboard" en el sidebar', () => {
@@ -162,7 +166,7 @@ describe('AuthenticatedAppShell (student)', () => {
     }finally{window.history.replaceState({},'','/');}
   });
 
-  it('hidrata el bundle en segundo plano al arrancar en test-selection y muestra Racha diaria + TodayPlanStrip', async () => {
+  it('hidrata el bundle en segundo plano al arrancar en Inicio y muestra Racha diaria + TodayPlanStrip', async () => {
     render(<AuthenticatedAppShell session={createStudentSession()} />);
 
     expect(await screen.findByText(/Racha diaria/i)).toBeInTheDocument();
@@ -243,11 +247,13 @@ describe('AuthenticatedAppShell (student)', () => {
       expect(loadDashboardPrimaryBundleMock).toHaveBeenCalledTimes(1);
     });
 
+    fireEvent.click(screen.getByRole('button', { name: /Realizar test/i }));
+    expect(await screen.findByText('TestSelectionMock')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /Ajustes/i })[0]);
     expect(await screen.findByTestId('settings-panel-mock')).toHaveTextContent('SettingsPanelMock:third');
 
     fireEvent.click(screen.getByRole('button', { name: /Realizar test/i }));
-    await screen.findByTestId('today-plan-strip');
+    await screen.findByText('TestSelectionMock');
 
     expect(loadDashboardPrimaryBundleMock).toHaveBeenCalledTimes(1);
   });

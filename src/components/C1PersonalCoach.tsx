@@ -174,20 +174,20 @@ function OrdinaryC1PersonalCoach({
 
   const actionable = plan?.kind === 'study' || plan?.kind === 'practice';
   return (
-    <section aria-label="Tu sesión de hoy" className="rounded-2xl border border-indigo-400/20 bg-[#0a0a1a] p-5 text-white shadow-sm sm:p-6">
+    <section aria-label="Tu sesión de hoy" className="q-panel q-card-pad q-daily-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-indigo-200">
+        <h2 className="q-title flex items-center gap-2 text-indigo-700">
           <BookOpen size={17} />
           Tu sesión de hoy
         </h2>
-        <label className="flex items-center gap-2 text-xs text-slate-300">
+        <label className="flex items-center gap-2 text-xs text-slate-600">
           Tiempo por sesión{' '}
           <select
             aria-label="Tiempo por sesión"
             value={minutes}
             onChange={(e) => onMinutes(Number(e.target.value) as DailyDuration)}
             disabled={busy || disabled}
-            className="rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white"
+            className="q-control px-3 py-2 text-sm"
           >
             {[10, 20, 30, 60].map((n) => (
               <option key={n} value={n}>
@@ -220,7 +220,7 @@ function OrdinaryC1PersonalCoach({
                   if (alive.current) setRetry((n) => n + 1);
                 });
             }}
-            className="mt-2 rounded-lg bg-white px-4 py-2 font-bold text-slate-900"
+            className="q-button q-button--secondary mt-2 px-4 py-2 text-sm"
           >
             Reintentar
           </button>
@@ -233,13 +233,13 @@ function OrdinaryC1PersonalCoach({
       ) : (
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h3 className="text-lg font-black">{plan.title}</h3>
-            <p className="mt-1 text-sm text-slate-300">
+            <h3 data-home-lcp-title="true" className="q-daily-title">{plan.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">
               {plan.description}
               {plan.kind === 'practice' ? ' · ~' + plan.estimatedMinutes + ' min' : ''}
             </p>
             {plan.practicalUnavailable && (
-              <p className="mt-1 text-xs text-amber-200">Práctica no disponible temporalmente.</p>
+              <p className="mt-1 text-xs text-amber-800">Práctica no disponible temporalmente.</p>
             )}
           </div>
           {actionable && (
@@ -248,7 +248,7 @@ function OrdinaryC1PersonalCoach({
               disabled={disabled || busy}
               onClick={() => void launch()}
               aria-busy={busy}
-              className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 font-black text-white disabled:opacity-60"
+              className="q-button q-button--primary flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-sm"
             >
               {busy ? 'Preparando…' : plan.todayCount > 0 ? 'Continuar entrenando' : 'Empezar'}
               {busy ? <Loader2 size={17} className="animate-spin" /> : <ArrowRight size={17} />}
@@ -292,18 +292,18 @@ export default function C1PersonalCoach(props:CoachProps){
    if(!value)continuity?.clear();
  };
  if(access?.userId!==userId&&(choice.userId===userId?choice.value:readGoldChoice(userId))){
-   return <section className="min-h-[160px] rounded-2xl bg-[#101123] p-5 text-white" role="status"><p className="font-bold">GOLD-LEARNING</p><p className="mt-2 text-sm text-slate-300">Comprobando acceso a tu itinerario…</p></section>;
+   return <section className="q-panel q-card-pad min-h-[120px] text-slate-900" role="status"><p className="font-bold">GOLD-LEARNING</p><p className="mt-2 text-sm text-slate-600">Comprobando acceso a tu itinerario…</p></section>;
  }
  return <>
-   {allowed&&!experimental&&<div className="mb-3 rounded-2xl border border-indigo-200 bg-white p-3 text-slate-900">
-     <label className="flex items-center justify-between gap-3 text-sm font-semibold"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-700">Experimental</span></span><input type="checkbox" checked={false} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
-   </div>}
    {experimental?<GoldPilotCoach key={userId} {...props} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
-   {experimental&&<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">
+   {allowed&&!experimental&&<div className="q-gold-mode">
+     <label className="flex min-h-10 items-center justify-between gap-3 text-xs font-medium"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-700">Experimental</span></span><input type="checkbox" checked={false} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
+   </div>}
+   {experimental&&<div className="q-gold-mode flex flex-wrap items-center justify-between gap-3">
      <p className="text-xs">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>
      <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={true} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-4 w-4 accent-indigo-600"/> Usar profesor GOLD</label>
    </div>}
-   {children&&(experimental?<section className="rounded-2xl border border-slate-200 bg-white p-4">
+   {children&&(experimental?<section className="q-panel q-card-pad">
      <button type="button" aria-expanded={showConventional} aria-controls={conventionalId} onClick={()=>setShowConventional(v=>!v)} className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-slate-700">
        <span>Otros modos de práctica <span className="mt-1 block text-xs font-normal text-slate-500">Tests por libre, sin cambiar tu itinerario GOLD.</span></span>
        <ArrowRight size={17} className={showConventional?'rotate-90':''} aria-hidden="true"/>

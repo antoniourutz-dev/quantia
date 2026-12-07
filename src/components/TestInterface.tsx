@@ -177,11 +177,10 @@ export default function TestInterface({
   );
   const [isGridOpen, setIsGridOpen] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
-  const [finishOnly, setFinishOnly] = useState(false);
   useEffect(() => {
-    if (navigationExitRequested) { setFinishOnly(false); setExitConfirmOpen(true); }
+    if (navigationExitRequested) setExitConfirmOpen(true);
   }, [navigationExitRequested]);
-  const closeExitDialog = () => { setExitConfirmOpen(false); setFinishOnly(false); onDismissExitRequest?.(); };
+  const closeExitDialog = () => { setExitConfirmOpen(false); onDismissExitRequest?.(); };
   const exitConfirmDialogRef = useRef<HTMLDivElement>(null);
   const finishStartedRef = useRef(false);
 
@@ -941,7 +940,6 @@ export default function TestInterface({
                   type="button"
                   onClick={() => {
                     if (answeredCount > 0 && !isMistakeReview) {
-                      setFinishOnly(false);
                       setExitConfirmOpen(true);
                     } else {
                       discardDraft();
@@ -1714,7 +1712,6 @@ export default function TestInterface({
                 </>
               )}
             </button>
-            {integrated && !isFocusMode && !isMistakeReview && currentIndex < activeQuestions.length - 1 && <button type="button" className="q-button q-button--primary px-4 py-2.5 text-sm" disabled={closingSession} onClick={() => { setFinishOnly(true); setExitConfirmOpen(true); }}>{isBasque ? 'Amaitu eta ebaluatu' : 'Finalizar y evaluar'}</button>}
             </div>
           </div>
 
@@ -1773,10 +1770,10 @@ export default function TestInterface({
                 id="test-exit-confirm-title"
                 className="text-lg font-black tracking-tight text-slate-900"
               >
-                {finishOnly ? (isBasque ? 'Testa amaitu nahi duzu?' : '¿Finalizar el test?') : (isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?')}
+                {isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?'}
               </h2>
               <p className="text-sm font-medium leading-relaxed text-slate-600">
-                {finishOnly ? (isBasque ? `${answeredCount}/${activeQuestions.length} erantzunda. Gainerakoak zuri geratuko dira.` : `Has respondido ${answeredCount} de ${activeQuestions.length} preguntas. Las restantes se contabilizarán como no respondidas.`) : isBasque
+                {isBasque
                   ? `${answeredCount} ${answeredCount === 1 ? 'galdera erantzun duzu' : 'galdera erantzun dituzu'} (${activeQuestions.length}tik). Gorde gabe irteten bazara, saio hau ez da estatistiketan zenbatuko.`
                   : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesión no contará en tus estadísticas.`}
               </p>
@@ -1799,7 +1796,7 @@ export default function TestInterface({
               >
                 {isMistakeReview ? (isBasque ? 'Test nagusira itzuli' : 'Volver al test principal') : (isBasque ? 'Amaitu eta emaitzak ikusi' : 'Finalizar y ver resultados')}
               </button>
-              {!finishOnly && <button
+              <button
                 type="button"
                 onClick={() => {
                   setExitConfirmOpen(false);
@@ -1809,7 +1806,7 @@ export default function TestInterface({
                 className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
               >
                 {isBasque ? 'Irten gorde gabe' : 'Salir sin guardar'}
-              </button>}
+              </button>
             </div>
           </div>
         </div>

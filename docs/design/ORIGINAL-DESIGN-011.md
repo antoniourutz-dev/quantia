@@ -1,0 +1,7 @@
+# DESIGN 011 — One daily session, one visual identity
+
+- Student landing is Inicio (explicit study hash still opens the reader). The existing TodayPlanStrip/C1 coach becomes the main home recommendation in place of CoachHero, including real session duration, reasons, existing launch safeguards and ordinary/GOLD choice. Practice catalogue remains freely accessible without a repeated plan. C1 statistics link to the daily session instead of mounting another coach. Managers retain their existing admin landing and practice coach because they do not have the same home route.
+- GOLD stays an individually authorized, explicit experimental opt-in. The coach card, journey continuation/results, skeleton, progress, AI due panel, duration control and action buttons use common light Quantia surfaces and components. No new permission, engine, evaluation, planner or storage changes. Preserve the reader's compact bar and separate GOLD goal.
+- Return to Inicio for sessions started there; GOLD returns to the student daily coach, retaining the existing manager fallback. Free test catalogue and theory return paths retained.
+- User correction: remove redundant desktop "Finalizar y evaluar" next to Siguiente; retain final-question Finish, existing Salir confirmation, timer and mobile controls. Tests cover absence of the extra CTA and existing confirmed finish.
+- This is a focused consolidation, not a claim that every Osakidetza topic was individually mapped or every authenticated route benchmarked. Preview only.

@@ -479,9 +479,10 @@ describe('integrated practice navigation', () => {
     expect(onFinish).not.toHaveBeenCalled();
     expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
     screenView.rerender(<TestInterface {...props} navigationExitRequested={false}/>);
-    await user.click(screen.getByRole('button', {name:'Finalizar y evaluar'}));
+    expect(screen.queryByRole('button', {name:'Finalizar y evaluar'})).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', {name:'Salir',exact:true}));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name:'Salir sin guardar'})).not.toBeInTheDocument();
+    expect(screen.getByRole('button', {name:'Salir sin guardar'})).toBeInTheDocument();
     await user.click(screen.getByRole('button', {name:'Finalizar y ver resultados'}));
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();

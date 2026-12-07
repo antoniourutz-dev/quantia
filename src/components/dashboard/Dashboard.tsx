@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
 import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
 import BookOpen from 'lucide-react/dist/esm/icons/book-open';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
@@ -14,6 +14,7 @@ import type { DailyExamStrategy } from '../../lib/dailyExamStrategy';
 const WeeklyInsight = lazy(() => import('./WeeklyInsight'));
 
 interface DashboardProps {
+  dailyRecommendation?: ReactNode;
   curriculum: string;
   secondaryHydrated?: boolean;
   actionsDisabled?: boolean;
@@ -55,6 +56,7 @@ interface DashboardProps {
 
 export default function Dashboard({
   curriculum,
+  dailyRecommendation,
   secondaryHydrated = true,
   actionsDisabled = false,
   coachLabel,
@@ -103,9 +105,9 @@ export default function Dashboard({
 
   return (
     <div className="quantia-home q-home-flow q-content-width q-view-enter pb-4 lg:pb-10" data-testid="original-home">
-      <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
+      {dailyRecommendation ?? <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
         onAction={onCoachAction} onSecondaryAction={onOpenStudy} secondaryCtaLabel={studyLabel ?? t('Abrir temario', 'Gai-zerrenda ireki')}
-        sessionMeta={sessionMeta} disabled={actionsDisabled}/>
+        sessionMeta={sessionMeta} disabled={actionsDisabled}/>}
 
           <section data-testid="home-progress" aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -160,7 +162,8 @@ export default function Dashboard({
           )}
         </section>
 
-      <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className="grid grid-cols-2 q-layout-gap">
+      <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className={`grid grid-cols-2 q-layout-gap ${dailyRecommendation && onOpenStudy ? 'sm:grid-cols-3' : ''}`}>
+        {dailyRecommendation && onOpenStudy && <button type="button" onClick={onOpenStudy} className="q-panel col-span-2 sm:col-span-1 flex min-h-16 w-full items-center gap-2.5 p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/40 sm:p-4"><BookOpen size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{studyLabel ?? t('Estudiar','Ikasi')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta el material','Kontsultatu materiala')}</span></span></button>}
         <button type="button" onClick={openPractice} disabled={actionsDisabled}
           className="q-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
           <PlayCircle size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/>
@@ -197,7 +200,7 @@ export default function Dashboard({
       {secondaryHydrated && (
         <div id="home-extra-detail" className={`space-y-5 ${mobileExpanded ? 'block' : 'hidden lg:block'}`}>
           <section aria-label={t('Entrenamiento recomendado', 'Gomendatutako entrenamendua')}>
-            <h2 className="q-title mb-3">{t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
+            <h2 className="q-title mb-3">{dailyRecommendation ? t('Otras formas de entrenar','Entrenatzeko beste aukerak') : t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
             <div className={`grid grid-cols-1 gap-3 ${areas.length > 0 ? 'md:grid-cols-2' : ''}`}>
               <PrimaryActionCard title={primaryCardTitle} description={primaryCardDescription} icon={<BookOpen size={22}/>} progressLabel={primaryCardProgressLabel} progressValue={primaryCardProgressValue} ctaText={primaryCardCtaLabel} onAction={onPrimaryCardAction} variant="indigo" disabled={actionsDisabled}/>
               {areas.length > 0 && <PrimaryActionCard title={weakTitle} description={weakDescription} icon={<AlertCircle size={22}/>} ctaText={weakCardCtaLabel} onAction={onWeakCardAction} variant="rose" disabled={actionsDisabled}/>}

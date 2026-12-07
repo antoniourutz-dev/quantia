@@ -5,8 +5,8 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 import { callGoldAi, checkGoldAiAccess, type Grade, type Lesson, type ReviewQuestion, type TutorAction, type TutorResponse } from '../lib/goldAiTutorApi';
 import type { OptionKey } from '../types';
 
-const primary='rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50';
-const secondary='rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-50';
+const primary='q-button q-button--primary px-4 py-2.5 text-sm';
+const secondary='q-button q-button--secondary px-4 py-2.5 text-sm';
 const formatDue=(d:string|null)=>d?new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'}).format(new Date(d)):'';
 type Send = (action:TutorAction)=>Promise<TutorResponse|null>;
 
@@ -193,12 +193,12 @@ export function GoldAiDuePanel({userId}:{userId:string}){
   };
   if(!allowed)return null;
   return (
-    <div className="mt-4 rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white space-y-2">
+    <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 space-y-2">
       <p className="font-bold">GOLD AI · Comprueba tu aprendizaje</p>
-      <p className="text-xs text-slate-300">Recupera una comprobación pendiente o un repaso de retención, sin gastar IA.</p>
-      <button type="button" className="rounded-lg border border-white/20 px-3 py-2 font-bold text-white disabled:opacity-50"
+      <p className="text-xs text-slate-600">Recupera una comprobación pendiente o un repaso de retención, sin gastar IA.</p>
+      <button type="button" className="q-button q-button--secondary px-3 py-2 text-sm"
         disabled={busy} onClick={()=>void open()}>{busy?'Consultando…':'Consultar comprobaciones pendientes'}</button>
-      {message&&<p role="status" className="text-xs text-slate-300">{message}</p>}
+      {message&&<p role="status" className="text-xs text-slate-600">{message}</p>}
       {question&&<AssessmentDialog key={question.cycleId+':'+question.phase} question={question}
         send={send} busy={busy} onClose={()=>setQuestion(null)} onGrade={g=>setMessage(g.dueAt?'Repaso de retención programado para '+formatDue(g.dueAt)+'.':'Comprobación registrada.')}/>}
     </div>
