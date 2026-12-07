@@ -1,4 +1,5 @@
 import type {GoldJourney} from './goldJourneyApi';
+import type {GoldManualTarget} from './goldCoachPlan';
 export type GoldSurface='coach'|'manual'|'practice'|'results';
 /**
  * One controller per authenticated shell, curriculum and question-origin preference.
@@ -8,6 +9,7 @@ export type GoldSurface='coach'|'manual'|'practice'|'results';
 export class GoldLearningContinuity {
  private current:GoldJourney|null=null;
  private revision=0;
+ private reviewed:GoldManualTarget|null=null;
  private modules=new Map<GoldSurface,Promise<void>>();
  snapshot(){return this.current;}
  generation(){return this.revision;}
@@ -19,7 +21,9 @@ export class GoldLearningContinuity {
     !j.objective_label&&previous.objective_label?{...j,objective_label:previous.objective_label}:j;
    return this.current;
  }
- clear(){this.current=null;this.revision++;}
+ recordReviewed(target:GoldManualTarget){this.reviewed={...target};}
+ wasReviewed(target:GoldManualTarget){return this.reviewed?.versionId===target.versionId&&this.reviewed.anchor===target.anchor&&this.reviewed.topicNumber===target.topicNumber;}
+ clear(){this.current=null;this.reviewed=null;this.revision++;}
  /** Only loads UI code, not protected material. Failed imports may be retried. */
  prepare(surface:GoldSurface,load:()=>Promise<unknown>):Promise<void>{
    const existing=this.modules.get(surface);if(existing)return existing;

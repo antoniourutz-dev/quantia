@@ -36,6 +36,20 @@ describe('GOLD journey API',()=>{
   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']));
   expect(m.rpc).toHaveBeenCalledTimes(1);expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
  });
+ it('publishes the verified saved journey before the optional full-bank overview finishes',async()=>{
+  const plan=planned(),onSavedJourney=vi.fn();
+  let resolve!: (value:typeof plan)=>void;
+  m.plan.mockImplementation(()=>new Promise(r=>{resolve=r;}));
+  const pending=loadGuidedGoldCoach('u1',20,{onSavedJourney});
+  await vi.waitFor(()=>expect(onSavedJourney).toHaveBeenCalledWith({...j,objective_label:'Título'}));
+  expect(m.plan).toHaveBeenCalledTimes(1);
+  resolve(plan);
+  expect((await pending).dailyPlan).toEqual(plan.gold.planner);
+ });
+ it('skips the optional full-bank read when an action only needs to resume an existing journey',async()=>{
+  expect(await loadGuidedGoldCoach('u1',20,{includeDailyPlan:false})).toEqual({journey:{...j,objective_label:'Título'},plan:null});
+  expect(m.plan).not.toHaveBeenCalled();
+ });
  it('keeps the existing session resumable when only the optional planning bank is unavailable',async()=>{
   m.plan.mockRejectedValue(Error('bank unavailable'));
   expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null});
@@ -49,6 +63,12 @@ describe('GOLD journey API',()=>{
   m.access.mockResolvedValue(true);
   m.plan.mockImplementationOnce(()=>{m.origin.mockResolvedValue({userId:'other',preference:'own'});throw Error('bank unavailable');});
   await expect(loadGuidedGoldCoach('u1',20)).rejects.toThrow('usuario activo ha cambiado');
+ });
+ it('requests a fresh compact index on explicit retry without bypassing the server journey read',async()=>{
+  m.rpc.mockResolvedValue(state(null));
+  await loadGuidedGoldCoach('u1',20,{freshIndex:true});
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']),{freshIndex:true});
  });
  it('applies server-persisted focus deferrals when choosing the next objective',async()=>{
   m.rpc.mockResolvedValue(state(null));await loadGuidedGoldCoach('u1',20);expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']));
@@ -85,7 +105,8 @@ describe('GOLD journey API',()=>{
   const started={...ready,phase:'practicing' as const,session_id:'planned-session',launched_at:'2026-12-05T10:01:00Z'};
   m.rpc.mockResolvedValueOnce(state(ready)).mockResolvedValueOnce(state(started));
   m.rows.mockResolvedValue({data:[...block.questionIds].reverse().map(id=>row(Number(id))),error:null});
-  const saved=await beginGoldJourney('u1',plan);
+  const saved=await beginGoldJourney('u1',{...plan,theory:plan.theory.map(q=>({id:q.id,planningOnly:true as const}))});
+  expect(m.from).not.toHaveBeenCalled();
   expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',{
    p_action:'begin_practice',p_origins:['own'],p_question_ids:block.questionIds.map(Number),
   });

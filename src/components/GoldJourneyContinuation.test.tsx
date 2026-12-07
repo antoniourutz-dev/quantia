@@ -38,6 +38,37 @@ function guided(deferred=false){
  result.gold.planner!.estimatedCompletedMinutes=100;return result;
 }
 describe('Ordered guided route UI',()=>{
+ it('continues directly to another block of an already reviewed section after a perfect result',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity(),next={...reading,id:'j2'};
+  m.get.mockResolvedValue(state({...feedback,correct_count:2,reviewed_at:'2026-12-04T10:00:00Z'}));
+  m.advance.mockResolvedValue(state(null));
+  m.load.mockResolvedValue({journey:null,plan:guided()});
+  m.begin.mockResolvedValue(next);
+  m.review.mockResolvedValue({...next,phase:'ready'});
+  m.launch.mockResolvedValue({journey:{...next,phase:'practicing',session_id:'s2'},launch:{...launch,journeyId:'j2',sessionId:'s2'}});
+  render(<GoldPilotCoach {...p} continuous continuity={continuity} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith({...launch,journeyId:'j2',sessionId:'s2'}));
+  expect(m.review).toHaveBeenCalledWith('u1','j2',false);
+  expect(p.onStudy).not.toHaveBeenCalled();expect(p.onReturn).not.toHaveBeenCalled();
+ });
+ it('continues directly to a new section after a confirmed block and does not skip its reading',async()=>{
+  const p=props(),target={...manual,anchor:'T11-E01-R002'},next={...reading,id:'j2',manual_anchor:target.anchor};
+  m.get.mockResolvedValue(state({...feedback,correct_count:2,reviewed_at:'2026-12-04T10:00:00Z'}));
+  m.advance.mockResolvedValue(state(null));m.load.mockResolvedValue({journey:null,plan:guided()});
+  m.begin.mockResolvedValue(next);m.verify.mockResolvedValue(target);
+  render(<GoldPilotCoach {...p} continuous surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,target.anchor,'v1'));
+  expect(m.review).not.toHaveBeenCalled();expect(p.onReturn).not.toHaveBeenCalled();
+ });
+ it('opens the exact published reading directly for a repair, without returning to the dashboard',async()=>{
+  const p=props();m.get.mockResolvedValue(state(feedback));m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));
+  render(<GoldPilotCoach {...p} continuous surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Reforzar este conocimiento'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor,'v1'));
+  expect(p.onReturn).not.toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
+ });
  it('keeps main progress compact even when the last activity is awaiting continuation',async()=>{
   const plan=guided();m.load.mockResolvedValue({journey:feedback,plan:null,dailyPlan:plan.gold.planner});
   render(<GoldPilotCoach {...props()}/>);await screen.findByRole('button',{name:'Reforzar este conocimiento'});
@@ -148,6 +179,21 @@ describe('Gold guided continuation',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Ir al apartado'}));expect(locate).toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
   expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
  });
+ it('enables a verified saved practice before the optional daily overview resolves',async()=>{
+  const p=props(),plan=guided();
+  let resolve!: (value:{journey:typeof practicing;plan:null;dailyPlan:typeof plan.gold.planner})=>void;
+  m.load.mockImplementation((_user:string,_minutes:number,options:{onSavedJourney:(j:typeof practicing)=>void})=>{
+    options.onSavedJourney(practicing);
+    return new Promise(r=>{resolve=r;});
+  });
+  render(<GoldPilotCoach {...p} surface="coach"/>);
+  const button=await screen.findByRole('button',{name:'Continuar práctica'});
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+  expect(m.begin).not.toHaveBeenCalled();
+  resolve({journey:practicing,plan:null,dailyPlan:plan.gold.planner});
+ });
  it('continues a saved session without creating a replacement when its optional daily overview is unavailable',async()=>{
   m.load.mockResolvedValue({journey:practicing,plan:null});
   const p=props();render(<GoldPilotCoach {...p} surface="coach"/>);
@@ -166,7 +212,7 @@ describe('Gold guided continuation',()=>{
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'30'}});
   expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
   expect(screen.queryByRole('button',{name:'Comenzar bloque'})).toBeNull();
-  await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',30));
+  await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',30,expect.any(Object)));
   resolve({journey:null,plan:longer,dailyPlan:longer.gold.planner});
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(m.begin).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
@@ -180,20 +226,20 @@ describe('Gold guided continuation',()=>{
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'10'}});
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
-  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  expect(m.load).toHaveBeenLastCalledWith('u1',10,expect.any(Object));
   expect(screen.getByText('Objetivo guardado en este navegador.')).toBeInTheDocument();
   first.unmount();
   const second=render(<GoldPilotCoach {...p} minutes={20} surface="coach"/>);
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('10');
-  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  expect(m.load).toHaveBeenLastCalledWith('u1',10,expect.any(Object));
   second.rerender(<GoldPilotCoach {...p} userId="u2" minutes={20} surface="coach"/>);
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('20');
-  expect(m.load).toHaveBeenLastCalledWith('u2',20);
+  expect(m.load).toHaveBeenLastCalledWith('u2',20,expect.any(Object));
   second.rerender(<GoldPilotCoach {...p} userId="u1" minutes={20} surface="coach"/>);
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
-  expect(m.load).toHaveBeenLastCalledWith('u1',10);
+  expect(m.load).toHaveBeenLastCalledWith('u1',10,expect.any(Object));
   expect(p.onMinutes).not.toHaveBeenCalled();
   expect(m.begin).not.toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
  });
@@ -298,7 +344,7 @@ describe('Continuar aprendiendo after the daily goal',()=>{
   fireEvent.click(button);fireEvent.click(button);
   await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
   expect(m.begin).toHaveBeenCalledTimes(1);expect(m.begin).toHaveBeenCalledWith('u1',plan);
-  expect(m.load).toHaveBeenLastCalledWith('u1',minutes);expect(p.onMinutes).not.toHaveBeenCalled();
+  expect(m.load).toHaveBeenLastCalledWith('u1',minutes,expect.any(Object));expect(p.onMinutes).not.toHaveBeenCalled();
  });
  it('preserves the goal and offers retry if preparing an additional block fails',async()=>{
   const plan=planned(20,36);m.load.mockResolvedValue({journey:null,plan,dailyPlan:plan.gold.planner});

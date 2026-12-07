@@ -10,18 +10,18 @@ import {goldConfirmedFocusOutcome} from '../lib/goldTeaching';
 import type {GoldLearningContinuity,GoldSurface} from '../lib/goldLearningContinuity';
 import type {DailyDuration} from '../lib/dailyDuration';
 import type {Question} from '../types';
-import type {GoldCoachPlan} from '../lib/goldCoachPlan';
+import type {GoldCoachPlan,GoldPlanItem} from '../lib/goldCoachPlan';
 import {getGoldJourney,loadGuidedGoldCoach,beginGoldJourney,verifyGoldManual,verifyGoldRouteManual,reviewGoldJourney,launchGoldJourney,advanceGoldJourney,journeyManual,sameGoldManual,type GoldJourney,type GoldLaunchCallback,type GoldReaderContext} from '../lib/goldJourneyApi';
 
 type Props={
  userId:string;minutes:DailyDuration;onMinutes?:(n:DailyDuration)=>void;disabled:boolean;
  onStart?:(questions:Question[],title:string)=>void;onGoldStart?:GoldLaunchCallback;
- onStudy:(topic:number,anchor:string)=>void;onReturn?:()=>void;
+ onStudy:(topic:number,anchor:string,versionId?:string)=>void;onReturn?:()=>void;continuous?:boolean;
  surface?:'coach'|'manual'|'results';manual?:GoldReaderContext;
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;modeControl?:ReactNode;
 };
-type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
+type Model={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan};
 type Action='begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read';
 const primary='q-button q-button--primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm';
 const secondary='q-button q-button--secondary inline-flex items-center justify-center px-3 py-2 text-xs';
@@ -48,7 +48,7 @@ function GoldResultPending({saving}:{saving:boolean}){
  </>;
 }
 
-export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface,modeControl}:Props){
+export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface,modeControl,continuous=false}:Props){
  const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
  const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
  const [goalStored,setGoalStored]=useState(true);
@@ -66,19 +66,37 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [error,setError]=useState(false),[busyAction,setBusyAction]=useState<Action|null>(null),[retry,setRetry]=useState(0);
  const busy=busyAction!==null;
  const [locateFailed,setLocateFailed]=useState(false);
- const alive=useRef(false),lock=useRef(false);
+ const alive=useRef(false),lock=useRef(false),forceIndexRefresh=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{
    let active=true;setRefreshing(true);setValidatedKey(null);setError(false);
    const generation=continuity?.generation();
    if(surface==='results'&&disabled)return ()=>{active=false;};
-   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes):
-     getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
+   let resumed=false;
+   const publish=(m:Model)=>{
+     if(!active)return false;
+     if(continuity&&continuity.generation()!==generation){setLoaded(null);setError(true);setRefreshing(false);return false;}
+     const j=continuity?continuity.remember(m.journey,generation):m.journey;
+     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner}});
+     setValidatedKey(contextKey);setRefreshing(false);return true;
+   };
+   const freshIndex=forceIndexRefresh.current;forceIndexRefresh.current=false;
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{freshIndex,onSavedJourney:j=>{
+     resumed=publish({journey:j,plan:null});
+   }}):getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
    void task.then(m=>{
      if(!active)return;
-     if(continuity&&continuity.generation()!==generation){setLoaded(null);setError(true);setRefreshing(false);return;}
-     const j=continuity?continuity.remember(m.journey,generation):m.journey;
-     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:'dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner}});setValidatedKey(contextKey);setRefreshing(false);
+     const dailyPlan='dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner;
+     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan});return;}
+     // An overview finishing after a transition must never restore old state.
+     if(continuity&&continuity.generation()!==generation)return;
+     const returned=m.journey;
+     if(dailyPlan&&returned)setLoaded(current=>{
+       const j=current?.model.journey;
+       if(!current||current.key!==contextKey||current.scope!==continuity||!j||
+         j.id!==returned.id||j.phase!==returned.phase||j.session_id!==returned.session_id)return current;
+       return {...current,model:{...current.model,dailyPlan}};
+     });
    },()=>{
      if(!active)return;
      continuity?.clear();setLoaded(null);setError(true);setRefreshing(false);
@@ -87,7 +105,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  },[userId,minutes,contextKey,retry,surface,disabled,continuity]);
  const renderGeneration=continuity?.generation();
  const live=()=>alive.current&&contextRef.current===contextKey&&continuityRef.current===continuity&&continuity?.generation()===renderGeneration;
- const update=(j:GoldJourney|null,p:GoldCoachPlan|null=null)=>{
+ const update=(j:GoldJourney|null,p:GoldCoachPlan<GoldPlanItem>|null=null)=>{
    if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan}});
  };
  // Keep the next code module warm while the current activity is still visible.
@@ -102,7 +120,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const goStudy=async(j:GoldJourney)=>{
    const m=await verifyGoldManual(userId,j);
    await prepareSurface?.('manual');
-   if(live()){continuity?.remember(j);onStudy(m.topicNumber,m.anchor);}
+   if(live()){continuity?.remember(j);if(continuous)onStudy(m.topicNumber,m.anchor,m.versionId);else onStudy(m.topicNumber,m.anchor);}
  };
  const launch=async(j:GoldJourney)=>{
    const result=await launchGoldJourney(userId,j);
@@ -115,18 +133,39 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      else throw Error('Práctica guiada no disponible.');
    }else update(result.journey);
  };
+ // Continue from the confirmed previous block. Only omit a repeated reading
+ // when the same published section was actually reviewed and the previous
+ // block was entirely correct. A repair still presents its study material.
+ const enterNext=async(next:GoldJourney,previous:GoldJourney)=>{
+   if(!live())return;
+   continuity?.remember(next);
+   if(next.phase==='reading'){
+     const target=journeyManual(next),prior=journeyManual(previous);
+     if(next.round===1&&previous.correct_count===previous.question_ids.length&&target&&sameGoldManual(prior,target)&&
+       (previous.reviewed_at||continuity?.wasReviewed(target))){
+       if(previous.reviewed_at)continuity?.recordReviewed(target);
+       await verifyGoldManual(userId,next);
+       if(!live())return;
+       // Do not falsely record a second reading of the same source.
+       const ready=await reviewGoldJourney(userId,next.id,false);
+       if(!live())return;
+       continuity?.remember(ready);await launch(ready);
+     }else await goStudy(next);
+   }else if(next.phase==='ready'||next.phase==='practicing')await launch(next);
+   else if(onReturn)onReturn();else update(next);
+ };
  const act=async(action:Action)=>{
    if(disabled||lock.current||(action!=='refresh'&&(!model||refreshing||validatedKey!==contextKey)))return;
    lock.current=true;setBusyAction(action);setError(false);
    try{
      if(action==='refresh'){
        if(surface==='results'||journey?.phase==='practicing')await import('../lib/quantia/sessionStatsApi').then(m=>m.retryPendingPracticeSessionsInCloud(userId));
-       if(live()){setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);}
+       if(live()){forceIndexRefresh.current=true;setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);}
        return;
      }
      if((action==='begin'||action==='read')&&plan){
        // Re-evaluate the recommendation before accepting it; no hidden change of objective.
-       const fresh=await loadGuidedGoldCoach(userId,minutes);
+       const fresh=await loadGuidedGoldCoach(userId,minutes,{includeDailyPlan:false});
        if(!live())return;
        if(fresh.journey){update(fresh.journey);return;}
        if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key||fresh.plan.gold.planner?.signature!==plan.gold.planner?.signature){
@@ -134,7 +173,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        if(action==='read'&&fresh.plan.gold.manual){
          const target=await verifyGoldRouteManual(userId,fresh.plan.gold.manual);
-         await prepareSurface?.('manual');if(live())onStudy(target.topicNumber,target.anchor);return;
+         await prepareSurface?.('manual');if(live()){if(continuous)onStudy(target.topicNumber,target.anchor,target.versionId);else onStudy(target.topicNumber,target.anchor);}return;
        }
        const j=await beginGoldJourney(userId,fresh.plan);
        if(!live())return;
@@ -155,6 +194,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        const next=await reviewGoldJourney(userId,journey.id,action==='review');
        if(!live())return;
+       if(action==='review'){const target=journeyManual(journey);if(target)continuity?.recordReviewed(target);}
        continuity?.remember(next);await launch(next);return;
      }
      if(action==='launch'){await launch(journey);return;}
@@ -162,6 +202,20 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        const state=await advanceGoldJourney(userId,journey.id);
        if(!live())return;
        continuity?.remember(state.journey);
+       if(continuous){
+         if(state.journey){await enterNext(state.journey,journey);return;}
+         const fresh=await loadGuidedGoldCoach(userId,minutes,{includeDailyPlan:false});
+         if(!live())return;
+         if(fresh.journey){await enterNext(fresh.journey,journey);return;}
+         if(fresh.plan&&fresh.plan.gold.route?.stage!=='waiting'&&
+           (fresh.plan.kind==='study'||(fresh.plan.kind==='practice'&&fresh.plan.theory.length))){
+           const next=await beginGoldJourney(userId,fresh.plan);
+           if(live())await enterNext(next,journey);
+           return;
+         }
+         if(onReturn)onReturn();else update(null,fresh.plan);
+         return;
+       }
        if(state.journey?.phase==='reading'){await goStudy(state.journey);return;}
        if(surface==='results'&&onReturn){await prepareSurface?.('coach');if(live())onReturn();return;}
        update(state.journey);setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);
@@ -262,7 +316,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           <div className="flex flex-wrap gap-2">{surface!=='results'||emptySubmission?btn('Continuar práctica','launch'):btn(syncFailed?'Reintentar sincronización':'Comprobar resultados guardados','refresh')}{surface!=='results'&&journey.phase==='practicing'&&btn('Comprobar resultados guardados','refresh',true)}</div>
         </>}
         {feedback&&<>
-          {mainSurface?<><h3 className="q-daily-title">{surface==='results'?'Seguimos aprendiendo':'Sigamos con tu aprendizaje'}</h3><p className="text-sm text-slate-600">{journey.kind==='focus'&&!allCorrect&&journey.round===1?'Vamos a reforzar lo que todavía necesita práctica.':'Tus respuestas nos ayudan a preparar el siguiente paso.'}</p></>:feedbackDetails}
+          {mainSurface?<><h3 className="q-daily-title">{surface==='results'?'Seguimos aprendiendo':'Sigamos con tu aprendizaje'}</h3><p className="text-sm text-slate-600">{journey.kind==='focus'&&!allCorrect&&journey.round===1?'Vamos a reforzar lo que todavía necesita práctica.':'Tus respuestas nos ayudan a preparar el siguiente paso.'}</p>{continuous&&surface==='results'&&<p className="text-xl font-bold tabular-nums text-slate-900">{journey.correct_count??0}/{journey.question_ids.length} aciertos en este bloque</p>}</>:feedbackDetails}
           {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):surface==='results'?'Continuar aprendiendo':'Siguiente objetivo','advance')}
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}

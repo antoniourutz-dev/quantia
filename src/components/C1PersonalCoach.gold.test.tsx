@@ -182,12 +182,12 @@ describe('FF-04 guided protected coach',()=>{
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
   fireEvent.change(screen.getByRole('combobox',{name:'Tiempo del plan diario'}),{target:{value:'10'}});
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
-  expect(m.load).toHaveBeenLastCalledWith('test-user',10);expect(onMinutes).not.toHaveBeenCalled();
+  expect(m.load).toHaveBeenLastCalledWith('test-user',10,expect.any(Object));expect(onMinutes).not.toHaveBeenCalled();
   await toggle();
   expect(await screen.findByRole('combobox',{name:'Tiempo por sesión'})).toHaveValue('20');
   await toggle();
   expect(await screen.findByRole('region',{name:'Tu progreso de aprendizaje'})).toBeInTheDocument();
-  expect(m.load).toHaveBeenLastCalledWith('test-user',10);expect(onMinutes).not.toHaveBeenCalled();
+  expect(m.load).toHaveBeenLastCalledWith('test-user',10,expect.any(Object));expect(onMinutes).not.toHaveBeenCalled();
   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
  });
  it('can return to the ordinary coach without modifying the saved itinerary',async()=>{

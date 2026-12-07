@@ -36,16 +36,20 @@ const components = {
   },
 };
 
+const focusedComponents={...components,a:({href,children,node,...rest}:{href?:string;id?:string;children?:React.ReactNode;node?:unknown})=>{
+  if((!href&&rest.id)||resolveStudyLink(href).type==='external')return components.a({href,children,node,...rest});
+  return <span>{children}</span>;
+}};
 /**
  * Renders one immutable document version. It is memoised on `body` so React never re-renders
  * it while the reader adds or removes highlight marks directly in the DOM.
  */
-const MarkdownBody = memo(function MarkdownBody({ body }: { body: string }) {
+const MarkdownBody = memo(function MarkdownBody({ body,focused=false }: { body: string;focused?:boolean }) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeStudyBlocks]}
-      components={components}
+      components={focused?focusedComponents:components}
     >
       {body}
     </ReactMarkdown>
