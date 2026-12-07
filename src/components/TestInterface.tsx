@@ -1,3 +1,4 @@
+import { isPedagogicalQuestion, usePedagogicalSink } from '../hooks/pedagogicalObservationContext';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -211,16 +212,18 @@ export default function TestInterface({
   // Persisted attempts have incomplete capture history (even an empty draft may
   // have been cleared). Never classify their first untracked choice as first.
   const incompleteCaptureHistory = Boolean(attempt || initialSimulacroDraft || goldDraft);
+  const sharedPedagogicalSink = usePedagogicalSink(activityUserId,activityCurriculum);
+  const observationSink = pedagogicalObservationSink ?? sharedPedagogicalSink;
   const pedagogicalCapture = useMemo(() => {
-    if (!pedagogicalObservationSink || !activityUserId || activityCurriculum !== 'gv_adm_c1_2026' || !activitySessionId) return null;
+    if (!observationSink || !activityUserId || activityCurriculum !== 'gv_adm_c1_2026' || !activitySessionId) return null;
     const context = {userId:activityUserId,curriculum:activityCurriculum,sessionId:activitySessionId};
     return createTestPedagogicalCapture({sessionId:activitySessionId,resumed:incompleteCaptureHistory,
-      emit:event=>pedagogicalObservationSink.record(context,event)});
-  }, [pedagogicalObservationSink, activityUserId, activityCurriculum, activitySessionId, incompleteCaptureHistory]);
+      emit:event=>observationSink.record(context,event)});
+  }, [observationSink, activityUserId, activityCurriculum, activitySessionId, incompleteCaptureHistory]);
   const pedagogicalSurface = isMistakeReview ? 'mistake-review' : 'test';
   // This is a conservative UI filter, not authorization. The future service
   // must validate the question and all restrictions on the server.
-  const pedagogicalQuestionId = !closingSession && currentQuestion?.correctAnswer && !currentQuestion.auditIncident && currentQuestion.practiceSource !== 'official' ? currentQuestion.id : null;
+  const pedagogicalQuestionId = !closingSession && currentQuestion && isPedagogicalQuestion(currentQuestion) ? currentQuestion.id : null;
   useEffect(() => {
     if (!pedagogicalCapture) return;
     if (!pedagogicalQuestionId) {pedagogicalCapture.hide();return;}
@@ -1092,7 +1095,7 @@ export default function TestInterface({
       <div className={`q-panel q-practice-card flex min-w-0 flex-col overflow-x-clip ${isFocusMode ? 'gap-3 p-3.5 sm:p-5' : 'gap-3 p-3.5 sm:gap-4 sm:p-6'}`}>
         {closingSession ? null : (
           <>
-            {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} />}
+            {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} pedagogicalContext={pedagogicalQuestionId && activityUserId && activityCurriculum && activitySessionId ? {userId:activityUserId,curriculum:activityCurriculum,sessionId:activitySessionId} : null} pedagogicalObservationSink={observationSink} />}
             <div className="min-w-0 space-y-2 pb-2">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div className="min-w-0">
