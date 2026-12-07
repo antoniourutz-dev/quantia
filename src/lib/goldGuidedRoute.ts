@@ -24,11 +24,17 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
   (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
  const pendingIn=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!));
+ const incorrectIds=new Set(profile.flatMap(f=>f.incorrectIds));
+ const unansweredIds=new Set(profile.flatMap(f=>f.unansweredIds));
+ const unitKey=(q:GoldEligible)=>JSON.stringify([q.family,q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id]);
+ const correctUnits=new Set(pool.filter(q=>!incorrectIds.has(q.id)&&!unansweredIds.has(q.id)).map(unitKey));
+ // An unanswered paraphrase of an already checked unit is not independent
+ // evidence. A previously wrong item still needs an explicit correct answer.
+ const freshIds=new Set(pool.filter(q=>unansweredIds.has(q.id)&&!correctUnits.has(unitKey(q))).map(q=>q.id));
  // A family can span more than one anchor. A correct item at this anchor
  // cannot supply missing independent evidence located in another section.
  const needsLocalEvidence=(section:GoldEligible[],family:string)=>{
-  const evidence=byFamily.get(family)!;
-  return section.some(q=>q.family===family&&(evidence.incorrectIds.includes(q.id)||evidence.unansweredIds.includes(q.id)));
+  return section.some(q=>q.family===family&&(incorrectIds.has(q.id)||freshIds.has(q.id)));
  };
  const checked=(section:GoldEligible[])=>pendingIn(section).length===0;
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
@@ -60,14 +66,12 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
   if(!family)stage='waiting';
   else{
    const familyQuestions=section.filter(q=>q.family===family);
-   const evidence=byFamily.get(family)!;
-   const wrong=familyQuestions.find(q=>evidence.incorrectIds.includes(q.id));
-   const fresh=familyQuestions.find(q=>evidence.unansweredIds.includes(q.id));
+   const wrong=familyQuestions.find(q=>incorrectIds.has(q.id));
+   const fresh=familyQuestions.find(q=>freshIds.has(q.id));
    focus=wrong??fresh??familyQuestions[0];
    ids=goldTeachingSection(pool,focus,{
     pendingFamilies:new Set(pending),deferredFamilies,
-    unansweredIds:new Set(profile.flatMap(f=>f.unansweredIds)),
-    incorrectIds:new Set(profile.flatMap(f=>f.incorrectIds)),
+    unansweredIds:freshIds,incorrectIds,
    });
   }
  }
