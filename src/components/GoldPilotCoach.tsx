@@ -6,6 +6,7 @@ import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 import GoldKnowledgeMapPanel from './GoldKnowledgeMapPanel';
 import GoldReviewPanel from './GoldReviewPanel';
+import GoldTopicPicker from './GoldTopicPicker';
 import {isGoldExamDay,type GoldReviewOverview} from '../lib/goldReview';
 import type {GoldKnowledgeMap,GoldMapFilter} from '../lib/goldKnowledgeMap';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
@@ -362,15 +363,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    <div data-testid={surface==='results'?'gold-result-layout':undefined} className={'q-gold-body '+(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {surface==='coach'&&(!error||topicChoices)&&<div className="space-y-2 border-b border-slate-200 pb-3">
-      <label className="block text-sm font-bold text-slate-900">
-        ¿Qué quieres estudiar?
-        <span className="sr-only"> · Recorrido de estudio</span>
-        <select aria-label="¿Qué quieres estudiar? · Recorrido de estudio" className="q-control mt-1.5 block min-h-11 w-full min-w-0 px-3 py-2 text-sm font-semibold" value={topicNumber??''} disabled={blocked||error||!topicChoices} onChange={e=>selectScope(e.target.value)}>
-          <option value="">Formación integral · Todos los temas</option>
-          {topicChoices&&<optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>}
-          {topicNumber!==null&&!topicChoices?.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber}</option>}
-        </select>
-      </label>
+      <GoldTopicPicker topics={topicChoices??[]} selected={topicNumber} disabled={blocked||error||!topicChoices} onSelect={number=>selectScope(number===null?'':String(number))}/>
       {!topicChoices?<p className="text-xs text-slate-600">{refreshing||!model?'Cargando temas disponibles…':'Los temas no están disponibles en este momento.'}</p>:journey?<p className="text-xs text-slate-600">{topicNumber!==null?'Tema '+topicNumber+' seleccionado. ':''}El cambio se aplicará cuando termine el bloque activo y su posible refuerzo.</p>:null}
       {(epigraph||reviewOnly)&&<div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-600">{reviewOnly?(journey?'Próximo bloque: repaso':'Modo repaso activo'):anchor?'Conocimiento concreto seleccionado':'Apartado seleccionado'}</p>

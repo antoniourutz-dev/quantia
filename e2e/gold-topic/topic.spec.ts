@@ -16,11 +16,17 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  const primary=coach.getByRole('button',{name:'Estudiar este apartado'});
  await expect(primary).toBeVisible();
  const box=await primary.boundingBox();expect(box).not.toBeNull();expect(box!.y+box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
- const topic=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
- await expect(topic.locator('optgroup option')).toHaveCount(34);
+ const topic=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
+ await expect(topic).toBeEnabled();
  await audit(page);
  const selectorBox=await topic.boundingBox();expect(selectorBox).not.toBeNull();expect(selectorBox!.y).toBeLessThan(box!.y);
- await topic.selectOption('30');
+ await topic.click();
+ const picker=page.getByRole('region',{name:'Elegir recorrido de estudio'});
+ await expect(picker.locator('button[data-topic-number]')).toHaveCount(34);
+ await audit(page);
+ await picker.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
+ await expect(picker.locator('button[data-topic-number]')).toHaveCount(1);
+ await picker.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
  const startTopic=coach.getByRole('button',{name:'Estudiar tema 30'});
  await expect(startTopic).toBeEnabled();
  expect(await page.getByText('Más opciones de estudio',{exact:true}).evaluate(el=>el.closest('details')?.open)).toBe(false);
@@ -52,7 +58,7 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await page.getByRole('button',{name:'Activar modo repaso'}).click();
  await expect(page.getByRole('button',{name:'Comenzar repaso'})).toBeEnabled();
  await page.reload();
- await expect(page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'})).toHaveValue('30');
+ await expect(page.getByRole('button',{name:/¿Qué quieres estudiar\?/})).toHaveText(/Tema 30 · Acto administrativo/);
  await page.getByText('Más opciones de estudio',{exact:true}).click();
  await expect(page.getByRole('combobox',{name:'Conocimiento concreto'})).toHaveValue('T30-E01-R002');
  await expect(page.getByRole('button',{name:'Volver al aprendizaje'})).toBeVisible();
@@ -67,7 +73,9 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
  await page.goto('/checks/gold-guided-route/?state=thematic-active');
  const resume=page.getByRole('button',{name:'Retomar lectura'});
  await expect(resume).toBeEnabled();
- await page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'}).selectOption('30');
+ await page.getByRole('button',{name:/¿Qué quieres estudiar\?/}).click();
+ await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
+ await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
  await page.getByText('Más opciones de estudio',{exact:true}).click();
  await page.getByRole('button',{name:'Activar modo repaso'}).click();
  await expect(page.getByText(/Próximo bloque: repaso/)).toBeVisible();
@@ -80,8 +88,10 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
 
 test('GOLD simple topic entry — select Tema 30 and start without advanced decisions',async({page})=>{
  await page.goto('/checks/gold-guided-route/?state=thematic-fresh');
- const selector=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
- await selector.selectOption('30');
+ const selector=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
+ await selector.click();
+ await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
+ await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
  const start=page.getByRole('button',{name:'Estudiar tema 30'});
  await expect(start).toBeEnabled();
  await expect(page.getByRole('combobox',{name:'Apartado de estudio'})).toHaveCount(0);
@@ -92,12 +102,46 @@ test('GOLD simple topic entry — select Tema 30 and start without advanced deci
 
 test('GOLD simple topic entry — continue the selected topic with its due review',async({page})=>{
  await page.goto('/checks/gold-guided-route/?state=thematic');
- const selector=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
- await selector.selectOption('30');
+ const selector=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
+ await selector.click();
+ await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
+ await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
  const start=page.getByRole('button',{name:'Estudiar tema 30'});
  await expect(start).toBeEnabled();
  await expect(page.getByRole('heading',{name:'Repasamos lo anterior'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
  await start.click();
  await expect(page.getByText('Destino simulado: Práctica · 3001',{exact:true})).toBeVisible();
+});
+
+test('GOLD topic picker — compact searchable list, keyboard and full curriculum',async({page})=>{
+ await page.goto('/checks/gold-guided-route/?state=thematic-fresh');
+ const trigger=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
+ await trigger.click();
+ const picker=page.getByRole('region',{name:'Elegir recorrido de estudio'});
+ const search=picker.getByRole('searchbox',{name:'Buscar tema'});
+ await expect(search).toBeFocused();
+ const list=picker.getByTestId('gold-topic-list');
+ const metrics=await list.evaluate(el=>({height:el.clientHeight,scrollHeight:el.scrollHeight,width:el.clientWidth,scrollWidth:el.scrollWidth}));
+ expect(metrics.height).toBeLessThanOrEqual(288);
+ expect(metrics.scrollHeight).toBeGreaterThan(metrics.height);
+ expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width);
+ await audit(page);
+ await search.fill('constitucion');
+ await expect(picker.getByRole('button',{name:'Tema 1 · Constitución'})).toBeVisible();
+ await expect(picker.locator('button[data-topic-number]')).toHaveCount(1);
+ await search.fill('no-existe-999');
+ await expect(picker.getByText('No se han encontrado temas.')).toBeVisible();
+ await search.fill('tema 30');
+ await search.press('Enter');
+ await expect(trigger).toHaveText(/Tema 30 · Acto administrativo/);
+ await expect(picker).toHaveCount(0);
+ await trigger.click();
+ await search.press('Escape');
+ await expect(picker).toHaveCount(0);
+ await expect(trigger).toBeFocused();
+ await trigger.click();
+ await picker.getByRole('button',{name:'Formación integral · Todos los temas'}).click();
+ await expect(trigger).toHaveText(/Formación integral/);
+ await expect(picker).toHaveCount(0);
 });
