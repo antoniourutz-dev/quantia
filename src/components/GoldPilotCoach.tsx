@@ -16,7 +16,7 @@ import {getGoldJourney,loadGuidedGoldCoach,beginGoldJourney,verifyGoldManual,ver
 type Props={
  userId:string;minutes:DailyDuration;onMinutes?:(n:DailyDuration)=>void;disabled:boolean;
  onStart?:(questions:Question[],title:string)=>void;onGoldStart?:GoldLaunchCallback;
- onStudy:(topic:number,anchor:string)=>void;onReturn?:()=>void;
+ onStudy:(topic:number,anchor:string,versionId?:string)=>void;onReturn?:()=>void;continuous?:boolean;
  surface?:'coach'|'manual'|'results';manual?:GoldReaderContext;
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;modeControl?:ReactNode;
@@ -48,7 +48,7 @@ function GoldResultPending({saving}:{saving:boolean}){
  </>;
 }
 
-export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface,modeControl}:Props){
+export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface,modeControl,continuous=false}:Props){
  const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
  const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
  const [goalStored,setGoalStored]=useState(true);
@@ -120,7 +120,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const goStudy=async(j:GoldJourney)=>{
    const m=await verifyGoldManual(userId,j);
    await prepareSurface?.('manual');
-   if(live()){continuity?.remember(j);onStudy(m.topicNumber,m.anchor);}
+   if(live()){continuity?.remember(j);if(continuous)onStudy(m.topicNumber,m.anchor,m.versionId);else onStudy(m.topicNumber,m.anchor);}
  };
  const launch=async(j:GoldJourney)=>{
    const result=await launchGoldJourney(userId,j);
@@ -132,6 +132,27 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      if(onGoldStart)onGoldStart(result.launch);
      else throw Error('Práctica guiada no disponible.');
    }else update(result.journey);
+ };
+ // Continue from the confirmed previous block. Only omit a repeated reading
+ // when the same published section was actually reviewed and the previous
+ // block was entirely correct. A repair still presents its study material.
+ const enterNext=async(next:GoldJourney,previous:GoldJourney)=>{
+   if(!live())return;
+   continuity?.remember(next);
+   if(next.phase==='reading'){
+     const target=journeyManual(next),prior=journeyManual(previous);
+     if(next.round===1&&previous.correct_count===previous.question_ids.length&&target&&sameGoldManual(prior,target)&&
+       (previous.reviewed_at||continuity?.wasReviewed(target))){
+       if(previous.reviewed_at)continuity?.recordReviewed(target);
+       await verifyGoldManual(userId,next);
+       if(!live())return;
+       // Do not falsely record a second reading of the same source.
+       const ready=await reviewGoldJourney(userId,next.id,false);
+       if(!live())return;
+       continuity?.remember(ready);await launch(ready);
+     }else await goStudy(next);
+   }else if(next.phase==='ready'||next.phase==='practicing')await launch(next);
+   else if(onReturn)onReturn();else update(next);
  };
  const act=async(action:Action)=>{
    if(disabled||lock.current||(action!=='refresh'&&(!model||refreshing||validatedKey!==contextKey)))return;
@@ -152,7 +173,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        if(action==='read'&&fresh.plan.gold.manual){
          const target=await verifyGoldRouteManual(userId,fresh.plan.gold.manual);
-         await prepareSurface?.('manual');if(live())onStudy(target.topicNumber,target.anchor);return;
+         await prepareSurface?.('manual');if(live()){if(continuous)onStudy(target.topicNumber,target.anchor,target.versionId);else onStudy(target.topicNumber,target.anchor);}return;
        }
        const j=await beginGoldJourney(userId,fresh.plan);
        if(!live())return;
@@ -173,6 +194,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        }
        const next=await reviewGoldJourney(userId,journey.id,action==='review');
        if(!live())return;
+       if(action==='review'){const target=journeyManual(journey);if(target)continuity?.recordReviewed(target);}
        continuity?.remember(next);await launch(next);return;
      }
      if(action==='launch'){await launch(journey);return;}
@@ -180,6 +202,20 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        const state=await advanceGoldJourney(userId,journey.id);
        if(!live())return;
        continuity?.remember(state.journey);
+       if(continuous){
+         if(state.journey){await enterNext(state.journey,journey);return;}
+         const fresh=await loadGuidedGoldCoach(userId,minutes,{includeDailyPlan:false});
+         if(!live())return;
+         if(fresh.journey){await enterNext(fresh.journey,journey);return;}
+         if(fresh.plan&&fresh.plan.gold.route?.stage!=='waiting'&&
+           (fresh.plan.kind==='study'||(fresh.plan.kind==='practice'&&fresh.plan.theory.length))){
+           const next=await beginGoldJourney(userId,fresh.plan);
+           if(live())await enterNext(next,journey);
+           return;
+         }
+         if(onReturn)onReturn();else update(null,fresh.plan);
+         return;
+       }
        if(state.journey?.phase==='reading'){await goStudy(state.journey);return;}
        if(surface==='results'&&onReturn){await prepareSurface?.('coach');if(live())onReturn();return;}
        update(state.journey);setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);

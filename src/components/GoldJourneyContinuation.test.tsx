@@ -38,6 +38,27 @@ function guided(deferred=false){
  result.gold.planner!.estimatedCompletedMinutes=100;return result;
 }
 describe('Ordered guided route UI',()=>{
+ it('continues directly to another block of an already reviewed section after a perfect result',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity(),next={...reading,id:'j2'};
+  m.get.mockResolvedValue(state({...feedback,correct_count:2,reviewed_at:'2026-12-04T10:00:00Z'}));
+  m.advance.mockResolvedValue(state(null));
+  m.load.mockResolvedValue({journey:null,plan:guided()});
+  m.begin.mockResolvedValue(next);
+  m.review.mockResolvedValue({...next,phase:'ready'});
+  m.launch.mockResolvedValue({journey:{...next,phase:'practicing',session_id:'s2'},launch:{...launch,journeyId:'j2',sessionId:'s2'}});
+  render(<GoldPilotCoach {...p} continuous continuity={continuity} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith({...launch,journeyId:'j2',sessionId:'s2'}));
+  expect(m.review).toHaveBeenCalledWith('u1','j2',false);
+  expect(p.onStudy).not.toHaveBeenCalled();expect(p.onReturn).not.toHaveBeenCalled();
+ });
+ it('opens the exact published reading directly for a repair, without returning to the dashboard',async()=>{
+  const p=props();m.get.mockResolvedValue(state(feedback));m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));
+  render(<GoldPilotCoach {...p} continuous surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Reforzar este conocimiento'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor,'v1'));
+  expect(p.onReturn).not.toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
+ });
  it('keeps main progress compact even when the last activity is awaiting continuation',async()=>{
   const plan=guided();m.load.mockResolvedValue({journey:feedback,plan:null,dailyPlan:plan.gold.planner});
   render(<GoldPilotCoach {...props()}/>);await screen.findByRole('button',{name:'Reforzar este conocimiento'});
