@@ -34,7 +34,12 @@ export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCo
   return section.some(q=>q.family===family&&(incorrectIds.has(q.id)||freshIds.has(q.id)));
  };
  const checked=(section:GoldEligible[])=>pendingIn(section).length===0;
- const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
+ // A successful prior block may have scheduled review before all independent
+ // units were checked (including units in a different manual anchor).
+ // Only suppress a pending family if its deferred focus is still unresolved.
+ const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)&&(
+  goldInitiallyChecked(byFamily.get(q.family)!)||incorrectIds.has(q.id)||unansweredIds.has(q.id)
+ )).map(q=>q.family));
  const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
  const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
  const sessionStart=lastSession.length?Math.min(...lastSession.map(e=>Date.parse(e.answeredAt))):now;

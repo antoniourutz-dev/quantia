@@ -110,6 +110,21 @@ describe('Ordered guided learning route',()=>{
   expect(p.gold.route?.checkedSections).toBe(0);
   expect(plan(pool,[event('1'),event('2',false,1,'failed'),event('2',true,0,'repair'),event('3')]).gold.route?.checkedSections).toBe(2);
  });
+ it('does not defer a pending independent unit after a successful earlier focus',()=>{
+  const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,2,'other')];
+  const p=plan(pool,[event('1')],new Set(['1']));
+  expect(p.gold.manual?.anchor).toBe('T01-E01-R002');
+  expect(p.theory.map(q=>q.id)).toEqual(['3','2']);
+  expect(p.gold.route?.checkedSections).toBe(0);
+  const completed=plan(pool,[event('1'),event('2'),event('3')],new Set(['1']));
+  expect(completed.gold.route?.checkedSections).toBe(2);
+ });
+ it('still defers an unresolved failed focus even when another unit was correct',()=>{
+  const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,3)];
+  const p=plan(pool,[event('1'),event('2',false)],new Set(['2']));
+  expect(p.theory.map(q=>q.id)).toEqual(['3']);
+  expect(p.gold.route?.checkedSections).toBe(0);
+ });
  it('moves to the anchor with missing independent evidence for a cross-anchor family',()=>{
   const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,3)];
   const p=plan(pool,[event('1')]);

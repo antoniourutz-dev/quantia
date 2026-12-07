@@ -45,7 +45,13 @@ AS $function$
  ), deferred AS (
    SELECT DISTINCT p.family
    FROM gold_learning_internal.journeys j JOIN family_pool p ON p.id=j.focus_question_id
+   JOIN family_stats f ON f.family=p.family
+   LEFT JOIN latest l ON l.question_id=p.id::text
    WHERE j.user_id=auth.uid() AND j.phase='closed' AND j.revisit_after>now()
+     -- A correct focus with incomplete independent evidence is still learning,
+     -- not a family waiting for spaced review. Keep unresolved failed/unanswered
+     -- focus deferrals and the review schedule of fully checked families.
+     AND ((NOT f.has_error AND f.correct_units>=least(2,f.units)) OR l.is_correct IS DISTINCT FROM true)
  ), candidates AS (
    SELECT p.*,CASE WHEN l.is_correct=false THEN 0 WHEN l.is_correct IS NULL THEN 1 ELSE 2 END priority
    FROM section_pool p JOIN family_stats f USING(family)

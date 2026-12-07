@@ -66,6 +66,16 @@ BEGIN
  IF (r->'journey'->>'correct_count')::int IS DISTINCT FROM cardinality(assigned) THEN RAISE EXCEPTION 'Round 2 score invalid'; END IF;
  r:=public.gold_journey_v1('advance',second_id,NULL,NULL,origins,false);
  IF r->'journey' IS DISTINCT FROM 'null'::jsonb THEN RAISE EXCEPTION 'Unexpected third round'; END IF;
+ -- Reproduce a successful focus that has another independent unit in a
+ -- different manual anchor. The existing future revisit date is not a pass.
+ INSERT INTO public.preguntas(id,study_topic_id,question_origin,respuesta_correcta,audit_metadata,eligible)
+ SELECT 16,study_topic_id,question_origin,respuesta_correcta,
+   jsonb_set(audit_metadata,'{gold_families_v1,rule_id}','"T04-E03-R012"'::jsonb),true
+ FROM public.preguntas WHERE id=5;
+ INSERT INTO gold_learning_internal.journeys(user_id,kind,phase,focus_question_id,family,topic_number,manual_version_id,manual_anchor,question_ids,focus_question_ids,round,correct_count,answered_count,evidence,revisit_after,closed_at)
+ VALUES(u,'focus','closed',5,'C',4,manual,'T04-E03-R011',ARRAY[5]::bigint[],ARRAY[5]::bigint[],1,1,1,'[{"question_id":"5","correct":true}]',now()+interval '7 days',now());
+ SELECT question_ids INTO assigned FROM gold_learning_internal.section_block(10,'Z10',manual,'T04-E03-R012',origins);
+ IF assigned IS DISTINCT FROM ARRAY[16,10]::bigint[] THEN RAISE EXCEPTION 'Successful earlier focus blocked an independent unit: %',assigned; END IF;
  UPDATE private.qa_grants SET enabled=false WHERE user_id=u;
  BEGIN
    PERFORM public.gold_journey_v1('get',NULL,NULL,NULL,origins,false);
