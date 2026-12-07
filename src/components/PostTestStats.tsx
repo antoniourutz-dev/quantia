@@ -25,6 +25,7 @@ import type {
 } from '../types';
 import { buildReviewSurfaceCopy } from '../lib/coachCopyV2';
 import { useAppLocale } from '../lib/locale';
+import { presentOptions } from '../lib/answerOrder';
 import { storeSessionCloseSummary } from '../lib/continuity';
 import { trackDecision, trackEffect } from '../lib/telemetry';
 import { buildSessionEndExperience } from '../lib/sessionEndExperience';
@@ -350,14 +351,14 @@ export default function PostTestStats({
         text: q.text,
         selected,
         correct,
-        options: q.options,
+        options: presentOptions(q, payload.answerOrderSeed),
         explanation: q.explanation,
         isCorrect,
         isUnanswered,
         isFlagged,
       };
     });
-  }, [answerMap, curriculum, flaggedSet, isBasque, scorableQuestions]);
+  }, [answerMap, curriculum, flaggedSet, isBasque, scorableQuestions, payload.answerOrderSeed]);
 
   const reviewableCount = useMemo(
     () => reviewItems.filter((item) => !item.isCorrect || item.isUnanswered || item.isFlagged).length,
@@ -1069,7 +1070,7 @@ export default function PostTestStats({
   return (
     <div className="q-content-width space-y-4 pb-10 sm:space-y-5">
       {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
-        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
+        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession} answerOrderSeed={payload.answerOrderSeed}/>}
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque de aprendizaje" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
@@ -1194,7 +1195,7 @@ export default function PostTestStats({
                   <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                     {isBasque ? 'Erantzun aukerak' : 'Opciones de respuesta'}
                   </div>
-                  {item.options.map((option, optionIndex) => {
+                  {item.options.map(({option, originalIndex: optionIndex, label}) => {
                     const isSelected = option.id === item.selected;
                     const isCorrectOption = option.id === item.correct;
                     const optionClass = isCorrectOption
@@ -1210,7 +1211,7 @@ export default function PostTestStats({
                         className={`flex flex-col gap-2.5 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-start sm:justify-between ${optionClass}`}
                       >
                         <div className="flex min-w-0 items-start gap-3 text-sm font-medium leading-relaxed select-text">
-                          <span className="shrink-0 font-black uppercase">{option.id}.</span>
+                          <span className="shrink-0 font-black uppercase">{label}.</span>
                           <span>
                             <HighlightableText
                               text={option.text}
