@@ -22,7 +22,7 @@ const all=[...topicChoices.filter(t=>t.topicNumber!==30).map(t=>make(t.topicNumb
  make(3001,30,'F30A','T30-E01-R001','reconocimiento'),make(3002,30,'F30A','T30-E01-R001','aplicacion'),
  make(3003,30,'F30B','T30-E01-R002','reconocimiento'),make(3004,30,'F30B','T30-E01-R002','aplicacion')];
 const allQuestions:Question[]=all.map(q=>({id:q.id,number:null,text:'Pregunta sintética '+q.id,options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
-const allHistory=[event('3001',true,8),event('3002',true,5),event('3003',false,3)];
+const allHistory=state==='thematic-fresh'?[]:[event('3001',true,8),event('3002',true,5),event('3003',false,3)];
 const sections=[{epigraph:'E01',title:'Concepto y requisitos',knowledge:[{anchor:'T30-E01-R001',title:'Concepto del acto'},{anchor:'T30-E01-R002',title:'Requisitos del acto administrativo'}]}];
 const saved:GoldJourney={id:'saved-synthetic',kind:'focus',phase:'reading',focus_question_id:1,family:'F1',topic_number:1,manual_version_id:'v1',manual_anchor:'T01-E01-R001',question_ids:[1],round:1,reviewed_at:null,deferred_at:null,session_id:null,launched_at:null,answered_count:null,correct_count:null,revisit_after:null};
 let journey:GoldJourney|null=state==='thematic-active'?saved:null;
