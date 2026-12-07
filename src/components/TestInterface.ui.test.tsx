@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import TestInterface from './TestInterface';
 import type { Question } from '../types';
+import { presentOptions } from '../lib/answerOrder';
 
 // Unit tests exercise question interaction without reaching the live case service.
 vi.mock('../lib/practicalCases', async()=>({...(await vi.importActual<typeof import('../lib/practicalCases')>('../lib/practicalCases')),getQuestionCase:vi.fn(async()=>null)}));
@@ -537,5 +538,78 @@ describe('Guided practice in the shared workspace',()=>{
     const resumed=render(<TestInterface {...props}/>);
     expect(screen.getByText('✗ Incorrecto')).toBeInTheDocument();
     resumed.unmount();window.localStorage.removeItem('kuantia.gold-practice.v1:gold-ui-student:gold-ui-session');
+  });
+});
+
+describe('APRENDIZAJE-01 answer presentation', () => {
+  const seed = Array.from({length: 100}, (_,i) => 'training-'+i).find(id =>
+    presentOptions(sampleQuestions[0],id).findIndex(x=>x.option.id==='a')!==0 &&
+    presentOptions(sampleQuestions[1],id).findIndex(x=>x.option.id==='b')!==1)!;
+  const display = (q:Question) => presentOptions(q,seed);
+  const position = (q:Question) => display(q).findIndex(x=>x.option.id===q.correctAnswer);
+
+  it('uses sequential visible letters and both keyboard shortcuts while submitting canonical answer IDs', async () => {
+    window.scrollTo=vi.fn();
+    const onFinish=vi.fn();
+    const user=userEvent.setup();
+    const view=render(<TestInterface questions={sampleQuestions.slice(0,2)} mode="standard"
+      answerOrderSeed={seed} onFinish={onFinish} onCancel={vi.fn()} localOnly/>);
+    const assertPresentation=(q:Question)=>{
+      const buttons=[...view.container.querySelectorAll('.q-answer-stack > button')];
+      expect(buttons.map(b=>b.textContent?.replace(/\s+/g,''))).toEqual(display(q).map(x=>(x.label.toUpperCase()+x.option.text).replace(/\s+/g,'')));
+    };
+    assertPresentation(sampleQuestions[0]);
+    fireEvent.keyDown(window,{key:display(sampleQuestions[0])[position(sampleQuestions[0])].label});
+    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    fireEvent.keyDown(window,{key:'ArrowRight'});
+    assertPresentation(sampleQuestions[1]);
+    fireEvent.keyDown(window,{key:String(position(sampleQuestions[1])+1)});
+    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    fireEvent.keyDown(window,{key:'ArrowLeft'});
+    expect(screen.getByRole('group',{name:new RegExp(display(sampleQuestions[0])[position(sampleQuestions[0])].label.toUpperCase()+'[.] Opción A1.*Respuesta correcta')})).toBeInTheDocument();
+    fireEvent.keyDown(window,{key:'ArrowRight'});
+    await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:2,answerOrderSeed:seed,answers:[
+      expect.objectContaining({questionId:'q1',selectedOption:'a',correctOption:'a',isCorrect:true}),
+      expect.objectContaining({questionId:'q2',selectedOption:'b',correctOption:'b',isCorrect:true})
+    ]}));
+  });
+
+  it('preserves the presentation and canonical answer when resuming an existing simulacro', async () => {
+    window.sessionStorage.clear();
+    const user=userEvent.setup();
+    const onFinish=vi.fn();
+    const questions=sampleQuestions.slice(0,2);
+    const props={questions,mode:'simulacro' as const,answerOrderSeed:seed,localOnly:true,onFinish,onCancel:vi.fn()};
+    const view=render(<TestInterface {...props}/>);
+    fireEvent.keyDown(window,{key:String(position(questions[0])+1)});
+    fireEvent.keyDown(window,{key:'ArrowRight'});
+    fireEvent.keyDown(window,{key:display(questions[1])[position(questions[1])].label});
+    view.unmount();
+    const resumed=render(<TestInterface {...props} answerOrderSeed="different-seed"/>);
+    expect(screen.getByText(questions[1].text)).toBeInTheDocument();
+    expect([...resumed.container.querySelectorAll('.q-answer-stack > button')].map(b=>b.textContent?.replace(/\s+/g,'')))
+      .toEqual(display(questions[1]).map(x=>(x.label.toUpperCase()+x.option.text).replace(/\s+/g,'')));
+    expect(screen.getByRole('progressbar',{name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow','2');
+    await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:2,answerOrderSeed:seed}));
+  });
+
+  it('renders persistent annotations on the canonical option even when its visible position moves', async () => {
+    const question=sampleQuestions[0];
+    const user=userEvent.setup();
+    const view=render(<TestInterface questions={[question]} mode="standard" answerOrderSeed={seed} localOnly
+      supportMode={{showMarks:true,showNotes:false}}
+      studyData={{highlights:{q1_ans_0:[{id:'original-mark',startIndex:0,endIndex:6,type:'free',color:'yellow'}]},notes:{}}}
+      onFinish={vi.fn()} onCancel={vi.fn()}/>);
+    const answer=screen.getByRole('button',{name:/Opción A1/});
+    expect(answer.querySelector('.border-yellow-500')).not.toBeNull();
+    const marked=answer.querySelector('.border-yellow-500');
+    expect(marked?.textContent).toBe('Opción');
+    const another=screen.getByRole('button',{name:/Opción B1/});
+    expect(another.querySelector('.border-yellow-500')).toBeNull();
+    await user.click(answer);
+    expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
+    expect(view.container.querySelector('.q-answer-stack .border-yellow-500')?.textContent).toBe('Opción');
   });
 });

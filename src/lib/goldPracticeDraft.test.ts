@@ -19,3 +19,10 @@ describe('GOLD practice drafts',()=>{
   expect(readGoldPracticeDraft('u','s',[q('1'),q('2')])).toBeNull();saveGoldPracticeDraft('u','s',draft);clearGoldPracticeDraft('u','s');expect(readGoldPracticeDraft('u','s',[q('1'),q('2')])).toBeNull();
  });
 });
+
+it('stores the presentation seed and keeps legacy answer IDs readable',()=>{
+  expect(saveGoldPracticeDraft('u','s',{...draft,answerOrderSeed:'gold-seed'})).toBe(true);
+  expect(readGoldPracticeDraft('u','s',[q('1'),q('2')])?.answerOrderSeed).toBe('gold-seed');
+  saveGoldPracticeDraft('u','s',draft);
+  expect(readGoldPracticeDraft('u','s',[q('1'),q('2')])?.answerOrderSeed).toBeUndefined();
+});

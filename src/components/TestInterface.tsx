@@ -32,6 +32,7 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
+import { presentOptions } from '../lib/answerOrder';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -73,6 +74,8 @@ const SimulacroTimer = memo(function SimulacroTimer({
 
 interface TestInterfaceProps {
   attempt?: SimulacroAttempt;
+  /** Stable identifier of a new training session; not an answer key. */
+  answerOrderSeed?: string;
   goldGuided?: boolean;
   goldAiEnabled?: boolean;
   questions: Question[];
@@ -110,6 +113,7 @@ export default function TestInterface({
   onDismissExitRequest,
   onFocusChange,
   attempt,
+  answerOrderSeed,
   goldGuided=false,
   mode,
   reviewPriority = null,
@@ -141,6 +145,11 @@ export default function TestInterface({
     [simulacroDraftKey, questions.length],
   );
   const [goldDraft]=useState(()=>goldGuided&&activityContext?readGoldPracticeDraft(activityContext.userId,activityContext.sessionId,questions):null);
+  // Existing drafts without a seed retain their original presentation.
+  const [presentationSeed] = useState<string | undefined>(() =>
+    attempt ? attempt.answerOrderSeed ?? undefined :
+      initialSimulacroDraft ? initialSimulacroDraft.answerOrderSeed ?? undefined :
+        goldDraft ? goldDraft.answerOrderSeed ?? undefined : answerOrderSeed);
   const simulacroDeadlineRef = useRef<number>(
     attempt?.deadline ?? initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
   );
@@ -193,6 +202,7 @@ export default function TestInterface({
   const activeSelectedAnswers = mistakeReview?.selectedAnswers ?? selectedAnswers;
   const activeAnswerDetails = mistakeReview?.answerDetails ?? answerDetails;
   const currentQuestion = activeQuestions[currentIndex];
+  const presentedOptions = useMemo(() => currentQuestion ? presentOptions(currentQuestion, presentationSeed) : [], [currentQuestion, presentationSeed]);
   const currentFriction = currentQuestion ? frictionByQuestionId?.[currentQuestion.id] ?? null : null;
   const officialMetadata = currentQuestion?.practiceSource === 'official' ? currentQuestion.officialMetadata ?? null : null;
   const selectedAnswer = activeSelectedAnswers[currentIndex];
@@ -304,12 +314,13 @@ export default function TestInterface({
   const finishPayload = useMemo(
     () => ({
       score: mainScore,
+      ...(presentationSeed ? { answerOrderSeed: presentationSeed } : {}),
       answers: answerDetails.filter(
         (answer): answer is TestAnswer => Boolean(answer?.correctOption && answer?.selectedOption),
       ),
       flaggedQuestionIds: flaggedQuestionIds.length > 0 ? [...flaggedQuestionIds] : undefined,
     }),
-    [answerDetails, flaggedQuestionIds, mainScore],
+    [answerDetails, flaggedQuestionIds, mainScore, presentationSeed],
   );
 
   useEffect(() => {
@@ -374,13 +385,14 @@ export default function TestInterface({
       selectedAnswers.some((answer) => answer !== null);
     if (!hasAnyProgress) return;
     saveSimulacroDraft(simulacroDraftKey, {
+      answerOrderSeed: presentationSeed ?? null,
       deadlineMs: simulacroDeadlineRef.current,
       currentIndex,
       selectedAnswers,
       answerDetails,
       flaggedQuestionIds,
     });
-  }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey]);
+  }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey, presentationSeed]);
 
   const storageKey = attempt && activityContext ? attemptKey(activityContext.userId, activityContext.curriculum) : null;
   const [saveFailed, setSaveFailed] = useState(false);
@@ -393,8 +405,8 @@ export default function TestInterface({
   }, [attempt, storageKey, currentIndex, flaggedQuestionIds, answerDetails, closingSession]);
   useEffect(()=>{
     if(!goldGuided||!activityUserId||!activitySessionId||closingSession)return;
-    setSaveFailed(!saveGoldPracticeDraft(activityUserId,activitySessionId,{ids:questions.map(q=>q.id),currentIndex,answerDetails,flaggedQuestionIds}));
-  },[goldGuided,activityUserId,activitySessionId,questions,currentIndex,answerDetails,flaggedQuestionIds,closingSession]);
+    setSaveFailed(!saveGoldPracticeDraft(activityUserId,activitySessionId,{ids:questions.map(q=>q.id),answerOrderSeed:presentationSeed??null,currentIndex,answerDetails,flaggedQuestionIds}));
+  },[goldGuided,activityUserId,activitySessionId,questions,currentIndex,answerDetails,flaggedQuestionIds,closingSession,presentationSeed]);
   const discardDraft = useCallback(() => {
     if (attempt && storageKey) forgetAttempt(storageKey, attempt.id);
     if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
@@ -711,7 +723,7 @@ export default function TestInterface({
       };
       if (lowerKey in optionMap) {
         const optionIndex = optionMap[lowerKey];
-        const targetOption = currentQuestion?.options[optionIndex];
+        const targetOption = presentedOptions[optionIndex]?.option;
         if (targetOption && (isSimulacro || selectedAnswer === null)) {
           event.preventDefault();
           handleAnswer(targetOption.id);
@@ -769,6 +781,7 @@ export default function TestInterface({
     isSimulacro,
     nextQuestion,
     prevQuestion,
+    presentedOptions,
     selectedAnswer,
     showExplanation,
   ]);
@@ -1257,7 +1270,7 @@ export default function TestInterface({
             ) : null}
 
             <div className="q-answer-stack flex flex-col flex-1 gap-2.5">
-              {currentQuestion.options.map((option, optionIndex) => {
+              {presentedOptions.map(({option, originalIndex: optionIndex, label}) => {
                 const isSelected = selectedAnswer === option.id;
                 const isAnswerCorrect = option.id === currentQuestion.correctAnswer;
                 const isLockedAnswered = !isSimulacro && selectedAnswer !== null;
@@ -1321,14 +1334,14 @@ export default function TestInterface({
                           type="button"
                           onClick={() => handleAnswer(option.id)}
                           disabled={closingSession || waitingForCase}
-                          aria-label={`${isBasque ? 'Erantzun aukera' : 'Responder opción'} ${option.id.toUpperCase()}`}
+                          aria-label={`${isBasque ? 'Erantzun aukera' : 'Responder opción'} ${label.toUpperCase()}`}
                           className={letterBadgeClass}
                         >
-                          {option.id.toUpperCase()}
+                          {label.toUpperCase()}
                         </button>
                       ) : (
                         <span className={letterBadgeClass}>
-                          {option.id.toUpperCase()}
+                          {label.toUpperCase()}
                         </span>
                       )}
                       <span
@@ -1430,7 +1443,7 @@ export default function TestInterface({
                     <div
                       key={option.id}
                       role="group"
-                      aria-label={`${option.id.toUpperCase()}. ${option.text}${isLockedAnswered && currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' · Erantzun zuzena' : ' · Respuesta correcta') : isSelected ? (isBasque ? ' · Zure erantzun okerra' : ' · Tu respuesta incorrecta') : '' : ''}`}
+                      aria-label={`${label.toUpperCase()}. ${option.text}${isLockedAnswered && currentQuestion.correctAnswer != null ? isAnswerCorrect ? (isBasque ? ' · Erantzun zuzena' : ' · Respuesta correcta') : isSelected ? (isBasque ? ' · Zure erantzun okerra' : ' · Tu respuesta incorrecta') : '' : ''}`}
                       className={`${itemClass} select-text`}
                     >
                       {optionInner}
@@ -1445,6 +1458,7 @@ export default function TestInterface({
                     onClick={() => handleAnswer(option.id)}
                     disabled={closingSession || waitingForCase}
                     aria-pressed={isSelected}
+                    aria-label={`${label.toUpperCase()}. ${option.text}`}
                     className={itemClass}
                   >
                     {optionInner}

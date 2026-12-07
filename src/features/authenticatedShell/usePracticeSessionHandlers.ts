@@ -142,7 +142,7 @@ export function usePracticeSessionHandlers(params: {
     const startedAt = Date.now();
     const ids = exam.questions.map(q => q.id);
     const legacy = !previous ? matchingLegacyDraft(session.user.id, curriculum, ids) : null;
-    const attempt: SimulacroAttempt = { id: exam.id, startedAt, deadline: startedAt + ids.length * questionDurationMs,
+    const attempt: SimulacroAttempt = { id: exam.id, answerOrderSeed: legacy ? legacy.draft.answerOrderSeed ?? null : exam.id, startedAt, deadline: startedAt + ids.length * questionDurationMs,
       scope, penaltyRule, ids, choices: ids.map(() => null), index: 0, flags: [] };
     if (legacy) {
       attempt.deadline = legacy.draft.deadlineMs;

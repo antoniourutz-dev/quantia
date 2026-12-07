@@ -22,3 +22,10 @@ it.each([{ids:['1','1']},{index:8},{choices:[null]},{flags:['x']},{deadline:now+
   const raw=JSON.stringify({...exam,...bad});localStorage.setItem(k,raw);
   expect(readAttempt(k)).toBeNull();expect(localStorage.getItem(k)).toBe(raw);
 });
+
+it('preserves the new presentation seed and reads old attempts without a seed',()=>{
+  expect(writeAttempt(k,exam,null)).toBe(true);
+  expect(readAttempt(k)?.answerOrderSeed).toBeUndefined();
+  expect(writeAttempt(k,{...exam,answerOrderSeed:'new-session'},'a')).toBe(true);
+  expect(readAttempt(k)?.answerOrderSeed).toBe('new-session');
+});
