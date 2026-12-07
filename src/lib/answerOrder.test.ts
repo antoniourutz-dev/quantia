@@ -46,6 +46,22 @@ describe('answer order v1', () => {
     expect(answerOrder(question,'attempt')).toEqual(['a','b','c','d']);
   });
 
+  it('allows ordinary multiple-choice stems without treating the word siguientes as a dependency', () => {
+    expect(canShuffleAnswers({...q,text:'¿Cuál de las siguientes afirmaciones es correcta?'})).toBe(true);
+    expect(canShuffleAnswers({...q,text:'Señale la opción correcta.'})).toBe(true);
+  });
+
+  it('never applies an externally supplied order to a protected question', () => {
+    expect(presentOptions({...q,practiceSource:'official'}, 'seed', ['b','c','d','a']).map(x=>x.option.id)).toEqual(['a','b','c','d']);
+  });
+
+  it('covers every correct position across sessions without an obvious concentration', () => {
+    const counts=[0,0,0,0];
+    for(let i=0;i<2400;i++) counts[answerOrder(q,'training-'+i).indexOf('b')]++;
+    for(const n of counts) expect(n).toBeGreaterThan(500);
+    for(const n of counts) expect(n).toBeLessThan(700);
+  });
+
   it('restores a valid stored presentation and rejects a malformed order', () => {
     expect(presentOptions(q,undefined,['c','a','d','b']).map(x=>x.option.id)).toEqual(['c','a','d','b']);
     expect(presentOptions(q,undefined,['c','c','d','b']).map(x=>x.option.id)).toEqual(['a','b','c','d']);
