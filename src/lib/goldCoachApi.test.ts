@@ -327,3 +327,36 @@ describe('GL-04 authenticated loader contract',()=>{
    await expect(loadGoldPersonalCoach(user,20)).rejects.toThrow('contexto de estudio ha cambiado');
  });
 });
+
+describe('GL-TEMA-01 scoped planning',()=>{
+ it('starts in the selected topic, shares the protected index and preserves the integral route',async()=>{
+  mocks.catalog.mockResolvedValue([topicCatalog(1),topicCatalog(30)]);
+  mocks.range.mockResolvedValue({data:[topicRow(1,1),topicRow(30,30)],error:null,count:2});
+  mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
+  const scoped=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30});
+  expect(scoped.gold.eligible).toBe(1);
+  expect(scoped.gold.manual?.topicNumber).toBe(30);
+  expect(scoped.theory.map(q=>q.id)).toEqual(['30']);
+  const full=await loadGoldSequentialCoach(user,20);
+  expect(full.gold.eligible).toBe(2);
+  expect(full.gold.manual?.topicNumber).toBe(1);
+  expect(mocks.range).toHaveBeenCalledTimes(1);
+ });
+ it('uses shared confirmed history and never substitutes another topic when the selected one is empty',async()=>{
+  mocks.catalog.mockResolvedValue([topicCatalog(1),topicCatalog(30)]);
+  mocks.range.mockResolvedValue({data:[topicRow(1,1),topicRow(30,30)],error:null,count:2});
+  mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
+  mocks.activity.mockResolvedValue([answer('30',0,true,'confirmed')]);
+  const scoped=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30});
+  expect(scoped.gold.route?.checkedSections).toBe(1);
+  const empty=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:29});
+  expect(empty.gold.eligible).toBe(0);
+  expect(empty.gold.route?.stage).toBe('unavailable');
+  expect(empty.theory).toEqual([]);
+  expect(mocks.activity).toHaveBeenCalledWith(user,{confirmedOnly:true});
+ });
+ it('rejects invalid topic numbers',async()=>{
+  for(const topicNumber of [0,35,1.5,NaN])await expect(loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber})).rejects.toThrow('Tema GOLD no válido');
+  expect(mocks.range).not.toHaveBeenCalled();
+ });
+});
