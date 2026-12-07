@@ -360,3 +360,15 @@ describe('GL-TEMA-01 scoped planning',()=>{
   expect(mocks.range).not.toHaveBeenCalled();
  });
 });
+
+describe('GL-TEMA-02 published topic choices',()=>{
+ it('exposes only published topics with eligible material, including while planning one topic',async()=>{
+  mocks.catalog.mockResolvedValue([{...topicCatalog(1),title:'Constitución'},{...topicCatalog(30),title:'Acto administrativo'},topicCatalog(29),{...topicCatalog(3),status:'draft'}]);
+  mocks.range.mockResolvedValue({data:[topicRow(1,1),topicRow(30,30),topicRow(3,3)],error:null,count:3});
+  mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
+  const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30});
+  expect(p.gold.topicChoices).toEqual([{topicNumber:1,title:'Constitución'},{topicNumber:30,title:'Acto administrativo'}]);
+  expect(p.gold.planner?.topics.map(t=>t.topicNumber)).toEqual([30]);
+  expect(p.theory.map(q=>q.id)).toEqual(['30']);
+ });
+});
