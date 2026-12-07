@@ -416,6 +416,15 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>}
      </div>
 
+     {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
+       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
+       <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">
+         {dailyPlan&&topicNumber!==null&&<p className="text-xs font-medium text-slate-600">Progreso del recorrido seleccionado · Tema {topicNumber}{anchor?' · Conocimiento':epigraph?' · Apartado':''}</p>}
+          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
+         {surface==='results'&&feedback&&feedbackDetails}
+
+       </div>
+     </details>:null}
      {surface==='coach'&&(sectionChoices||model.reviewOverview||model.knowledgeMap||topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026'))&&<details className="q-gold-details rounded-xl border border-slate-200" open={toolsExpanded} onToggle={e=>setToolsExpanded(e.currentTarget.open)}>
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium text-slate-600 focus-visible:outline focus-visible:outline-2">Más opciones de estudio</summary>
        <div className="space-y-3 border-t border-slate-200 p-3 sm:p-4">
@@ -447,15 +456,6 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      {surface==='coach'&&topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
        </div>
      </details>}
-     {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
-       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
-       <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">
-         {dailyPlan&&topicNumber!==null&&<p className="text-xs font-medium text-slate-600">Progreso del recorrido seleccionado · Tema {topicNumber}{anchor?' · Conocimiento':epigraph?' · Apartado':''}</p>}
-          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
-         {surface==='results'&&feedback&&feedbackDetails}
-
-       </div>
-     </details>:null}
     </>:null}
    </div>
         {mainSurface&&onMinutes&&<details className="q-gold-goal mx-4 mb-3 text-xs sm:mx-5"><summary className="cursor-pointer py-2 text-slate-600 focus-visible:outline focus-visible:outline-2">Objetivo diario</summary><div className="space-y-1 py-2"><label className="flex items-center gap-2 text-xs text-slate-600">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="q-control px-3 py-2 text-sm">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-500">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div></details>}
