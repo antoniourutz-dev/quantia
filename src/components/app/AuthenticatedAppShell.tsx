@@ -498,13 +498,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [curriculum]);
 
   useEffect(() => {
-    if (!hasStudyTopics) return;
     const onHash = () => {
-      if (isStudyHash(window.location.hash) && currentView !== 'test-active') {setGoldWorkspace(null);setCurrentView('study-topics');}
+      if(currentView==='test-active'||syncingSession)return;
+      if(window.location.hash==='#gold-learning'&&goldSurfaceEnabled&&!goldWorkspaceActive){
+        setGoldWorkspace({scope:goldContinuity,target:null});
+        setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
+        setCurrentView('gold-learning');return;
+      }
+      if(hasStudyTopics&&isStudyHash(window.location.hash)){setGoldWorkspace(null);setCurrentView('study-topics');}
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, [hasStudyTopics, currentView]);
+  }, [hasStudyTopics,currentView,syncingSession,goldSurfaceEnabled,goldWorkspaceActive,goldContinuity]);
 
   useEffect(() => {
     if (currentView === 'test-active' || currentView === 'study-active') {
@@ -1239,8 +1244,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
     : isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
   const mobileSubtitle = useMemo(
-    () => currentView === 'dashboard' || currentView === 'test-active' || isStudyView ? activeCurriculumLabel : getMobileViewSubtitle(currentView, activeCurriculumLabel, t),
-    [currentView, activeCurriculumLabel, isStudyView, t],
+    () => goldWorkspaceActive||currentView === 'dashboard' || currentView === 'test-active' || isStudyView ? activeCurriculumLabel : getMobileViewSubtitle(currentView, activeCurriculumLabel, t),
+    [currentView, activeCurriculumLabel, isStudyView, t,goldWorkspaceActive],
   );
 
   useEffect(() => {
