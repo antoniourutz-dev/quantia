@@ -39,15 +39,24 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
  const questions:Question[]=[],metadata:GoldEligible[]=[];
  const seen=new Set<string>();
  if(manuals.size){
-   let expected:number|null=null,read=0;
-   for(let offset=0;;offset+=500){
+   // Keep exact-count and eligibility checks. Bound concurrency to avoid
+   // serial network waits without flooding the protected bank endpoint.
+   const pageSize=500,maxConcurrentPages=3;
+   const readPage=async(offset:number)=>{
      const {data,error,count}=await supabase.from('gold_training_questions_v1').select('*',{count:'exact'})
-       .in('question_origin',allowedQuestionOrigins(origin.preference)).order('id',{ascending:true}).range(offset,offset+499);
+       .in('question_origin',allowedQuestionOrigins(origin.preference)).order('id',{ascending:true}).range(offset,offset+pageSize-1);
      if(error)throw error;
-     if(count===null||(expected!==null&&count!==expected))throw Error('El banco ha cambiado durante la lectura.');
-     expected=count;
-     const page=data??[];read+=page.length;
-     for(const row of page){
+     return {rows:data??[],count};
+   };
+   const first=await readPage(0);
+   const expected=first.count;
+   if(expected===null||!Number.isSafeInteger(expected)||expected<0)throw Error('El banco ha cambiado durante la lectura.');
+   let read=0;
+   const consume=(page:Awaited<ReturnType<typeof readPage>>,offset:number)=>{
+     if(page.count!==expected)throw Error('El banco ha cambiado durante la lectura.');
+     if(page.rows.length!==Math.min(pageSize,expected-offset))throw Error('Lectura incompleta del banco experimental.');
+     read+=page.rows.length;
+     for(const row of page.rows){
        const id=String(row.id??'');
        if(seen.has(id))throw Error('Lectura inconsistente del banco experimental.');
        seen.add(id);
@@ -58,7 +67,12 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
        if(!item||!question||question.id!==item.id||question.correctAnswer===null)continue;
        metadata.push(item);questions.push(question);
      }
-     if(read===expected||page.length<500)break;
+   };
+   consume(first,0);
+   for(let offset=pageSize;offset<expected;offset+=pageSize*maxConcurrentPages){
+     const offsets=Array.from({length:maxConcurrentPages},(_,i)=>offset+i*pageSize).filter(n=>n<expected);
+     const pages=await Promise.all(offsets.map(readPage));
+     pages.forEach((page,i)=>consume(page,offsets[i]));
    }
    if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
