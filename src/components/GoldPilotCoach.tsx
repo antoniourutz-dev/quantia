@@ -425,8 +425,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
 
        </div>
      </details>:null}
-     {surface==='coach'&&(sectionChoices||model.reviewOverview||model.knowledgeMap||topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026'))&&<details className="q-gold-details rounded-xl border border-slate-200" open={toolsExpanded} onToggle={e=>setToolsExpanded(e.currentTarget.open)}>
-       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium text-slate-600 focus-visible:outline focus-visible:outline-2">Más opciones de estudio</summary>
+     {surface==='coach'&&(sectionChoices||model.reviewOverview||model.knowledgeMap||topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026'))&&<details className="q-gold-details rounded-xl border border-slate-200" open={toolsExpanded}>
+       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium text-slate-600 focus-visible:outline focus-visible:outline-2" onClick={e=>{e.preventDefault();setToolsExpanded(open=>!open);}}>Más opciones de estudio</summary>
        <div className="space-y-3 border-t border-slate-200 p-3 sm:p-4">
       {topicNumber!==null&&sectionChoices&&<>
         <label className="block text-sm font-semibold text-slate-900">

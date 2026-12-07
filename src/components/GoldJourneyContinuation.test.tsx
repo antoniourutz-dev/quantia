@@ -453,6 +453,7 @@ describe('GL-TEMA-04 hierarchical scope selector',()=>{
    fireEvent.change(section,{target:{value:'E01'}});
    const knowledge=await screen.findByRole('combobox',{name:'Conocimiento concreto'});
    await waitFor(()=>expect(knowledge).toBeEnabled());
+   expect(screen.getByText('Más opciones de estudio',{selector:'summary'}).closest('details')).toHaveAttribute('open');
    fireEvent.change(knowledge,{target:{value:'T30-E01-R002'}});
    await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'})));
    await waitFor(()=>expect(knowledge).toBeEnabled());

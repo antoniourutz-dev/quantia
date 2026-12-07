@@ -28,6 +28,8 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
  await page.getByText('Más opciones de estudio',{exact:true}).click();
  await page.getByRole('combobox',{name:'Apartado de estudio'}).selectOption('E01');
+ await expect(page.getByRole('combobox',{name:'Conocimiento concreto'})).toBeEnabled();
+ expect(await page.getByText('Más opciones de estudio',{exact:true}).evaluate(el=>el.closest('details')?.open)).toBe(true);
  await page.getByRole('combobox',{name:'Conocimiento concreto'}).selectOption('T30-E01-R002');
  await expect(primary).toBeEnabled();
  await page.evaluate(()=>window.scrollTo(0,0));
@@ -77,7 +79,7 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
 });
 
 test('GOLD simple topic entry — select Tema 30 and start without advanced decisions',async({page})=>{
- await page.goto('/checks/gold-guided-route/?state=thematic');
+ await page.goto('/checks/gold-guided-route/?state=thematic-fresh');
  const selector=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
  await selector.selectOption('30');
  const start=page.getByRole('button',{name:'Estudiar tema 30'});
@@ -85,5 +87,17 @@ test('GOLD simple topic entry — select Tema 30 and start without advanced deci
  await expect(page.getByRole('combobox',{name:'Apartado de estudio'})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
  await start.click();
- await expect(page.getByText('Destino simulado: Manual · Tema 30 · T30-E01-R002',{exact:true})).toBeVisible();
+ await expect(page.getByText('Destino simulado: Manual · Tema 30 · T30-E01-R001',{exact:true})).toBeVisible();
+});
+
+test('GOLD simple topic entry — continue the selected topic with its due review',async({page})=>{
+ await page.goto('/checks/gold-guided-route/?state=thematic');
+ const selector=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+ await selector.selectOption('30');
+ const start=page.getByRole('button',{name:'Estudiar tema 30'});
+ await expect(start).toBeEnabled();
+ await expect(page.getByRole('heading',{name:'Repasamos lo anterior'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
+ await start.click();
+ await expect(page.getByText('Destino simulado: Práctica · 3001',{exact:true})).toBeVisible();
 });
