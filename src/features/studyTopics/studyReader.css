@@ -597,3 +597,8 @@
 .esk-cal-legend{display:flex;gap:.7rem;flex-wrap:wrap;margin:.8rem 0;font-size:.75rem;color:var(--sr-muted)}
 .esk-cal-legend span{display:inline-flex;align-items:center;gap:.3rem}
 .esk-cal-legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--sr-border);border-radius:3px}
+
+@media (max-width: 760px) {
+  .eskema-atlas :is(input, select, textarea) { font-size: max(16px, 1em); }
+  .eskema-atlas :is(.esk-modes button, .esk-control, .esk-rating button, .esk-memory) { min-height: 44px; }
+}

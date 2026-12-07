@@ -260,6 +260,15 @@ body {
 .q-side-link { border-radius: var(--qt-radius-control); transition-duration: var(--qt-duration); }
 .q-mobile-nav { border-top-color: var(--qt-border); background-color: var(--qt-surface); }
 .q-mobile-nav-inner { height: var(--qt-mobile-nav-height); }
+.q-mobile-sheet {
+  @apply absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl;
+  max-height: calc(100dvh - max(.5rem, env(safe-area-inset-top)));
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.q-mobile-sheet-body {
+  @apply min-h-0 overflow-y-auto overscroll-contain;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
 .q-panel, .quantia-home-panel {
   border: 1px solid var(--qt-border);
   border-radius: var(--qt-radius-card);
@@ -473,13 +482,9 @@ body {
 }
 /* One resource bar belongs to the shell, not to an asynchronously loaded page. */
 .q-study-resource-bar { position:sticky; top:calc(4.5rem + env(safe-area-inset-top)); z-index:20; background:var(--qt-bg); padding:4px 0 12px; }
-.q-study-resource-nav { display:flex; width:100%; min-width:0; overflow-x:auto; scrollbar-width:thin; }
-.q-study-resource-nav .q-nav-tab { flex:1 0 auto; justify-content:center; min-width:0; white-space:nowrap; }
+.q-study-resource-nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); width:100%; min-width:0; }
+.q-study-resource-nav .q-nav-tab { justify-content:center; min-width:0; text-align:center; overflow-wrap:anywhere; }
 .q-study-resource-nav .q-nav-tab svg { flex-shrink:0; }
-@media (min-width: 768px) {
-  .q-study-resource-nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); overflow:visible; }
-  .q-study-resource-nav .q-nav-tab { white-space:normal; text-align:center; }
-}
 @media (min-width: 1024px) { .q-study-resource-bar { top:0; } }
 
 

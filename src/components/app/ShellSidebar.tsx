@@ -233,8 +233,8 @@ export default function ShellSidebar({
         aria-label={t('Navegación principal', 'Nabigazio nagusia')}
         data-sidebar-mode={collapsed ? 'compact' : 'expanded'}
         className={`q-sidebar shrink-0 text-slate-200 flex flex-col px-3.5 py-5 border-r border-white/[0.07] fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0 overflow-y-auto`}
+          sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
+        } lg:visible lg:translate-x-0 overflow-y-auto`}
       >
         {/* Cabecera de marca */}
         <div className="q-side-brand flex items-center justify-between px-1.5 mb-5 shrink-0">
@@ -265,12 +265,12 @@ export default function ShellSidebar({
             onClick={() => setCurriculumMenuOpen((prev) => !prev)}
             disabled={curriculumOptionsLoading || practiceLocked}
             title={practiceLocked ? t('Finaliza el test antes de cambiar de oposición', 'Amaitu testa oposizioa aldatu aurretik') : t('Cambiar oposición', 'Oposizioa aldatu')+' · '+activeCurriculumLabel}
-            aria-label={t('Cambiar oposición', 'Oposizioa aldatu')+' · '+activeCurriculumLabel}
             className="q-side-curriculum w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
           >
             {!curriculumOptionsLoading && <ArrowLeftRight data-testid="curriculum-switch-icon" className="q-side-compact-only h-5 w-5 shrink-0" aria-hidden="true"/>}
+            <span className="q-side-compact-only sr-only">{t('Cambiar oposición', 'Oposizioa aldatu')} · {activeCurriculumLabel}</span>
             <div className="q-side-label min-w-0 flex-1">
               <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {t('Oposición activa', 'Oposizio aktiboa')}
@@ -278,7 +278,7 @@ export default function ShellSidebar({
               <div className="mt-0.5 text-[13px] font-bold leading-snug text-white line-clamp-2 break-words">
                 {activeCurriculumLabel}
               </div>
-              <span className="sr-only"> — {t('Cambiar oposición', 'Oposizioa aldatu')}</span>
+              <span className="sr-only"> {t('Cambiar oposición', 'Oposizioa aldatu')}</span>
             </div>
             {curriculumOptionsLoading ? (
               <Loader2 className="h-4 w-4 animate-spin text-slate-400 shrink-0" />

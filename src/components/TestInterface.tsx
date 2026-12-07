@@ -331,12 +331,12 @@ export default function TestInterface({
     wasFinishingRef.current = isFinishing;
   }, [isFinishing]);
 
-  const hasResetOnceRef = useRef(false);
+  const previousQuestionSet = useRef({ mode, questions });
   useEffect(() => {
-    if (!hasResetOnceRef.current) {
-      hasResetOnceRef.current = true;
-      return;
-    }
+    const previous = previousQuestionSet.current;
+    if (previous.mode === mode && previous.questions === questions) return;
+
+    previousQuestionSet.current = { mode, questions };
     setFinishRequested(false);
     finishStartedRef.current = false;
     setMistakeReview(null);
@@ -1343,7 +1343,7 @@ export default function TestInterface({
                         <span className={letterBadgeClass}>
                           {label.toUpperCase()}
                         </span>
-                      )}
+                      )}{' '}
                       <span
                         onMouseDown={(event) => {
                           if (canActiveStudyCurrent || isAnalysisInteractive) event.stopPropagation();
@@ -1458,7 +1458,7 @@ export default function TestInterface({
                     onClick={() => handleAnswer(option.id)}
                     disabled={closingSession || waitingForCase}
                     aria-pressed={isSelected}
-                    aria-label={`${label.toUpperCase()}. ${option.text}`}
+                    aria-label={`${label.toUpperCase()} ${option.text}`}
                     className={itemClass}
                   >
                     {optionInner}

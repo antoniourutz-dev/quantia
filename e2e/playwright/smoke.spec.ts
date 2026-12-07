@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const MOCK_SUPABASE_ORIGIN = 'https://playwright-mock.supabase.co';
 const USER_ID = 'pw-student-1';
@@ -591,23 +591,38 @@ test.describe('Quantia Real-Browser Smoke E2E (P2)', () => {
 });
 
 // Production-shaped UI, real GOLD fixture, simulated data transport; no writes to Supabase.
-test('Temario displays Esquemas only for available material and opens GOLD', async ({page},testInfo)=>{
+async function expectNoHorizontalOverflow(loc: Locator) {
+  await expect(loc).toBeVisible();
+  await expect.poll(() => loc.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+}
+
+test('Temario abre Esquemas solo cuando hay material publicado', async ({page},testInfo)=>{
   await setupMockQuantia(page,true);
   await page.goto('/#temario/1/manual');
   await expect(page.getByRole('button',{name:'Volver al temario'})).toBeVisible();
   await page.getByRole('button',{name:'Volver al temario'}).click();
+  await page.getByRole('button',{name:'Más materiales del Tema 2',exact:true}).click();
+  await expect(page.getByTestId('study-topic-material-2-eskema')).toHaveCount(0);
+  await page.getByRole('button',{name:'Más materiales del Tema 1',exact:true}).click();
   const entry=page.getByTestId('study-topic-material-1-eskema');
   await expect(entry).toHaveText('Esquemas');
-  await expect(page.getByTestId('study-topic-material-2-eskema')).toHaveCount(0);
   await page.screenshot({path:testInfo.outputPath('eskema-temario.png')});
   await entry.click();
-  await expect(page.locator('.eskema-atlas')).toBeVisible();
+  const atlas = page.locator('.eskema-atlas');
+  await expectNoHorizontalOverflow(atlas);
+  await expectNoHorizontalOverflow(page.locator('[data-study-reader-scroll]'));
   await expect(page.getByRole('heading',{name:'Constitución · estructura del Tema 01'})).toBeVisible();
   const sheet=page.locator('.esk-sheet').filter({has:page.locator('#T01-ESK-001')});
   await expect(sheet.getByRole('heading',{name:/Garantías constitucionales/})).toBeVisible();
   await sheet.getByRole('button',{name:'Practicar de memoria'}).click();
-  await sheet.getByRole('button',{name:'He respondido mentalmente'}).click();
+  const response = sheet.getByRole('textbox').first();
+  if ((page.viewportSize()?.width ?? 0) <= 760) {
+    await expect(response).toHaveCSS('font-size', '16px');
+  }
+  await response.fill('Respuesta de prueba');
+  await sheet.getByRole('button',{name:'Comprobar respuesta',exact:true}).click();
   await expect(sheet.getByText('Respuesta de referencia')).toBeVisible();
+  await expectNoHorizontalOverflow(atlas);
   await sheet.getByRole('button',{name:'Estudiar',exact:true}).click();
   await sheet.getByRole('button',{name:'Art. 53.1 · Manual',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Garantía general del capítulo II'})).toBeVisible();
@@ -615,6 +630,11 @@ test('Temario displays Esquemas only for available material and opens GOLD', asy
 
 const examCurriculum = 'gv_adm_c1_2026';
 const examDraftKey = 'kuantia.simulacro.v2:' + USER_ID + ':' + examCurriculum;
+async function openTestSelection(page: Page) {
+  const nav = page.getByRole('navigation', { name: /Navegación (inferior|principal)/ });
+  await nav.getByRole('button', { name: /^(Test|Realizar test)$/ }).click();
+  await expect(page.getByRole('button', { name: 'Simulacro', exact: true })).toBeVisible();
+}
 async function examFixture(page: Page, size: number, user = USER_ID) {
   await page.context().route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await setupMockQuantia(page, false, examCurriculum, user);
@@ -623,9 +643,17 @@ async function examFixture(page: Page, size: number, user = USER_ID) {
     curriculum: examCurriculum, curriculum_key: examCurriculum, question_origin: 'own', audit_status: 'approved',
     opcion_a: 'Opción correcta', opcion_b: 'Distractor', respuesta_correcta: 'A',
   }));
-  await page.route('**/rest/v1/preguntas?**', r => r.fulfill({json: rows}));
+  await page.route('**/rest/v1/preguntas?**', r => {
+    const method = r.request().method();
+    if (method === 'OPTIONS') return r.fallback();
+    const headers = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' };
+    if (method === 'HEAD') return r.fulfill({
+      status: 200, headers: { ...headers, 'content-range': `0-${rows.length - 1}/${rows.length}` }, body: '',
+    });
+    return r.fulfill({ json: rows, headers });
+  });
   await page.goto('/');
-  await expect(page.getByRole('region', {name:'Tu sesión de hoy'}).getByRole('button',{name:/Empezar/})).toBeVisible();
+  await openTestSelection(page);
 }
 async function prepareExam(page: Page) {
   await page.getByRole('button',{name:'Simulacro',exact:true}).click();
@@ -642,7 +670,10 @@ test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async(
   expect(await draftOf(page)).toBeNull();
   await page.getByRole('button',{name:'Iniciar simulacro'}).click();
   await page.getByRole('button',{name:'Aceptar e iniciar'}).click();
-  await page.getByRole('button').filter({hasText:'Opción correcta'}).first().click();
+  const firstAnswer = page.getByRole('button',{name:/Opción correcta/});
+  await expect(firstAnswer).toBeEnabled();
+  const originalAnswerLabel = await firstAnswer.getAttribute('aria-label');
+  await firstAnswer.click();
   await page.getByRole('button',{name:'Duda',exact:true}).click();
   await page.getByRole('button',{name:'Siguiente',exact:true}).first().click();
   await page.getByRole('button',{name:'Dejar en blanco'}).first().click();
@@ -654,8 +685,19 @@ test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async(
   const reopened=await context.newPage();
   await examFixture(reopened,4);
   await reopened.getByRole('button',{name:'Continuar simulacro'}).click();
-  await expect(reopened.getByRole('button',{name:/Mapa de preguntas.*3 \/ 4/})).toBeVisible();
+  const map = reopened.getByRole('button',{name:/Mapa de preguntas/});
+  await expect(map).toHaveAccessibleName(/Mapa de preguntas.*3 \/ 4/);
   expect(await draftOf(reopened)).toEqual(saved);
+  await expectNoHorizontalOverflow(reopened.locator('#main-content'));
+  await map.click();
+  await expect(reopened.getByText('Con duda: 1',{exact:true})).toBeVisible();
+  await reopened.getByRole('button',{name:'Pregunta 1',exact:true}).click();
+  await expect(reopened.getByRole('button',{name:'En duda',exact:true})).toHaveAttribute('aria-pressed','true');
+  const restoredAnswer = reopened.getByRole('button',{name:/Opción correcta/});
+  await expect(restoredAnswer).toHaveAttribute('aria-pressed','true');
+  expect(await restoredAnswer.getAttribute('aria-label')).toBe(originalAnswerLabel);
+  await map.click();
+  await reopened.getByRole('button',{name:'Pregunta 3',exact:true}).click();
   await reopened.getByRole('button').filter({hasText:'Distractor'}).first().click();
   await reopened.getByRole('button',{name:'Siguiente',exact:true}).first().click();
   await reopened.getByRole('button',{name:/Finalizar/}).first().click();
@@ -671,6 +713,7 @@ test('Simulacro C1 con banco suficiente, nuevo intento y vencimiento',async({pag
   await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
   const saved=await draftOf(page);expect(saved.ids).toHaveLength(50);
   await page.reload();
+  await openTestSelection(page);
   await page.getByRole('button',{name:'Nuevo simulacro'}).click();await prepareExam(page);
   await expect(page.getByText(/se sustituirá tu intento/)).toBeVisible();
   await page.getByRole('button',{name:'Volver',exact:true}).click();
@@ -684,6 +727,7 @@ test('Simulacro C1 con banco suficiente, nuevo intento y vencimiento',async({pag
   await page.evaluate(key=>{const a=JSON.parse(localStorage.getItem(key)!);a.deadline=Date.now()-1000;
     a.startedAt=a.deadline-a.ids.length*90000;localStorage.setItem(key,JSON.stringify(a));},examDraftKey);
   await page.reload();
+  await openTestSelection(page);
   await page.getByRole('button',{name:'Finalizar simulacro vencido'}).click();
   await expect(page.getByText(/50 en blanco sin penalización/)).toBeVisible();
   expect(await draftOf(page)).toBeNull();
@@ -784,10 +828,11 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
   await expect(dialog.locator('article').getByRole('button',{name:/Practicar este apartado/})).toHaveCount(1);
   expect(await inline.evaluate(el=>Boolean((el.closest('article')?.querySelector('#T07-E05-R023')?.compareDocumentPosition(el) ?? 0) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
   await dialog.getByRole('button',{name:'Volver al temario',exact:true}).click();
-  await expect(page.getByRole('region',{name:'Tu recorrido de estudio'}).getByRole('progressbar',{name:'Lectura del temario'})).toHaveAttribute('aria-valuenow','0');
-  await expect(page.getByRole('button',{name:'Continuar estudiando',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Todos los temas'})).toBeVisible();
-  await expect(page.getByTestId(/study-topic-card-\d+$/)).toHaveCount(34);
+  const list = page.getByRole('list', { name: 'Temas y recursos' });
+  await expect(page.getByText('34 / 34 temas', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button',{name:'Continuar estudiando · Tema 7',exact:true})).toBeVisible();
+  await expect(list.getByTestId(/study-topic-card-\d+$/)).toHaveCount(34);
+  await expectNoHorizontalOverflow(page.locator('#main-content'));
   await expect(page.getByTestId('study-topic-card-34').getByRole('heading',{name:'Responsabilidad administrativa'})).toBeVisible();
   const search=page.getByRole('searchbox',{name:'Buscar tema'});
   await search.fill('silencio administrativo');
@@ -795,15 +840,18 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
   const t30=page.getByTestId('study-topic-card-30');
   await expect(t30.getByRole('heading',{name:'Acto administrativo'})).toBeVisible();
   await expect(t30.getByRole('button',{name:/Estudiar Tema 30/})).toBeVisible();
+  await expect(t30.getByTestId('study-topic-material-30-cuaderno')).toBeHidden();
+  await t30.getByRole('button',{name:'Más materiales del Tema 30',exact:true}).click();
   await expect(t30.getByRole('button',{name:/Repasar Tema 30/})).toBeVisible();
   await expect(t30.getByRole('button',{name:/Practicar Tema 30/})).toBeVisible();
-  await expect(t30.getByTestId('study-topic-material-30-cuaderno')).toBeHidden();
-  await t30.getByText('Más materiales',{exact:true}).click();
   await expect(t30.getByTestId('study-topic-material-30-cuaderno')).toBeVisible();
   await expect(t30.getByTestId('study-topic-material-30-soluciones')).toBeVisible();
   await expect(t30.getByText(official30,{exact:false})).toBeVisible();
-  const fits = await t30.evaluate(el=>el.scrollWidth <= el.clientWidth + 1);
-  expect(fits).toBe(true);
+  await expectNoHorizontalOverflow(t30);
+  await page.getByRole('button',{name:'Vista de tarjetas',exact:true}).click();
+  await expect(list).toHaveAttribute('data-layout','grid');
+  await expectNoHorizontalOverflow(t30);
+  await expectNoHorizontalOverflow(page.locator('#main-content'));
   await t30.getByRole('button',{name:/Repasar Tema 30/}).click();
   await expect(page).toHaveURL(/#temario\/30\/repaso$/);
   await page.goto('/#temario/7/manual');
