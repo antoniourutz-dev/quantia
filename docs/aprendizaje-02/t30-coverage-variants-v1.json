@@ -12,8 +12,8 @@
   "validation": {
     "drafts": 33,
     "distinct_targets": 33,
-    "complete_candidates": 29,
-    "partial_candidates": 4,
+    "complete_candidates": 33,
+    "partial_candidates": 0,
     "exact_normalized_stem_duplicates_against_102_and_11": 0,
     "original_bank_items_checked": 102,
     "prior_drafts_checked": 11,
@@ -21,7 +21,8 @@
       "B": 19,
       "C": 5,
       "D": 9
-    }
+    },
+    "targeted_self_review": "Five items revised to require the missing facets and avoid assuming full objective coverage from a supplied stem; proposals only."
   },
   "items": [
     {
@@ -201,16 +202,16 @@
         309,
         319
       ],
-      "operation": "contraste",
-      "stem": "Sin regla especial de cómputo, ¿qué diferencia hay entre el plazo para cursar una notificación desde que se dicta el acto y el plazo de no acceso que permite presumir rechazo en una notificación electrónica obligatoria?",
+      "operation": "aplicacion",
+      "stem": "Han transcurrido doce días naturales pero solo ocho días hábiles desde que se dictó una resolución. En otro expediente han transcurrido diez días naturales completos desde la puesta a disposición de una notificación electrónica obligatoria, sin acceso ni imposibilidad técnica acreditada. Sin especialidades de cómputo, ¿qué conclusión procede?",
       "options": {
-        "a": "Ambos son diez días naturales desde el acceso.",
-        "b": "Diez días hábiles para cursarla y diez naturales desde la puesta a disposición para el rechazo.",
-        "c": "Diez naturales para cursarla y diez hábiles para el rechazo.",
-        "d": "Ambos son diez días hábiles desde el dictado."
+        "a": "Ninguno de los plazos puede vencer hasta que el interesado acceda al contenido.",
+        "b": "Todavía no han transcurrido los diez días hábiles para cursar la primera notificación; en el segundo expediente opera la regla de rechazo presunto.",
+        "c": "El plazo para cursar la primera ha vencido y el segundo aún está abierto porque se cuenta en días hábiles.",
+        "d": "Los dos plazos han vencido por computarse siempre en días naturales."
       },
       "correct_answer": "b",
-      "explanation": "El artículo 40.2 no fija días naturales, por lo que rige 30.2; el artículo 43.2 sí los establece expresamente para el rechazo.",
+      "explanation": "Se aplica el plazo hábil del 40.2 y 30.2 a la primera situación y el plazo natural del 43.2 a la segunda. Los días transcurridos se facilitan en el enunciado para evitar ambigüedad sobre el día inicial.",
       "references": {
         "text": "40.2;30.2;43.2",
         "urls": [
@@ -234,16 +235,16 @@
         309,
         319
       ],
-      "operation": "aplicacion",
-      "stem": "Una notificación contiene el texto completo y señala que la resolución no pone fin a la vía administrativa. Sin embargo, omite toda información sobre la impugnación. ¿Qué debe incorporar para completar su contenido, además de esos elementos ya incluidos?",
+      "operation": "contraste",
+      "stem": "Al revisar el modelo de notificación de una resolución, ¿qué lista recoge el contenido exigido por el artículo 40.2 sin omitir ninguno de sus elementos esenciales?",
       "options": {
-        "a": "Únicamente la fecha en que se firmó la resolución.",
-        "b": "La conformidad previa del interesado y del órgano judicial.",
-        "c": "Los recursos procedentes en su caso, ante qué órgano presentarlos y en qué plazo.",
-        "d": "Solo el nombre del funcionario que redactó el expediente."
+        "a": "Texto íntegro, recursos, órgano y plazo, sin señalar si la resolución pone fin a la vía administrativa.",
+        "b": "Extracto de la decisión, indicación de fin de vía, recursos, órgano y plazo.",
+        "c": "Texto íntegro, indicación de fin o no de vía administrativa, recursos procedentes en su caso, órgano de presentación y plazo para interponerlos.",
+        "d": "Texto íntegro, indicación de fin o no de vía administrativa, recursos y plazo, sin identificar el órgano ante el que se presentan."
       },
       "correct_answer": "c",
-      "explanation": "La revisión debe comprobar texto íntegro, fin de vía, recursos administrativos o judiciales procedentes, órgano y plazo. El enunciado aporta los dos primeros; esta variante evalúa la faceta pendiente.",
+      "explanation": "Los distractores omiten el órgano, la indicación de fin de vía o el texto íntegro. La lista correcta reúne los elementos de la norma, sin impedir otros recursos que se estimen procedentes.",
       "references": {
         "text": "40.2",
         "urls": [
@@ -253,7 +254,7 @@
       "existing_question_candidates": [
         7593
       ],
-      "link_scope": "partial_candidate",
+      "link_scope": "complete_candidate",
       "editorial_status": "draft_pending_independent_review",
       "activation_status": "not_imported"
     },
@@ -410,15 +411,15 @@
         459
       ],
       "operation": "aplicacion",
-      "stem": "Se publica un acto con el texto íntegro, pero sin indicar el órgano ni el plazo de recurso. La persona interesada realiza después actuaciones que demuestran conocimiento del contenido y alcance. ¿Qué regla resulta aplicable?",
+      "stem": "Un órgano prepara la publicación de un acto. Después, una publicación que contiene el texto íntegro resulta defectuosa porque omite el plazo de recurso. ¿Qué combinación recoge la regla sobre contenido y eficacia posterior de la publicación defectuosa?",
       "options": {
-        "a": "La publicación no necesita informar de recursos y surte efectos siempre desde que aparece.",
-        "b": "La omisión convierte necesariamente el acto en nulo y excluye cualquier eficacia posterior.",
-        "c": "El artículo 40.3 solo se aplica a notificaciones en papel.",
-        "d": "La publicación exige los elementos de la notificación y el defecto puede producir efectos desde esa actuación de conocimiento conforme al artículo 40.3."
+        "a": "Solo debe incluir la parte dispositiva; cualquier publicación produce efectos aunque no se conozca el acto.",
+        "b": "Debe incluir texto íntegro, recursos y plazo, pero el órgano es facultativo; el defecto nunca puede surtir efectos.",
+        "c": "Debe incluir texto íntegro, fin de vía, recursos, órgano y plazo; si falta un elemento, la publicación produce efectos automáticamente desde su fecha.",
+        "d": "Debe incluir texto íntegro, fin o no de vía, recursos procedentes, órgano y plazo; si el texto íntegro consta, el defecto puede surtir efectos desde actuaciones que demuestren conocimiento del contenido y alcance o desde la interposición del recurso procedente."
       },
       "correct_answer": "d",
-      "explanation": "El artículo 45.2 remite a los requisitos de 40.2 y al régimen de defectos de 40.3. Esta variante evalúa la remisión y su aplicación, no la enumeración íntegra de 40.2.",
+      "explanation": "El artículo 45.2 aplica a la publicación los requisitos del 40.2 y el tratamiento del 40.3. La falta de un requisito distinto del texto íntegro no implica eficacia inmediata; requiere el hecho de conocimiento o recurso previsto.",
       "references": {
         "text": "45.2;40.2-3",
         "urls": [
@@ -428,7 +429,7 @@
       "existing_question_candidates": [
         7607
       ],
-      "link_scope": "partial_candidate",
+      "link_scope": "complete_candidate",
       "editorial_status": "draft_pending_independent_review",
       "activation_status": "not_imported"
     },
@@ -478,15 +479,15 @@
         537
       ],
       "operation": "contraste",
-      "stem": "Se presentan cuatro solicitudes: ejercicio del derecho de petición constitucional, transferencia de facultades sobre dominio público, actividad que puede dañar el medio ambiente y responsabilidad patrimonial. Vence el plazo sin resolución notificada y no concurre norma especial. ¿En cuáles opera la regla desestimatoria del artículo 24.1, párrafo segundo?",
+      "stem": "Sin norma especial que altere el régimen, vencen sin resolución notificada solicitudes relativas al derecho de petición, a la transferencia de facultades sobre dominio público, a la transferencia de facultades sobre servicio público, a actividades potencialmente dañinas para el medio ambiente y a responsabilidad patrimonial. ¿Qué solicitudes se entienden desestimadas por el artículo 24.1, párrafo segundo?",
       "options": {
-        "a": "En las tres primeras, pero no en responsabilidad patrimonial.",
-        "b": "En las cuatro.",
-        "c": "Solo en petición y responsabilidad patrimonial.",
-        "d": "Solo en dominio público y actividad ambiental."
+        "a": "Todas salvo la relativa al servicio público.",
+        "b": "Las cinco solicitudes descritas.",
+        "c": "Solo las de petición, dominio público y responsabilidad patrimonial.",
+        "d": "Solo las de dominio y servicio público, pero no la relativa a actividades potencialmente dañinas."
       },
       "correct_answer": "b",
-      "explanation": "La excepción comprende las cuatro categorías. El ejemplo de dominio público no comprueba por sí solo el servicio público, que se conserva como faceta pendiente.",
+      "explanation": "Se incluyen las cuatro materias legales, desglosando dominio y servicio público en dos supuestos. Las otras excepciones del artículo 24.1 constituyen objetivos distintos.",
       "references": {
         "text": "24.1",
         "urls": [
@@ -498,7 +499,7 @@
         7584,
         9277
       ],
-      "link_scope": "partial_candidate",
+      "link_scope": "complete_candidate",
       "editorial_status": "draft_pending_independent_review",
       "activation_status": "not_imported"
     },
@@ -934,15 +935,15 @@
         429
       ],
       "operation": "contraste",
-      "stem": "Antes de acceder a una notificación electrónica se informa de los efectos de acceso, rechazo expreso y rechazo presunto en sus presupuestos legales. Una persona no obligada que no ha elegido ese canal comparece voluntariamente, se identifica y accede al contenido. ¿Qué efecto produce?",
+      "stem": "En una sede electrónica vasca, una persona que no está obligada ni ha elegido notificaciones electrónicas comparece voluntariamente. ¿Qué combinación refleja la información previa general y los efectos que el Decreto 91/2023 atribuye al acceso o al rechazo expreso voluntarios?",
       "options": {
-        "a": "Ninguno, por no haber elegido previamente el canal electrónico.",
-        "b": "Solo el envío de un aviso permite que el acceso produzca efectos.",
-        "c": "Debe presumirse rechazo aunque haya accedido al contenido.",
-        "d": "El acceso voluntario tiene plenos efectos jurídicos; la información previa no transforma la mera inactividad de esa persona en rechazo presunto."
+        "a": "Solo se informa de la fecha de puesta a disposición y el acceso voluntario carece de efectos.",
+        "b": "La información previa solo es obligatoria para el canal en papel; el rechazo expreso voluntario no tiene efectos.",
+        "c": "Se informa de que toda falta de acceso durante diez días implica rechazo, incluso si no existe obligación ni elección expresa; el acceso voluntario no practica la notificación.",
+        "d": "Antes del acceso se informa de los efectos de acceso, rechazo expreso y rechazo presunto en sus presupuestos legales; la comparecencia voluntaria con acceso o rechazo expreso tiene plenos efectos jurídicos."
       },
       "correct_answer": "d",
-      "explanation": "El apartado 7 reconoce efectos del acceso voluntario y del rechazo expreso; el enunciado da por aportada la información previa del apartado 6, por lo que solo se propone cobertura parcial de este objetivo compuesto.",
+      "explanation": "Los apartados 6 y 7 diferencian información previa y efectos de la comparecencia voluntaria. El rechazo presunto se interpreta junto a los requisitos de la LPAC 43.2, sin generalizarlo a la mera disponibilidad voluntaria.",
       "references": {
         "text": "D91 88.6-7",
         "urls": [
@@ -950,7 +951,7 @@
         ]
       },
       "existing_question_candidates": [],
-      "link_scope": "partial_candidate",
+      "link_scope": "complete_candidate",
       "editorial_status": "draft_pending_independent_review",
       "activation_status": "not_imported"
     },
