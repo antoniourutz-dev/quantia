@@ -9,7 +9,7 @@ const asDate=v=>typeof v==='string'&&v.trim()?Date.parse(v):NaN;
 const text=v=>typeof v==='string'&&v.trim().length>0;
 const unique=xs=>[...new Set(xs)];
 function hasIndependentPair(events){
-  return events.some(a=>events.some(b=>a.item.independenceKey!==b.item.independenceKey&&a.sessionId!==b.sessionId));
+  return events.some(a=>events.some(b=>a.item.independenceKey!==b.item.independenceKey&&a.sessionId!==b.sessionId&&a.at!==b.at));
 }
 function dimension(available,observations,strong,minGap=0){
   const latest=new Map(), firstProof=new Map();
@@ -119,8 +119,17 @@ export function buildObjectiveEvidence(objectives,items,activity,now){
       dimensions[name]=dimension(pool.filter(i=>i.operation===op),observed,observed.filter(strong));
     }
     const canProbe=unique(pool.map(i=>i.independenceKey)).length>=2;
-    dimensions.transfer=dimension(canProbe?pool.filter(i=>i.operation==='aplicacion'):[],transfer,transfer);
-    dimensions.retention=dimension(canProbe?pool:[],retention,retention,OBJECTIVE_EVIDENCE_POLICY.retentionStrongDays);
+    // A later first response to an already tested probe unit can invalidate or
+    // repair its error. It can never become new transfer/retention proof.
+    const followups=probes=>{
+      const first=new Map();
+      for(const p of probes){const u=p.item.independenceKey;if(!first.has(u))first.set(u,p.at);}
+      const qualified=new Map(probes.map(p=>[JSON.stringify([p.item.id,p.sessionId]),p]));
+      return events.filter(e=>first.has(e.item.independenceKey)&&e.at>=first.get(e.item.independenceKey))
+        .map(e=>qualified.get(JSON.stringify([e.item.id,e.sessionId]))??e);
+    };
+    dimensions.transfer=dimension(canProbe?pool.filter(i=>i.operation==='aplicacion'):[],followups(transfer),transfer);
+    dimensions.retention=dimension(canProbe?pool:[],followups(retention),retention,OBJECTIVE_EVIDENCE_POLICY.retentionStrongDays);
     // Expose an objective-level caution separately from dimension-level evidence.
     const allLatest=new Map();for(const e of events){
       const u=e.item.independenceKey,previous=allLatest.get(u);
