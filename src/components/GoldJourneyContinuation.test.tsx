@@ -148,6 +148,21 @@ describe('Gold guided continuation',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Ir al apartado'}));expect(locate).toHaveBeenCalled();expect(m.review).not.toHaveBeenCalled();
   expect(screen.queryByRole('region',{name:'Tu progreso de aprendizaje'})).toBeNull();
  });
+ it('enables a verified saved practice before the optional daily overview resolves',async()=>{
+  const p=props(),plan=guided();
+  let resolve!: (value:{journey:typeof practicing;plan:null;dailyPlan:typeof plan.gold.planner})=>void;
+  m.load.mockImplementation((_user:string,_minutes:number,options:{onSavedJourney:(j:typeof practicing)=>void})=>{
+    options.onSavedJourney(practicing);
+    return new Promise(r=>{resolve=r;});
+  });
+  render(<GoldPilotCoach {...p} surface="coach"/>);
+  const button=await screen.findByRole('button',{name:'Continuar práctica'});
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
+  expect(m.begin).not.toHaveBeenCalled();
+  resolve({journey:practicing,plan:null,dailyPlan:plan.gold.planner});
+ });
  it('continues a saved session without creating a replacement when its optional daily overview is unavailable',async()=>{
   m.load.mockResolvedValue({journey:practicing,plan:null});
   const p=props();render(<GoldPilotCoach {...p} surface="coach"/>);
