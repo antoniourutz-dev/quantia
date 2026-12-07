@@ -29,6 +29,7 @@ describe('GL-TEMA-05 canonical knowledge map',()=>{
    expect(s.counts).toMatchObject({total:2,initial:1,unseen:1,linkedQuestions:3,answeredQuestions:1});
    expect(s.rules[0].counts).toMatchObject({total:1,initial:1,answeredQuestions:1});
    expect(s.rules[1].counts).toMatchObject({total:2,initial:1,unseen:1,answeredQuestions:0});
+   expect(goldMapReason({...s.rules[1].counts,reviewDue:0})).toContain('reglas relacionadas');
    expect(detail.detail!.unmappedQuestions).toBe(1);expect(detail.topics[1].counts.difficulty).toBe(1);
  });
  it('never promotes repeated or redundant successes to independent spaced evidence and reopens errors',()=>{

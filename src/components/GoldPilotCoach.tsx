@@ -5,7 +5,7 @@ import {GoldAiDuePanel} from './GoldAiTutorPanel';
 import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 import GoldKnowledgeMapPanel from './GoldKnowledgeMapPanel';
-import type {GoldKnowledgeMap} from '../lib/goldKnowledgeMap';
+import type {GoldKnowledgeMap,GoldMapFilter} from '../lib/goldKnowledgeMap';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
 import {readGoldPlannerGoal,saveGoldPlannerGoal} from '../lib/goldPlannerGoal';
 import {goldConfirmedFocusOutcome} from '../lib/goldTeaching';
@@ -57,6 +57,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    continuity?continuity.studySelection(userId):readGoldStudySelection(userId);
  const {topicNumber,epigraph,anchor}=selection;
  const [scopeStored,setScopeStored]=useState(true);
+ const [mapExpanded,setMapExpanded]=useState(false);
+ const [mapFilter,setMapFilter]=useState<GoldMapFilter>('all');
  const [catalog,setCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;choices:GoldTopicChoice[]}|null>(null);
  const topicChoices=catalog?.userId===userId&&catalog.scope===continuity?catalog.choices:undefined;
  const [detailCatalog,setDetailCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;topicNumber:number;choices:GoldSectionChoice[]}|null>(null);
@@ -419,7 +421,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>}
      </div>
 
-     {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={applyScope}/>}
+     {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={applyScope} expanded={mapExpanded} onExpandedChange={setMapExpanded} activeFilter={mapFilter} onFilterChange={setMapFilter}/>}
      {surface==='coach'&&topicNumber===null&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
      {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>

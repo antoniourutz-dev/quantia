@@ -25,9 +25,12 @@ function Counts({counts,full=false}:{counts:GoldMapCounts;full?:boolean}){
 function Selected({active}:{active:boolean}){return active?<span className="text-xs font-semibold text-indigo-700">Seleccionado</span>:null;}
 
 /** The map explains existing evidence. It never writes mastery or opens a test. */
-export default function GoldKnowledgeMapPanel({map,selection,disabled,onSelect}:{map:GoldKnowledgeMap;selection:GoldStudySelection;disabled:boolean;onSelect:(scope:GoldStudySelection)=>void}){
- const [filter,setFilter]=useState<GoldMapFilter>('all');
- const [open,setOpen]=useState(false);
+export default function GoldKnowledgeMapPanel({map,selection,disabled,onSelect,expanded,onExpandedChange,activeFilter,onFilterChange}:{map:GoldKnowledgeMap;selection:GoldStudySelection;disabled:boolean;onSelect:(scope:GoldStudySelection)=>void;expanded?:boolean;onExpandedChange?:(value:boolean)=>void;activeFilter?:GoldMapFilter;onFilterChange?:(value:GoldMapFilter)=>void}){
+ const [localFilter,setLocalFilter]=useState<GoldMapFilter>('all');
+ const [localOpen,setLocalOpen]=useState(false);
+ const filter=activeFilter??localFilter,open=expanded??localOpen;
+ const setFilter=(value:GoldMapFilter)=>{setLocalFilter(value);onFilterChange?.(value);};
+ const setOpen=(value:boolean)=>{setLocalOpen(value);onExpandedChange?.(value);};
  const detail=map.detail?.topicNumber===selection.topicNumber?map.detail:undefined;
  const selectedTopic=map.topics.find(t=>t.topicNumber===selection.topicNumber);
  const shown=map.topics.filter(t=>matchesGoldMapFilter(t.counts,filter));
@@ -62,26 +65,9 @@ export default function GoldKnowledgeMapPanel({map,selection,disabled,onSelect}:
          {states.filter(s=>s.key!=='difficulty').map(s=><option key={s.key} value={s.key}>{s.label}</option>)}
        </select>
      </label>
-     <div className="space-y-2">
-       <div className="flex flex-wrap items-center justify-between gap-2">
-         <h3 className="font-semibold">Temas del temario</h3>
-         {selection.topicNumber!==null&&<button type="button" className={button} disabled={disabled} onClick={()=>onSelect({topicNumber:null})}>Volver a formación integral</button>}
-       </div>
-       {shown.length===0&&<p role="status" className="text-xs text-slate-600">No hay temas con este estado en el material disponible.</p>}
-       <ul className="divide-y divide-slate-200">
-         {shown.map(t=><li key={t.topicNumber} className="space-y-2 py-3">
-           <div className="flex flex-wrap items-start justify-between gap-2">
-             <h4 className="min-w-0 flex-1 text-sm font-semibold">Tema {t.topicNumber} · {t.title}</h4>
-             <Selected active={selection.topicNumber===t.topicNumber&&!selection.epigraph}/>
-             {t.counts.total>0&&<button type="button" className={button} disabled={disabled} aria-label={'Estudiar tema '+t.topicNumber} onClick={()=>onSelect({topicNumber:t.topicNumber})}>Estudiar</button>}
-           </div>
-           <Counts counts={t.counts}/>
-           {t.counts.total>0&&<p className="text-xs text-slate-600">{goldMapReason(t.counts)}</p>}
-         </li>)}
-       </ul>
-     </div>
      {detail&&selectedTopic&&<div className="space-y-3 border-t border-slate-200 pt-4">
-       <h3 className="font-semibold">Tema {selectedTopic.topicNumber} · Apartados y conocimientos</h3>
+       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Tema {selectedTopic.topicNumber} · Apartados y conocimientos</h3><button type="button" className={button} disabled={disabled} onClick={()=>onSelect({topicNumber:null})}>Formación integral</button></div>
+       <Counts counts={selectedTopic.counts} full/>
        <p className="text-xs text-slate-600">Las familias vinculadas a varias reglas pueden aparecer en más de un apartado; el total del tema las cuenta una sola vez. Las respuestas evaluables de cada regla muestran su evidencia local.</p>
        {detail.unmappedQuestions>0&&<p className="text-xs text-slate-600">{detail.unmappedQuestions} preguntas vinculadas al tema no tienen una regla navegable verificada en esta versión del manual. Se incluyen en el total del tema, no en los apartados de abajo.</p>}
        {detail.sections.filter(s=>matchesGoldMapFilter(s.counts,filter)).map(s=><details key={s.epigraph} className="rounded-lg border border-slate-200">
@@ -101,6 +87,41 @@ export default function GoldKnowledgeMapPanel({map,selection,disabled,onSelect}:
          </div>
        </details>)}
        {detail.sections.filter(s=>matchesGoldMapFilter(s.counts,filter)).length===0&&<p className="text-xs text-slate-600">No hay apartados navegables con este estado.</p>}
+     </div>}
+     {detail?<details className="rounded-lg border border-slate-200"><summary className="cursor-pointer p-3 text-sm font-semibold">Ver todos los temas</summary><div className="p-3"><div className="space-y-2">
+       <div className="flex flex-wrap items-center justify-between gap-2">
+         <h3 className="font-semibold">Temas del temario</h3>
+         {selection.topicNumber!==null&&<button type="button" className={button} disabled={disabled} onClick={()=>onSelect({topicNumber:null})}>Volver a formación integral</button>}
+       </div>
+       {shown.length===0&&<p role="status" className="text-xs text-slate-600">No hay temas con este estado en el material disponible.</p>}
+       <ul className="divide-y divide-slate-200">
+         {shown.map(t=><li key={t.topicNumber} className="space-y-2 py-3">
+           <div className="flex flex-wrap items-start justify-between gap-2">
+             <h4 className="min-w-0 flex-1 text-sm font-semibold">Tema {t.topicNumber} · {t.title}</h4>
+             <Selected active={selection.topicNumber===t.topicNumber&&!selection.epigraph}/>
+             {t.counts.total>0&&<button type="button" className={button} disabled={disabled} aria-label={'Estudiar tema '+t.topicNumber} onClick={()=>onSelect({topicNumber:t.topicNumber})}>Estudiar</button>}
+           </div>
+           <Counts counts={t.counts}/>
+           {t.counts.total>0&&<p className="text-xs text-slate-600">{goldMapReason(t.counts)}</p>}
+         </li>)}
+       </ul>
+     </div></div></details>:<div className="space-y-2">
+       <div className="flex flex-wrap items-center justify-between gap-2">
+         <h3 className="font-semibold">Temas del temario</h3>
+         {selection.topicNumber!==null&&<button type="button" className={button} disabled={disabled} onClick={()=>onSelect({topicNumber:null})}>Volver a formación integral</button>}
+       </div>
+       {shown.length===0&&<p role="status" className="text-xs text-slate-600">No hay temas con este estado en el material disponible.</p>}
+       <ul className="divide-y divide-slate-200">
+         {shown.map(t=><li key={t.topicNumber} className="space-y-2 py-3">
+           <div className="flex flex-wrap items-start justify-between gap-2">
+             <h4 className="min-w-0 flex-1 text-sm font-semibold">Tema {t.topicNumber} · {t.title}</h4>
+             <Selected active={selection.topicNumber===t.topicNumber&&!selection.epigraph}/>
+             {t.counts.total>0&&<button type="button" className={button} disabled={disabled} aria-label={'Estudiar tema '+t.topicNumber} onClick={()=>onSelect({topicNumber:t.topicNumber})}>Estudiar</button>}
+           </div>
+           <Counts counts={t.counts}/>
+           {t.counts.total>0&&<p className="text-xs text-slate-600">{goldMapReason(t.counts)}</p>}
+         </li>)}
+       </ul>
      </div>}
    </section>}
  </details>;

@@ -29,7 +29,7 @@ export function buildGoldKnowledgeMap(
  const pool=[...new Map(metadata.filter(q=>q.id&&q.family&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment).map(q=>[q.id,q])).values()];
  const profile=buildGoldKnowledgeProfile(pool,activity,now);
  const byFamily=new Map(profile.map(f=>[f.family,f]));
- const answered=new Set(profile.flatMap(f=>f.questionIds.filter(id=>!f.unansweredIds.includes(id))));
+ const answered=new Set(profile.flatMap(f=>{const unseen=new Set(f.unansweredIds);return f.questionIds.filter(id=>!unseen.has(id));}));
  const deferred=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
  const summarize=(questions:readonly GoldEligible[]):GoldMapCounts=>{
    const families=[...new Set(questions.map(q=>q.family))].map(f=>byFamily.get(f)!);
@@ -71,6 +71,7 @@ export function goldMapReason(c:GoldMapCounts):string{
  if(!c.total)return 'Sin material GOLD disponible.';
  if(c.availableDifficulty)return 'Hay errores pendientes de corregir.';
  if(c.reviewDue)return 'Hay repasos programados pendientes.';
+ if(c.answeredQuestions===0&&c.unseen<c.total)return 'Aún no hay respuestas evaluables en este ámbito; parte de la evidencia procede de reglas relacionadas.';
  if(c.unseen)return 'Quedan conocimientos sin respuestas evaluables.';
  if(c.needsConfirmation)return 'Falta comprobar la retención con evidencia variada y espaciada.';
  if(c.initial)return 'Faltan comprobaciones independientes.';
