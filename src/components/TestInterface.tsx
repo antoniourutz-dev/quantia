@@ -1458,6 +1458,7 @@ export default function TestInterface({
                     onClick={() => handleAnswer(option.id)}
                     disabled={closingSession || waitingForCase}
                     aria-pressed={isSelected}
+                    aria-label={`${label.toUpperCase()}. ${option.text}`}
                     className={itemClass}
                   >
                     {optionInner}
