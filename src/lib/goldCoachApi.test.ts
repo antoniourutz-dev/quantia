@@ -443,3 +443,35 @@ describe('GL-TEMA-05 shared map',()=>{
    expect(detail.gold.eligible).toBe(1);expect(mocks.range).toHaveBeenCalledTimes(1);expect(mocks.body).toHaveBeenCalledTimes(2);
  });
 });
+
+describe('GL-TEMA-06 scoped review calendar and blocks',()=>{
+ it('uses the full family schedule across rules but assigns only due questions from the requested rule',async()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(1),topicCatalog(30)]);
+   const first=topicRow(30,30),variant=topicRow(31,30);
+   variant.audit_metadata.gold_families_v1.canonical_family_key=first.audit_metadata.gold_families_v1.canonical_family_key;
+   variant.audit_metadata.gold_families_v1.rule_id='T30-E01-R002';
+   mocks.range.mockResolvedValue({data:[topicRow(1,1),first,variant,topicRow(32,30)],error:null,count:4});
+   mocks.body.mockImplementation(async(version:string)=>version==='manual-30'?'## 1. Concepto (E01)\n### Definición <a id="T30-E01-R001"></a>\n### Rasgos <a id="T30-E01-R002"></a>':'### Constitución <a id="T01-E01-R001"></a>');
+   mocks.activity.mockResolvedValue([answer('30',3,true,'s1'),answer('1',3,false,'s2')]);
+   const options={reviewOnly:true as const,topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002',examDay:'2026-12-10'};
+   const review=await loadGoldSequentialCoach(user,20,new Set(),new Set(),options);
+   expect(review.gold.reviewOnly).toBe(true);
+   expect(review.gold.reviewOverview).toMatchObject({observed:1,available:1,limitedEvidence:1,dueVariantAvailable:1,examPriority:true});
+   expect(review.theory.map(q=>q.id)).toEqual(['31']);
+   expect(review.kind).toBe('practice');expect(review.gold.route).toBeUndefined();
+   const global=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{reviewOnly:true});
+   expect(global.theory.map(q=>q.id)).toContain('1');expect(global.theory.map(q=>q.id)).not.toContain('32');
+   expect(mocks.body).toHaveBeenCalledTimes(1);expect(mocks.range).toHaveBeenCalledTimes(1);
+   const full=await loadGoldSequentialCoach(user,20);
+   expect(full.gold.reviewOnly).toBeUndefined();expect(full.gold.route).toBeDefined();
+ });
+ it('does not replace an unavailable or unseen rule with a discovery block',async()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(30)]);
+   mocks.range.mockResolvedValue({data:[topicRow(30,30)],error:null,count:1});
+   mocks.body.mockResolvedValue('### Definición <a id="T30-E01-R001"></a>');
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{reviewOnly:true,topicNumber:30});
+   expect(p.kind).toBe('waiting');expect(p.theory).toEqual([]);expect(p.gold.reviewOverview?.available).toBe(0);
+   const empty=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{reviewOnly:true,topicNumber:30,epigraph:'E01',anchor:'T30-E01-R009'});
+   expect(empty.kind).toBe('empty');expect(empty.theory).toEqual([]);
+ });
+});

@@ -72,10 +72,16 @@ export function buildGoldReviewSnapshot(
    const wrong=new Set(f.incorrectIds),used=new Set(f.questionIds.filter(id=>last.has(id)).map(id=>unit(byId.get(id)!)));
    const ordered=[...members].sort((a,b)=>(last.get(a.id)??-Infinity)-(last.get(b.id)??-Infinity)||a.id.localeCompare(b.id));
    const wrongItem=ordered.find(q=>wrong.has(q.id));
-   const variant=ordered.find(q=>!last.has(q.id)&&!used.has(unit(q)));
+   const latestAt=Math.max(-Infinity,...f.questionIds.map(id=>last.get(id)??-Infinity));
+   const latestUnits=new Set(f.questionIds.filter(id=>last.get(id)===latestAt).map(id=>unit(byId.get(id)!)));
+   const latestOperations=new Set(f.questionIds.filter(id=>last.get(id)===latestAt).map(id=>byId.get(id)!.operation));
+   const novel=ordered.filter(q=>!last.has(q.id)&&!used.has(unit(q)));
+   const different=ordered.filter(q=>!latestUnits.has(unit(q)));
+   const changesOperation=(q:GoldEligible)=>!!q.operation&&!latestOperations.has(q.operation);
+   const variant=novel.find(changesOperation)??novel[0]??different.find(changesOperation)??different[0];
    // Correct the original unresolved item when it belongs to the scope. A
    // variant elsewhere cannot erase that error. Otherwise prefer independent
-   // unseen units, then the least recently attempted available question.
+   // unseen units, then a different unit (and operation) from the last retrieval.
    const chosen=wrongItem??variant??ordered[0];
    if(!chosen)continue;
    const independent=chosen===variant;

@@ -59,3 +59,17 @@ describe('GL-TEMA-04 detail preference',()=>{
    }finally{localStorage.clear();}
  });
 });
+
+describe('GL-TEMA-06 review preference',()=>{
+ it('preserves global review and an explicitly entered valid exam date without altering the journey',()=>{
+   localStorage.clear();
+   try{
+     const c=new GoldLearningContinuity(),selection={topicNumber:null,reviewOnly:true as const,examDay:'2027-01-15'};
+     c.remember(j);expect(c.selectStudySelection('u1',selection)).toBe(true);
+     expect(c.snapshot()).toEqual(j);expect(new GoldLearningContinuity().studySelection('u1')).toEqual(selection);
+     expect(c.selectStudySelection('u1',{...selection,examDay:'2027-02-30'})).toBe(false);
+     expect(c.studySelection('u2')).toEqual({topicNumber:null});
+     c.clear();expect(c.studySelection('u1')).toEqual(selection);
+   }finally{localStorage.clear();}
+ });
+});

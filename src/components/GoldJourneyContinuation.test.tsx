@@ -519,3 +519,33 @@ describe('GL-TEMA-05 map navigation',()=>{
    expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
  });
 });
+
+describe('GL-TEMA-06 review mode continuity',()=>{
+ const overview={dayKey:'2026-12-05',daysToExam:null,examPriority:false,observed:4,due:3,available:2,deferred:1,blockedToday:0,activeBlocked:1,limitedEvidence:2,repeatedOnly:1,dueVariantAvailable:1,dates:[{day:'2026-12-06',count:1}],later:0,afterExam:0};
+ it('queues review mode behind the saved assignment and saves the exam date only on explicit action',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity(),choices=[{topicNumber:11,title:'Prevención'}];
+   m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:choices,reviewOverview:overview});
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByRole('button',{name:'Activar modo repaso'}));
+   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({reviewOnly:true,includeKnowledgeMap:true})));
+   await screen.findByRole('button',{name:'Retomar lectura'});
+   expect(continuity.studySelection('u1')).toEqual({topicNumber:null,reviewOnly:true});
+   fireEvent.click(screen.getByText('Calendario de repasos',{selector:'summary'}));
+   const date=screen.getByLabelText('Fecha de examen');
+   fireEvent.change(date,{target:{value:'2027-01-15'}});
+   expect(continuity.studySelection('u1').examDay).toBeUndefined();
+   fireEvent.click(screen.getByRole('button',{name:'Guardar fecha'}));
+   await waitFor(()=>expect(continuity.studySelection('u1').examDay).toBe('2027-01-15'));
+   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
+ });
+ it('rejects a concurrently returned nonmatching mixed practice even in the global review mode',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudySelection('u1',{topicNumber:null,reviewOnly:true});
+   const plan=planned(20);plan.gold.reviewOnly=true;
+   m.load.mockResolvedValue({journey:null,plan,reviewOverview:overview});
+   m.begin.mockResolvedValue({...reading,kind:'mixed',phase:'ready',question_ids:[999]});
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByRole('button',{name:'Comenzar repaso'}));
+   await screen.findByRole('button',{name:'Continuar práctica'});
+   expect(p.onGoldStart).not.toHaveBeenCalled();expect(p.onStudy).not.toHaveBeenCalled();
+ });
+});

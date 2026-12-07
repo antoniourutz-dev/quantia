@@ -175,3 +175,19 @@ describe('GL-TEMA-05 map overview',()=>{
    expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:11,mapDeferredFocusIds:new Set(['5'])});
  });
 });
+
+describe('GL-TEMA-06 review-mode journey',()=>{
+ it('reuses the existing active assignment before preparing the optional calendar',async()=>{
+   const p=planned();p.gold.reviewOnly=true;m.plan.mockResolvedValue(p);
+   const result=await loadGuidedGoldCoach('u1',20,{reviewOnly:true,examDay:'2026-12-12',includeKnowledgeMap:true,topicNumber:11});
+   expect(result.journey?.id).toBe(j.id);expect(result.plan).toBeNull();
+   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:11,reviewOnly:true,examDay:'2026-12-12',mapDeferredFocusIds:new Set(['5'])});
+   expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
+ });
+ it('saves an explicitly accepted review as ordinary protected mixed practice',async()=>{
+   const p=planned();p.kind='practice';p.gold.reviewOnly=true;p.gold.intervention=null;
+   const ids=p.theory.map(q=>Number(q.id));m.rpc.mockResolvedValue(state({...j,kind:'mixed',question_ids:ids,phase:'ready'}));
+   const saved=await beginGoldJourney('u1',p);
+   expect(saved.question_ids).toEqual(ids);expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'begin_practice',p_question_ids:ids}));
+ });
+});
