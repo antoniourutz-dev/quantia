@@ -263,7 +263,7 @@ function OrdinaryC1PersonalCoach({
   );
 }
 
-type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string,versionId?:string)=>void;onGoldOpen?:()=>void;continuousGold?:boolean;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string,versionId?:string)=>void;onGoldOpen?:()=>void;integratedGold?:boolean;goldAllowed?:boolean;continuousGold?:boolean;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
 
 // Both trainers share the daily-session presentation; the guided engine still
 // requires fresh individual authorization and explicit opt-in.
@@ -277,9 +277,10 @@ export default function C1PersonalCoach(props:CoachProps){
  },[]);
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
  const [choice,setChoice]=useState(()=>({userId,value:readGoldChoice(userId)}));
- const allowed=access?.userId===userId&&access.allowed;
+ const allowed=props.integratedGold?props.goldAllowed===true:access?.userId===userId&&access.allowed;
  const experimental=allowed&&(choice.userId===userId?choice.value:readGoldChoice(userId));
  useEffect(()=>{
+   if(props.integratedGold)return;
    let active=true,request=0;
    const refresh=async()=>{
      const seq=++request;
@@ -290,7 +291,7 @@ export default function C1PersonalCoach(props:CoachProps){
    void refresh();
    window.addEventListener('focus',refresh);
    return()=>{active=false;window.removeEventListener('focus',refresh);};
- },[userId,continuity]);
+ },[userId,continuity,props.integratedGold]);
  const toggleMode=(value:boolean)=>{
    if(disabled||!allowed)return;
    setChoice({userId,value});
@@ -298,6 +299,10 @@ export default function C1PersonalCoach(props:CoachProps){
    saveGoldChoice(userId,value);
    if(!value)continuity?.clear();
  };
+ if(props.integratedGold){
+   const shortcut=allowed&&props.onGoldOpen?<div className="q-coach-mode"><div className="min-w-0"><p className="text-xs font-semibold text-slate-700">GOLD-LEARNING</p><p className="q-resource-meta">Tu itinerario de aprendizaje guiado.</p></div><button type="button" className="q-button q-button--secondary px-3 py-2 text-xs" disabled={disabled} onClick={props.onGoldOpen}>Continuar aprendizaje</button></div>:undefined;
+   return <><OrdinaryC1PersonalCoach key={userId} {...props} modeControl={shortcut}/>{children}</>;
+ }
  if(access?.userId!==userId&&(choice.userId===userId?choice.value:readGoldChoice(userId))){
    return <section className="q-panel q-card-pad q-daily-plan text-slate-900" role="status"><h2 className="q-title flex items-center gap-2"><BookOpen size={17} aria-hidden="true"/>Tu sesión de hoy</h2><p className="mt-4 text-sm text-slate-600">Comprobando acceso a tu itinerario…</p></section>;
  }

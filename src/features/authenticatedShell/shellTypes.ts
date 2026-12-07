@@ -3,6 +3,7 @@ import type { ActivePracticeSession, FinishedTestPayload, SyllabusType } from '.
 
 export type ShellView =
   | 'dashboard'
+  | 'gold-learning'
   | 'study'
   | 'study-bank'
   | 'study-notes'
