@@ -54,6 +54,7 @@ import {
   useAppLocale,
 } from '../lib/locale';
 import {
+  buildEvolutionChartData,
   buildFocusVsMixedSummary,
   buildModeDistribution,
   buildSyllabusSummaries,
@@ -400,6 +401,8 @@ export default function StatsDashboard({
     [curriculum, learningV2?.topicBreakdown, statsTelemetry, weakCategories],
   );
 
+  const overviewActivity = useMemo(() => buildEvolutionChartData({sessions,windowDays:7,lens:'all',locale}),[sessions,locale]);
+  const priorityTopics = useMemo(() => topicInsights.filter(topic=>topic.status==='risk').sort((a,b)=>b.fragileCount-a.fragileCount || (a.accuracyPct??101)-(b.accuracyPct??101) || a.label.localeCompare(b.label,locale)).slice(0,3),[topicInsights,locale]);
   const syllabusSummaries = useMemo(
     () => buildSyllabusSummaries(topicInsights, learningV2, statsTelemetry?.scopedDaily ?? null),
     [learningV2, statsTelemetry?.scopedDaily, topicInsights],
@@ -670,6 +673,11 @@ export default function StatsDashboard({
     scrollAppToTop('smooth');
   };
 
+  const openRiskTopics = () => {
+    setTopicScopeFilter('all'); setTopicStatusFilter('risk'); setTopicView('list');
+    setExpandedScopes({common:true,specific:true}); setActiveSection('syllabus'); scrollAppToTop('auto');
+  };
+
   const hasAnyPracticeData = useMemo(() => {
     const telemetrySeen =
       (statsTelemetry?.memorySummary?.mastered ?? 0) +
@@ -813,7 +821,7 @@ export default function StatsDashboard({
   }
 
   return (
-    <div ref={statsRef} data-qt-ready-view={statsReady ? "stats" : undefined} className="q-content-width space-y-4 pb-8 sm:space-y-5 lg:pb-12">
+    <div ref={statsRef} data-qt-ready-view={statsReady ? "stats" : undefined} className="q-content-width q-stats-workspace space-y-4 pb-8 lg:pb-12">
       <h2 className="sr-only">
         {t('Estadísticas de evolución y progreso', 'Bilakaera eta aurrerapen estatistikak')}
       </h2>
@@ -844,7 +852,7 @@ export default function StatsDashboard({
       {/* NAVEGACIÓN POR PESTAÑAS LIGERAS */}
       <nav
         aria-label={t('Secciones de estadísticas', 'Estatistiken atalak')}
-        className="q-nav-group p-1"
+        className="q-nav-group q-stats-tabs p-1"
       >
         <div role="tablist" className="grid grid-cols-3 gap-1.5">
           {(
@@ -912,11 +920,11 @@ export default function StatsDashboard({
         <>
       {/* BLOQUE 1: PULSO DEL OPOSITOR */}
       <div className="grid grid-cols-1 xl:grid-cols-12 q-layout-gap">
-        <div className="xl:col-span-7 relative overflow-hidden q-panel-dark q-section-pad flex flex-col justify-between gap-6">
+        <div className="xl:col-span-7 q-panel q-card-pad q-stats-overview flex flex-col justify-between gap-4">
 
-          <div className="relative z-10 space-y-5">
+          <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.22em] text-indigo-300">
+              <div className="q-title inline-flex items-center gap-2">
                 <Zap size={14} />
                 {t('Pulso general', 'Egoera orokorra')}
               </div>
@@ -944,15 +952,15 @@ export default function StatsDashboard({
                           )
                   }
                   data-streak-active-today={streakActiveToday ? 'true' : 'false'}
-                  className="px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
                 >
                   <Flame
                     size={13}
                     className={
                       activeDayStreak > 0 && streakActiveToday
-                        ? 'text-amber-400 fill-amber-400/35'
+                        ? 'text-amber-600 fill-amber-400/35'
                         : activeDayStreak > 0
-                          ? 'text-amber-300/80'
+                          ? 'text-amber-600'
                           : 'text-slate-400'
                     }
                   />
@@ -960,58 +968,35 @@ export default function StatsDashboard({
                   {activeDayStreak === 1 ? t('día racha', 'eguneko bolada') : t('días racha', 'eguneko bolada')}
                 </span>
                 {daysToExam != null ? (
-                  <span className="px-3 py-1 rounded-full border border-white/15 bg-white/5 text-xs font-bold text-indigo-200">
+                  <span className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                     {t('Examen en', 'Azterketarako')}: {daysToExam}d
                   </span>
                 ) : null}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200/80">
-                  {readinessStateLabel}
-                </h2>
-                <div className="mt-1 flex items-baseline gap-3">
-                  <span className="q-number-font text-3xl sm:text-4xl font-semibold tracking-tight">
-                    {hasReadiness ? `${readiness}%` : '—'}
-                  </span>
-                  <span className="text-xs font-bold text-indigo-200/80">
-                    {t('Acierto observado', 'Ikusitako doitasuna')}: {hasObservedAccuracy ? `${observedAccuracy}%` : t('Sin datos', 'Daturik ez')}
-                  </span>
-                </div>
-                {hasReadiness && readinessCiLow != null && readinessCiHigh != null ? (
-                  <p className="mt-1 text-xs font-medium text-slate-300">
-                    {t('Banda estimada realista', 'Banda errealista')}:{' '}
-                    <strong className="text-white">
-                      {readinessCiLow}% – {readinessCiHigh}%
-                    </strong>{' '}
-                    · {t('Visto', 'Ikusita')}: {learningV2 ? `${coverage}%` : '—'}
-                  </p>
-                ) : (
-                  <p className="mt-1 text-xs font-medium text-slate-300">
-                    {t('Cobertura del banco', 'Bankuaren estaldura')}:{' '}
-                    <strong className="text-white">{learningV2 ? `${coverage}%` : '—'}</strong>
-                  </p>
-                )}
+            <div className="q-stats-kpis" aria-label={t('Indicadores principales','Adierazle nagusiak')}>
+              <div className="q-stats-kpi">
+                <p className="q-stats-kpi-label">{t('Preparación estimada','Estimaziozko prestaketa')}</p>
+                <p className="q-stats-kpi-value">{hasReadiness?`${readiness}%`:'—'}</p>
               </div>
-
-              <div className="grid grid-cols-2 gap-2 shrink-0">
-                <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-center">
-                  <div className="text-xs font-bold text-slate-300">
-                    {t('Esta semana', 'Aste honetan')}
-                  </div>
-                  <div className="q-number-font text-lg font-semibold">{weeklyQuestions}</div>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-center">
-                  <div className="text-xs font-bold text-slate-300">
-                    {t('Por repasar', 'Errepasatzeko')}
-                  </div>
-                  <div className="q-number-font text-lg font-semibold">
-                    {learningV2?.backlogOverdueCount ?? '—'}
-                  </div>
-                </div>
+              <div className="q-stats-kpi">
+                <p className="q-stats-kpi-label">{t('Acierto observado','Ikusitako doitasuna')}</p>
+                <p className="q-stats-kpi-value">{hasObservedAccuracy?`${observedAccuracy}%`:'—'}</p>
               </div>
+              <div className="q-stats-kpi">
+                <p className="q-stats-kpi-label">{t('Cobertura del banco','Bankuaren estaldura')}</p>
+                <p className="q-stats-kpi-value">{learningV2?`${coverage}%`:'—'}</p>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-slate-800">{readinessStateLabel}</h2>
+              {hasReadiness && readinessCiLow!=null && readinessCiHigh!=null && <p className="text-xs text-slate-600">{t('Banda estimada realista','Banda errealista')}: <strong className="font-semibold text-slate-900">{readinessCiLow}% – {readinessCiHigh}%</strong></p>}
+              <p className="text-xs text-slate-600">{t('La preparación es una estimación; el acierto mide el rendimiento observado y la cobertura las preguntas vistas.','Prestaketa estimazio bat da; doitasunak ikusitako errendimendua eta estaldurak ikusitako galderak neurtzen ditu.')}</p>
+            </div>
+            <div className="q-stats-secondary">
+              <div><span>{t('Preguntas en los últimos 7 días','Azken 7 egunetako galderak')}</span><strong>{weeklyQuestions}</strong></div>
+              <div><span>{t('Por repasar','Errepasatzeko')}</span><strong>{learningV2?.backlogOverdueCount??'—'}</strong></div>
             </div>
 
             {/* Readiness Gauge with Confidence Band (CI band above base bar so ciLow is always visible) */}
@@ -1022,15 +1007,15 @@ export default function StatsDashboard({
                 aria-valuenow={readiness}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="relative h-3.5 w-full rounded-full bg-white/10 overflow-hidden"
+                className="relative h-3.5 w-full rounded-full bg-slate-100 overflow-hidden"
               >
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400"
-                  style={{ width: `${Math.max(2, Math.min(100, readiness))}%` }}
+                  className="absolute inset-y-0 left-0 rounded-full bg-indigo-600"
+                  style={{ width: `${Math.max(0, Math.min(100, readiness))}%` }}
                 />
                 {readinessCiLow != null && readinessCiHigh != null ? (
                   <div
-                    className="absolute inset-y-0 rounded-full bg-white/25 border border-white/60"
+                    className="absolute inset-y-0 rounded-full bg-indigo-200/75 border border-indigo-500"
                     style={{
                       left: `${Math.max(0, Math.min(97, readinessCiLow))}%`,
                       width: `${Math.max(2, Math.min(100 - Math.max(0, Math.min(97, readinessCiLow)), readinessCiHigh - readinessCiLow))}%`,
@@ -1042,13 +1027,13 @@ export default function StatsDashboard({
 
             }
             {/* 5-State Memory DNA Bar */}
-            {learningV2 || statsTelemetry?.memorySummary ? <div className="pt-4 border-t border-white/10 space-y-2.5">
+            {learningV2 || statsTelemetry?.memorySummary ? <div className="pt-4 border-t border-slate-200 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold uppercase tracking-[0.18em] text-indigo-200/80">
+                <span className="font-bold uppercase tracking-[0.18em] text-slate-600">
                   {t('Estado de memoria del banco', 'Bankuaren memoria-egoera')} (
                   {memorySummary.totalQ || memorySummary.tracked})
                 </span>
-                <span className="font-bold text-emerald-300">
+                <span className="font-bold text-emerald-700">
                   {t('Dominadas + Sólidas', 'Menderatuak + Sendoak')}:{' '}
                   {memorySummary.mastered + memorySummary.solid}
                 </span>
@@ -1061,21 +1046,21 @@ export default function StatsDashboard({
                 )}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="h-3 w-full rounded-full bg-white/10 overflow-hidden flex gap-0.5"
+                className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex gap-0.5"
               >
                 {[
                   { val: memorySummary.mastered, color: 'bg-emerald-400', label: t('Dominadas', 'Menderatuak') },
                   { val: memorySummary.solid, color: 'bg-indigo-400', label: t('Sólidas', 'Sendoak') },
                   { val: memorySummary.consolidating, color: 'bg-amber-400', label: t('Consolidando', 'Sendotzen') },
                   { val: memorySummary.fragile, color: 'bg-rose-400', label: t('Frágiles', 'Hauskorrak') },
-                  { val: memorySummary.unseen, color: 'bg-white/15', label: t('Sin ver', 'Ikusi gabe') },
+                  { val: memorySummary.unseen, color: 'bg-slate-200', label: t('Sin ver', 'Ikusi gabe') },
                 ]
                   .filter((seg) => seg.val > 0)
                   .map((seg) => (
                     <div
                       key={seg.label}
                       title={`${seg.label}: ${seg.val}`}
-                      className={`${seg.color} h-full transition-all duration-500`}
+                      className={`${seg.color} h-full `}
                       style={{ width: `${(seg.val / memorySummary.tracked) * 100}%` }}
                     />
                   ))}
@@ -1086,16 +1071,16 @@ export default function StatsDashboard({
                   { label: t('Sólidas', 'Sendoak'), val: memorySummary.solid, dot: 'bg-indigo-400' },
                   { label: t('Consolidando', 'Sendotzen'), val: memorySummary.consolidating, dot: 'bg-amber-400' },
                   { label: t('Frágiles', 'Hauskorrak'), val: memorySummary.fragile, dot: 'bg-rose-400' },
-                  { label: t('Sin ver', 'Ikusi gabe'), val: memorySummary.unseen, dot: 'bg-white/30' },
+                  { label: t('Sin ver', 'Ikusi gabe'), val: memorySummary.unseen, dot: 'bg-slate-200' },
                 ].map((seg) => (
-                  <div key={seg.label} className="flex items-center gap-1.5 text-slate-200">
+                  <div key={seg.label} className="flex items-center gap-1.5 text-slate-700">
                     <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${seg.dot}`} />
-                    <span className="truncate text-slate-300">{seg.label}:</span>
-                    <strong className="tabular-nums text-white">{seg.val}</strong>
+                    <span className="truncate text-slate-600">{seg.label}:</span>
+                    <strong className="tabular-nums text-slate-900">{seg.val}</strong>
                   </div>
                 ))}
               </div>
-            </div> : <p className="border-t border-white/10 pt-4 text-sm text-slate-300">
+            </div> : <p className="border-t border-slate-200 pt-4 text-sm text-slate-600">
               {t('El estado de memoria todavía no está disponible.', 'Memoriaren egoera oraindik ez dago eskuragarri.')}
             </p>}
           </div>
@@ -1265,6 +1250,35 @@ export default function StatsDashboard({
         </div>
       </div>
 
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section aria-labelledby="stats-weekly-title" className="q-panel q-card-pad space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div><h2 id="stats-weekly-title" className="q-title">{t('Actividad de los últimos 7 días','Azken 7 egunetako jarduera')}</h2><p className="mt-1 text-xs text-slate-600">{t('Preguntas de las sesiones disponibles','Eskuragarri dauden saioetako galderak')}</p></div>
+            <button type="button" className="q-button q-button--secondary px-3 text-xs" onClick={()=>{setActiveSection('evolution');scrollAppToTop('auto');}}>{t('Ver evolución','Ikusi bilakaera')}</button>
+          </div>
+          {overviewActivity.totalQuestions>0?<div className="q-stats-week-bars" role="list" aria-label={t('Preguntas por día','Galderak eguneko')}>
+            {overviewActivity.points.map(point=><div role="listitem" key={point.iso} className="q-stats-week-day" aria-label={point.longLabel+': '+point.questions+' '+t('preguntas','galdera')}>
+              <span className="q-number-font text-xs font-semibold text-slate-700">{point.questions}</span>
+              <div className="q-stats-week-track" aria-hidden="true"><div style={{height:point.questions/Math.max(1,...overviewActivity.points.map(p=>p.questions))*100+'%'}}/></div>
+              <span className="text-[11px] text-slate-600">{point.label}</span>
+            </div>)}
+          </div>:<p className="py-4 text-sm text-slate-600">{t('No hay sesiones disponibles de los últimos 7 días.','Ez dago azken 7 egunetako saiorik eskuragarri.')}</p>}
+          {overviewActivity.deltaPp!=null&&<p className="text-xs text-slate-600">{t('Acierto frente a los 7 días anteriores','Doitasuna aurreko 7 egunekin alderatuta')}: <strong>{overviewActivity.deltaPp>0?'+':''}{overviewActivity.deltaPp} {t('puntos porcentuales','ehuneko puntu')}</strong></p>}
+        </section>
+        <section aria-labelledby="stats-priority-title" className="q-panel q-card-pad space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div><h2 id="stats-priority-title" className="q-title">{t('Temas que necesitan refuerzo','Indartu beharreko gaiak')}</h2><p className="mt-1 text-xs text-slate-600">{t('Según el estado de riesgo de los datos disponibles','Eskuragarri dauden datuen arrisku-egoeraren arabera')}</p></div>
+            {priorityTopics.length>0&&<button type="button" className="q-button q-button--secondary px-3 text-xs" onClick={openRiskTopics}>{t('Ver todos en riesgo','Ikusi arriskuan dauden guztiak')}</button>}
+          </div>
+          {priorityTopics.length?<ul className="divide-y divide-slate-200">
+            {priorityTopics.map(topic=><li key={topic.id} className="q-stats-priority-row">
+              <div className="min-w-0 flex-1"><p className="q-catalog-title">{topic.label}</p><p className="q-catalog-meta">{topic.accuracyPct==null?t('Acierto sin datos','Doitasun-daturik ez'):topic.accuracyPct+'% '+t('de acierto','zuzen')} · {topic.seenCount}/{topic.questionCount} {t('vistas','ikusita')} · {topic.fragileCount} {t('frágiles','hauskor')}</p></div>
+              {onPracticeTopic&&<button type="button" className="q-button q-button--secondary px-3 text-xs" aria-label={t('Reforzar','Indartu')+' '+topic.label} onClick={()=>onPracticeTopic(topic.label,topic.scope)}>{t('Reforzar','Indartu')}</button>}
+            </li>)}
+          </ul>:<p className="py-4 text-sm text-slate-600">{topicInsights.length?t('No hay temas clasificados en riesgo con los datos disponibles. Revisa también los temas por explorar.','Eskuragarri dauden datuekin ez dago arriskuko gairik. Ikusteko gaiak ere berrikusi.'):t('Aún no hay datos suficientes por tema.','Oraindik ez dago gaikako datu nahikorik.')}</p>}
+        </section>
+      </div>
+
       {/* SIMULADOR DE NOTA NETA + PRIORIZADOR ROI */}
       {hasReadiness || hasObservedAccuracy ? <NetScoreSimulatorCard
         penaltyRule={penaltyRule}
@@ -1291,7 +1305,7 @@ export default function StatsDashboard({
       {/* BLOQUE 3: DESGLOSE POR TEMARIOS Y TEMAS (COMPRIMIDO INICIALMENTE) */}
       <div
         data-testid="topics-breakdown-section"
-        className="q-panel q-card-pad space-y-5"
+        className="q-panel q-card-pad space-y-4"
       >
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div className="space-y-1">
@@ -1299,7 +1313,7 @@ export default function StatsDashboard({
               <Layers size={14} className="text-indigo-600" />
               {singleScope ? t('Desglose por temas', 'Gaikako banaketa') : t('Desglose por temarios y temas', 'Gai-zerrenda eta gaikako banaketa')}
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               {t('Tu mapa completo de temas', 'Zure gaien mapa osoa')}
             </h2>
             <p className="text-xs font-medium text-slate-600">
@@ -1515,7 +1529,7 @@ export default function StatsDashboard({
                           const memTotal = Math.max(1, topic.questionCount);
 
                           return (
-                            <div key={topic.id} className="px-4 py-3 sm:px-5">
+                            <div key={topic.id} className="q-stats-topic-row px-3 py-2 sm:px-4">
                               <button
                                 type="button"
                                 aria-expanded={topicOpen}
@@ -1529,7 +1543,7 @@ export default function StatsDashboard({
                                   </span>
                                   <div className="min-w-0 flex-1">
                                     <div
-                                      className={`text-sm font-black text-slate-900 ${
+                                      className={`q-catalog-title ${
                                         topicOpen ? '' : 'line-clamp-2'
                                       }`}
                                     >
@@ -1550,13 +1564,14 @@ export default function StatsDashboard({
                                         />
                                       </div>
                                       <span className="text-xs font-bold text-slate-600 tabular-nums">
-                                        {topic.seenCount}/{topic.questionCount} ({topic.coveragePct}%)
+                                        {topic.seenCount}/{topic.questionCount} {t('vistas','ikusita')} ({topic.coveragePct}%)
                                       </span>
                                     </div>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-3 shrink-0">
+                                <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                                  {topic.status==='risk' && <span className="text-xs font-semibold text-rose-700">{t('En riesgo','Arriskuan')}</span>}
                                   {topic.deltaPp != null ? (
                                     <span
                                       className={`px-2 py-0.5 rounded-full text-xs font-black ${
@@ -1581,10 +1596,11 @@ export default function StatsDashboard({
                                   ) : null}
 
                                   <span
-                                    className="text-base font-black tabular-nums min-w-[42px] text-right"
+                                    className="q-number-font text-sm font-semibold tabular-nums min-w-[48px] text-right"
                                     style={{ color: accColor }}
                                   >
                                     {topic.accuracyPct == null ? '—' : `${topic.accuracyPct}%`}
+                                    <span className="block text-[10px] font-medium text-slate-600">{t('Acierto','Doitasuna')}</span>
                                   </span>
                                 </div>
                               </button>
@@ -1592,7 +1608,7 @@ export default function StatsDashboard({
                               {topicOpen ? (
                                 <div
                                   id={topicPanelId}
-                                  className="mt-3 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 pl-6"
+                                  className="mt-2 border-t border-slate-200 bg-slate-50/60 p-3 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3"
                                 >
                                   <div className="space-y-2 flex-1">
                                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 font-bold">
@@ -1952,7 +1968,7 @@ export default function StatsDashboard({
                 <Target size={14} className="text-indigo-600" />
                 {t('Transferencia real', 'Benetako transferentzia')}
               </div>
-              <h2 className="mt-1 text-xl font-black text-slate-900">
+              <h2 className="mt-1 text-lg font-semibold text-slate-900">
                 {t('En foco (1 tema) vs. Mezclado / Largo', 'Fokuan (gai 1) vs. Nahastua / Luzea')}
               </h2>
             </div>
@@ -2060,7 +2076,7 @@ export default function StatsDashboard({
               <Activity size={14} className="text-amber-600" />
               {t('Comportamiento en tus tests', 'Zure testetako portaera')}
             </div>
-            <h2 className="mt-1 text-xl font-black text-slate-900">
+            <h2 className="mt-1 text-lg font-semibold text-slate-900">
               {t('Aguante, Precipitación y Recuperación', 'Eustea, Presa eta Berreskurapena')}
             </h2>
           </div>
@@ -2208,7 +2224,7 @@ export default function StatsDashboard({
             <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               {t('Ponderado por preguntas', 'Galderaka haztatua')}
             </div>
-            <h2 className="mt-1 text-xl font-black text-slate-900">
+            <h2 className="mt-1 text-lg font-semibold text-slate-900">
               {t('Cómo repartes tu práctica', 'Nola banatzen duzun praktika')}
             </h2>
           </div>
@@ -2263,7 +2279,7 @@ export default function StatsDashboard({
                   'Hileko ohitura (Kolorea = Doitasuna · Tamaina = Bolumena)',
                 )}
               </div>
-              <h2 className="mt-1 text-xl font-black text-slate-900">{calendarLabel}</h2>
+              <h2 className="mt-1 text-lg font-semibold text-slate-900">{calendarLabel}</h2>
             </div>
             <div className="flex items-center gap-2">
               <button

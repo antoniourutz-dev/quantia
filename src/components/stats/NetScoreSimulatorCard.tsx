@@ -176,7 +176,7 @@ export default function NetScoreSimulatorCard({
   return (
     <section
       aria-label={t('Simulador de nota neta y priorizador ROI', 'Nota garbiaren simulatzailea eta ROI lehenetsia')}
-      className="q-panel q-card-pad space-y-5"
+      className="q-panel q-card-pad space-y-4"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
@@ -184,7 +184,7 @@ export default function NetScoreSimulatorCard({
             <Scale size={14} />
             {t('Nota neta y retorno de estudio', 'Nota garbia eta ikasketa-errendimendua')}
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h2 className="text-lg font-semibold text-slate-900">
             {t('Simulador de Nota Neta + Priorizador ROI', 'Nota Garbiaren Simulatzailea + ROI Lehenetsia')}
           </h2>
           <p className="text-sm font-medium text-slate-500">
@@ -226,7 +226,7 @@ export default function NetScoreSimulatorCard({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* LEFT: SIMULADOR DE NOTA NETA */}
-        <div className="xl:col-span-6 rounded-3xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5 space-y-5">
+        <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
           {/* Top projection readout */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -235,7 +235,7 @@ export default function NetScoreSimulatorCard({
                   {t('Nota neta proyectada', 'Proiektatutako nota garbia')}
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className={`text-3xl sm:text-4xl font-black tabular-nums ${scoreTone}`}>
+                  <span className={`q-number-font text-3xl font-semibold tabular-nums ${scoreTone}`}>
                     {formatNetScore(simulation.scoreBase10)}
                   </span>
                   <span className="text-sm font-black text-slate-500">/ 10</span>

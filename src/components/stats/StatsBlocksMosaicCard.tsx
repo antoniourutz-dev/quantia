@@ -89,7 +89,7 @@ export default function StatsBlocksMosaicCard({
             <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
               {t('Detalle por pregunta', 'Galderaz galderako xehetasuna')}
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900">
+            <h3 className="text-base sm:text-lg font-semibold text-slate-900">
               {t('Mosaico de bloques de 10 y clasificación', '10eko blokeen mosaikoa eta sailkapena')}
             </h3>
             <p className="text-xs font-bold text-slate-500">

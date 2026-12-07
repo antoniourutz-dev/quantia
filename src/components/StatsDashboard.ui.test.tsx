@@ -237,6 +237,20 @@ describe('StatsDashboard', () => {
     expect(screen.getByRole('button', { name: /Tema 6 · Contratación/i })).toBeInTheDocument();
   });
 
+  it('keeps a concise overview with actual priority topics and preserves the detailed analytics route',async()=>{
+    const user=userEvent.setup(),practice=vi.fn();
+    render(<LocaleProvider locale="es"><StatsDashboard results={results} bundle={buildBundle()} curriculum="osakidetza_admin" onPracticeTopic={practice}/></LocaleProvider>);
+    const priorities=screen.getByRole('region',{name:'Temas que necesitan refuerzo'});
+    await user.click(within(priorities).getByRole('button',{name:/Reforzar Tema 6/}));
+    expect(practice).toHaveBeenCalledWith('Tema 6 · Contratación','specific');
+    await user.click(within(priorities).getByRole('button',{name:'Ver todos en riesgo'}));
+    expect(screen.getByRole('tab',{name:/Temario y bloques/})).toHaveAttribute('aria-selected','true');
+    expect(screen.getByRole('button',{name:'En riesgo'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('button',{name:/Tema 6 · Contratación/})).toBeInTheDocument();
+    await user.click(screen.getByRole('tab',{name:/Evolución y hábitos/}));
+    expect(screen.getByRole('heading',{name:'Evolución de acierto y volumen'})).toBeInTheDocument();
+  });
+
   it('mantiene el desglose por temas comprimido inicialmente y permite desplegar temarios y temas', async () => {
     const user = userEvent.setup();
     const onPracticeTopic = vi.fn();

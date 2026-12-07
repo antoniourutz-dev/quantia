@@ -125,7 +125,7 @@ export default function StatsEvolutionCard({
     const modesText = typeof row.modesText === 'string' ? row.modesText : '';
 
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl text-xs">
+      <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm text-xs">
         <div className="font-black text-slate-900">{row.longLabel}</div>
         {q === 0 ? (
           <div className="mt-1 font-bold text-slate-500">
@@ -161,7 +161,7 @@ export default function StatsEvolutionCard({
   };
 
   return (
-    <div className="q-panel q-card-pad space-y-5">
+    <div className="q-panel q-card-pad space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -184,8 +184,8 @@ export default function StatsEvolutionCard({
           </div>
           <p className="text-xs font-medium text-slate-600">
             {t(
-              'Barras suaves = preguntas del día · Línea sólida = acierto · Línea verde discontinua = objetivo 70%',
-              'Barra leunak = eguneko galderak · Marra jarraitua = doitasuna · Marra berdea = %70 helburua',
+              'Barras = preguntas · Índigo = acierto · Azul discontinuo = media móvil de 7 días · Verde = referencia de entrenamiento (70%)',
+              'Barrak = galderak · Indigoa = doitasuna · Urdin etena = 7 eguneko batezbesteko mugikorra · Berdea = entrenamendu-erreferentzia (%70)',
             )}
           </p>
         </div>
@@ -276,7 +276,7 @@ export default function StatsEvolutionCard({
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
+              tick={{ fill: '#475569', fontSize: 11, fontWeight: 500 }}
               minTickGap={18}
             />
             <YAxis
@@ -285,7 +285,7 @@ export default function StatsEvolutionCard({
               unit="%"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
+              tick={{ fill: '#475569', fontSize: 11, fontWeight: 500 }}
               width={44}
             />
             <YAxis yAxisId="vol" orientation="right" hide domain={[0, 'dataMax * 2']} />
