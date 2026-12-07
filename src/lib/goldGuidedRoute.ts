@@ -2,6 +2,7 @@ import type {ScoredActivity} from './c1CaseProgress';
 import {buildGoldKnowledgeProfile,type GoldKnowledgeEntry} from './goldKnowledgeProfile';
 import {buildGoldStudyPriority} from './goldStudyPriority';
 import {goldStudyDay} from './goldStudyDay';
+import {buildGoldReviewSnapshot} from './goldReview';
 import {goldTeachingSection,type GoldCoachPlan,type GoldPlanItem,type GoldEligible,type GoldLearningRoute} from './goldCoachPlan';
 
 // Initial verification of the available material, never a claim of mastery.
@@ -11,7 +12,7 @@ export const goldInitiallyChecked=(f:GoldKnowledgeEntry)=>f.status!=='unseen'&&f
 const sectionKey=(q:GoldEligible)=>JSON.stringify([q.topicNumber,q.versionId,q.manualAnchor]);
 
 /** Sequential learning layered on the existing protected assignments and confirmed history. */
-export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set()):(anchorOrder?:readonly string[])=>GoldCoachPlan<Q>{
+export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),canonical?:{metadata:readonly GoldEligible[];activity:readonly ScoredActivity[]}):(anchorOrder?:readonly string[])=>GoldCoachPlan<Q>{
  const byQuestion=new Map(questions.filter(q=>!('correctAnswer' in q)||q.correctAnswer!==null).map(q=>[q.id,q]));
  const pool=metadata.filter(q=>byQuestion.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.manualAnchor);
  const byId=new Map(pool.map(q=>[q.id,q]));
@@ -19,12 +20,28 @@ export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCo
  const profile=buildGoldKnowledgeProfile(pool,valid,now),byFamily=new Map(profile.map(f=>[f.family,f]));
  const grouped=new Map<string,GoldEligible[]>();
  for(const q of pool){const key=sectionKey(q),section=grouped.get(key)??[];section.push(q);grouped.set(key,section);}
- const pendingBySection=new Map([...grouped].map(([key,section])=>[key,[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!))]));
- const pendingIn=(section:GoldEligible[])=>pendingBySection.get(sectionKey(section[0]))!;
  const incorrectIds=new Set(profile.flatMap(f=>f.incorrectIds));
  const unansweredIds=new Set(profile.flatMap(f=>f.unansweredIds));
  const unitKey=(q:GoldEligible)=>JSON.stringify([q.family,q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id]);
- const correctUnits=new Set(pool.filter(q=>!incorrectIds.has(q.id)&&!unansweredIds.has(q.id)).map(unitKey));
+ // The initial check is local to the selected material. A correct answer to
+ // an identical redundancy unit in another rule is still the same evidence;
+ // an unresolved local error always needs an explicit correction.
+ const scopeFamilies=new Set(pool.map(q=>q.family));
+ const evidencePool=canonical?canonical.metadata.filter(q=>scopeFamilies.has(q.family)):pool;
+ const evidence=canonical?buildGoldKnowledgeProfile(evidencePool,canonical.activity,now):profile;
+ const evidenceByFamily=new Map(evidence.map(f=>[f.family,f]));
+ const unavailable=new Set(evidence.flatMap(f=>[...f.incorrectIds,...f.unansweredIds]));
+ const correctUnits=new Set(evidencePool.filter(q=>!unavailable.has(q.id)).map(unitKey));
+ const unitsByFamily=new Map<string,Set<string>>();
+ for(const q of pool){const units=unitsByFamily.get(q.family)??new Set<string>();units.add(unitKey(q));unitsByFamily.set(q.family,units);}
+ const initiallyChecked=(family:string)=>{
+   const f=byFamily.get(family)!;
+   if(!canonical)return goldInitiallyChecked(f);
+   const units=unitsByFamily.get(family)!;
+   return f.incorrectIds.length===0&&[...units].filter(u=>correctUnits.has(u)).length>=Math.min(2,units.size);
+ };
+ const pendingBySection=new Map([...grouped].map(([key,section])=>[key,[...new Set(section.map(q=>q.family))].filter(f=>!initiallyChecked(f))]));
+ const pendingIn=(section:GoldEligible[])=>pendingBySection.get(sectionKey(section[0]))!;
  // An unanswered paraphrase of an already checked unit is not independent
  // evidence. A previously wrong item still needs an explicit correct answer.
  const freshIds=new Set(pool.filter(q=>unansweredIds.has(q.id)&&!correctUnits.has(unitKey(q))).map(q=>q.id));
@@ -37,8 +54,8 @@ export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCo
  // A successful prior block may have scheduled review before all independent
  // units were checked (including units in a different manual anchor).
  // Only suppress a pending family if its deferred focus is still unresolved.
- const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)&&(
-  goldInitiallyChecked(byFamily.get(q.family)!)||incorrectIds.has(q.id)||unansweredIds.has(q.id)
+ const deferredFamilies=new Set(evidencePool.filter(q=>deferredFocusIds.has(q.id)&&(
+  goldInitiallyChecked(evidenceByFamily.get(q.family)!)||unavailable.has(q.id)
  )).map(q=>q.family));
  const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
  const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
@@ -64,8 +81,10 @@ export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCo
  const checkedSections=sections.filter(checked).length;
  const earlier=firstPending<0?sections:sections.slice(0,firstPending);
  const earlierKeys=new Set(earlier.map(s=>sectionKey(s[0])));
- const reviews=buildGoldStudyPriority(pool.filter(q=>earlierKeys.has(sectionKey(q))&&!deferredFamilies.has(q.family)),valid,pool.length,now)
-  .filter(c=>byFamily.get(c.family)?.reviewDue).sort((a,b)=>(a.reviewDueAt??Infinity)-(b.reviewDueAt??Infinity)||a.family.localeCompare(b.family));
+ const earlierPool=pool.filter(q=>earlierKeys.has(sectionKey(q))&&!deferredFamilies.has(q.family));
+ const reviews=canonical?buildGoldReviewSnapshot(evidencePool,earlierPool,canonical.activity,now,deferredFocusIds,deferredFocusIds).candidates:
+   buildGoldStudyPriority(earlierPool,valid,pool.length,now)
+    .filter(c=>byFamily.get(c.family)?.reviewDue).sort((a,b)=>(a.reviewDueAt??Infinity)-(b.reviewDueAt??Infinity)||a.family.localeCompare(b.family));
  const review=(frontier<0||last&&!lastWasReview)?reviews[0]:undefined;
  const section=review?sections.find(s=>sectionKey(s[0])===sectionKey(byId.get(review.questionId)!)):frontier<0?undefined:sections[frontier];
  let stage:GoldLearningRoute['stage']=review?'review':section?'learning':pool.length?'complete':'unavailable';

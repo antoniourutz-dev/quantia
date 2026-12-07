@@ -61,6 +61,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [scopeStored,setScopeStored]=useState(true);
  const [mapExpanded,setMapExpanded]=useState(false);
  const [mapFilter,setMapFilter]=useState<GoldMapFilter>('all');
+ const [calendarExpanded,setCalendarExpanded]=useState(false);
  const [catalog,setCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;choices:GoldTopicChoice[]}|null>(null);
  const topicChoices=catalog?.userId===userId&&catalog.scope===continuity?catalog.choices:undefined;
  const [detailCatalog,setDetailCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;topicNumber:number;choices:GoldSectionChoice[]}|null>(null);
@@ -118,6 +119,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      if(continuity&&continuity.generation()!==generation)return;
      const returned=m.journey;
      if(choices!==undefined)setCatalog({userId,scope:continuity,choices});
+     else setCatalog(null);
      if(details!==undefined&&topicNumber!==null)setDetailCatalog({userId,scope:continuity,topicNumber,choices:details});
      else if(topicNumber!==null)setDetailCatalog(null);
      if((dailyPlan||knowledgeMap||reviewOverview)&&returned)setLoaded(current=>{
@@ -355,38 +357,6 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
     </div>
    </div>
    <div data-testid={surface==='results'?'gold-result-layout':undefined} className={'q-gold-body '+(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
-   {surface==='coach'&&topicChoices&&<div className="space-y-2 rounded-xl border border-slate-200 p-3">
-      <label className="block text-sm font-semibold text-slate-900">
-        Recorrido de estudio
-        <select aria-label="Recorrido de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={topicNumber??''} disabled={blocked||error} onChange={e=>selectScope(e.target.value)}>
-          <option value="">Formación integral</option>
-          <optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>
-          {topicNumber!==null&&!topicChoices.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber} · Sin material disponible</option>}
-        </select>
-      </label>
-      {topicNumber!==null&&sectionChoices&&<>
-        <label className="block text-sm font-semibold text-slate-900">
-          Apartado
-          <select aria-label="Apartado de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={epigraph??''} disabled={blocked||error} onChange={e=>selectEpigraph(e.target.value)}>
-            <option value="">Todos los apartados del tema</option>
-            {sectionChoices.map(s=><option key={s.epigraph} value={s.epigraph}>{s.title}</option>)}
-            {epigraph&&!selectedSection&&<option value={epigraph}>Apartado no disponible</option>}
-          </select>
-        </label>
-        {epigraph&&<label className="block text-sm font-semibold text-slate-900">
-          Conocimiento concreto
-          <select aria-label="Conocimiento concreto" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={anchor??''} disabled={blocked||error} onChange={e=>selectKnowledge(e.target.value)}>
-            <option value="">Todos los conocimientos del apartado</option>
-            {selectedSection?.knowledge.map(k=><option key={k.anchor} value={k.anchor}>{k.title}</option>)}
-            {anchor&&!selectedSection?.knowledge.some(k=>k.anchor===anchor)&&<option value={anchor}>Conocimiento no disponible</option>}
-          </select>
-        </label>}
-        {sectionChoices.length===0&&<p className="text-xs text-slate-600">No hay apartados con material GOLD verificable para este tema.</p>}
-      </>}
-      {reviewOnly&&<p className="text-xs font-semibold text-indigo-700">Modo repaso activo · {topicNumber===null?'Todos los temas':anchor?'Conocimiento seleccionado':epigraph?'Apartado seleccionado':'Tema seleccionado'}</p>}
-      <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo o elige un tema concreto.':anchor?'Estudio y repaso de esta regla del manual y sus preguntas vinculadas. Tu aprendizaje cuenta también en la formación integral.':epigraph?'Avanza por los conocimientos de este apartado, sin salir de él. Tu aprendizaje cuenta también en la formación integral.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
-      {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
-    </div>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {waitingForResult?<GoldResultPending saving={disabled}/>:
     !model&&!error?<div role="status" className={'q-gold-pending flex items-center justify-center gap-2 text-sm '+(surface==='coach'?'min-h-16':'min-h-[18rem]')}><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
@@ -426,7 +396,40 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>}
      </div>
 
+   {surface==='coach'&&topicChoices&&<div className="space-y-2 rounded-xl border border-slate-200 p-3">
+      <label className="block text-sm font-semibold text-slate-900">
+        Recorrido de estudio
+        <select aria-label="Recorrido de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={topicNumber??''} disabled={blocked||error} onChange={e=>selectScope(e.target.value)}>
+          <option value="">Formación integral</option>
+          <optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>
+          {topicNumber!==null&&!topicChoices.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber} · Sin material disponible</option>}
+        </select>
+      </label>
+      {topicNumber!==null&&sectionChoices&&<>
+        <label className="block text-sm font-semibold text-slate-900">
+          Apartado
+          <select aria-label="Apartado de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={epigraph??''} disabled={blocked||error} onChange={e=>selectEpigraph(e.target.value)}>
+            <option value="">Todos los apartados del tema</option>
+            {sectionChoices.map(s=><option key={s.epigraph} value={s.epigraph}>{s.title}</option>)}
+            {epigraph&&!selectedSection&&<option value={epigraph}>Apartado no disponible</option>}
+          </select>
+        </label>
+        {epigraph&&<label className="block text-sm font-semibold text-slate-900">
+          Conocimiento concreto
+          <select aria-label="Conocimiento concreto" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={anchor??''} disabled={blocked||error} onChange={e=>selectKnowledge(e.target.value)}>
+            <option value="">Todos los conocimientos del apartado</option>
+            {selectedSection?.knowledge.map(k=><option key={k.anchor} value={k.anchor}>{k.title}</option>)}
+            {anchor&&!selectedSection?.knowledge.some(k=>k.anchor===anchor)&&<option value={anchor}>Conocimiento no disponible</option>}
+          </select>
+        </label>}
+        {sectionChoices.length===0&&<p className="text-xs text-slate-600">No hay apartados con material GOLD verificable para este tema.</p>}
+      </>}
+      {reviewOnly&&<p className="text-xs font-semibold text-indigo-700">{journey?'Próximo bloque: repaso':'Modo repaso activo'} · {topicNumber===null?'Todos los temas':anchor?'Conocimiento seleccionado':epigraph?'Apartado seleccionado':'Tema seleccionado'}</p>}
+      <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo o elige un tema concreto.':anchor?'Estudio y repaso de esta regla del manual y sus preguntas vinculadas. Tu aprendizaje cuenta también en la formación integral.':epigraph?'Avanza por los conocimientos de este apartado, sin salir de él. Tu aprendizaje cuenta también en la formación integral.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
+      {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
+    </div>}
      {surface==='coach'&&model.reviewOverview&&<GoldReviewPanel overview={model.reviewOverview} selection={selection} disabled={blocked||error}
+       calendarExpanded={calendarExpanded} onCalendarExpanded={setCalendarExpanded}
        onMode={enabled=>commitSelection({topicNumber,epigraph,anchor,examDay,...(enabled?{reviewOnly:true}:{})})}
        onExamDay={value=>{if(!value||isGoldExamDay(value))commitSelection({topicNumber,epigraph,anchor,reviewOnly,...(value?{examDay:value}:{})});}}/>}
      {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={next=>commitSelection({...next,...(examDay?{examDay}:{})})} expanded={mapExpanded} onExpandedChange={setMapExpanded} activeFilter={mapFilter} onFilterChange={setMapFilter}/>}

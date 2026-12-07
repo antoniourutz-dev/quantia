@@ -129,7 +129,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
      availableTopicIds.add(manual.topicId);
-     if(mapDeferredFocusIds!==undefined||reviewOnly)fullMapPool.push(item);
+     if(mapDeferredFocusIds!==undefined||reviewOnly||topicNumber!==undefined)fullMapPool.push(item);
      if(topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      metadata.push(item);questions.push(question);
    }
@@ -165,7 +165,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  const review=mapDeferredFocusIds!==undefined||reviewOnly?buildGoldReviewSnapshot(fullMapPool,metadata,activity,planningNow,mapDeferredFocusIds??deferredFocusIds,deferredFocusIds,examDay):undefined;
  if(reviewOnly&&review)plan=buildGoldReviewPlan(plan,questions,review);
  const adaptiveBase=plan;
- const guided=sequential&&!reviewOnly?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,scopedActivity,planningNow,deferredFocusIds):null;
+ const guided=sequential&&!reviewOnly?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,scopedActivity,planningNow,deferredFocusIds,topicNumber!==undefined?{metadata:fullMapPool,activity}:undefined):null;
  if(guided)plan=guided();
  const target=plan.gold.manual;
  if(target){

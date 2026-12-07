@@ -475,3 +475,38 @@ describe('GL-TEMA-06 scoped review calendar and blocks',()=>{
    expect(empty.kind).toBe('empty');expect(empty.theory).toEqual([]);
  });
 });
+
+describe('GL-TEMA-QA canonical evidence across scopes',()=>{
+ it('does not re-teach a correct redundant unit or offer an early review after selecting a different rule',async()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(30)]);
+   const first=topicRow(30,30),second=topicRow(31,30);
+   const g=first.audit_metadata.gold_families_v1,h=second.audit_metadata.gold_families_v1;
+   Object.assign(g,{redundancy_candidate:{group_id:'same-unit'}});
+   Object.assign(h,{canonical_family_key:g.canonical_family_key,rule_id:'T30-E01-R002',redundancy_candidate:{group_id:'same-unit'}});
+   mocks.range.mockResolvedValue({data:[first,second],error:null,count:2});
+   mocks.body.mockResolvedValue('## Concepto (E01)\n### Definición <a id="T30-E01-R001"></a>\n### Rasgos <a id="T30-E01-R002"></a>');
+   mocks.activity.mockResolvedValue([answer('30',0,true,'s1')]);
+   const options={topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'};
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),options);
+   expect(p.gold.route).toMatchObject({stage:'complete',checkedSections:1,totalSections:1});
+   expect(p.theory).toEqual([]);
+   mocks.activity.mockResolvedValue([answer('30',3,true,'s1')]);
+   const due=await loadGoldSequentialCoach(user,20,new Set(),new Set(),options);
+   expect(due.gold.route?.stage).toBe('review');
+   expect(due.theory.map(q=>q.id)).toEqual(['31']);
+   const deferred=await loadGoldSequentialCoach(user,20,new Set(),new Set(['30']),options);
+   expect(deferred.theory).toEqual([]);
+ });
+ it('still requires correction of a local failed item despite a related correct response',async()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(30)]);
+   const first=topicRow(30,30),second=topicRow(31,30);
+   const g=first.audit_metadata.gold_families_v1,h=second.audit_metadata.gold_families_v1;
+   Object.assign(g,{redundancy_candidate:{group_id:'same-unit'}});
+   Object.assign(h,{canonical_family_key:g.canonical_family_key,rule_id:'T30-E01-R002',redundancy_candidate:{group_id:'same-unit'}});
+   mocks.range.mockResolvedValue({data:[first,second],error:null,count:2});
+   mocks.body.mockResolvedValue('## Concepto (E01)\n### Definición <a id="T30-E01-R001"></a>\n### Rasgos <a id="T30-E01-R002"></a>');
+   mocks.activity.mockResolvedValue([answer('30',2,true,'s1'),answer('31',1,false,'s2')]);
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   expect(p.kind).toBe('study');expect(p.theory.map(q=>q.id)).toEqual(['31']);
+ });
+});

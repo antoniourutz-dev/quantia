@@ -3,7 +3,7 @@ import {isGoldExamDay,type GoldReviewOverview} from '../lib/goldReview';
 import type {GoldStudySelection} from '../lib/goldStudyScope';
 
 function dayLabel(day:string){return new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));}
-export default function GoldReviewPanel({overview:o,selection,disabled,onMode,onExamDay}:{overview:GoldReviewOverview;selection:GoldStudySelection;disabled:boolean;onMode:(enabled:boolean)=>void;onExamDay:(day:string)=>void}){
+export default function GoldReviewPanel({overview:o,selection,disabled,onMode,onExamDay,calendarExpanded,onCalendarExpanded}:{overview:GoldReviewOverview;selection:GoldStudySelection;disabled:boolean;onMode:(enabled:boolean)=>void;onExamDay:(day:string)=>void;calendarExpanded?:boolean;onCalendarExpanded?:(expanded:boolean)=>void}){
  const [draft,setDraft]=useState(selection.examDay??'');
  useEffect(()=>setDraft(selection.examDay??''),[selection.examDay]);
  const button='q-button q-button--secondary px-3 py-2 text-xs';
@@ -19,7 +19,7 @@ export default function GoldReviewPanel({overview:o,selection,disabled,onMode,on
    </dl>
    {o.repeatedOnly>0&&<p className="text-xs text-slate-600">{o.repeatedOnly} familias tienen evidencia de una sola unidad independiente pese a varias sesiones. Repetirla no demuestra dominio.</p>}
    {(o.deferred+o.blockedToday+o.activeBlocked)>0&&<p className="text-xs text-slate-600">{o.deferred} aplazadas por el sistema · {o.blockedToday} trabajadas hoy · {o.activeBlocked} en un bloque activo.</p>}
-   <details className="rounded-lg border border-slate-200">
+   <details className="rounded-lg border border-slate-200" open={calendarExpanded} onToggle={e=>onCalendarExpanded?.(e.currentTarget.open)}>
      <summary className="cursor-pointer p-3 text-sm font-medium">Calendario de repasos</summary>
      <div className="space-y-3 border-t border-slate-200 p-3 text-xs">
        <p>Vencimientos previstos a partir de tu historial. Las respuestas futuras pueden cambiar estas fechas.</p>
