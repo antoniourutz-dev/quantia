@@ -384,7 +384,7 @@ body {
 @media (max-width: 639px) { .q-practice-inline { --qt-practice-pad: 12px; padding-bottom: 16px; margin-bottom: 88px; } .q-practice-inline .q-answer-option { min-height: 48px; } }
 
 @media (max-width: 1023px) {
-  [data-compact-gold-practice] :is(.q-practice-session-title, .q-practice-score, .q-practice-answer-progress, .q-practice-question-context, .q-practice-map-flag-count) { display:none; }
+  [data-compact-gold-practice] :is(.q-practice-session-title, .q-practice-score, .q-practice-answer-count, .q-practice-question-context, .q-practice-map-flag-count) { display:none; }
   [data-compact-gold-practice] .q-practice-toolbar { padding-bottom:8px; }
   [data-compact-gold-practice] .q-practice-toolbar-row { flex-wrap:nowrap; gap:4px; }
   [data-compact-gold-practice] .q-practice-toolbar-actions { gap:4px; }

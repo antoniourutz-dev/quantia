@@ -188,7 +188,6 @@ export default function StudyInterface({
   };
 
   const answeredCount = selectedAnswers.filter((answer) => answer != null).length;
-  const progress = questions.length > 0 ? answeredCount / questions.length * 100 : 0;
 
   if (!currentQuestion) {
     return (
@@ -222,9 +221,12 @@ export default function StudyInterface({
              </button>
           </div>
         </div>
-        <div role="progressbar" aria-label={isBasque ? "Erantzundako galderak" : "Preguntas respondidas"} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount} className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full bg-indigo-600 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
-        </div>
+        <output
+          aria-label={isBasque ? 'Erantzundako galderak' : 'Preguntas respondidas'}
+          className="mt-1.5 block px-2 text-xs font-medium tabular-nums text-slate-600"
+        >
+          {isBasque ? `${answeredCount} / ${questions.length} erantzunda` : `${answeredCount} de ${questions.length} respondidas`}
+        </output>
       </div>
 
       <div className="mx-2 sm:mx-0 flex flex-col bg-white transition-all duration-500 rounded-3xl sm:rounded-[2.25rem] border border-slate-100 shadow-sm sm:p-6 pb-4 sm:pb-6 relative overflow-x-clip">
