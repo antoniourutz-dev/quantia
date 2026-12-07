@@ -36,6 +36,20 @@ describe('GOLD journey API',()=>{
   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']));
   expect(m.rpc).toHaveBeenCalledTimes(1);expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
  });
+ it('publishes the verified saved journey before the optional full-bank overview finishes',async()=>{
+  const plan=planned(),onSavedJourney=vi.fn();
+  let resolve!: (value:typeof plan)=>void;
+  m.plan.mockImplementation(()=>new Promise(r=>{resolve=r;}));
+  const pending=loadGuidedGoldCoach('u1',20,{onSavedJourney});
+  await vi.waitFor(()=>expect(onSavedJourney).toHaveBeenCalledWith({...j,objective_label:'Título'}));
+  expect(m.plan).toHaveBeenCalledTimes(1);
+  resolve(plan);
+  expect((await pending).dailyPlan).toEqual(plan.gold.planner);
+ });
+ it('skips the optional full-bank read when an action only needs to resume an existing journey',async()=>{
+  expect(await loadGuidedGoldCoach('u1',20,{includeDailyPlan:false})).toEqual({journey:{...j,objective_label:'Título'},plan:null});
+  expect(m.plan).not.toHaveBeenCalled();
+ });
  it('keeps the existing session resumable when only the optional planning bank is unavailable',async()=>{
   m.plan.mockRejectedValue(Error('bank unavailable'));
   expect(await loadGuidedGoldCoach('u1',20)).toEqual({journey:{...j,objective_label:'Título'},plan:null});
