@@ -1,3 +1,4 @@
+import { isPedagogicalQuestion,usePedagogicalReview } from '../hooks/pedagogicalObservationContext';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -378,6 +379,8 @@ export default function PostTestStats({
     }
   }, [reviewFilter, reviewItems]);
   const currentReviewItem = reviewFiltered[reviewIndex] ?? null;
+  const observedReviewQuestion=showReview&&!localOnly&&currentReviewItem?questions.find(q=>q.id===currentReviewItem.id):null;
+  usePedagogicalReview(localOnly?null:userId,curriculum,goldAiSessionId,observedReviewQuestion&&isPedagogicalQuestion(observedReviewQuestion)?observedReviewQuestion.id:null,'mistake-review',true);
 
   useEffect(() => {
     markAnalysisLevel1Ready(analysisTrace);
