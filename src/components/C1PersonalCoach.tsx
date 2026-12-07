@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Loader2 } from 'lucide-react';
 import type { Question } from '../types';
 import type { DailyDuration } from '../lib/dailyDuration';
@@ -271,6 +271,10 @@ export default function C1PersonalCoach(props:CoachProps){
  const {userId,disabled,children,continuity}=props;
  const [showConventional,setShowConventional]=useState(false);
  const conventionalId=useId();
+ const restoreModeFocus=useRef(false);
+ const modeInputRef=useCallback((node:HTMLInputElement|null)=>{
+   if(node&&restoreModeFocus.current){restoreModeFocus.current=false;node.focus({preventScroll:true});}
+ },[]);
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
  const [choice,setChoice]=useState(()=>({userId,value:readGoldChoice(userId)}));
  const allowed=access?.userId===userId&&access.allowed;
@@ -302,7 +306,11 @@ export default function C1PersonalCoach(props:CoachProps){
      <p className="text-xs font-semibold text-slate-700">Aprendizaje guiado · GOLD-LEARNING</p>
      {experimental?<p className="q-resource-meta">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>:<p className="q-resource-meta">Experimental · Adapta la siguiente sesión a tu aprendizaje.</p>}
    </div>
-   <label><input type="checkbox" checked={experimental} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental"/> Usar profesor GOLD</label>
+   <label className="q-coach-switch">
+      <span>Usar profesor GOLD</span>
+      <input ref={modeInputRef} className="sr-only q-coach-switch-input" type="checkbox" checked={experimental} disabled={disabled} onChange={e=>{restoreModeFocus.current=document.activeElement===e.currentTarget;toggleMode(e.currentTarget.checked);}} aria-label="Activar GOLD-LEARNING experimental"/>
+      <span className="q-coach-switch-track" aria-hidden="true"><span className="q-coach-switch-thumb"/></span>
+    </label>
  </div>:undefined;
  return <>
    {experimental?<GoldPilotCoach key={userId} {...props} modeControl={modeControl} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props} modeControl={modeControl}/>}

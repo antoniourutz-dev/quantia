@@ -29,7 +29,7 @@ const dailyGold=(now=planningNow,minutes=20)=>{
 };
 beforeEach(()=>{m.normal.mockResolvedValue(ordinary);m.access.mockResolvedValue(true);m.load.mockResolvedValue({journey:null,plan:gold});m.begin.mockResolvedValue(j);m.launch.mockResolvedValue({journey:{...j,phase:'practicing',session_id:launch.sessionId},launch});m.manual.mockResolvedValue(gold.gold.manual);});
 afterEach(()=>{cleanup();vi.resetAllMocks();sessionStorage.clear();localStorage.clear();});
-function setup(children?:ReactNode){const start=vi.fn(),study=vi.fn(),guided=vi.fn(),onMinutes=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={onMinutes} disabled={false} examNear={false} onStart={start} onGoldStart={guided} onStudy={study}>{children}</C1PersonalCoach>);return {start,study,guided,onMinutes};}
+function setup(children?:ReactNode,disabled=false){const start=vi.fn(),study=vi.fn(),guided=vi.fn(),onMinutes=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={onMinutes} disabled={disabled} examNear={false} onStart={start} onGoldStart={guided} onStudy={study}>{children}</C1PersonalCoach>);return {start,study,guided,onMinutes};}
 async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'}));}
 describe('FF-04 guided protected coach',()=>{
  it('makes the guided itinerary the primary experience and collapses ordinary tests until explicitly opened',async()=>{
@@ -49,6 +49,28 @@ describe('FF-04 guided protected coach',()=>{
   expect(within(guided).getByRole('heading',{name:'Tu sesión de hoy'})).toBeInTheDocument();
   expect(within(guided).getByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeChecked();
   expect(guided).toHaveClass('q-daily-plan');
+ });
+ it('renders the visual switch in both modes and preserves keyboard focus and the saved choice',async()=>{
+   setup();await screen.findByText('Entrenador habitual');
+   const off=await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'});
+   expect(off).toHaveClass('q-coach-switch-input');
+   expect(off.nextElementSibling).toHaveClass('q-coach-switch-track');
+   expect(off.nextElementSibling?.firstElementChild).toHaveClass('q-coach-switch-thumb');
+   expect(off).not.toBeChecked();
+   off.focus();fireEvent.click(off);
+   const on=await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'});
+   expect(on).toBeChecked();expect(on).toHaveFocus();
+   expect(localStorage.getItem('kuantia.gold-learning.pilot:test-user')).toBe('1');
+   fireEvent.click(on);
+   const restored=await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'});
+   expect(restored).not.toBeChecked();expect(restored).toHaveFocus();
+   expect(localStorage.getItem('kuantia.gold-learning.pilot:test-user')).toBe('0');
+ });
+ it('keeps the visual switch disabled when the coach is locked',async()=>{
+   setup(undefined,true);
+   const control=await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'});
+   expect(control).toBeDisabled();expect(control).not.toBeChecked();
+   expect(control.nextElementSibling).toHaveClass('q-coach-switch-track');
  });
  it('presents the actual objective and upcoming phases without claiming it is already saved',async()=>{
   m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,objectiveLabel:'Derechos fundamentales'}}});setup();await toggle();

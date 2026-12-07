@@ -509,9 +509,15 @@ button.q-resource-card:hover:not(:disabled) { border-color:var(--qt-accent); bac
 .q-audio-page .q-audio-topic-icon { display:flex; flex-direction:column; align-items:center; gap:4px; flex:none; }
 .q-audio-topic-icon .q-catalog-icon { width:42px; height:42px; }
 .q-coach-mode { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-top:1px solid var(--qt-border); margin-top:var(--qt-gap); padding-top:12px; }
-.q-coach-mode label { display:flex; align-items:center; gap:8px; font-size:.75rem; font-weight:600; color:var(--qt-ink-secondary); cursor:pointer; }
-.q-coach-mode input { accent-color:var(--qt-accent); width:17px; height:17px; flex:none; }
-.q-coach-mode input:disabled { cursor:not-allowed; }
+.q-coach-switch { display:inline-flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin-left:auto; font-size:.75rem; font-weight:600; color:var(--qt-ink-secondary); cursor:pointer; }
+.q-coach-switch-track { display:inline-flex; flex:none; align-items:center; box-sizing:border-box; width:44px; height:26px; padding:3px; border-radius:9999px; background:#64748b; transition:background-color var(--qt-duration) var(--qt-ease); }
+.q-coach-switch-thumb { display:block; flex:none; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform var(--qt-duration) var(--qt-ease); }
+.q-coach-switch-input:checked + .q-coach-switch-track { background:var(--qt-accent); }
+.q-coach-switch-input:checked + .q-coach-switch-track .q-coach-switch-thumb { transform:translateX(18px); }
+.q-coach-switch-input:focus-visible + .q-coach-switch-track { outline:2px solid var(--qt-accent); outline-offset:3px; }
+.q-coach-switch:has(.q-coach-switch-input:disabled) { cursor:not-allowed; opacity:.55; }
+@media (prefers-reduced-motion:reduce) { .q-coach-switch-track,.q-coach-switch-thumb { transition:none; } }
+@media (forced-colors:active) { .q-coach-switch-track { forced-color-adjust:none; background:Canvas; outline:1px solid ButtonText; } .q-coach-switch-thumb { background:ButtonText; } .q-coach-switch-input:checked + .q-coach-switch-track { background:Highlight; } .q-coach-switch-input:checked + .q-coach-switch-track .q-coach-switch-thumb { background:HighlightText; } }
 .q-gold-surface.q-gold-coach { padding:var(--qt-card-pad); }
 .q-gold-coach .q-gold-header { padding:0; border:0; }
 .q-gold-coach .q-gold-body { padding:0; margin-top:16px; }
