@@ -1198,11 +1198,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
     : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
   const mobileSubtitle = useMemo(
-    () => currentView === 'dashboard' || currentView === 'test-active' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, headerStatus.readingLabel, t),
-    [currentView, headerStatus.readingLabel, activeCurriculumLabel, t],
+    () => currentView === 'dashboard' || currentView === 'test-active' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, activeCurriculumLabel, t),
+    [currentView, activeCurriculumLabel, t],
   );
-  const mobileStatusLabel =
-    currentView === 'stats' ? headerStatus.readingLabel : null;
 
   useEffect(() => {
     if (!showMobileTopBar) {
@@ -1526,7 +1524,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             practiceLocked={inlinePractice}
             title={mobileTitle}
             subtitle={mobileSubtitle}
-            statusLabel={mobileStatusLabel}
             dotClass={headerStatus.dotClass}
             curriculumId={curriculum}
             curriculumOptions={visibleCurriculumOptions}

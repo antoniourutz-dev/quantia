@@ -1,6 +1,5 @@
 import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
-import Trophy from 'lucide-react/dist/esm/icons/trophy';
 import type { ShellView as View } from '../../features/authenticatedShell/shellTypes';
 
 type ShellDesktopHeaderProps = {
@@ -31,7 +30,6 @@ export default function ShellDesktopHeader({
   username,
   dataLoading,
   syncingSession,
-  headerStatus,
   activeCurriculumLabel,
   t,
 }: ShellDesktopHeaderProps) {
@@ -126,21 +124,11 @@ export default function ShellDesktopHeader({
                 {t('Sincronizando...', 'Sinkronizatzen...')}
               </>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2 border-r border-slate-200 pr-2">
-                  <div className={`w-2 h-2 ${headerStatus.dotClass} rounded-full`} />
-                  {headerStatus.readingLabel}
-                </div>
-                <div className="flex items-center gap-2 border-r border-slate-200 pr-2 min-w-0">
-                  <GraduationCap size={16} className="text-indigo-600 shrink-0" aria-hidden="true" />
-                  <span className="font-semibold text-slate-900/90 truncate max-w-[140px] sm:max-w-[200px]">
-                    {activeCurriculumLabel}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Trophy size={16} className="text-amber-500" aria-hidden="true" />
-                  <span className="font-semibold">{headerStatus.readinessLabel}</span>
-                </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <GraduationCap size={16} className="text-indigo-600 shrink-0" aria-hidden="true" />
+                <span className="font-semibold text-slate-900/90 break-words min-w-0">
+                  {activeCurriculumLabel}
+                </span>
               </div>
             )}
           </div>

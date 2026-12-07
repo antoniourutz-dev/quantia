@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import AuthenticatedAppShell from './AuthenticatedAppShell';
+import ShellDesktopHeader from './ShellDesktopHeader';
 import ProgressOverview from '../dashboard/ProgressOverview';
 import { computeDashboardMetrics } from '../../features/authenticatedShell/shellMetrics';
 import type { DashboardBundle } from '../../lib/quantiaApi';
@@ -372,5 +373,18 @@ describe('Design 006 navigation continuity', () => {
     expect(preservesScroll('test-active')).toBe(false);
     expect(preservesScroll('test-results')).toBe(false);
     expect(preservesScroll('test-selection')).toBe(false);
+  });
+});
+
+
+describe('Release header presentation', () => {
+  it('shows the active curriculum without reading or readiness labels', () => {
+    const props = { currentView: 'dashboard' as const, isTestSelectionView: false, isStudyView: false, userEmail: 'student@example.com', username: 'Student', dataLoading: false, syncingSession: false, headerStatus: { dotClass: 'bg-emerald-500', readingLabel: 'Lectura clara', readinessLabel: 'Mucho por repasar' }, activeCurriculumLabel: 'Administrativo C1 Gobierno Vasco', onOpenSidebar: () => {}, t: (es: string) => es };
+    const view = render(<ShellDesktopHeader {...props} />);
+    expect(screen.getByText('Administrativo C1 Gobierno Vasco')).toBeInTheDocument();
+    expect(screen.queryByText('Lectura clara')).not.toBeInTheDocument();
+    expect(screen.queryByText('Mucho por repasar')).not.toBeInTheDocument();
+    view.rerender(<ShellDesktopHeader {...props} syncingSession />);
+    expect(screen.getByText('Sincronizando...')).toBeInTheDocument();
   });
 });
