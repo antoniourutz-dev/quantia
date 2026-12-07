@@ -26,7 +26,7 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await audit(page);
  await picker.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
  await expect(picker.locator('button[data-topic-number]')).toHaveCount(1);
- await picker.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
+ await picker.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}).click();
  const startTopic=coach.getByRole('button',{name:'Estudiar tema 30'});
  await expect(startTopic).toBeEnabled();
  expect(await page.getByText('Más opciones de estudio',{exact:true}).evaluate(el=>el.closest('details')?.open)).toBe(false);
@@ -75,7 +75,7 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
  await expect(resume).toBeEnabled();
  await page.getByRole('button',{name:/¿Qué quieres estudiar\?/}).click();
  await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
- await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
+ await page.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}).click();
  await page.getByText('Más opciones de estudio',{exact:true}).click();
  await page.getByRole('button',{name:'Activar modo repaso'}).click();
  await expect(page.getByText(/Próximo bloque: repaso/)).toBeVisible();
@@ -91,7 +91,7 @@ test('GOLD simple topic entry — select Tema 30 and start without advanced deci
  const selector=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
  await selector.click();
  await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
- await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
+ await page.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}).click();
  const start=page.getByRole('button',{name:'Estudiar tema 30'});
  await expect(start).toBeEnabled();
  await expect(page.getByRole('combobox',{name:'Apartado de estudio'})).toHaveCount(0);
@@ -105,7 +105,7 @@ test('GOLD simple topic entry — continue the selected topic with its due revie
  const selector=page.getByRole('button',{name:/¿Qué quieres estudiar\?/});
  await selector.click();
  await page.getByRole('searchbox',{name:'Buscar tema'}).fill('30');
- await page.getByRole('button',{name:'Tema 30 · Acto administrativo'}).click();
+ await page.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}).click();
  const start=page.getByRole('button',{name:'Estudiar tema 30'});
  await expect(start).toBeEnabled();
  await expect(page.getByRole('heading',{name:'Repasamos lo anterior'})).toBeVisible();
@@ -128,7 +128,7 @@ test('GOLD topic picker — compact searchable list, keyboard and full curriculu
  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width);
  await audit(page);
  await search.fill('constitucion');
- await expect(picker.getByRole('button',{name:'Tema 1 · Constitución'})).toBeVisible();
+ await expect(picker.getByRole('button',{name:/^Tema 1\s*Constitución$/})).toBeVisible();
  await expect(picker.locator('button[data-topic-number]')).toHaveCount(1);
  await search.fill('no-existe-999');
  await expect(picker.getByText('No se han encontrado temas.')).toBeVisible();

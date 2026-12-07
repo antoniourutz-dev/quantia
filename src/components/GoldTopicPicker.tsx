@@ -75,7 +75,7 @@ export default function GoldTopicPicker({topics,selected,disabled,onSelect}:{top
          className={'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 '+(selected===null?'bg-indigo-50 text-indigo-900':'text-slate-800')}>
          <span className="min-w-0 break-words">Formación integral <span className="font-normal">· Todos los temas</span></span>{selected===null&&<Check size={17} aria-hidden="true" className="shrink-0"/>}
        </button>}
-       {matches.map(t=><button type="button" key={t.topicNumber} data-topic-number={t.topicNumber} aria-label={topicLabel(t)} title={t.title}
+       {matches.map(t=><button type="button" key={t.topicNumber} data-topic-number={t.topicNumber} title={t.title}
          aria-current={selected===t.topicNumber?'true':undefined} onClick={()=>choose(t.topicNumber)}
          className={'flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 '+(selected===t.topicNumber?'bg-indigo-50 text-indigo-900 font-semibold':'text-slate-800')}>
          <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold tabular-nums text-slate-700">Tema {t.topicNumber}</span>

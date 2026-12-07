@@ -377,7 +377,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   await waitFor(()=>expect(selector).toBeEnabled());
   expect(selector).toHaveTextContent('Formación integral');
   fireEvent.click(selector);
-  fireEvent.click(screen.getByRole('button',{name:'Tema 30 · Acto administrativo'}));
+  fireEvent.click(screen.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}));
   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30})));
   await waitFor(()=>expect(selector).not.toBeDisabled());
   expect(selector).toHaveTextContent('Tema 30 · Acto administrativo');expect(continuity.studyTopic('u1')).toBe(30);
@@ -399,7 +399,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   const selector=await screen.findByRole('button',{name:/¿Qué quieres estudiar\?/});
   await waitFor(()=>expect(selector).toBeEnabled());
   fireEvent.click(selector);
-  fireEvent.click(screen.getByRole('button',{name:'Tema 30 · Acto administrativo'}));
+  fireEvent.click(screen.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}));
   await screen.findByRole('button',{name:'Retomar lectura'});
   expect(screen.getByText(/El cambio se aplicará cuando termine el bloque activo/)).toBeInTheDocument();
   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
@@ -571,7 +571,7 @@ describe('GOLD simple topic entry',()=>{
   await waitFor(()=>expect(selector).toBeEnabled());
    expect(screen.getByText('Más opciones de estudio').closest('details')).not.toHaveAttribute('open');
    fireEvent.click(selector);
-  fireEvent.click(screen.getByRole('button',{name:'Tema 30 · Acto administrativo'}));
+  fireEvent.click(screen.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/}));
    await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,examDay:'2027-01-15'})));
    expect(continuity.studySelection('u1')).toEqual({topicNumber:30,examDay:'2027-01-15'});
    expect(m.begin).not.toHaveBeenCalled();

@@ -21,7 +21,7 @@ describe('GOLD compact topic picker',()=>{
    const search=screen.getByRole('searchbox',{name:'Buscar tema'});
    expect(search).toHaveFocus();
    fireEvent.change(search,{target:{value:'3'}});
-   expect(screen.getByRole('button',{name:'Tema 30 · Acto administrativo'})).toBeVisible();
+   expect(screen.getByRole('button',{name:/^Tema 30\s*Acto administrativo$/})).toBeVisible();
    fireEvent.keyDown(search,{key:'Enter'});expect(select).toHaveBeenCalledWith(3);
    expect(screen.queryByRole('searchbox')).toBeNull();expect(trigger).toHaveFocus();
  });
