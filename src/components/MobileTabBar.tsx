@@ -1,4 +1,4 @@
-import Brain from 'lucide-react/dist/esm/icons/brain';
+import Route from 'lucide-react/dist/esm/icons/route';
 import BookOpen from 'lucide-react/dist/esm/icons/book-open';
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list';
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
@@ -34,7 +34,7 @@ export default function MobileTabBar({
   }> = [
     { key: 'dashboard', label: t('Inicio', 'Hasiera'), Icon: LayoutDashboard },
     { key: 'study', label: t('Estudio', 'Ikasketa'), Icon: BookOpen },
-    ...(goldAllowed?[{key:'gold-learning' as const,label:'GOLD',Icon:Brain}]:[]),
+    ...(goldAllowed?[{key:'gold-learning' as const,label:'GOLD',Icon:Route}]:[]),
     { key: 'test-selection', label: t('Test', 'Test'), Icon: ClipboardList },
     { key: 'stats', label: t('Estadísticas', 'Estatistikak'), Icon: TrendingUp },
     { key: 'settings', label: t('Ajustes', 'Doikuntzak'), Icon: Settings },

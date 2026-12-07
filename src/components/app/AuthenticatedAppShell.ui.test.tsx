@@ -167,7 +167,11 @@ describe('AuthenticatedAppShell (student)', () => {
       const gold=await within(sidebar).findByRole('button',{name:'GOLD-LEARNING'});
       const test=within(sidebar).getByRole('button',{name:'Realizar test'});
       expect(gold).toHaveAttribute('aria-current','page');expect(test).not.toHaveAttribute('aria-current');
-      expect(within(screen.getByRole('navigation',{name:'Navegación inferior'})).getByRole('button',{name:'GOLD-LEARNING'})).toHaveAttribute('aria-current','page');
+      expect(gold.querySelector('svg.lucide-route')).not.toBeNull();
+      expect(gold.querySelector('svg.lucide-brain')).toBeNull();
+      const mobileGold=within(screen.getByRole('navigation',{name:'Navegación inferior'})).getByRole('button',{name:'GOLD-LEARNING'});
+      expect(mobileGold).toHaveAttribute('aria-current','page');
+      expect(mobileGold.querySelector('svg.lucide-route')).not.toBeNull();
       expect(screen.queryByText('TestSelectionMock')).toBeNull();
       fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado de prueba'}));
       await screen.findByTestId('gold-focused-reader');

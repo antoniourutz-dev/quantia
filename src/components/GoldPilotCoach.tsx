@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowRight,BookOpen,Brain,ClipboardCheck,Loader2,Target} from 'lucide-react';
+import {ArrowRight,BookOpen,Route,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import GoldTeachingSupport from './GoldTeachingSupport';
 import {GoldAiDuePanel} from './GoldAiTutorPanel';
 import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
@@ -237,7 +237,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    return <section aria-label="Continuación GOLD-LEARNING" data-testid="gold-reader-bar" className="study-reader-chrome z-20 shrink-0 border-t border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] text-[color:var(--sr-text)] shadow-[0_-5px_20px_-14px_rgba(15,23,42,0.4)]">
      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5 sm:py-2" style={{paddingBottom:'max(0.375rem, env(safe-area-inset-bottom))'}}>
        <div className="min-w-0 flex-1 basis-full sm:basis-0">
-         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>{reading?'Lectura guiada':'Práctica guiada'}</span><span className="sr-only"> · Paso {reading?1:2} de 3</span>
+         <div className="flex items-center gap-1.5 text-xs font-bold"><Route size={15} aria-hidden="true"/><span>{reading?'Lectura guiada':'Práctica guiada'}</span><span className="sr-only"> · Paso {reading?1:2} de 3</span>
            <span aria-hidden="true" className="ml-1 flex gap-0.5">{[1,2,3].map(n=><span key={n} className={'h-1 w-3 rounded-full '+(n<=(reading?1:2)?'bg-indigo-500':'bg-slate-400/40')}/>)}</span>
          </div>
          <p title={label} className="mt-0.5 truncate text-xs text-[color:var(--sr-muted)]">{label}</p>
@@ -288,7 +288,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    <div className="q-gold-header border-b border-slate-200 px-4 py-3 sm:px-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
      <div className="flex min-w-0 items-center gap-3">
-       {surface==='coach'?<h2 className="q-title flex items-center gap-2"><BookOpen size={17} aria-hidden="true"/>Tu sesión de hoy</h2>:<h2 className="q-title flex items-center gap-2"><Brain size={17} className="text-indigo-600" aria-hidden="true"/>Seguimiento de tu aprendizaje</h2>}
+       {surface==='coach'?<h2 className="q-title flex items-center gap-2"><BookOpen size={17} aria-hidden="true"/>Tu sesión de hoy</h2>:<h2 className="q-title flex items-center gap-2"><Route size={17} className="text-indigo-600" aria-hidden="true"/>Seguimiento de tu aprendizaje</h2>}
      </div>
 
     </div>
