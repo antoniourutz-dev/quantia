@@ -1067,14 +1067,14 @@ export default function PostTestStats({
   </>;
 
   return (
-    <div className={`${goldContinuation ? 'q-practice-width' : 'q-content-width'} space-y-4 pb-10 sm:space-y-5`}>
+    <div className="q-content-width space-y-4 pb-10 sm:space-y-5">
       {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
         <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession}/>}
       {goldContinuation ? <>
         {goldContinuation}
-        <nav aria-label="Opciones del bloque GOLD" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <nav aria-label="Opciones del bloque de aprendizaje" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
           {total>0&&<button type="button" aria-expanded={showReview} aria-controls="session-end-review" onClick={()=>showReview?setShowReview(false):openMistakeReview()} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{showReview?'Cerrar revisión':goldAiEnabled&&failed>0?'Revisar errores':'Revisar respuestas'}</button>}
-          <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a GOLD-LEARNING</button>
+          <button type="button" onClick={onGoHome} className="min-h-11 rounded-lg px-2 py-2 font-semibold hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Volver a mi sesión</button>
         </nav>
         <details className="rounded-2xl border border-slate-200 bg-white">
           <summary className="cursor-pointer rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">Ver resultado del bloque</summary>

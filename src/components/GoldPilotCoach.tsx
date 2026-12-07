@@ -183,7 +183,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    return <section aria-label="Continuación GOLD-LEARNING" data-testid="gold-reader-bar" className="study-reader-chrome z-20 shrink-0 border-t border-[color:var(--sr-border)] bg-[color:var(--sr-bg)] text-[color:var(--sr-text)] shadow-[0_-5px_20px_-14px_rgba(15,23,42,0.4)]">
      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5 sm:py-2" style={{paddingBottom:'max(0.375rem, env(safe-area-inset-bottom))'}}>
        <div className="min-w-0 flex-1 basis-full sm:basis-0">
-         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>GOLD · {reading?'Lectura guiada':'Práctica'}</span><span className="sr-only"> · Paso {reading?1:2} de 3</span>
+         <div className="flex items-center gap-1.5 text-xs font-bold"><Brain size={15} aria-hidden="true"/><span>{reading?'Lectura guiada':'Práctica guiada'}</span><span className="sr-only"> · Paso {reading?1:2} de 3</span>
            <span aria-hidden="true" className="ml-1 flex gap-0.5">{[1,2,3].map(n=><span key={n} className={'h-1 w-3 rounded-full '+(n<=(reading?1:2)?'bg-indigo-500':'bg-slate-400/40')}/>)}</span>
          </div>
          <p title={label} className="mt-0.5 truncate text-xs text-[color:var(--sr-muted)]">{label}</p>
@@ -229,7 +229,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           </div>}
           {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
 </>:null;
- return <section aria-label={mainSurface?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={'q-panel q-gold-surface overflow-hidden text-slate-900'+(surface==='coach'?' q-gold-coach q-daily-plan':'')}>
+ return <section aria-label={mainSurface?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={'q-panel q-gold-surface overflow-hidden text-slate-900'+(surface==='coach'?' q-gold-coach q-daily-plan':surface==='results'?' q-gold-results':'')}>
    {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
    <div className="q-gold-header border-b border-slate-200 px-4 py-3 sm:px-5">
     <div className="flex flex-wrap items-center justify-between gap-3">

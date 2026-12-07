@@ -112,7 +112,7 @@ describe('Gold guided continuation',()=>{
   const button=await screen.findByRole('button',{name:/He revisado el apartado/});fireEvent.click(button);
   await waitFor(()=>expect(m.launch).toHaveBeenCalled());
   expect(button).toHaveAttribute('aria-busy','true');expect(button).toHaveTextContent('Preparando…');
-  expect(screen.getByText('GOLD · Lectura guiada')).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
+  expect(screen.getByText('Lectura guiada')).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Continuar práctica'})).toBeNull();
   expect(p.onGoldStart).not.toHaveBeenCalled();release();await waitFor(()=>expect(p.onGoldStart).toHaveBeenCalledWith(launch));
  });
  it('renders the compact itinerary immediately from a same-shell snapshot but requires a fresh server response before acting',async()=>{

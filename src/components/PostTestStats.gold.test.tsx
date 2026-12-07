@@ -55,7 +55,7 @@ describe('GOLD block completion menu',()=>{
   const {home,stats}=setup(true);
   fireEvent.click(screen.getByRole('button',{name:'Revisar respuestas'}));
   expect(screen.getByText('Pregunta del bloque 1')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'Volver a GOLD-LEARNING'}));
+  fireEvent.click(screen.getByRole('button',{name:'Volver a mi sesión'}));
   expect(home).toHaveBeenCalledOnce();expect(stats).not.toHaveBeenCalled();
  });
  it('preserves access to statistics inside the result detail',()=>{

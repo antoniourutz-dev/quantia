@@ -32,8 +32,6 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
-import {useGoldAiPermission} from '../hooks/useGoldAiPermission';
-import {isGoldAiBankQuestion} from '../lib/goldAiTutorApi';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -113,7 +111,6 @@ export default function TestInterface({
   onFocusChange,
   attempt,
   goldGuided=false,
-  goldAiEnabled=false,
   mode,
   reviewPriority = null,
   frictionByQuestionId = null,
@@ -128,7 +125,6 @@ export default function TestInterface({
 }: TestInterfaceProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
-  const goldAiPermitted=useGoldAiPermission(activityContext?.userId,goldAiEnabled&&mode!=='simulacro'&&!localOnly&&!isBasque&&activityContext?.curriculum==='gv_adm_c1_2026');
   const simulacroDraftKey = useMemo(
     () =>
       mode === 'simulacro' && !attempt
@@ -838,13 +834,13 @@ export default function TestInterface({
 
   return (
     <div className={`${integrated && !isFocusMode ? 'q-content-width q-practice-inline' : 'q-practice-width'} ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
-      {goldGuided&&<div className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"><strong>GOLD-LEARNING · Práctica dirigida</strong><p>Al terminar, tu profesor comprobará las respuestas y te indicará el siguiente paso. {saveFailed?'No se ha podido guardar el borrador en este dispositivo.':'Puedes retomar este bloque en este dispositivo.'}</p></div>}
+      {goldGuided&&saveFailed&&<p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">No se ha podido guardar el borrador en este dispositivo. Finaliza la sesión para guardar tus respuestas.</p>}
       <div
         aria-hidden={isFocusMode || undefined}
         className={isFocusMode ? 'hidden' : ''}
       >
         <div className="q-panel q-practice-toolbar p-3 sm:p-4">
-          {sessionTitle && <p className="mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{sessionTitle}</p>}
+          {sessionTitle && <p className="mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{goldGuided?sessionTitle.replace(/^GOLD-LEARNING\s*[·:–-]\s*/i,''):sessionTitle}</p>}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-3">
               {isSimulacro ? (
@@ -1516,8 +1512,6 @@ export default function TestInterface({
               </div>
             )}
 
-            {goldAiPermitted&&!isSimulacro&&!isMistakeReview&&selectedAnswer!==null&&currentQuestion.correctAnswer!==null&&selectedAnswer!==currentQuestion.correctAnswer&&isGoldAiBankQuestion(currentQuestion.id)&&Boolean(currentQuestion.explanation?.trim())&&
-              <div className="mx-4 sm:mx-0 mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900" role="status"><b>GOLD AI</b> · Podrás pedir un ejemplo práctico de este error al finalizar y guardar el bloque.</div>}
             {canActiveStudyCurrent ? (
               <div className="px-4 sm:px-0 pt-3">
                   <p className="text-xs font-medium text-slate-500">
@@ -1764,7 +1758,9 @@ export default function TestInterface({
                 {isBasque ? 'Testetik irten nahi duzu?' : '¿Quieres salir del test?'}
               </h2>
               <p className="text-sm font-medium leading-relaxed text-slate-600">
-                {isBasque
+                {goldGuided
+                  ? `Llevas ${answeredCount} de ${activeQuestions.length} preguntas respondidas. ${saveFailed?'El borrador no se ha podido guardar en este dispositivo.':'Puedes retomar el bloque en este dispositivo; las respuestas no se enviarán hasta finalizar.'}`
+                  : isBasque
                   ? `${answeredCount} ${answeredCount === 1 ? 'galdera erantzun duzu' : 'galdera erantzun dituzu'} (${activeQuestions.length}tik). Gorde gabe irteten bazara, saio hau ez da estatistiketan zenbatuko.`
                   : `Llevas ${answeredCount} de ${activeQuestions.length} ${answeredCount === 1 ? 'pregunta respondida' : 'preguntas respondidas'}. Si sales sin guardar, esta sesión no contará en tus estadísticas.`}
               </p>
@@ -1796,7 +1792,7 @@ export default function TestInterface({
                 }}
                 className="w-full rounded-2xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50"
               >
-                {isBasque ? 'Irten gorde gabe' : 'Salir sin guardar'}
+                {goldGuided ? (saveFailed?'Salir sin guardar':'Pausar y salir') : isBasque ? 'Irten gorde gabe' : 'Salir sin guardar'}
               </button>
             </div>
           </div>

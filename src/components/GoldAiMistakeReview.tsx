@@ -15,11 +15,11 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing}:
   const item=mistakes.find(m=>m.question.id===choice)??mistakes[0];
   if(!allowed||!item)return null;
   const q=item.question;
-  return <section aria-label="GOLD AI · Entiende tus errores" className="rounded-2xl border border-indigo-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm">
-    <h2 className="flex items-center gap-2 font-black text-indigo-900"><Brain size={21} aria-hidden="true"/> GOLD AI · Entiende tus errores</h2>
+  return <section aria-label="GOLD AI · Entiende tus errores" className="q-panel q-card-pad space-y-3">
+    <h2 className="q-title flex items-center gap-2"><Brain size={17} className="text-indigo-600" aria-hidden="true"/> Entiende tus errores</h2>
     <p className="text-sm text-slate-600">Pide un ejemplo de la vida cotidiana para entender por qué has fallado. Tú decides cuándo consultar al tutor.</p>
     {mistakes.length>1&&<label className="flex flex-col gap-1 text-xs font-bold text-slate-700">Elige un error
-      <select className="rounded-xl border border-slate-200 bg-white p-2 text-sm" value={q.id} onChange={e=>setChoice(e.target.value)}>
+      <select className="q-control px-3 text-sm" value={q.id} onChange={e=>setChoice(e.target.value)}>
         {mistakes.map(m=><option key={m.question.id} value={m.question.id}>Pregunta {m.index+1} · {m.question.text.slice(0,95)}</option>)}
       </select>
     </label>}

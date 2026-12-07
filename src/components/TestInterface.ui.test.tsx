@@ -508,3 +508,28 @@ describe('integrated practice navigation', () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 });
+
+
+describe('Guided practice in the shared workspace',()=>{
+  it('omits redundant coaching notices and keeps correction and the saved draft available',async()=>{
+    const user=userEvent.setup();
+    const context={userId:'gold-ui-student',curriculum:'gv_adm_c1_2026',sessionId:'gold-ui-session'};
+    window.localStorage.removeItem('kuantia.gold-practice.v1:gold-ui-student:gold-ui-session');
+    const props={questions:sampleQuestions.map((q,i)=>({...q,id:String(i+1)})),mode:'custom' as const,sessionTitle:'GOLD-LEARNING · Comprobación dirigida',goldGuided:true,goldAiEnabled:true,integrated:true,activityContext:context,onFinish:vi.fn(),onCancel:vi.fn(),onDismissExitRequest:vi.fn()};
+    const view=render(<TestInterface {...props}/>);
+    expect(screen.getByTestId('practice-session-title')).toHaveTextContent('Comprobación dirigida');
+    expect(screen.getByTestId('practice-session-title')).not.toHaveTextContent('GOLD-LEARNING');
+    expect(view.container.querySelector('.q-practice-inline')).not.toBeNull();
+    expect(screen.queryByText(/Al terminar, tu profesor/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button',{name:/Opción B1/i}));
+    expect(screen.queryByText(/Podrás pedir un ejemplo práctico/)).not.toBeInTheDocument();
+    view.rerender(<TestInterface {...props} navigationExitRequested/>);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button',{name:'Pausar y salir'}));
+    expect(props.onCancel).toHaveBeenCalledOnce();expect(props.onFinish).not.toHaveBeenCalled();
+    view.unmount();
+    const resumed=render(<TestInterface {...props}/>);
+    expect(screen.getByText('✗ Incorrecto')).toBeInTheDocument();
+    resumed.unmount();window.localStorage.removeItem('kuantia.gold-practice.v1:gold-ui-student:gold-ui-session');
+  });
+});

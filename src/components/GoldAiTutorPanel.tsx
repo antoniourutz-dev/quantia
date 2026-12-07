@@ -127,8 +127,8 @@ export default function GoldAiTutorPanel({userId,sessionId,questionId,showStatus
     </div>
     : null;
   return (
-    <section aria-label="Preparador GOLD AI" className="mt-4 rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-3">
-      <h3 className="flex items-center gap-2 font-black text-indigo-900"><Brain size={19}/> GOLD AI</h3>
+    <section aria-label="Preparador GOLD AI" className="mt-3 border-t border-slate-200 pt-3 space-y-3">
+      <h3 className="q-title flex items-center gap-2"><Brain size={17} className="text-indigo-600" aria-hidden="true"/> Ayuda del tutor</h3>
       {state.status==='available'?(
         <>
           <p className="text-sm text-slate-600">Entiende este error mediante un ejemplo práctico y una reflexión.</p>

@@ -1142,12 +1142,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const activeQuestions = activeSession?.questions ?? [];
   const activeStudyQuestions = activeStudySession?.questions ?? [];
   const isTesting = currentView === 'test-active' || currentView === 'study-active';
-  // Ordinary practice is part of the same workspace. GOLD and the legacy study
-  // session retain their dedicated flow; Focus is an explicit user choice.
-  const inlinePractice = currentView === 'test-active' && Boolean(activeSession) && !activeSession?.goldJourneyId;
+  // Guided and conventional tests share the workspace; only legacy study and
+  // the explicitly chosen Focus mode retain a distraction-free presentation.
+  const inlinePractice = currentView === 'test-active' && Boolean(activeSession);
   const focusActive = inlinePractice && practiceFocus;
   const showShellChrome = !isTesting || inlinePractice;
-  const practiceTitle = inlinePractice ? (activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
+  const practiceTitle = inlinePractice ? (activeSession?.goldJourneyId ? t('Práctica guiada', 'Praktika gidatua') : activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
   const theoryReturnActive = currentView === 'study-topics' && Boolean(theoryReturnSessionId && activeSession?.id === theoryReturnSessionId && lastTestPayload);
   const returnFromTheory = useCallback(() => {
     if (!theoryReturnSessionId || activeSession?.id !== theoryReturnSessionId || !lastTestPayload) return;
@@ -1271,13 +1271,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setActiveSession(null);setLastTestPayload(null);
     openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
   };
-  const returnToGold=()=>{
-    const destination=hasManagementAccess?'test-selection':'dashboard';
+  const leaveGold=(destination:View)=>{
     goldNavRef.current=destination;
     setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
     setCurrentView(destination);
   };
+  const returnToGold=()=>leaveGold(hasManagementAccess?'test-selection':'dashboard');
   const startGold=(launch:GoldLaunch)=>{
     goldNavRef.current='test-active';
     void prepareGoldSurface('results').catch(()=>{/* fallback remains available */});
@@ -2030,7 +2030,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 supportMode={activeTestSupport?.supportMode ?? null}
                 studyData={activeTestSupport?.studyData ?? null}
                 goldGuided={Boolean(activeSession.goldJourneyId)}
-                goldAiEnabled={goldAiUiEnabled(curriculum)}
                 allowInSessionMistakeReview={!activeSession.goldJourneyId && activeSession.mode === 'custom' && activeQuestions.length > 40}
                 activityContext={{ userId: session.user.id, curriculum, sessionId: activeSession.id }}
                 onFinish={(payload) => { setPendingPracticeNavigation(null); return handleFinishTest(payload); }}
@@ -2038,7 +2037,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onCancel={() => {
                   const destination = pendingPracticeNavigation;
                   setPendingPracticeNavigation(null);
-                  if(activeSession.goldJourneyId){returnToGold();return;}
+                  if(activeSession.goldJourneyId){destination?leaveGold(destination):returnToGold();return;}
                   invalidateCloudStatsCaches(curriculum);
                   void refreshDashboardSilently();
                   const canRestoreOrigin = testReturnTarget?.view === 'study-topics' || testReturnTarget?.view === 'test-selection';

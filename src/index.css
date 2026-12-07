@@ -529,3 +529,11 @@ button.q-resource-card:hover:not(:disabled) { border-color:var(--qt-accent); bac
   .q-gold-coach .q-gold-plan-content > button { grid-column:2; grid-row:1 / span 4; align-self:center; justify-self:end; margin:0; }
 }
 @media (max-width:480px) { .q-resource-stat { flex:1; } .q-resource-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .q-bank-grid,.q-study-bank .q-bank-skeleton { grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); } }
+
+/* Guided results belong to the same Kuantia workspace as the test. */
+.q-gold-surface.q-gold-results { padding:var(--qt-card-pad); }
+.q-gold-results .q-gold-header { padding:0; border:0; }
+.q-gold-results .q-gold-body { padding:0; margin-top:16px; }
+.q-gold-results .q-gold-next { border:0; background:transparent; padding:0; border-radius:0; }
+.q-gold-results .q-gold-details { border:0; border-top:1px solid var(--qt-border); border-radius:0; }
+.q-gold-results .q-gold-details > summary, .q-gold-results .q-gold-details > div { padding-inline:0; }
