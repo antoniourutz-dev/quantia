@@ -37,7 +37,7 @@
           "stem": "¿Qué clase de incompetencia contempla específicamente el artículo 47.1.b como causa de nulidad de pleno derecho?",
           "options": {
             "a": "Cualquier discrepancia entre órganos jerárquicamente ordenados.",
-            "b": "La incompetencia evidente en materia o ámbito territorial.",
+            "b": "La incompetencia manifiesta por razón de la materia o del territorio.",
             "c": "La falta de una autorización preceptiva, sea cual sea el caso.",
             "d": "La intervención de un órgano consultivo no vinculante."
           },
@@ -252,11 +252,11 @@
         {
           "id": "T30-DRAFT-F02-03",
           "operation": "contraste",
-          "stem": "En el expediente A no se sigue en absoluto el procedimiento legal exigible. En el expediente B se tramita correctamente el procedimiento y solo se omite una formalidad que no afecta al fin del acto ni causa indefensión. No concurren otros vicios. ¿Cómo deben distinguirse?",
+          "stem": "En un expediente de licencia se omite en su totalidad el procedimiento legal exigible. En un expediente de ayuda se tramita correctamente el procedimiento y solo se omite una formalidad que no afecta al fin del acto ni causa indefensión. No concurren otros vicios. ¿Cómo deben distinguirse?",
           "options": {
             "a": "Ambos actos son nulos por omisión del procedimiento.",
-            "b": "El expediente A da lugar a nulidad por omisión total; el defecto descrito en B no determina invalidez por sí solo.",
-            "c": "El expediente A es una irregularidad y el B es necesariamente nulo.",
+            "b": "La licencia incurre en nulidad por omisión total; el defecto descrito en la ayuda no determina invalidez por sí solo.",
+            "c": "La licencia solo presenta una irregularidad y la ayuda es necesariamente nula.",
             "d": "Ambos actos son necesariamente anulables por defecto de forma."
           },
           "correct_answer": "b",
