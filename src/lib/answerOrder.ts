@@ -53,6 +53,7 @@ export function answerOrder(question: Question, seed?: string): OptionKey[] {
 
 export function presentOptions(question: Question, seed?: string, savedOrder?: readonly OptionKey[]): PresentedOption[] {
   const original = question.options;
+  if (!canShuffleAnswers(question)) return original.map((option, originalIndex) => ({ option, originalIndex, label: option.id }));
   const validSaved = savedOrder && savedOrder.length === original.length &&
     new Set(savedOrder).size === original.length && savedOrder.every(id => original.some(o => o.id === id));
   const order = validSaved ? savedOrder : answerOrder(question, seed);
