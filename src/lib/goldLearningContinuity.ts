@@ -1,5 +1,7 @@
 import type {GoldJourney} from './goldJourneyApi';
 import type {GoldManualTarget} from './goldCoachPlan';
+import {readGoldStudyScope,saveGoldStudyScope} from './goldStudyScope';
+import {isGoldTopicNumber} from './goldCurriculum';
 export type GoldSurface='coach'|'manual'|'practice'|'results';
 /**
  * One controller per authenticated shell, curriculum and question-origin preference.
@@ -8,6 +10,12 @@ export type GoldSurface='coach'|'manual'|'practice'|'results';
  */
 export class GoldLearningContinuity {
  private current:GoldJourney|null=null;
+ private studyPreference:{userId:string;topicNumber:number|null}|null=null;
+ studyTopic(userId:string){return this.studyPreference?.userId===userId?this.studyPreference.topicNumber:readGoldStudyScope(userId);}
+ selectStudyTopic(userId:string,topicNumber:number|null){
+   if(!userId||(topicNumber!==null&&!isGoldTopicNumber(topicNumber)))return false;
+   this.studyPreference={userId,topicNumber};return saveGoldStudyScope(userId,topicNumber);
+ }
  private revision=0;
  private reviewed:GoldManualTarget|null=null;
  private modules=new Map<GoldSurface,Promise<void>>();
