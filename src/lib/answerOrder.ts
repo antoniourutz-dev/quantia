@@ -6,12 +6,18 @@ export type PresentedOption = { option: Option; originalIndex: number; label: Op
 
 // Never infer a new answer key. Treat references to positions, combinations
 // and lettered explanations conservatively in Spanish and Basque.
-const positional = /(?:\b(?:anterior(?:es)?|posterior(?:es)?|siguiente(?:s)?|primera[s]?|segunda[s]?|tercera[s]?|cuarta[s]?|última[s]?|ambas|ambos|aurreko(?:ak)?|goiko(?:ak)?|beheko(?:ak)?|ondorengo(?:ak)?|biak|lehen(?:a|engo(?:a|ak)?)?|bigarren(?:a|ak)?|hirugarren(?:a|ak)?|laugarren(?:a|ak)?|azken(?:a|ak)?)\b|\b(?:todas?|todos?|ninguna?|ninguno?|guzti(?:ak|ek)?|bat ere ez)\b.{0,45}\b(?:respuestas?|opciones?|alternativas?|correctas?|incorrectas?|verdaderas?|falsas?|erantzun\w*|aukera\w*|zuzen\w*|oker\w*)\b|\b(?:respuestas?|opciones?|alternativas?|letras?|apartados?|erantzun\w*|aukera\w*)\s*(?:\(\s*)?["«“']?[a-d](?![\p{L}\d])|(?:^|[\s(])(?:[a-d]|\d)\s*[\).:]\s*(?:y|o|eta|edo)\s*(?:[a-d]|\d)(?![\p{L}\d])|\b[a-d]\s*(?:\)|\.|,)?\s*(?:y|o|eta|edo|\/|,|\+)\s*\(?[a-d]\b|\b(?:correcta|incorrecta|válida|falsa|verdadera|zuzena|okerra)\s*(?:es|da|:)?\s*(?:la\s+|el\s+)?["«“'(]?[a-d](?![\p{L}\d])|(?:^|\s)[a-d]\s*[\).:]\s*(?:$|\s)|\b(?:respectivamente|hurrenez hurren)\b)/iu;
+// Generic stems like "¿Cuál de las siguientes afirmaciones...?" do not
+// depend on option order. Require a concrete positional or letter reference.
+const explicitReference = /(?:\b(?:respuestas?|opciones?|alternativas?|letras?|erantzun\w*|aukera\w*)\s*(?:\(\s*)?["«“']?[a-d](?![\p{L}\d])|\b[a-d]\s*[\).]?\s*(?:y|o|eta|edo|\/|,|\+)\s*\(?[a-d](?![\p{L}\d])|\b(?:correcta|incorrecta|válida|falsa|verdadera|zuzena|okerra)\s*(?:es|da|:)?\s*(?:la\s+|el\s+)?["«“'(]?[a-d](?![\p{L}\d])|(?:^|[\s(])[a-d]\s*[\).:](?:$|\s)|\b(?:primera[s]?|segunda[s]?|tercera[s]?|cuarta[s]?|última[s]?|anterior(?:es)?|posterior(?:es)?)\s+(?:respuesta|opción|alternativa|afirmación)\w*|\b(?:respuesta|opción|alternativa|afirmación)\w*\s+(?:primera[s]?|segunda[s]?|tercera[s]?|cuarta[s]?|última[s]?|anterior(?:es)?|posterior(?:es)?)\b|\b(?:respectivamente|hurrenez hurren)\b)/iu;
+const optionDependent = /(?:\b(?:anterior(?:es)?|posterior(?:es)?|ambas|ambos|aurreko(?:ak)?|goiko(?:ak)?|beheko(?:ak)?|ondorengo(?:ak)?|biak)\b|\b(?:todas?|todos?|ninguna?|ninguno?|guzti(?:ak|ek)?|bat ere ez)\s+(?:las\s+|los\s+|de\s+las\s+|de\s+los\s+|son\s+|es\s+)?(?:respuestas?|opciones?|alternativas?|correctas?|incorrectas?|verdaderas?|falsas?|erantzun\w*|aukera\w*|zuzen\w*|oker\w*)\b|\b(?:las|los)\s+(?:dos|tres|cuatro)\s+(?:primeras?|primeros?|últimas?|últimos?)\b|\b(?:lehen(?:a|engo(?:a|ak)?)?|bigarren(?:a|ak)?|hirugarren(?:a|ak)?|laugarren(?:a|ak)?|azken(?:a|ak)?)\s+(?:erantzun\w*|aukera\w*)\b)/iu;
+const standaloneDependent = /^(?:todas?|todos?|ninguna?|ninguno?|guztiak|bat ere ez|biak)[.!]?\s*$/iu;
 
 export function canShuffleAnswers(question: Question): boolean {
   if (question.practiceSource === 'official' || question.correctAnswer == null || question.auditIncident) return false;
   if (question.options.length !== letters.length || !question.options.every((o, i) => o.id === letters[i])) return false;
-  return ![question.text, question.explanation, ...question.options.map(o => o.text)].some(text => positional.test(text ?? ''));
+  if (explicitReference.test(question.text) || explicitReference.test(question.explanation ?? '')) return false;
+  return ![question.explanation, ...question.options.map(o => o.text)].some(text =>
+    explicitReference.test(text ?? '') || optionDependent.test(text ?? '') || standaloneDependent.test((text ?? '').trim()));
 }
 
 function seededUint32(seed: string): () => number {
