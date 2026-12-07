@@ -22,6 +22,8 @@ describe('Original catalog presentation',()=>{
     render(<StudyTopicsLibrary curriculum="gv_adm_c1_2026" userId="student" onPracticeTopic={practice}/>);
     const list=await screen.findByRole('list',{name:'Temas y recursos'});
     const row=within(list).getByTestId('study-topic-card-1');
+    expect(row.querySelector('[data-topic-icon="constitution"]')).not.toBeNull();
+    expect(within(list).getByTestId('study-topic-card-2').querySelector('[data-topic-icon="procurement"]')).not.toBeNull();
     expect(within(row).getByRole('progressbar',{name:'Lectura del tema 1'})).toHaveAttribute('aria-valuenow','38');
     expect(within(row).queryByRole('button',{name:/Practicar Tema/})).not.toBeInTheDocument();
     fireEvent.click(within(row).getByRole('button',{name:'Más materiales del Tema 1'}));

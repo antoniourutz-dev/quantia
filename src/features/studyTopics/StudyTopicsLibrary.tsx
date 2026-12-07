@@ -3,7 +3,8 @@ import StudyReaderPending from './StudyReaderPending';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
-import { ArrowDown, BookOpen, Check, Loader2, RotateCcw, Search } from 'lucide-react';
+import { ArrowDown, Check, Loader2, RotateCcw, Search } from 'lucide-react';
+import TopicIcon from '../../components/TopicIcon';
 import './studyEditorial.css';
 import type { ReaderLocation } from './StudyTopicReader';
 import type { ManualPracticeSelection } from './manualPracticeBridge';
@@ -323,7 +324,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, onPracticeTopic
           return <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="q-catalog-item">
             <div className="q-catalog-row">
               <div className="q-catalog-copy">
-                <span className="q-catalog-icon"><BookOpen size={17} aria-hidden="true"/></span>
+                <TopicIcon title={title}/>
                 <div className="min-w-0">
                   <h2 className="q-catalog-title">{title}</h2>
                   <p className="q-catalog-meta">Tema {String(topic.topicNumber).padStart(2,'0')}{(primary.current?.wordCount??0)>0 ? ' · '+formatMinutes(readingMinutes(primary.current!.wordCount))+' de lectura' : ''}{updated(primary)?' · Actualizado':''}</p>

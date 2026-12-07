@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Info, Zap } from 'lucide-react';
+import { Info, Zap } from 'lucide-react';
+import TopicIcon from './TopicIcon';
 import C1TopicPractice from './C1TopicPractice';
 import TopicQuestionBattery from './TopicQuestionBattery';
 import { orderTopicQuestions } from '../lib/challenge';
@@ -163,7 +164,7 @@ function StandardChallengeTopics({ curriculum, userId, syncing, isBasque, random
           return (
             <li key={key} className="q-catalog-item">
               <div className="q-catalog-row">
-                <div className="q-catalog-copy"><span className="q-catalog-icon"><BookOpen size={17} aria-hidden="true"/></span>
+                <div className="q-catalog-copy"><TopicIcon title={label}/>
                   <div className="min-w-0"><h4 className="q-catalog-title">{label}</h4>
                     <p className="q-catalog-meta">{questions.length} {isBasque?'galdera':'preguntas'}{progress?' · '+progress.practiced+'/'+progress.gradable+(isBasque?' landuta':' practicadas'):''}</p>
                   </div>

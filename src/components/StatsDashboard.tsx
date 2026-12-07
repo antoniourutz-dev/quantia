@@ -68,6 +68,7 @@ import { DEFAULT_PENALTY_RULE, type PenaltyRuleId } from '../lib/netScore';
 import NetScoreSimulatorCard from './stats/NetScoreSimulatorCard';
 import StatsEvolutionCard from './stats/StatsEvolutionCard';
 import StatsBlocksMosaicCard from './stats/StatsBlocksMosaicCard';
+import TopicIcon from './TopicIcon';
 
 type StatsDashboardSectionTab = 'overview' | 'syllabus' | 'evolution';
 
@@ -1272,6 +1273,7 @@ export default function StatsDashboard({
           </div>
           {priorityTopics.length?<ul className="divide-y divide-slate-200">
             {priorityTopics.map(topic=><li key={topic.id} className="q-stats-priority-row">
+              <TopicIcon title={topic.label}/>
               <div className="min-w-0 flex-1"><p className="q-catalog-title">{topic.label}</p><p className="q-catalog-meta">{topic.accuracyPct==null?t('Acierto sin datos','Doitasun-daturik ez'):topic.accuracyPct+'% '+t('de acierto','zuzen')} · {topic.seenCount}/{topic.questionCount} {t('vistas','ikusita')} · {topic.fragileCount} {t('frágiles','hauskor')}</p></div>
               {onPracticeTopic&&<button type="button" className="q-button q-button--secondary px-3 text-xs" aria-label={t('Reforzar','Indartu')+' '+topic.label} onClick={()=>onPracticeTopic(topic.label,topic.scope)}>{t('Reforzar','Indartu')}</button>}
             </li>)}
@@ -1541,6 +1543,7 @@ export default function StatsDashboard({
                                   <span className="text-slate-500 shrink-0">
                                     {topicOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                                   </span>
+                                  <TopicIcon title={topic.label}/>
                                   <div className="min-w-0 flex-1">
                                     <div
                                       className={`q-catalog-title ${

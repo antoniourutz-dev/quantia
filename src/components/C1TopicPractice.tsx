@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Play, Target } from 'lucide-react';
 import { shortStudyTopicTitle } from '../lib/studyTopicTitles';
+import TopicIcon from './TopicIcon';
 import { orderTopicQuestions } from '../lib/challenge';
 import { c1TopicLabel, loadC1Topics, type C1Topic } from '../lib/c1TopicPractice';
 import { groupC1TopicStudySections } from '../lib/c1TopicSections';
@@ -72,7 +73,7 @@ export default function C1TopicPractice({userId,randomize,onRandomizeChange,onSt
           const pct=mastery?.percent??null;
           return <li key={t.id} className="q-catalog-item">
             <div className="q-catalog-row q-catalog-row--practice">
-              <div className="q-catalog-copy"><span className="q-catalog-icon"><BookOpen size={17} aria-hidden="true"/></span><div className="min-w-0"><h4 className="q-catalog-title">{titleFor(t)}</h4><p className="q-catalog-meta">Tema {String(t.topic_number).padStart(2,'0')} · {t.questions.length} preguntas</p></div></div>
+              <div className="q-catalog-copy"><TopicIcon title={titleFor(t)}/><div className="min-w-0"><h4 className="q-catalog-title">{titleFor(t)}</h4><p className="q-catalog-meta">Tema {String(t.topic_number).padStart(2,'0')} · {t.questions.length} preguntas</p></div></div>
               <div className="q-catalog-progress">{pct!==null?<><div className="q-catalog-track" role="progressbar" aria-label={`Consolidación del tema ${t.topic_number}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:pct+'%'}}/></div><span className="q-catalog-percent">{pct}% <span className="q-catalog-metric">consolidadas</span></span></>:<span className="q-catalog-meta">{historyError?'Sin datos':activity?'Sin preguntas evaluables':'—'}</span>}</div>
               <button type="button" aria-label={c1TopicLabel(t)+' · Preparar test'} disabled={!t.questions.length&&!manuals[t.id]} onClick={()=>showTopic(t.id)} className="q-button q-button--secondary px-3 text-xs">Practicar</button>
             </div>
