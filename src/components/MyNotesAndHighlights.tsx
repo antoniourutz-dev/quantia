@@ -30,6 +30,7 @@ export interface MyNotesAndHighlightsProps {
   onOpenStudyBank?: () => void;
   /** Opens a hydrated question in study mode. */
   onStudyQuestion?: (question: Question) => void;
+  sharedStudyNavigation?: boolean;
   onNavigateStudyTab?: (tab: StudySubView) => void;
   /** Bloque que se muestra bajo la cabecera (subrayados y notas del temario). */
   topSlot?: React.ReactNode;
@@ -83,6 +84,7 @@ export default function MyNotesAndHighlights({
   onJumpToQuestion,
   onOpenStudyBank,
   onStudyQuestion,
+  sharedStudyNavigation = false,
   onNavigateStudyTab,
   topSlot,
 }: MyNotesAndHighlightsProps) {
@@ -284,7 +286,7 @@ export default function MyNotesAndHighlights({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 pb-12">
+    <div className="q-content-width space-y-5 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-4 sm:p-5">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
@@ -299,7 +301,7 @@ export default function MyNotesAndHighlights({
           </p>
         </div>
 
-        {onNavigateStudyTab ? (
+        {!sharedStudyNavigation && onNavigateStudyTab ? (
           <StudySubNav activeTab="study-notes" onChangeTab={onNavigateStudyTab} />
         ) : null}
       </div>

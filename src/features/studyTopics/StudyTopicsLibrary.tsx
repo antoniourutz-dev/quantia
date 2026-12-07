@@ -3,7 +3,7 @@ import StudyReaderPending from './StudyReaderPending';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
-import { ArrowDown, Check, Loader2, RotateCcw, Search } from 'lucide-react';
+import { ArrowDown, Check, LayoutGrid, List, Loader2, RotateCcw, Search } from 'lucide-react';
 import TopicIcon from '../../components/TopicIcon';
 import './studyEditorial.css';
 import type { ReaderLocation } from './StudyTopicReader';
@@ -39,6 +39,7 @@ const LAST_KEY = 'quantia.studyReader.last.v1';
 const REVIEW_AFTER_DAYS = 7;
 
 type Filter = 'todos' | 'curso' | 'pendientes' | 'estudiados';
+type CatalogLayout = 'list' | 'grid';
 const FILTERS: Array<[Filter, string]> = [
   ['todos', 'Todos'],
   ['curso', 'En curso'],
@@ -65,6 +66,15 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<Record<string, StudyProgress>>({});
+  const layoutKey = 'kuantia.catalog-layout.v1:' + userId + ':' + curriculum;
+  const [layout, setLayout] = useState<CatalogLayout>(() => {
+    try { return window.localStorage.getItem(layoutKey) === 'grid' ? 'grid' : 'list'; }
+    catch { return 'list'; }
+  });
+  const chooseLayout = (next: CatalogLayout) => {
+    setLayout(next);
+    try { window.localStorage.setItem(layoutKey, next); } catch { /* preference is optional */ }
+  };
   const [query, setQuery] = useViewMemoryState('catalog:query', '');
   const [filter, setFilter] = useViewMemoryState<Filter>('catalog:filter', 'todos');
   const [expandedTopic, setExpandedTopic] = useViewMemoryState<string|null>('catalog:expanded', null);
@@ -320,6 +330,10 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
             disabled={progressUnavailable && id !== 'todos'} onClick={() => setFilter(id)}
             className="q-choice q-catalog-filter px-2.5 text-xs font-semibold">{label}</button>)}
         </div>
+        <div className="q-catalog-layout-toggle" role="group" aria-label="Vista del temario">
+          <button type="button" className="q-catalog-layout-option" aria-pressed={layout === 'list'} aria-label="Vista de lista" title="Lista" onClick={() => chooseLayout('list')}><List size={17} aria-hidden="true"/><span>Lista</span></button>
+          <button type="button" className="q-catalog-layout-option" aria-pressed={layout === 'grid'} aria-label="Vista de tarjetas" title="Tarjetas" onClick={() => chooseLayout('grid')}><LayoutGrid size={17} aria-hidden="true"/><span>Tarjetas</span></button>
+        </div>
       </div>
       <div className="q-catalog-summary">
         <p aria-live="polite" className="text-xs text-slate-600"><strong className="font-semibold text-slate-800">{filtered.length} / {topics.length} temas</strong>
@@ -333,7 +347,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
         <div className="mt-2 flex flex-wrap gap-2">{toReview.map(topic => <button key={topic.id} type="button" className="q-button q-button--secondary px-3 text-xs" onClick={() => open({code:topic.code,kind:topic.documents.find(doc=>doc.kind==='repaso')?.kind??topic.documents[0].kind,anchor:null})}>Tema {topic.topicNumber} · {shortStudyTopicTitle(curriculum,topic.topicNumber,topic.title)}</button>)}</div>
       </details>}
       {practiceError && !location && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{practiceError}</p>}
-      <ul className="q-catalog-list" aria-label="Temas y recursos">
+      <ul className={'q-catalog-list'+(layout==='grid'?' q-catalog-list--grid':'')} data-layout={layout} aria-label="Temas y recursos">
         {filtered.map(topic => {
           const st = states[topic.id];
           const pct = st?.done ? 100 : Math.round((st?.read ?? 0)*100);
@@ -379,7 +393,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
                 </div>}
           </li>;
         })}
-        {filtered.length===0 && <li className="p-5 text-sm text-slate-600">{query?`Ningún tema coincide con «${query}».`:'No hay temas en este filtro.'}</li>}
+        {filtered.length===0 && <li className="q-catalog-empty p-5 text-sm text-slate-600">{query?`Ningún tema coincide con «${query}».`:'No hay temas en este filtro.'}</li>}
       </ul>
 
       {activeTopic && location && portalTarget

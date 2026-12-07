@@ -105,10 +105,11 @@ export default function Dashboard({
 
   return (
     <div className="quantia-home q-home-flow q-content-width q-view-enter pb-4 lg:pb-10" data-testid="original-home">
-      {dailyRecommendation ?? <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
+      <div className="q-home-daily">{dailyRecommendation ?? <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
         onAction={onCoachAction} onSecondaryAction={onOpenStudy} secondaryCtaLabel={studyLabel ?? t('Abrir temario', 'Gai-zerrenda ireki')}
-        sessionMeta={sessionMeta} disabled={actionsDisabled}/>}
+        sessionMeta={sessionMeta} disabled={actionsDisabled}/>}</div>
 
+      <div className="q-home-overview">
           <section data-testid="home-progress" aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="q-title">{t('Tu progreso', 'Zure aurrerapena')}</h2>
@@ -161,6 +162,7 @@ export default function Dashboard({
             </div>
           )}
         </section>
+      </div>
 
       <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className={`grid grid-cols-2 q-layout-gap ${dailyRecommendation && onOpenStudy ? 'sm:grid-cols-3' : ''}`}>
         {dailyRecommendation && onOpenStudy && <button type="button" onClick={onOpenStudy} className="q-panel col-span-2 sm:col-span-1 flex min-h-16 w-full items-center gap-2.5 p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/40 sm:p-4"><BookOpen size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{studyLabel ?? t('Estudiar','Ikasi')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta el material','Kontsultatu materiala')}</span></span></button>}
@@ -198,7 +200,7 @@ export default function Dashboard({
       </button>
 
       {secondaryHydrated && (
-        <div id="home-extra-detail" className={`space-y-5 ${mobileExpanded ? 'block' : 'hidden lg:block'}`}>
+        <div id="home-extra-detail" className={`q-home-extras space-y-5 ${mobileExpanded ? 'block' : 'hidden lg:block'}`}>
           <section aria-label={t('Entrenamiento recomendado', 'Gomendatutako entrenamendua')}>
             <h2 className="q-title mb-3">{dailyRecommendation ? t('Otras formas de entrenar','Entrenatzeko beste aukerak') : t('Continúa tu preparación', 'Jarraitu zure prestakuntza')}</h2>
             <div className={`grid grid-cols-1 gap-3 ${areas.length > 0 ? 'md:grid-cols-2' : ''}`}>

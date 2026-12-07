@@ -454,3 +454,30 @@ body {
   .q-design-shell:has(.q-reader-host:not(:empty)) :is(.q-mobile-header,.q-mobile-nav,.q-sidebar) { display:none; }
   .q-main-scroll:has(> .q-reader-host:not(:empty)) { z-index:60; }
 }
+
+
+/* Responsive workspace: use the available canvas, keeping reader/practice widths independent. */
+@media (min-width: 1440px) {
+  .q-design-shell { --qt-content-width: 1680px; }
+}
+@media (min-width: 2200px) {
+  .q-design-shell { --qt-content-width: 1920px; }
+}
+.q-home-overview { display:grid; gap:var(--qt-gap); min-width:0; align-content:start; }
+.q-home-daily { min-width:0; }
+@media (min-width: 1600px) {
+  .q-home-flow { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; }
+  .q-home-flow > :not(.q-home-daily):not(.q-home-overview) { grid-column:1/-1; }
+  .q-home-flow .q-home-extras { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--qt-gap); align-items:start; }
+  .q-home-flow .q-home-extras > * { margin-top:0 !important; min-width:0; }
+}
+/* One resource bar belongs to the shell, not to an asynchronously loaded page. */
+.q-study-resource-bar { position:sticky; top:calc(4.5rem + env(safe-area-inset-top)); z-index:20; background:var(--qt-bg); padding:4px 0 12px; }
+.q-study-resource-nav { display:flex; width:100%; min-width:0; overflow-x:auto; scrollbar-width:thin; }
+.q-study-resource-nav .q-nav-tab { flex:1 0 auto; justify-content:center; min-width:0; white-space:nowrap; }
+.q-study-resource-nav .q-nav-tab svg { flex-shrink:0; }
+@media (min-width: 768px) {
+  .q-study-resource-nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); overflow:visible; }
+  .q-study-resource-nav .q-nav-tab { white-space:normal; text-align:center; }
+}
+@media (min-width: 1024px) { .q-study-resource-bar { top:0; } }

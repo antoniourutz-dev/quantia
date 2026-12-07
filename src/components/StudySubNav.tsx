@@ -68,7 +68,7 @@ export default function StudySubNav({
   return (
     <nav
       aria-label={t('Secciones de estudio', 'Ikasketa atalak')}
-      className="q-nav-group inline-flex flex-wrap items-center gap-1 p-1"
+      className="q-nav-group q-study-resource-nav items-center gap-1 p-1"
     >
       {tabs.map(({ id, label, Icon }) => {
         const isActive = current === id;

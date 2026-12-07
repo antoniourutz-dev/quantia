@@ -62,6 +62,7 @@ export default function StudyQuestionBank({
   onStartOfficialPractice,
   onOpenGuidedStudy,
   onOpenNotesLibrary,
+  sharedStudyNavigation = false,
   onNavigateStudyTab,
 }: {
   curriculum: string;
@@ -92,6 +93,7 @@ export default function StudyQuestionBank({
   onStartOfficialPractice?: (questions: Question[], title: string) => void;
   onOpenGuidedStudy?: (() => void) | null;
   onOpenNotesLibrary?: (() => void) | null;
+  sharedStudyNavigation?: boolean;
   onNavigateStudyTab?: ((tab: StudySubView) => void) | null;
 }) {
   const locale = useAppLocale();
@@ -330,7 +332,7 @@ export default function StudyQuestionBank({
           {onOpenNotesLibrary && <button type="button" onClick={onOpenNotesLibrary} className="mt-2 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-indigo-700">{t('Consultar mis notas', 'Nire oharrak kontsultatu')}</button>}
         </div>
 
-        {onNavigateStudyTab || onOpenNotesLibrary ? (
+        {sharedStudyNavigation ? null : onNavigateStudyTab || onOpenNotesLibrary ? (
           <StudySubNav
             activeTab="study-bank"
             onChangeTab={(tab: StudySubView) => {

@@ -45,7 +45,7 @@ import ShellSidebar from './ShellSidebar';
 import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
 import AppErrorBoundary from './AppErrorBoundary';
-import StudySubNav from '../StudySubNav';
+import StudySubNav, { type StudySubView } from '../StudySubNav';
 import { MemoryNavigationContext, useMemoryAccess } from '../../features/memory/memoryAccess';
 import { fetchStudyTopicsAvailable, setStudyTopicsAvailable } from '../../features/studyTopics/availability';
 import { isStudyHash, openStudyRoute, formatStudyHash } from '../../features/studyTopics/route';
@@ -1196,10 +1196,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   const mobileTitle = practiceTitle ?? (currentView === 'dashboard'
     ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
-    : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
+    : isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
   const mobileSubtitle = useMemo(
-    () => currentView === 'dashboard' || currentView === 'test-active' ? activeCurriculumLabel : getMobileViewSubtitle(currentView, activeCurriculumLabel, t),
-    [currentView, activeCurriculumLabel, t],
+    () => currentView === 'dashboard' || currentView === 'test-active' || isStudyView ? activeCurriculumLabel : getMobileViewSubtitle(currentView, activeCurriculumLabel, t),
+    [currentView, activeCurriculumLabel, isStudyView, t],
   );
 
   useEffect(() => {
@@ -1593,7 +1593,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           <div className="q-workspace-content">
           {showShellChrome && (
             <ShellDesktopHeader
-              titleOverride={practiceTitle}
+              titleOverride={practiceTitle ?? (isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : undefined)}
               currentView={currentView}
               isTestSelectionView={isTestSelectionView || inlinePractice}
               isStudyView={isStudyView}
@@ -1606,6 +1606,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               onOpenSidebar={() => setSidebarOpen(true)}
               t={t}
             />
+          )}
+
+          {showShellChrome && isStudyView && (
+            <div className="q-content-width q-study-resource-bar" data-testid="shared-study-navigation">
+              <StudySubNav activeView={currentView as StudySubView} onSelectView={setCurrentView} />
+            </div>
           )}
 
           {launchPending && (
@@ -1773,6 +1779,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onStartStudy={handleStartStudy}
                 onOpenQuestionBank={() => setCurrentView('study-bank')}
                 onOpenNotesLibrary={() => setCurrentView('study-notes')}
+                sharedStudyNavigation
                 onNavigateStudyTab={(tab) => setCurrentView(tab)}
               />
             </Suspense>
@@ -1809,6 +1816,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onClearGeneralLawArticleGroup={generalLawState.clearGeneralLawArticleGroup}
                 onStartOfficialPractice={handleStartOfficialPractice}
                 onOpenNotesLibrary={() => setCurrentView('study-notes')}
+                sharedStudyNavigation
                 onNavigateStudyTab={(tab) => setCurrentView(tab)}
               />
             </Suspense>
@@ -1817,7 +1825,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'study-topics' ? (
             <Suspense fallback={readerHost && isStudyHash(window.location.hash) ? createPortal(<StudyReaderPending embedded/>,readerHost) : screenLoader}>
               <div className="q-content-width space-y-4">
-                <StudySubNav activeView="study-topics" onSelectView={(view) => setCurrentView(view)} />
                 {theoryReturnActive && <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-slate-700">{t('Estás consultando la teoría desde tu último test.', 'Azken testeko teoria kontsultatzen ari zara.')}</p><button type="button" className="q-button q-button--secondary px-4 py-2 text-sm" onClick={returnFromTheory}>{t('Volver a resultados', 'Emaitzetara itzuli')}</button></div>}
                 <StudyTopicsLibrary
                   key={session.user.id + ':' + curriculum}
@@ -1834,8 +1841,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'study-memory' ? (
             memoryAllowed ? (
-              <div className="space-y-5">
-                <StudySubNav activeView="study-memory" onSelectView={setCurrentView} />
+              <div className="q-content-width space-y-4">
                 <AppErrorBoundary onBack={() => setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView)}>
                   <Suspense fallback={screenLoader}>
                     <MemoryPage key={session.user.id} userId={session.user.id} />
@@ -1846,8 +1852,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'study-audio' ? (
-            <div className="space-y-5">
-              <StudySubNav activeView="study-audio" onSelectView={setCurrentView} />
+            <div className="q-content-width space-y-4">
               <AudioLibraryPage />
             </div>
           ) : null}
@@ -1863,6 +1868,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 curriculum={curriculum}
                 userId={session.user.id}
                 onOpenStudyBank={() => setCurrentView('study-bank')}
+                sharedStudyNavigation
                 onNavigateStudyTab={(tab) => setCurrentView(tab)}
                 onStudyQuestion={(question) => {
                   setActiveStudySession({

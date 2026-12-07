@@ -10,8 +10,8 @@ import { canPreloadStudentView } from '../../features/authenticatedShell/student
 import { ViewMemoryContext, createViewMemory, useViewMemoryState, preservesScroll } from '../../features/authenticatedShell/viewContinuity';
 import type { Session } from '@supabase/supabase-js';
 import type { PenaltyRuleId } from '../../lib/netScore';
-import {fetchStudyTopicsAvailable} from '../../features/studyTopics/availability';
-vi.mock('../../features/studyTopics/availability',()=>({fetchStudyTopicsAvailable:vi.fn(async()=>false),setStudyTopicsAvailable:vi.fn(),useStudyTopicsAvailable:()=>false}));
+import {fetchStudyTopicsAvailable, useStudyTopicsAvailable} from '../../features/studyTopics/availability';
+vi.mock('../../features/studyTopics/availability',()=>({fetchStudyTopicsAvailable:vi.fn(async()=>false),setStudyTopicsAvailable:vi.fn(),useStudyTopicsAvailable:vi.fn(()=>false)}));
 vi.mock('../../features/studyTopics/StudyTopicsLibrary',async()=>{const {createPortal}=await import('react-dom');return {default:({readerHost}:{readerHost?:HTMLElement|null})=> <div>StudyTopicsLibraryMock{readerHost&&window.location.hash.startsWith('#temario/')&&createPortal(<div data-testid="embedded-reader-mock">Reader</div>,readerHost)}</div>};});
 
 const getRandomPracticeBatchMock = vi.fn();
@@ -113,6 +113,7 @@ const createStudentSession = (): Session =>
 describe('AuthenticatedAppShell (student)', () => {
   beforeEach(() => {
     vi.mocked(fetchStudyTopicsAvailable).mockReset().mockResolvedValue(false);
+    vi.mocked(useStudyTopicsAvailable).mockReset().mockReturnValue(false);
     window.localStorage.clear();
     getRandomPracticeBatchMock.mockReset();
     loadDashboardPrimaryBundleMock.mockReset();
@@ -155,6 +156,27 @@ describe('AuthenticatedAppShell (student)', () => {
 
     expect(screen.getAllByText(/Realizar test/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Dashboard/i)).not.toBeInTheDocument();
+  });
+  it('keeps the same shared resources navigation mounted across catalogue and bank',async()=>{
+    vi.mocked(fetchStudyTopicsAvailable).mockResolvedValue(true);
+    vi.mocked(useStudyTopicsAvailable).mockReturnValue(true);
+    render(<AuthenticatedAppShell session={createStudentSession()}/>);
+    await screen.findByTestId('today-plan-strip');
+    const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+    fireEvent.click(within(sidebar).getByRole('button',{name:'Estudio'}));
+    const bar=await screen.findByTestId('shared-study-navigation');
+    const nav=within(bar).getByRole('navigation',{name:'Secciones de estudio'});
+    fireEvent.click(within(nav).getByRole('button',{name:'Temario'}));
+    await screen.findByText('StudyTopicsLibraryMock');
+    expect(within(nav).getByRole('button',{name:'Temario'})).toHaveAttribute('aria-current','page');
+    fireEvent.click(within(nav).getByRole('button',{name:'Banco de preguntas'}));
+    await screen.findByText('StudyQuestionBankMock');
+    expect(screen.getByTestId('shared-study-navigation')).toBe(bar);
+    expect(within(bar).getByRole('navigation',{name:'Secciones de estudio'})).toBe(nav);
+    expect(within(nav).getByRole('button',{name:'Banco de preguntas'})).toHaveAttribute('aria-current','page');
+    fireEvent.click(within(nav).getByRole('button',{name:'Temario'}));
+    await screen.findByText('StudyTopicsLibraryMock');
+    expect(screen.getByTestId('shared-study-navigation')).toBe(bar);
   });
   it('persists the selected sidebar width through navigation and a new authenticated mount', async()=>{
     const first=render(<AuthenticatedAppShell session={createStudentSession()}/>);

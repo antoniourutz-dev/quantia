@@ -24,6 +24,7 @@ interface StudyExplorerProps {
   onStartStudy: (params: StudyStartParams) => Promise<void>;
   onOpenQuestionBank: () => void;
   onOpenNotesLibrary?: (() => void) | null;
+  sharedStudyNavigation?: boolean;
   onNavigateStudyTab?: ((tab: StudySubView) => void) | null;
 }
 
@@ -33,6 +34,7 @@ export default function StudyExplorer({
   onStartStudy,
   onOpenQuestionBank,
   onOpenNotesLibrary,
+  sharedStudyNavigation = false,
   onNavigateStudyTab,
 }: StudyExplorerProps) {
   const locale = useAppLocale();
@@ -188,7 +190,7 @@ export default function StudyExplorer({
             : 'Asimila el temario de forma activa, una pregunta a la vez, con subrayados y anotaciones persistentes.'}
         </p>
 
-        {onNavigateStudyTab || onOpenNotesLibrary ? (
+        {sharedStudyNavigation ? null : onNavigateStudyTab || onOpenNotesLibrary ? (
           <StudySubNav
             activeTab="study"
             onChangeTab={(tab: StudySubView) => {

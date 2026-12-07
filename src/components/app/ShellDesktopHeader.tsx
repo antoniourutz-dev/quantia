@@ -75,7 +75,7 @@ export default function ShellDesktopHeader({
                       : '');
 
   const subtitle =
-    currentView === 'dashboard'
+    isStudyView ? '' : currentView === 'dashboard'
       ? t(
           'Tu preparación, un paso cada día.',
           'Zure prestaketa, urrats bat egunero.',

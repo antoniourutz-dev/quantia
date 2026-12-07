@@ -95,7 +95,7 @@ export default function MemoryPage({userId}:{userId:string}) {
   const filtered=dictionaryEntries(version).filter(e=>e.code.includes(query.trim())||e.word.toLowerCase().includes(query.trim().toLowerCase())||candidates(e.code,version).some(w=>w.toLowerCase().includes(query.trim().toLowerCase())));
   const explicitEncoding=encodePronunciation(pronunciation);
   const wordEncoding=phrase.trim()&&!/[\s+.]/u.test(phrase.trim())?encodeWord(phrase):null;
-  return <DictionaryContext.Provider value={version}><section aria-label="Memoria legislativa" className="mx-auto max-w-6xl space-y-5">
+  return <DictionaryContext.Provider value={version}><section aria-label="Memoria legislativa" className="q-content-width space-y-5">
     <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 p-5 text-white sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div className="max-w-2xl">

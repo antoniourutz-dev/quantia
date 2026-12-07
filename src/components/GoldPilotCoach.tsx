@@ -243,7 +243,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    <div data-testid={surface==='results'?'gold-result-layout':undefined} className={(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {waitingForResult?<GoldResultPending saving={disabled}/>:
-    !model&&!error?<div role="status" className="flex min-h-[18rem] items-center justify-center gap-2 text-sm"><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
+    !model&&!error?<div role="status" className={'flex items-center justify-center gap-2 text-sm '+(surface==='coach'?'min-h-32':'min-h-[18rem]')}><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
      {surface==='results'&&feedback&&<p role="status" className="text-xs text-slate-600">Respuestas confirmadas</p>}

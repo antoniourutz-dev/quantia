@@ -17,7 +17,7 @@ beforeEach(()=>{window.history.replaceState(null,'','/');window.localStorage.cle
 afterEach(()=>cleanup());
 
 describe('Original catalog presentation',()=>{
-  it('uses the single list, correct reading metric and existing secondary actions',async()=>{
+  it('uses the default list, correct reading metric and existing secondary actions',async()=>{
     const practice=vi.fn().mockResolvedValue(undefined);
     render(<StudyTopicsLibrary curriculum="gv_adm_c1_2026" userId="student" onPracticeTopic={practice}/>);
     const list=await screen.findByRole('list',{name:'Temas y recursos'});
@@ -32,6 +32,27 @@ describe('Original catalog presentation',()=>{
     fireEvent.change(screen.getByRole('searchbox',{name:'Buscar tema'}),{target:{value:'Contratación'}});
     expect(within(list).queryByTestId('study-topic-card-1')).not.toBeInTheDocument();
     expect(within(list).getByTestId('study-topic-card-2')).toBeInTheDocument();
+  });
+  it('switches between views without losing filters or progress, and remembers the selection',async()=>{
+    const initial=render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+    const list=await screen.findByRole('list',{name:'Temas y recursos'});
+    expect(list).toHaveAttribute('data-layout','list');
+    fireEvent.change(screen.getByRole('searchbox',{name:'Buscar tema'}),{target:{value:'Constitución'}});
+    fireEvent.click(screen.getByRole('button',{name:'Vista de tarjetas'}));
+    expect(list).toHaveAttribute('data-layout','grid');
+    expect(screen.getByRole('button',{name:'Vista de tarjetas'})).toHaveAttribute('aria-pressed','true');
+    expect(within(list).getByRole('progressbar',{name:'Lectura del tema 1'})).toHaveAttribute('aria-valuenow','38');
+    expect(within(list).queryByTestId('study-topic-card-2')).not.toBeInTheDocument();
+    fireEvent.click(within(list).getByRole('button',{name:'Más materiales del Tema 1'}));
+    expect(within(list).getByRole('button',{name:/Repasar Tema 1/})).toBeInTheDocument();
+    initial.unmount();
+    const next=render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+    expect(await screen.findByRole('list',{name:'Temas y recursos'})).toHaveAttribute('data-layout','grid');
+    fireEvent.click(screen.getByRole('button',{name:'Vista de lista'}));
+    expect(screen.getByRole('list',{name:'Temas y recursos'})).toHaveAttribute('data-layout','list');
+    next.unmount();
+    render(<StudyTopicsLibrary curriculum="other" userId="another"/>);
+    expect(await screen.findByRole('list',{name:'Temas y recursos'})).toHaveAttribute('data-layout','list');
   });
   it('mounts the reader inside the workspace host and retains the catalogue search on return',async()=>{
     const host=document.createElement('div');document.body.appendChild(host);
