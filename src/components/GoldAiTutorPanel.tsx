@@ -1,3 +1,4 @@
+import { usePedagogicalReporter } from '../hooks/pedagogicalObservationContext';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Brain, BookOpen, CheckCircle2 } from 'lucide-react';
@@ -87,10 +88,20 @@ function AssessmentDialog({question,send,busy,onClose,onGrade}:{
     </div>,document.body);
 }
 
-export default function GoldAiTutorPanel({userId,sessionId,questionId,showStatus=false}:{
-  userId:string;sessionId:string;questionId:string;showStatus?:boolean;
+export default function GoldAiTutorPanel({userId,sessionId,questionId,showStatus=false,observePedagogy=false}:{
+  userId:string;sessionId:string;questionId:string;showStatus?:boolean;observePedagogy?:boolean;
 }){
   const [state,setState]=useState<TutorResponse|null>(null);
+  const report=usePedagogicalReporter(observePedagogy?userId:null,'gv_adm_c1_2026',sessionId);
+  const shownLesson=state?.status==='lesson'&&['learn','practice','practical'].includes(state.stage)?state.cycleId:null;
+  const observedLesson=useRef<{report:typeof report;key:string}|null>(null);
+  useEffect(()=>{
+    if(!report||!shownLesson){observedLesson.current=null;return;}
+    const key=questionId+':'+shownLesson;
+    if(observedLesson.current?.key===key&&observedLesson.current.report===report)return;
+    observedLesson.current={key,report};
+    report({kind:'tutor_assistance',surface:'tutor',questionId});
+  },[report,shownLesson,questionId]);
   const [requested,setRequested]=useState(false);
   const [probeRevision,setProbeRevision]=useState(0);
   const [question,setQuestion]=useState<ReviewQuestion|null>(null);
