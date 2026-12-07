@@ -104,7 +104,7 @@ const assertWcagAA = async (page: Page, contextLabel: string) => {
   ).toEqual([]);
 };
 
-const setupMockSession = async (page: Page, authenticated: boolean) => {
+const setupMockSession = async (page: Page, authenticated: boolean, curriculum = CURRICULUM) => {
   const futureExp = Math.floor(Date.now() / 1000) + 60 * 60;
   const fakeJwt = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${Buffer.from(
     JSON.stringify({ sub: USER_ID, role: 'authenticated', exp: futureExp }),
@@ -133,7 +133,7 @@ const setupMockSession = async (page: Page, authenticated: boolean) => {
         );
         window.localStorage.setItem('quantia_curriculum', curriculum);
       },
-      { token: fakeJwt, exp: futureExp, userId: USER_ID, curriculum: CURRICULUM },
+      { token: fakeJwt, exp: futureExp, userId: USER_ID, curriculum },
     );
   }
 
@@ -182,7 +182,7 @@ const setupMockSession = async (page: Page, authenticated: boolean) => {
       return json({ success: true, sync: { attemptsProcessed: 2 } });
     }
     if (pathname.includes('/rpc/student_access_scope')) {
-      return json({ manager: false, keys: [CURRICULUM] });
+      return json({ manager: false, keys: [curriculum] });
     }
     if (pathname.includes('/rpc/get_my_account_identity')) {
       return json({
@@ -304,6 +304,13 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await setupMockSession(page, true);
+    await page.route('**/rest/v1/rpc/kuantia_feature_enabled', route => {
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      return route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: route.request().postDataJSON().p_feature_key === 'memory_learning',
+      });
+    });
     await page.goto('/');
 
     // 1. TestSelection landing
@@ -329,7 +336,15 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await expect(page.getByText('Constitución Española de 1978')).toBeVisible();
     if (isMobile) {
       const resources = page.getByRole('navigation', { name: 'Secciones de estudio' });
-      await expect(resources).toBeVisible();
+      const bar = page.getByTestId('shared-study-navigation');
+      await expect(bar).toHaveCSS('position', 'static');
+      await expect(resources.getByRole('button')).toHaveCount(4);
+      const header = (await page.locator('.q-mobile-header').boundingBox())!;
+      const tabs = (await resources.boundingBox())!;
+      const filters = (await page.getByRole('group', { name: 'Filtrar temas' }).boundingBox())!;
+      expect(tabs.y - (header.y + header.height)).toBeGreaterThanOrEqual(0);
+      expect(tabs.y - (header.y + header.height)).toBeLessThan(24);
+      expect(tabs.y + tabs.height).toBeLessThanOrEqual(filters.y);
       expect(await resources.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
     }
     await assertNoHorizontalOverflow(page, 'StudyTopicsLibrary');
@@ -346,6 +361,92 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await assertNoHorizontalOverflow(page, 'SettingsPanel');
     await assertWcagAA(page, 'SettingsPanel');
     expect(pageErrors).toEqual([]);
+  });
+
+  test('GOLD mobile reading stays unobstructed and the test keeps a single toolbar', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The mobile workspace has its own layout.');
+    await setupMockSession(page, true, 'gv_adm_c1_2026');
+    const body = [
+      '## Apartado de destino <a id="T01-E01-R001"></a>',
+      ...Array.from({ length: 16 }, (_, index) =>
+        `Párrafo ${index + 1}. ` + 'Texto del apartado para leer antes de la comprobación. '.repeat(5)),
+    ].join('\n\n');
+    const version = 'gold-mobile-version';
+    const anchor = 'T01-E01-R001';
+    const family = 'GF-T01-TEST';
+    const headers = { 'access-control-allow-origin': '*' };
+    const launchedAt = new Date().toISOString();
+    let phase: 'reading' | 'ready' | 'practicing' = 'reading';
+    await page.route('**/rest/v1/gold_pilot_access_v1?**', r => r.fulfill({ json: { enabled: true }, headers }));
+    await page.route('**/rest/v1/study_document_versions?**', r => r.fulfill({ json: { body_md: body }, headers }));
+    await page.route('**/rest/v1/gold_training_questions_v1?**', r => r.fulfill({
+      headers,
+      json: MOCK_QUESTIONS.map(q => ({
+        ...q,
+        audit_metadata: { gold_families_v1: { canonical_family_key: family, source_version_id: version, rule_id: anchor } },
+      })),
+    }));
+    await page.route('**/rest/v1/rpc/gold_journey_v1', r => {
+      if (r.request().method() === 'OPTIONS') return r.fallback();
+      const { p_action } = r.request().postDataJSON();
+      if (p_action === 'review') phase = 'ready';
+      if (p_action === 'launch_section') phase = 'practicing';
+      return r.fulfill({
+        headers,
+        json: { journey: {
+          id: 'gold-mobile-journey', kind: 'focus', phase, focus_question_id: Number(MOCK_QUESTIONS[0].id),
+          family, topic_number: 1, manual_version_id: version, manual_anchor: anchor,
+          question_ids: MOCK_QUESTIONS.map(q => Number(q.id)), round: 1,
+          reviewed_at: phase === 'reading' ? null : launchedAt, deferred_at: null,
+          session_id: phase === 'practicing' ? 'gold-mobile-session' : null,
+          launched_at: phase === 'practicing' ? launchedAt : null,
+          answered_count: null, correct_count: null, revisit_after: null,
+        }, deferred_focus_ids: [] },
+      });
+    });
+
+    await page.goto('/#gold-learning');
+    await page.getByRole('button', { name: 'Retomar lectura' }).click();
+    const article = page.getByTestId('gold-focused-article');
+    const check = page.getByRole('button', { name: /Comprobar aprendizaje/ });
+    await expect(article.getByRole('heading', { name: 'Apartado de destino' })).toBeVisible();
+    await expect(check).toBeEnabled();
+    await expect(check).not.toBeInViewport();
+    const lastParagraph = article.getByText(/^Párrafo 16\./);
+    await lastParagraph.scrollIntoViewIfNeeded();
+    await expect(lastParagraph).toBeInViewport();
+    const action = (await check.boundingBox())!;
+    const reading = (await article.boundingBox())!;
+    expect(action.y).toBeGreaterThanOrEqual(reading.y + reading.height);
+    await check.click();
+
+    const practice = page.locator('[data-compact-gold-practice]');
+    const question = practice.getByRole('heading', { level: 2 }).first();
+    await expect(question).toHaveText(MOCK_QUESTIONS[0].pregunta);
+    await expect(page.getByTestId('gold-workspace-header')).toBeHidden();
+    await expect(practice.getByTestId('practice-session-title')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Cambiar oposición' })).toHaveCount(0);
+    expect((await question.boundingBox())!.y).toBeLessThan(166);
+    await assertNoHorizontalOverflow(page, 'Práctica GOLD');
+    const map = practice.getByRole('button', { name: /Mapa de preguntas/ });
+    await map.click();
+    await expect(practice.getByRole('button', { name: 'Pregunta 2', exact: true })).toBeVisible();
+    await map.click();
+    await expect(practice.getByRole('button', { name: 'Análisis' })).toBeVisible();
+    await expect(practice.getByRole('button', { name: 'Duda' })).toBeVisible();
+    await practice.getByRole('button', { name: 'Pausar sesión' }).click();
+    const exit = page.getByRole('dialog', { name: '¿Quieres salir del test?' });
+    await exit.getByRole('button', { name: 'Seguir en el test' }).click();
+    await expect(exit).toBeHidden();
+    await expect(question).toBeVisible();
+    await practice.getByRole('button', { name: /La libertad, la justicia/ }).click();
+    await practice.getByRole('button', { name: 'Pausar sesión' }).click();
+    await exit.getByRole('button', { name: 'Pausar y salir' }).click();
+    await expect(practice).toBeHidden();
+    await page.getByRole('navigation', { name: 'Navegación inferior' })
+      .getByRole('button', { name: 'GOLD-LEARNING' }).click();
+    await page.getByRole('button', { name: 'Continuar práctica' }).click();
+    await expect(practice.getByRole('group', { name: /La libertad, la justicia.*Respuesta correcta/ })).toBeVisible();
   });
 
   test('Mobile curriculum sheet stays reachable in a short viewport', async ({ page, isMobile }) => {

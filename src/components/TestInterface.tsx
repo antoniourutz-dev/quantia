@@ -84,6 +84,7 @@ interface TestInterfaceProps {
   navigationExitRequested?: boolean;
   onDismissExitRequest?: () => void;
   onFocusChange?: (active: boolean) => void;
+  onPauseGold?: () => void;
   mode: PracticeMode;
   reviewPriority?: 'most_problematic' | null;
   frictionByQuestionId?: Record<
@@ -112,6 +113,7 @@ export default function TestInterface({
   navigationExitRequested = false,
   onDismissExitRequest,
   onFocusChange,
+  onPauseGold,
   attempt,
   answerOrderSeed,
   goldGuided=false,
@@ -846,16 +848,17 @@ export default function TestInterface({
   }
 
   return (
-    <div className={`${integrated && !isFocusMode ? 'q-content-width q-practice-inline' : 'q-practice-width'} ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
+    <div data-compact-gold-practice={onPauseGold ? 'true' : undefined} className={`${integrated && !isFocusMode ? 'q-content-width q-practice-inline' : 'q-practice-width'} ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
       {goldGuided&&saveFailed&&<p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">No se ha podido guardar el borrador en este dispositivo. Finaliza la sesión para guardar tus respuestas.</p>}
       <div
         aria-hidden={isFocusMode || undefined}
         className={isFocusMode ? 'hidden' : ''}
       >
         <div className="q-panel q-practice-toolbar p-3 sm:p-4">
-          {sessionTitle && <p className="mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{goldGuided?sessionTitle.replace(/^GOLD-LEARNING\s*[·:–-]\s*/i,''):sessionTitle}</p>}
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <div className="flex items-center gap-3">
+          {sessionTitle && <p className="q-practice-session-title mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{goldGuided?sessionTitle.replace(/^GOLD-LEARNING\s*[·:–-]\s*/i,''):sessionTitle}</p>}
+          <div className="q-practice-toolbar-row flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {onPauseGold && <h1 className="text-sm font-bold text-indigo-700 lg:hidden">GOLD<span className="sr-only">-LEARNING</span></h1>}
+            <div className="q-practice-score flex items-center gap-3">
               {isSimulacro ? (
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
                   <Timer size={14} className="text-indigo-600" />
@@ -883,12 +886,12 @@ export default function TestInterface({
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="q-practice-toolbar-actions flex items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => { setIsFocusMode(true); onFocusChange?.(true); }}
                   disabled={closingSession}
-                  className={`hidden sm:flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold transition-all ${
+                  className={`hidden ${onPauseGold ? 'lg:flex' : 'sm:flex'} items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold transition-all ${
                     closingSession
                       ? 'cursor-not-allowed bg-slate-50 text-slate-300'
                       : 'bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
@@ -938,7 +941,7 @@ export default function TestInterface({
                     <span className="sr-only">{isBasque ? 'Galderen mapa' : 'Mapa de preguntas'} </span>
                     <span>{currentIndex + 1} / {activeQuestions.length}</span>
                     {flaggedCount > 0 ? (
-                      <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                      <span className="q-practice-map-flag-count ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
                         <Flag size={10} className="fill-amber-500 text-amber-600" aria-hidden="true" />
                         {flaggedCount}
                       </span>
@@ -956,12 +959,23 @@ export default function TestInterface({
                     }
                   }}
                   disabled={closingSession}
-                  className={`text-xs mx-1 font-bold transition-colors ${
+                  className={`${onPauseGold ? 'hidden lg:inline-flex' : ''} text-xs mx-1 font-bold transition-colors ${
                     closingSession ? 'cursor-not-allowed text-rose-200' : 'text-rose-600 hover:text-rose-700'
                   }`}
                 >
                   {isBasque ? 'Irten' : 'Salir'}
                 </button>
+                {onPauseGold && (
+                  <button
+                    type="button"
+                    onClick={onPauseGold}
+                    disabled={closingSession}
+                    aria-label="Pausar sesión"
+                    className="q-button q-button--secondary px-2 text-xs lg:hidden"
+                  >
+                    Pausar
+                  </button>
+                )}
               </div>
             </div>
             <div
@@ -971,7 +985,7 @@ export default function TestInterface({
               aria-valuemax={activeQuestions.length}
               aria-valuenow={answeredCount}
               aria-valuetext={isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
-              className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
+              className="q-practice-answer-progress mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
             >
               <div
                 className="h-full bg-indigo-600 transition-[width] duration-150 ease-out motion-reduce:transition-none"
@@ -1073,9 +1087,9 @@ export default function TestInterface({
         {closingSession ? null : (
           <>
             {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} />}
-            <div className="min-w-0 space-y-2 pb-2">
-              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                <div className="min-w-0">
+            <div className="q-practice-question-copy min-w-0 space-y-2 pb-2">
+              <div className="q-practice-question-details flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                <div className="q-practice-question-context min-w-0">
                   <span className="block text-xs font-semibold tabular-nums text-slate-700">
                     {isBasque ? 'Galdera' : 'Pregunta'} {currentIndex + 1} / {activeQuestions.length}
                   </span>

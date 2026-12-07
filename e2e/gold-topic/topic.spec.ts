@@ -23,7 +23,8 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await page.getByRole('combobox',{name:'Apartado de estudio'}).selectOption('E01');
  await page.getByRole('combobox',{name:'Conocimiento concreto'}).selectOption('T30-E01-R002');
  await expect(primary).toBeEnabled();
- const detailBox=await primary.boundingBox();expect(detailBox!.y+detailBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const detailBox=await primary.boundingBox();expect(detailBox).not.toBeNull();expect(detailBox!.y).toBeGreaterThanOrEqual(0);expect(detailBox!.y+detailBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
  await page.getByText('Mapa de conocimientos',{exact:true}).click();
  const map=page.getByRole('region',{name:'Mapa de conocimientos GOLD'});
  await expect(map.getByRole('heading',{name:'Tema 30 · Apartados y conocimientos'})).toBeVisible();
