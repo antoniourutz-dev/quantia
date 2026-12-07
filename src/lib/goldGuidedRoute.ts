@@ -58,7 +58,11 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
    const wrong=familyQuestions.find(q=>evidence.incorrectIds.includes(q.id));
    const fresh=familyQuestions.find(q=>evidence.unansweredIds.includes(q.id));
    focus=wrong??fresh??familyQuestions[0];
-   ids=goldTeachingSection(pool,focus);
+   ids=goldTeachingSection(pool,focus,{
+    pendingFamilies:new Set(pending),deferredFamilies,
+    unansweredIds:new Set(profile.flatMap(f=>f.unansweredIds)),
+    incorrectIds:new Set(profile.flatMap(f=>f.incorrectIds)),
+   });
   }
  }
  const target=section?{topicNumber:section[0].topicNumber,versionId:section[0].versionId,anchor:section[0].manualAnchor!}:null;
