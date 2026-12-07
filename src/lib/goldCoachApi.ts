@@ -152,5 +152,6 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  // A revoked grant or global shutdown must reject the entire in-flight plan,
  // even if earlier pages were successfully authorized.
  await assertGoldPilotAccess(userId);
+ if(snapshot&&indexSnapshot!==snapshot)throw Error('El contexto de estudio ha cambiado.');
  return plan;
 }

@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {buildGoldCoachPlan,type GoldEligible} from './goldCoachPlan';
-import {buildGoldGuidedRoutePlan} from './goldGuidedRoute';
+import {buildGoldGuidedRoutePlan,createGoldGuidedRoutePlanner} from './goldGuidedRoute';
 import type {ScoredActivity} from './c1CaseProgress';
 import type {Question} from '../types';
 const now=Date.parse('2026-12-05T12:00:00Z');
@@ -21,6 +21,17 @@ describe('Ordered guided learning route',()=>{
  it('follows heading order from the published manual rather than the numeric rule identifier',()=>{
   const p=plan([item('1'),item('2',1,2)],[],new Set(),['T01-E01-R002','T01-E01-R001']);
   expect(p.gold.manual?.anchor).toBe('T01-E01-R002');
+ });
+ it('reuses the prepared result if published headings preserve the effective section order',()=>{
+  const pool=[item('1'),item('2',1,2),item('3',2)],questions=pool.map(q=>question(q.id)),activity=[event('1',false)];
+  const base=buildGoldCoachPlan(questions,pool,activity,20,now);
+  const prepare=createGoldGuidedRoutePlanner(base,questions,pool,activity,now);
+  const first=prepare();
+  expect(prepare(['T01-E01-R001','T01-E01-R002','T01-E01-R999'])).toBe(first);
+  const reordered=prepare(['T01-E01-R002','T01-E01-R001']);
+  expect(reordered.gold.manual?.anchor).toBe('T01-E01-R002');
+  expect(reordered).toEqual(buildGoldGuidedRoutePlan(base,questions,pool,activity,now,new Set(),['T01-E01-R002','T01-E01-R001']));
+  expect(reordered.gold.route?.checkedSections).toBe(first.gold.route?.checkedSections);
  });
  it('requires independent initial evidence for every family before moving to another section',()=>{
   const pool=[item('1',1,1,'a'),item('2',1,1,'a'),item('3',1,2)];

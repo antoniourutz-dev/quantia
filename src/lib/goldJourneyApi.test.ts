@@ -64,6 +64,12 @@ describe('GOLD journey API',()=>{
   m.plan.mockImplementationOnce(()=>{m.origin.mockResolvedValue({userId:'other',preference:'own'});throw Error('bank unavailable');});
   await expect(loadGuidedGoldCoach('u1',20)).rejects.toThrow('usuario activo ha cambiado');
  });
+ it('requests a fresh compact index on explicit retry without bypassing the server journey read',async()=>{
+  m.rpc.mockResolvedValue(state(null));
+  await loadGuidedGoldCoach('u1',20,{freshIndex:true});
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']),{freshIndex:true});
+ });
  it('applies server-persisted focus deferrals when choosing the next objective',async()=>{
   m.rpc.mockResolvedValue(state(null));await loadGuidedGoldCoach('u1',20);expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']));
  });
