@@ -179,6 +179,12 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      plan.gold.manual=null;
    }
  }
+ // A verified, fully checked rule remains readable without forcing another
+ // attempt or treating reading as scored evidence.
+ if(anchor&&topicNumber!==undefined&&selectedBody&&plan.gold.route?.stage==='complete'){
+   const choice=sectionChoices?.flatMap(s=>s.knowledge).find(k=>k.anchor===anchor);
+   if(choice)plan.gold={...plan.gold,manual:{topicNumber,anchor,versionId:selectedBody.versionId},objectiveLabel:choice.title};
+ }
  const finalOrigin=await getQuestionOriginContext();
  if((await getSafeSupabaseSession())?.user.id!==userId||finalOrigin.userId!==userId||finalOrigin.preference!==origin.preference||snapshot&&indexSnapshot!==snapshot){
    if(snapshot&&indexSnapshot===snapshot)clearGoldPlanningIndex();

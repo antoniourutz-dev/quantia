@@ -6,14 +6,16 @@ export type GoldStudySelection={topicNumber:number|null;epigraph?:string;anchor?
 const key=(userId:string)=>'kuantia.gold-learning.scope.v1:gv_adm_c1_2026:'+userId;
 const integral=():GoldStudySelection=>({topicNumber:null});
 const prefix=(topic:number)=>'T'+String(topic).padStart(2,'0');
+const epigraphCodes=(value:string)=>value.split('+');
 export function isGoldStudySelection(value:unknown):value is GoldStudySelection{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const s=value as Record<string,unknown>;
  if(s.topicNumber===null)return s.epigraph===undefined&&s.anchor===undefined;
  if(typeof s.topicNumber!=='number'||!isGoldTopicNumber(s.topicNumber))return false;
- if(s.epigraph!==undefined&&(typeof s.epigraph!=='string'||!/^E\d{2}$/.test(s.epigraph)))return false;
+ if(s.epigraph!==undefined&&(typeof s.epigraph!=='string'||!/^E\d{2}(?:\+E\d{2})*$/.test(s.epigraph)||
+  new Set(epigraphCodes(s.epigraph)).size!==epigraphCodes(s.epigraph).length))return false;
  return s.anchor===undefined||(typeof s.anchor==='string'&&typeof s.epigraph==='string'&&
-  new RegExp('^'+prefix(s.topicNumber)+'-'+s.epigraph+'-R\\d{3}$').test(s.anchor));
+  new RegExp('^'+prefix(s.topicNumber)+'-E\\d{2}-R\\d{3}$').test(s.anchor)&&epigraphCodes(s.epigraph).includes(s.anchor.split('-')[1]));
 }
 export function goldStudyOptions(s:GoldStudySelection):{topicNumber?:number;epigraph?:string;anchor?:string}{
  return s.topicNumber===null?{}:{topicNumber:s.topicNumber,...(s.epigraph?{epigraph:s.epigraph}:{}),...(s.anchor?{anchor:s.anchor}:{})};
@@ -42,21 +44,37 @@ export function saveGoldStudyScope(userId:string,topicNumber:number|null):boolea
  * from question text, answers, or internal family identifiers. */
 export function buildGoldSectionChoices(body:string,topicNumber:number,versionId:string,metadata:readonly GoldEligible[]):GoldSectionChoice[]{
  const eligible=new Set(metadata.filter(q=>q.topicNumber===topicNumber&&q.versionId===versionId&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.manualAnchor).map(q=>q.manualAnchor!));
- const headings=new Map<string,string|null>();
+ const headings=new Map<string,{key:string;title:string}|null>();
  for(const line of body.split(/\r?\n/)){
-   const h=line.match(/^#{1,6}\s+(.+?)\s*\((E\d{2})\)\s*(?:#+\s*)?$/)??line.match(/^\*\*([^*]+?)\s*\((E\d{2})\)\*\*\s*$/);
-   if(h){const label=h[1].trim();if(label&&label.length<=300)headings.set(h[2],headings.has(h[2])?null:label);}
+   const h=line.match(/^#{1,6}\s+(.+?)\s*\((E\d{2}(?:\s*(?:y|,|\/|\+)\s*E\d{2})*)\)\s*(?:#+\s*)?$/)??
+     line.match(/^\*\*([^*]+?)\s*\((E\d{2}(?:\s*(?:y|,|\/|\+)\s*E\d{2})*)\)\*\*\s*$/);
+   if(h){
+     const label=h[1].trim(),codes=[...new Set(h[2].match(/E\d{2}/g)??[])];
+     if(label&&label.length<=300){
+       const entry={key:codes.sort().join('+'),title:label};
+       for(const code of codes)headings.set(code,headings.has(code)?null:entry);
+     }
+   }
  }
  const groups=new Map<string,GoldSectionChoice>();
  for(const m of body.matchAll(/<a id="(T\d{2}-(E\d{2})-R\d{3})"><\/a>/g)){
    const [ ,anchor,epigraph]=m;
    if(!anchor.startsWith(prefix(topicNumber)+'-')||!eligible.has(anchor))continue;
-   const title=goldManualHeading(body,anchor);if(!title)continue;
-   const group=groups.get(epigraph)??{epigraph,title:headings.get(epigraph)??'Apartado '+Number(epigraph.slice(1)),knowledge:[]};
+   const raw=goldManualHeading(body,anchor);if(!raw)continue;
+   const title=raw.replace(/(?:\s+R\d{3})+$/,'').trim()||raw;
+   const heading=headings.get(epigraph);
+   const verified=heading&&epigraphCodes(heading.key).every(code=>headings.get(code)?.key===heading.key)?heading:null;
+   const key=verified?.key??epigraph;
+   const group=groups.get(key)??{epigraph:key,title:verified?.title??'Apartado '+Number(epigraph.slice(1)),knowledge:[]};
    if(!group.knowledge.some(k=>k.anchor===anchor))group.knowledge.push({anchor,title});
-   groups.set(epigraph,group);
+   groups.set(key,group);
  }
- return [...groups.values()];
+ // Disambiguate literal anchors sharing a published heading with the real code.
+ return [...groups.values()].map(group=>{
+   const counts=new Map<string,number>();
+   for(const k of group.knowledge)counts.set(k.title,(counts.get(k.title)??0)+1);
+   return {...group,knowledge:group.knowledge.map(k=>(counts.get(k.title)??0)>1?{...k,title:k.title+' · '+k.anchor.slice(-4)}:k)};
+ });
 }
 
 /** An active assignment created concurrently wins over the requested plan.
@@ -64,7 +82,7 @@ export function buildGoldSectionChoices(body:string,topicNumber:number,versionId
 export function matchesGoldScopedPlan(journey:GoldJourney,plan:GoldCoachPlan<GoldPlanItem>,topicNumber:number|null,epigraph?:string,anchor?:string):boolean{
  if(topicNumber===null)return !epigraph&&!anchor;
  const manual=plan.gold.manual;
- if(!manual||manual.topicNumber!==topicNumber||epigraph&&manual.anchor.split('-')[1]!==epigraph||anchor&&manual.anchor!==anchor)return false;
+ if(!manual||manual.topicNumber!==topicNumber||epigraph&&!epigraphCodes(epigraph).includes(manual.anchor.split('-')[1])||anchor&&manual.anchor!==anchor)return false;
  if(journey.kind==='focus')return plan.kind==='study'&&journey.topic_number===topicNumber&&
   journey.manual_version_id===manual.versionId&&journey.manual_anchor===manual.anchor&&
   String(journey.focus_question_id)===plan.gold.intervention?.questionId;

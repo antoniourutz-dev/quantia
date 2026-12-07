@@ -399,11 +399,22 @@ describe('GL-TEMA-04 published epigraphs and knowledge',()=>{
    mocks.activity.mockResolvedValue([answer('31',0,true,'confirmed')]);
    const checked=await loadGoldSequentialCoach(user,20,new Set(),new Set(),scope);
    expect(checked.gold.route).toMatchObject({stage:'complete',checkedSections:1,totalSections:1});
+   expect(checked.gold.manual?.anchor).toBe(scope.anchor);expect(checked.theory).toEqual([]);
    const topic=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30});
    expect(topic.gold.route?.checkedSections).toBe(1);expect(topic.gold.manual?.anchor).toBe('T30-E01-R001');
    const stale=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{...scope,anchor:'T30-E01-R009'});
    expect(stale.gold.route?.stage).toBe('unavailable');expect(stale.theory).toEqual([]);
    expect(mocks.range).toHaveBeenCalledTimes(1);
+ });
+ it('preserves a real manual heading grouping two epigraphs without inventing separate titles',async()=>{
+   const r1=detailRow(30,'T30-E02-R001'),r2=detailRow(31,'T30-E03-R002'),r3=detailRow(32,'T30-E04-R003');
+   mocks.range.mockResolvedValue({data:[r1,r2,r3],error:null,count:3});
+   mocks.body.mockResolvedValue('## 2. Producción y contenido (E02 y E03)\n### Producción <a id="T30-E02-R001"></a>\n### Contenido <a id="T30-E03-R002"></a>\n## 3. Motivación (E04)\n### Regla <a id="T30-E04-R003"></a>');
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E02+E03'});
+   expect(p.gold.sectionChoices?.[0]).toEqual({epigraph:'E02+E03',title:'2. Producción y contenido',knowledge:[{anchor:'T30-E02-R001',title:'Producción'},{anchor:'T30-E03-R002',title:'Contenido'}]});
+   expect(p.gold.eligible).toBe(2);
+   const exact=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E02+E03',anchor:'T30-E03-R002'});
+   expect(exact.theory.map(q=>q.id)).toEqual(['31']);
  });
  it('rejects mismatched identifiers and duplicate anchors are never selectable',async()=>{
    await expect(loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E02',anchor:'T30-E01-R002'})).rejects.toThrow('Ámbito de estudio');

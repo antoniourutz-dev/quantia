@@ -477,6 +477,19 @@ describe('GL-TEMA-04 hierarchical scope selector',()=>{
    await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(30,'T30-E01-R002','v30'));
    expect(m.load).toHaveBeenLastCalledWith('u1',20,{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002',includeDailyPlan:false});
  });
+ it('allows reading an already checked rule without creating another practice session',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();
+   continuity.selectStudySelection('u1',{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   const plan=makePlan('T30-E01-R002');
+   plan.kind='waiting';plan.theory=[];plan.gold.intervention=null;
+   plan.gold.route={...plan.gold.route!,stage:'complete',checkedSections:1};
+   m.load.mockResolvedValue({journey:null,plan,topicChoices:choices,sectionChoices:sections});
+   m.verify.mockResolvedValue(plan.gold.manual);
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByRole('button',{name:'Consultar este conocimiento'}));
+   await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(30,'T30-E01-R002','v30'));
+   expect(m.begin).not.toHaveBeenCalled();expect(m.launch).not.toHaveBeenCalled();
+ });
  it('does not auto-open an assignment from a different rule in the same topic',async()=>{
    const p=props(),continuity=new GoldLearningContinuity();
    continuity.selectStudySelection('u1',{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});

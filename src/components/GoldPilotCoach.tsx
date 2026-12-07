@@ -193,6 +193,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
          update(null,fresh.plan);return;
        }
        if(action==='read'&&fresh.plan.gold.manual){
+         if(!sameGoldManual(plan.gold.manual,fresh.plan.gold.manual)){update(null,fresh.plan);return;}
          const target=await verifyGoldRouteManual(userId,fresh.plan.gold.manual);
          await prepareSurface?.('manual');if(live()){if(continuous)onStudy(target.topicNumber,target.anchor,target.versionId);else onStudy(target.topicNumber,target.anchor);}return;
        }
@@ -408,7 +409,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         <p className={'text-sm '+muted}>{plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
         {mainSurface&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-600">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
         {plan.gold.route&&<p aria-label="Tu ruta de aprendizaje" className="text-xs text-indigo-700">Leer → Practicar → Comprobar{plan.gold.route.stage==='review'?' · Repaso de un apartado anterior':''}</p>}
-        {plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
+        {plan.gold.route?.stage==='complete'&&anchor&&plan.gold.manual?btn('Consultar este conocimiento','read'):plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
           {btn('Continuar aprendiendo','begin')}
          </>:plan.kind==='study'?btn(mainSurface?'Empezar lectura':'Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(mainSurface?'Empezar':plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
         {!mainSurface&&['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
