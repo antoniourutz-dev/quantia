@@ -66,7 +66,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [error,setError]=useState(false),[busyAction,setBusyAction]=useState<Action|null>(null),[retry,setRetry]=useState(0);
  const busy=busyAction!==null;
  const [locateFailed,setLocateFailed]=useState(false);
- const alive=useRef(false),lock=useRef(false);
+ const alive=useRef(false),lock=useRef(false),forceIndexRefresh=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{
    let active=true;setRefreshing(true);setValidatedKey(null);setError(false);
@@ -80,7 +80,8 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner}});
      setValidatedKey(contextKey);setRefreshing(false);return true;
    };
-   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{onSavedJourney:j=>{
+   const freshIndex=forceIndexRefresh.current;forceIndexRefresh.current=false;
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{freshIndex,onSavedJourney:j=>{
      resumed=publish({journey:j,plan:null});
    }}):getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
    void task.then(m=>{
@@ -138,7 +139,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    try{
      if(action==='refresh'){
        if(surface==='results'||journey?.phase==='practicing')await import('../lib/quantia/sessionStatsApi').then(m=>m.retryPendingPracticeSessionsInCloud(userId));
-       if(live()){setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);}
+       if(live()){forceIndexRefresh.current=true;setRefreshing(true);setValidatedKey(null);setRetry(n=>n+1);}
        return;
      }
      if((action==='begin'||action==='read')&&plan){

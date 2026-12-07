@@ -11,7 +11,7 @@ export const goldInitiallyChecked=(f:GoldKnowledgeEntry)=>f.status!=='unseen'&&f
 const sectionKey=(q:GoldEligible)=>JSON.stringify([q.topicNumber,q.versionId,q.manualAnchor]);
 
 /** Sequential learning layered on the existing protected assignments and confirmed history. */
-export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),anchorOrder:readonly string[]=[]):GoldCoachPlan<Q>{
+export function createGoldGuidedRoutePlanner<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set()):(anchorOrder?:readonly string[])=>GoldCoachPlan<Q>{
  const byQuestion=new Map(questions.filter(q=>!('correctAnswer' in q)||q.correctAnswer!==null).map(q=>[q.id,q]));
  const pool=metadata.filter(q=>byQuestion.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.manualAnchor);
  const byId=new Map(pool.map(q=>[q.id,q]));
@@ -19,10 +19,8 @@ export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachP
  const profile=buildGoldKnowledgeProfile(pool,valid,now),byFamily=new Map(profile.map(f=>[f.family,f]));
  const grouped=new Map<string,GoldEligible[]>();
  for(const q of pool){const key=sectionKey(q),section=grouped.get(key)??[];section.push(q);grouped.set(key,section);}
- const order=new Map(anchorOrder.map((anchor,i)=>[anchor,i]));
- const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
-  (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
- const pendingIn=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!));
+ const pendingBySection=new Map([...grouped].map(([key,section])=>[key,[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!))]));
+ const pendingIn=(section:GoldEligible[])=>pendingBySection.get(sectionKey(section[0]))!;
  const incorrectIds=new Set(profile.flatMap(f=>f.incorrectIds));
  const unansweredIds=new Set(profile.flatMap(f=>f.unansweredIds));
  const unitKey=(q:GoldEligible)=>JSON.stringify([q.family,q.redundancyGroup?'group:'+q.redundancyGroup:'id:'+q.id]);
@@ -37,6 +35,21 @@ export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachP
  };
  const checked=(section:GoldEligible[])=>pendingIn(section).length===0;
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
+ const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
+ const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
+ const sessionStart=lastSession.length?Math.min(...lastSession.map(e=>Date.parse(e.answeredAt))):now;
+ const before=buildGoldKnowledgeProfile(pool,valid.filter(e=>Date.parse(e.answeredAt)<sessionStart&&e.sessionId!==last?.sessionId),now);
+ const beforeMap=new Map(before.map(f=>[f.family,f]));
+ const lastWasReview=lastSession.length>0&&lastSession.every(e=>goldInitiallyChecked(beforeMap.get(byId.get(e.questionId)!.family)!));
+ // A published manual may reorder headings. Reuse the evidence prepared above,
+ // and avoid a second plan build entirely if effective section order is identical.
+ let previous:{order:string;plan:GoldCoachPlan<Q>}|null=null;
+ return (anchorOrder=[])=>{
+ const order=new Map(anchorOrder.map((anchor,i)=>[anchor,i]));
+ const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
+  (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
+ const orderKey=JSON.stringify(sections.map(s=>sectionKey(s[0])));
+ if(previous?.order===orderKey)return previous.plan;
  const firstPending=sections.findIndex(s=>!checked(s));
  // A server-scheduled deferral is not a pass. Continue with the next
  // actionable section and return to the earliest pending section when possible.
@@ -46,12 +59,6 @@ export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachP
  const checkedSections=sections.filter(checked).length;
  const earlier=firstPending<0?sections:sections.slice(0,firstPending);
  const earlierKeys=new Set(earlier.map(s=>sectionKey(s[0])));
- const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
- const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
- const sessionStart=lastSession.length?Math.min(...lastSession.map(e=>Date.parse(e.answeredAt))):now;
- const before=buildGoldKnowledgeProfile(pool,valid.filter(e=>Date.parse(e.answeredAt)<sessionStart&&e.sessionId!==last?.sessionId),now);
- const beforeMap=new Map(before.map(f=>[f.family,f]));
- const lastWasReview=lastSession.length>0&&lastSession.every(e=>goldInitiallyChecked(beforeMap.get(byId.get(e.questionId)!.family)!));
  const reviews=buildGoldStudyPriority(pool.filter(q=>earlierKeys.has(sectionKey(q))&&!deferredFamilies.has(q.family)),valid,pool.length,now)
   .filter(c=>byFamily.get(c.family)?.reviewDue).sort((a,b)=>(a.reviewDueAt??Infinity)-(b.reviewDueAt??Infinity)||a.family.localeCompare(b.family));
  const review=(frontier<0||last&&!lastWasReview)?reviews[0]:undefined;
@@ -84,10 +91,16 @@ export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachP
  const minutes=ids.length*(stage==='review'?1:2),reserve=stage==='learning'?minutes*2:minutes;
  const blocks=ids.length&&target?[{id:'guided-'+stage,kind:lane as 'review'|'repair'|'advance',mode:stage==='learning'?'study' as const:'practice' as const,estimatedMinutes:minutes,reservedMinutes:reserve,questionIds:ids,topicNumbers:[target.topicNumber],reason:description}]:[];
  const signature=JSON.stringify(['guided-route-v1',goldStudyDay(now).dayKey,base.budget,route,ids,last?.answeredAt??null]);
- return {...base,kind,title,description,theory:ids.map(id=>byQuestion.get(id)!),study:target?{topicNumber:target.topicNumber,anchor:target.anchor}:null,estimatedMinutes:minutes,
+ const result:GoldCoachPlan<Q>={...base,kind,title,description,theory:ids.map(id=>byQuestion.get(id)!),study:target?{topicNumber:target.topicNumber,anchor:target.anchor}:null,estimatedMinutes:minutes,
   gold:{...base.gold,route,manual:target,objectiveLabel:undefined,
    intervention:focus&&target?{key:signature,family:focus.family,questionId:focus.id,failures:byFamily.get(focus.family)!.independentWrongUnits,lastErrorAt:byFamily.get(focus.family)!.lastEvidenceAt??0,manual:target}:null,
    planner:planner?{...planner,learningRoute:route,blocks,nextBlockId:blocks[0]?.id??null,signature,plannedMinutes:reserve,additionalMode:planner.estimatedCompletedMinutes>=planner.budgetMinutes,
     topics:planner.topics.map(t=>({...t,plannedQuestions:target?.topicNumber===t.topicNumber?ids.length:0})),
     lanes:planner.lanes.map(l=>({...l,plannedMinutes:l.kind===lane?reserve:0,questionCount:l.kind===lane?ids.length:0,allocatedMinutes:l.completedMinutes+(l.kind===lane?reserve:0)}))}:undefined}};
+ previous={order:orderKey,plan:result};
+ return result;
+ };
+}
+export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),anchorOrder:readonly string[]=[]):GoldCoachPlan<Q>{
+ return createGoldGuidedRoutePlanner(base,questions,metadata,activity,now,deferredFocusIds)(anchorOrder);
 }

@@ -9,13 +9,15 @@ import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
 import {isGoldTopicNumber} from './goldCurriculum';
 import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan,type GoldPlanItem,type GoldPlanningItem,type GoldRow} from './goldCoachPlan';
-import {buildGoldGuidedRoutePlan} from './goldGuidedRoute';
+import {createGoldGuidedRoutePlanner} from './goldGuidedRoute';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
- if(!userId||(await getSafeSupabaseSession())?.user.id!==userId)return false;
+ if(!userId||(await getSafeSupabaseSession())?.user.id!==userId){clearGoldPlanningIndex();return false;}
  const {data,error}=await supabase.from('gold_pilot_access_v1').select('enabled').single();
- if(error)throw error;
- return data?.enabled===true&&(await getSafeSupabaseSession())?.user.id===userId;
+ if(error){clearGoldPlanningIndex();throw error;}
+ const allowed=data?.enabled===true&&(await getSafeSupabaseSession())?.user.id===userId;
+ if(!allowed)clearGoldPlanningIndex();
+ return allowed;
 }
 async function assertGoldPilotAccess(userId:string){
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
@@ -25,13 +27,67 @@ async function assertGoldPilotAccess(userId:string){
 // Neither statements, options nor correct answers are transferred for planning.
 export const GOLD_PLANNING_COLUMNS='id,study_topic_id,curriculum_key,opposition_id,audit_status,private_owner_user_id,question_origin,audit_metadata' as const;
 const PLANNING_TEXT_COLUMNS=['pregunta','opcion_a','opcion_b','opcion_c','opcion_d'] as const;
-export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set())=>
- loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}));
+// One short-lived in-memory slot, never persisted. No answers, question text,
+// history or permission decisions are cached. Every consumer rechecks access.
+export const GOLD_PLANNING_INDEX_TTL_MS=60_000;
+type IndexSnapshot={key:string;expiresAt:number;rows:Promise<GoldRow[]>};
+let indexSnapshot:IndexSnapshot|null=null;
+export function clearGoldPlanningIndex(){indexSnapshot=null;}
+function planningSnapshot(key:string,origins:string[],fresh:boolean):IndexSnapshot{
+ const now=Date.now();
+ if(!fresh&&indexSnapshot?.key===key&&indexSnapshot.expiresAt>now)return indexSnapshot;
+ const entry:IndexSnapshot={key,expiresAt:now+GOLD_PLANNING_INDEX_TTL_MS,rows:readBankRows(origins,true)};
+ indexSnapshot=entry;
+ void entry.rows.catch(()=>{if(indexSnapshot===entry)clearGoldPlanningIndex();});
+ return entry;
+}
+async function readBankRows(origins:string[],compact:boolean):Promise<GoldRow[]>{
+ const pageSize=500,maxConcurrentPages=3;
+ const readPage=async(offset:number):Promise<{rows:GoldRow[];count:number|null}>=>{
+   const source=supabase.from('gold_training_questions_v1');
+   // Separate literal selects keep PostgREST's type-level parser sound.
+   if(compact){
+     let query=source.select(GOLD_PLANNING_COLUMNS,{count:'exact'}).in('question_origin',origins);
+     for(const column of PLANNING_TEXT_COLUMNS)query=query.not(column,'match','^[[:space:]]*$');
+     query=query.filter('respuesta_correcta','imatch','^[[:space:]]*[a-d1-4][[:space:]]*$');
+     const {data,error,count}=await query.order('id',{ascending:true}).range(offset,offset+pageSize-1);
+     if(error)throw error;
+     return {rows:data??[],count};
+   }
+   const {data,error,count}=await source.select('*',{count:'exact'}).in('question_origin',origins)
+     .order('id',{ascending:true}).range(offset,offset+pageSize-1);
+   if(error)throw error;
+   return {rows:data??[],count};
+ };
+ const first=await readPage(0);
+ const expected=first.count;
+ if(expected===null||!Number.isSafeInteger(expected)||expected<0)throw Error('El banco ha cambiado durante la lectura.');
+ const rows:GoldRow[]=[],seen=new Set<string>();
+ const consume=(page:Awaited<ReturnType<typeof readPage>>,offset:number)=>{
+   if(page.count!==expected)throw Error('El banco ha cambiado durante la lectura.');
+   if(page.rows.length!==Math.min(pageSize,expected-offset))throw Error('Lectura incompleta del banco experimental.');
+   for(const row of page.rows){
+     const id=String(row.id??'');
+     if(seen.has(id))throw Error('Lectura inconsistente del banco experimental.');
+     seen.add(id);rows.push(row);
+   }
+ };
+ consume(first,0);
+ for(let offset=pageSize;offset<expected;offset+=pageSize*maxConcurrentPages){
+   const offsets=Array.from({length:maxConcurrentPages},(_,i)=>offset+i*pageSize).filter(n=>n<expected);
+   const pages=await Promise.all(offsets.map(readPage));
+   pages.forEach((page,i)=>consume(page,offsets[i]));
+ }
+ if(rows.length!==expected)throw Error('Lectura incompleta del banco experimental.');
+ return rows;
+}
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean}={})=>
+ loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true);
 // Preserve the full-object contract of the existing non-guided adapter.
 export function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
  return loadGoldCoach<Question>(userId,minutes,deferred,deferredFocusIds,sequential,false,mapQuestion);
 }
-async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null):Promise<GoldCoachPlan<Q>>{
+async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false):Promise<GoldCoachPlan<Q>>{
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -46,65 +102,38 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    }
  }
  const questions:Q[]=[],metadata:GoldEligible[]=[];
- const seen=new Set<string>();
+ const origins=allowedQuestionOrigins(origin.preference);
+ const indexKey=JSON.stringify([userId,origin.preference,[...origins].sort(),
+   [...manuals.values()].map(m=>[m.topicId,m.topicNumber,m.versionId]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
+   [...practicalIds].sort()]);
+ let snapshot:IndexSnapshot|null=null;
+ if(compact&&indexSnapshot?.key!==indexKey)clearGoldPlanningIndex();
  if(manuals.size){
-   // Keep exact-count and eligibility checks. Bound concurrency to avoid
-   // serial network waits without flooding the protected bank endpoint.
-   const pageSize=500,maxConcurrentPages=3;
-   const readPage=async(offset:number)=>{
-     let query=supabase.from('gold_training_questions_v1').select(compact?GOLD_PLANNING_COLUMNS:'*',{count:'exact'})
-       .in('question_origin',allowedQuestionOrigins(origin.preference));
-     if(compact){
-       // Server-side executable-content checks. Nulls and blank content fail
-       // the regex predicates; canonical answer keys are checked but not read.
-       // Actual assigned questions still undergo mapQuestion at launch.
-       for(const column of PLANNING_TEXT_COLUMNS)query=query.not(column,'match','^[[:space:]]*$');
-       query=query.filter('respuesta_correcta','imatch','^[[:space:]]*[a-d1-4][[:space:]]*$');
-     }
-     const {data,error,count}=await query.order('id',{ascending:true}).range(offset,offset+pageSize-1);
-     if(error)throw error;
-     return {rows:data??[],count};
-   };
-   const first=await readPage(0);
-   const expected=first.count;
-   if(expected===null||!Number.isSafeInteger(expected)||expected<0)throw Error('El banco ha cambiado durante la lectura.');
-   let read=0;
-   const consume=(page:Awaited<ReturnType<typeof readPage>>,offset:number)=>{
-     if(page.count!==expected)throw Error('El banco ha cambiado durante la lectura.');
-     if(page.rows.length!==Math.min(pageSize,expected-offset))throw Error('Lectura incompleta del banco experimental.');
-     read+=page.rows.length;
-     for(const row of page.rows){
-       const id=String(row.id??'');
-       if(seen.has(id))throw Error('Lectura inconsistente del banco experimental.');
-       seen.add(id);
-       const manual=manuals.get(String(row.study_topic_id));
-       if(!manual)continue;
-       const item=goldEligibleRow(row,manual,practicalIds);
-       const question=mapPlanRow(row);
-       if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
-       metadata.push(item);questions.push(question);
-     }
-   };
-   consume(first,0);
-   for(let offset=pageSize;offset<expected;offset+=pageSize*maxConcurrentPages){
-     const offsets=Array.from({length:maxConcurrentPages},(_,i)=>offset+i*pageSize).filter(n=>n<expected);
-     const pages=await Promise.all(offsets.map(readPage));
-     pages.forEach((page,i)=>consume(page,offsets[i]));
+   snapshot=compact?planningSnapshot(indexKey,origins,freshIndex):null;
+   const rows=await (snapshot?snapshot.rows:readBankRows(origins,false));
+   if(snapshot&&indexSnapshot!==snapshot)throw Error('El contexto de estudio ha cambiado.');
+   for(const row of rows){
+     const manual=manuals.get(String(row.study_topic_id));
+     if(!manual)continue;
+     const item=goldEligibleRow(row,manual,practicalIds);
+     const question=mapPlanRow(row);
+     if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
+     metadata.push(item);questions.push(question);
    }
-   if(read!==expected)throw Error('Lectura incompleta del banco experimental.');
  }
  const planningNow=Date.now();
  let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,deferred,deferredFocusIds);
  const adaptiveBase=plan;
- if(sequential)plan=buildGoldGuidedRoutePlan(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds);
+ const guided=sequential?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds):null;
+ if(guided)plan=guided();
  const target=plan.gold.manual;
  if(target){
    try{
      const body=await getStudyVersionBody(target.versionId);
      if(sequential&&!hasGoldManualAnchor(body,target.anchor))throw Error('Anclaje no disponible');
-     if(sequential){
+     if(guided){
        const anchors=[...body.matchAll(/<a id="(T\d{2}-E\d{2}-R\d{3})"><\/a>/g)].map(m=>m[1]).filter(anchor=>hasGoldManualAnchor(body,anchor));
-       plan=buildGoldGuidedRoutePlan(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds,anchors);
+       plan=guided(anchors);
      }
      const current=plan.gold.manual;
      if(!current||!hasGoldManualAnchor(body,current.anchor))throw Error('Anclaje no disponible');
@@ -116,8 +145,10 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    }
  }
  const finalOrigin=await getQuestionOriginContext();
- if((await getSafeSupabaseSession())?.user.id!==userId||finalOrigin.userId!==userId||finalOrigin.preference!==origin.preference)
+ if((await getSafeSupabaseSession())?.user.id!==userId||finalOrigin.userId!==userId||finalOrigin.preference!==origin.preference||snapshot&&indexSnapshot!==snapshot){
+   if(snapshot&&indexSnapshot===snapshot)clearGoldPlanningIndex();
    throw Error('El contexto de estudio ha cambiado.');
+ }
  // A revoked grant or global shutdown must reject the entire in-flight plan,
  // even if earlier pages were successfully authorized.
  await assertGoldPilotAccess(userId);

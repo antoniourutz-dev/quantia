@@ -70,9 +70,11 @@ export async function getGoldJourney(userId:string):Promise<GoldJourneyState>{
 export type GoldCoachLoadOptions={
  onSavedJourney?:(journey:GoldJourney)=>void;
  includeDailyPlan?:boolean;
+ freshIndex?:boolean;
 };
 export async function loadGuidedGoldCoach(userId:string,minutes:number,options:GoldCoachLoadOptions={}):Promise<GuidedGoldCoach>{
  const state=await getGoldJourney(userId);
+ const prepare=(ids:Set<string>)=>options.freshIndex?loadGoldPersonalCoach(userId,minutes,new Set(),ids,{freshIndex:true}):loadGoldPersonalCoach(userId,minutes,new Set(),ids);
  if(state.journey){
    // The authorized saved assignment is usable before its optional overview.
    options.onSavedJourney?.(state.journey);
@@ -81,14 +83,14 @@ export async function loadGuidedGoldCoach(userId:string,minutes:number,options:G
    // A bank outage must not discard the assigned session or create another one.
    let dailyPlan:GoldDailyPlan|undefined;
    try{
-     dailyPlan=(await loadGoldPersonalCoach(userId,minutes,new Set(),new Set([...state.deferred_focus_ids,...state.journey.question_ids.map(String)]))).gold?.planner;
+     dailyPlan=(await prepare(new Set([...state.deferred_focus_ids,...state.journey.question_ids.map(String)]))).gold?.planner;
    }catch{
      await context(userId);
      if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
    }
    return {journey:state.journey,plan:null,...(dailyPlan?{dailyPlan}:{})};
  }
- const plan=await loadGoldPersonalCoach(userId,minutes,new Set(),new Set(state.deferred_focus_ids));
+ const plan=await prepare(new Set(state.deferred_focus_ids));
  return {journey:null,plan,dailyPlan:plan.gold?.planner};
 }
 export async function beginGoldJourney(userId:string,plan:GoldCoachPlan<GoldPlanItem>):Promise<GoldJourney>{
