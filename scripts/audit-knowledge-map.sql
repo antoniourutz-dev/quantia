@@ -90,6 +90,8 @@ select
   (select count(*) from source_check where verified) as verified_rules,
   (select count(*) from metadata) as approved_shared_questions,
   (select count(*) from metadata where current_source) as current_metadata_questions,
+  (select count(*) from metadata where current_source and jsonb_typeof(g->'objective_ids')='array') as objective_contract_questions,
+  (select count(*) from metadata where current_source and jsonb_typeof(g->'objective_ids') is distinct from 'array') as legacy_family_only_questions,
   (select count(distinct g->>'canonical_family_key') from metadata where current_source) as recorded_families,
   (select count(*) from metadata where current_source and g->>'link_status'='direct') as direct_questions,
   (select count(*) from metadata where current_source and g->>'link_status'='partial') as partial_questions,
