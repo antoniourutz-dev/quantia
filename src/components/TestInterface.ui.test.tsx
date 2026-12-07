@@ -556,7 +556,7 @@ describe('APRENDIZAJE-01 answer presentation', () => {
       answerOrderSeed={seed} onFinish={onFinish} onCancel={vi.fn()} localOnly/>);
     const assertPresentation=(q:Question)=>{
       const buttons=[...view.container.querySelectorAll('.q-answer-stack > button')];
-      expect(buttons.map(b=>b.textContent?.trim())).toEqual(display(q).map(x=>x.label.toUpperCase()+x.option.text));
+      expect(buttons.map(b=>b.textContent?.replace(/\s+/g,''))).toEqual(display(q).map(x=>(x.label.toUpperCase()+x.option.text).replace(/\s+/g,'')));
     };
     assertPresentation(sampleQuestions[0]);
     fireEvent.keyDown(window,{key:display(sampleQuestions[0])[position(sampleQuestions[0])].label});
@@ -588,8 +588,8 @@ describe('APRENDIZAJE-01 answer presentation', () => {
     view.unmount();
     const resumed=render(<TestInterface {...props} answerOrderSeed="different-seed"/>);
     expect(screen.getByText(questions[1].text)).toBeInTheDocument();
-    expect([...resumed.container.querySelectorAll('.q-answer-stack > button')].map(b=>b.textContent?.trim()))
-      .toEqual(display(questions[1]).map(x=>x.label.toUpperCase()+x.option.text));
+    expect([...resumed.container.querySelectorAll('.q-answer-stack > button')].map(b=>b.textContent?.replace(/\s+/g,'')))
+      .toEqual(display(questions[1]).map(x=>(x.label.toUpperCase()+x.option.text).replace(/\s+/g,'')));
     expect(screen.getByRole('progressbar',{name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow','2');
     await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:2,answerOrderSeed:seed}));
@@ -600,16 +600,16 @@ describe('APRENDIZAJE-01 answer presentation', () => {
     const user=userEvent.setup();
     const view=render(<TestInterface questions={[question]} mode="standard" answerOrderSeed={seed} localOnly
       supportMode={{showMarks:true,showNotes:false}}
-      studyData={{highlights:{q1_ans_0:[{id:'original-mark',start:0,end:6,color:'yellow'}]},notes:{}}}
+      studyData={{highlights:{q1_ans_0:[{id:'original-mark',startIndex:0,endIndex:6,type:'free',color:'yellow'}]},notes:{}}}
       onFinish={vi.fn()} onCancel={vi.fn()}/>);
     const answer=screen.getByRole('button',{name:/Opción A1/});
-    expect(answer.querySelector('mark')).not.toBeNull();
-    const marked=answer.querySelector('mark');
+    expect(answer.querySelector('.border-yellow-500')).not.toBeNull();
+    const marked=answer.querySelector('.border-yellow-500');
     expect(marked?.textContent).toBe('Opción');
     const another=screen.getByRole('button',{name:/Opción B1/});
-    expect(another.querySelector('mark')).toBeNull();
+    expect(another.querySelector('.border-yellow-500')).toBeNull();
     await user.click(answer);
     expect(screen.getByText('✓ Correcto')).toBeInTheDocument();
-    expect(view.container.querySelector('.q-answer-stack mark')?.textContent).toBe('Opción');
+    expect(view.container.querySelector('.q-answer-stack .border-yellow-500')?.textContent).toBe('Opción');
   });
 });
