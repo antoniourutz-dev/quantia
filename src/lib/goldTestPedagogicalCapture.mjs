@@ -61,7 +61,7 @@ export function createTestPedagogicalCapture({sessionId,resumed=false,emit,uuid=
 // and best-effort. No caller/transport exists by default in production.
 // Authorize must consult the live owner/session gate; backend independently
 // rechecks authorization, context, deduplication and data-retention policy.
-export function createPedagogicalObservationService({authorize,send,maxPending=300,schedule=fn=>queueMicrotask(fn)}){
+export function createPedagogicalObservationService({authorize,send,maxPending=300,schedule=fn=>{void Promise.resolve().then(fn);}}){
  if(!Number.isInteger(maxPending)||maxPending<1||maxPending>1000)throw Error('invalid pending bound');
  let pending=[],running=false,scheduled=false,closed=false;
  const same=(a,b)=>a.userId===b.userId&&a.curriculum===b.curriculum&&a.sessionId===b.sessionId;
