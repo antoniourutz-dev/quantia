@@ -81,13 +81,14 @@ async function readBankRows(origins:string[],compact:boolean):Promise<GoldRow[]>
  if(rows.length!==expected)throw Error('Lectura incompleta del banco experimental.');
  return rows;
 }
-export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean}={})=>
- loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true);
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean;topicNumber?:number}={})=>
+ loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true,options.topicNumber);
 // Preserve the full-object contract of the existing non-guided adapter.
 export function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
  return loadGoldCoach<Question>(userId,minutes,deferred,deferredFocusIds,sequential,false,mapQuestion);
 }
-async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false):Promise<GoldCoachPlan<Q>>{
+async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false,topicNumber?:number):Promise<GoldCoachPlan<Q>>{
+ if(topicNumber!==undefined&&!isGoldTopicNumber(topicNumber))throw Error('Tema GOLD no válido.');
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -114,7 +115,9 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    if(snapshot&&indexSnapshot!==snapshot)throw Error('El contexto de estudio ha cambiado.');
    for(const row of rows){
      const manual=manuals.get(String(row.study_topic_id));
-     if(!manual)continue;
+     // Scope the eligible pool before building either the knowledge profile or route.
+     // Keep the authorized index shared, so topic changes do not reload the bank.
+     if(!manual||topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      const item=goldEligibleRow(row,manual,practicalIds);
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
@@ -122,9 +125,11 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    }
  }
  const planningNow=Date.now();
- let plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,deferred,deferredFocusIds);
+ const scopedIds=topicNumber===undefined?null:new Set(metadata.map(q=>q.id));
+ const scopedActivity=scopedIds?activity.filter(e=>scopedIds.has(e.questionId)):activity;
+ let plan=buildGoldCoachPlan(questions,metadata,scopedActivity,minutes,planningNow,deferred,deferredFocusIds);
  const adaptiveBase=plan;
- const guided=sequential?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,activity,planningNow,deferredFocusIds):null;
+ const guided=sequential?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,scopedActivity,planningNow,deferredFocusIds):null;
  if(guided)plan=guided();
  const target=plan.gold.manual;
  if(target){
@@ -140,7 +145,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const label=goldManualHeading(body,current.anchor);if(label)plan.gold.objectiveLabel=label;
    }catch{
      if(sequential)throw Error('No se puede verificar el apartado del recorrido. Reintenta sin cambiar de tema.');
-     if(plan.gold.intervention)plan=buildGoldCoachPlan(questions,metadata,activity,minutes,planningNow,new Set([...deferred,plan.gold.intervention.key]),deferredFocusIds);
+     if(plan.gold.intervention)plan=buildGoldCoachPlan(questions,metadata,scopedActivity,minutes,planningNow,new Set([...deferred,plan.gold.intervention.key]),deferredFocusIds);
      plan.gold.manual=null;
    }
  }
