@@ -16,7 +16,10 @@ export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string
 export type GoldManualTarget={topicNumber:number;anchor:string;versionId:string};
 export type GoldIntervention={key:string;family:string;questionId:string;failures:number;lastErrorAt:number;manual:GoldManualTarget;basis?:'item_streak'|'family_errors';diagnosis?:GoldTeachingDiagnosis};
 export type GoldLearningRoute={stage:'learning'|'review'|'waiting'|'complete'|'unavailable';checkedSections:number;totalSections:number;position:number;topicNumber:number|null;anchor:string|null;versionId:string|null;pendingFamilies:number};
-export type GoldCoachPlan=CoachTodayPlan & {gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
+// Planning-only items cannot be passed to a test as full Question objects.
+export type GoldPlanningItem={id:string;planningOnly:true};
+export type GoldPlanItem=Question|GoldPlanningItem;
+export type GoldCoachPlan<Q extends GoldPlanItem=Question>=Omit<CoachTodayPlan,'theory'> & {theory:Q[];gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
@@ -94,10 +97,10 @@ export function goldTeachingSection(pool:readonly GoldEligible[],focus:GoldEligi
  return [...focused,...others.values()].sort(compare).slice(0,5)
   .sort((a,b)=>Number(a.id===focus.id)-Number(b.id===focus.id)||Number(b.family===focus.family)-Number(a.family===focus.family)||Number(a.id)-Number(b.id)).map(q=>q.id);
 }
-export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):GoldCoachPlan{
+export function buildGoldCoachPlan<Q extends GoldPlanItem>(questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],minutes:number,now:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set()):GoldCoachPlan<Q>{
  if(!Number.isFinite(now)||!Number.isFinite(minutes))throw Error('Sesión experimental no válida.');
  const budget=Math.max(5,Math.min(60,Math.round(minutes)));
- const byId=new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q]));
+ const byId=new Map(questions.filter(q=>!('correctAnswer' in q)||q.correctAnswer!==null).map(q=>[q.id,q]));
  const pool=metadata.filter(q=>byId.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment);
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
  const available=pool.filter(q=>!deferredFamilies.has(q.family));
@@ -132,13 +135,14 @@ export function buildGoldCoachPlan(questions:Question[],metadata:GoldEligible[],
   planner.state==='complete'?'Objetivo orientativo de hoy cubierto':pool.length?'Tu plan está al día':'Piloto sin material disponible';
  const description=block?block.reason:planner.state==='complete'?'Has alcanzado el objetivo orientativo. No quedan bloques guiados elegibles ahora. Si quieres seguir estudiando, puedes utilizar el entrenador habitual.':
   'No hay bloques guiados elegibles ahora. Puedes continuar con el entrenador habitual; GOLD respetará las próximas revisiones y las exclusiones.';
- const base:GoldCoachPlan={kind:theory.length?'practice':pool.length?'waiting':'empty',title,description,
+ const base:GoldCoachPlan<Q>={kind:theory.length?'practice':pool.length?'waiting':'empty',title,description,
  theory,case:null,caseQuestionCount:0,study:null,todayCount,budget,estimatedMinutes:block?.estimatedMinutes??0,practicalUnavailable:false,
  gold:{eligible:pool.length,families:new Set(pool.map(q=>q.family)).size,reasons,manual,intervention:null,knowledge,memory,planner}};
  if(block?.mode!=='study'||!focus||!pending||!key||!focus.manualAnchor)return base;
  const targetManual={topicNumber:focus.topicNumber,anchor:focus.manualAnchor,versionId:focus.versionId};
+ const focusItem=byId.get(focus.id)!;
  return {...base,kind:'study',title:'Repasa antes de practicar',
  description:'Revisa el apartado del Tema '+focus.topicNumber+' y después comprueba tu comprensión. El plan reserva hasta '+block.reservedMinutes+' minutos orientativos para las dos posibles rondas.',
  study:{topicNumber:targetManual.topicNumber,anchor:targetManual.anchor},
- gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis,diagnosis:diagnoseGoldTeachingDemand(byId.get(focus.id)!.text,focus.operation)}}};
+ gold:{...base.gold,manual:targetManual,intervention:{key,family:focus.family,questionId:focus.id,failures:pending.failures,lastErrorAt:pending.lastErrorAt,manual:targetManual,basis:pending.basis,diagnosis:'text' in focusItem?diagnoseGoldTeachingDemand(focusItem.text,focus.operation):undefined}}};
 }

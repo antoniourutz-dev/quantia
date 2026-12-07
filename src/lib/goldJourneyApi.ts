@@ -1,7 +1,7 @@
 import {getSafeSupabaseSession,supabase} from './supabaseClient';
 import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginPreference';
 import {checkGoldPilotAccess,loadGoldSequentialCoach as loadGoldPersonalCoach} from './goldCoachApi';
-import type {GoldCoachPlan,GoldManualTarget} from './goldCoachPlan';
+import type {GoldCoachPlan,GoldPlanItem,GoldManualTarget} from './goldCoachPlan';
 import type {GoldDailyPlan} from './goldDailyPlanner';
 import {getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {hasGoldManualAnchor,goldManualHeading} from './goldCoachPlan';
@@ -23,7 +23,7 @@ export type GoldJourneyState={journey:GoldJourney|null;deferred_focus_ids:string
 export type GoldLaunch={journeyId:string;sessionId:string;startedAt:string;questions:Question[];title:string};
 export type GoldLaunchCallback=(launch:GoldLaunch)=>void;
 export type GoldReaderContext=GoldManualTarget&{onLocate?:()=>boolean;hasRenderedTarget?:()=>boolean};
-export type GuidedGoldCoach={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
+export type GuidedGoldCoach={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan};
 
 export function journeyManual(j:GoldJourney):GoldManualTarget|null{
  return j.kind==='focus'&&j.topic_number!==null&&j.manual_anchor&&j.manual_version_id
@@ -91,7 +91,7 @@ export async function loadGuidedGoldCoach(userId:string,minutes:number,options:G
  const plan=await loadGoldPersonalCoach(userId,minutes,new Set(),new Set(state.deferred_focus_ids));
  return {journey:null,plan,dailyPlan:plan.gold?.planner};
 }
-export async function beginGoldJourney(userId:string,plan:GoldCoachPlan):Promise<GoldJourney>{
+export async function beginGoldJourney(userId:string,plan:GoldCoachPlan<GoldPlanItem>):Promise<GoldJourney>{
  const intervention=plan.gold.intervention;
  if(plan.kind!=='study'&&plan.kind!=='practice')throw Error('No hay práctica pendiente.');
  const state=plan.kind==='study'&&intervention

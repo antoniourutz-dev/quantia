@@ -1,9 +1,8 @@
 import type {ScoredActivity} from './c1CaseProgress';
-import type {Question} from '../types';
 import {buildGoldKnowledgeProfile,type GoldKnowledgeEntry} from './goldKnowledgeProfile';
 import {buildGoldStudyPriority} from './goldStudyPriority';
 import {goldStudyDay} from './goldStudyDay';
-import {goldTeachingSection,type GoldCoachPlan,type GoldEligible,type GoldLearningRoute} from './goldCoachPlan';
+import {goldTeachingSection,type GoldCoachPlan,type GoldPlanItem,type GoldEligible,type GoldLearningRoute} from './goldCoachPlan';
 
 // Initial verification of the available material, never a claim of mastery.
 // Two independent correct units when available; one-item families remain limited evidence.
@@ -12,8 +11,8 @@ export const goldInitiallyChecked=(f:GoldKnowledgeEntry)=>f.status!=='unseen'&&f
 const sectionKey=(q:GoldEligible)=>JSON.stringify([q.topicNumber,q.versionId,q.manualAnchor]);
 
 /** Sequential learning layered on the existing protected assignments and confirmed history. */
-export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),anchorOrder:readonly string[]=[]):GoldCoachPlan{
- const byQuestion=new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q]));
+export function buildGoldGuidedRoutePlan<Q extends GoldPlanItem>(base:GoldCoachPlan<Q>,questions:Q[],metadata:GoldEligible[],activity:ScoredActivity[],now:number,deferredFocusIds:ReadonlySet<string>=new Set(),anchorOrder:readonly string[]=[]):GoldCoachPlan<Q>{
+ const byQuestion=new Map(questions.filter(q=>!('correctAnswer' in q)||q.correctAnswer!==null).map(q=>[q.id,q]));
  const pool=metadata.filter(q=>byQuestion.has(q.id)&&q.direct&&!q.reserved&&!q.inCase&&!q.assessment&&q.manualAnchor);
  const byId=new Map(pool.map(q=>[q.id,q]));
  const valid=activity.filter(e=>byId.has(e.questionId)&&e.sessionId&&typeof e.isCorrect==='boolean'&&Number.isFinite(Date.parse(e.answeredAt))&&Date.parse(e.answeredAt)<=now);

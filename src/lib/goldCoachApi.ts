@@ -8,7 +8,7 @@ import {listStudyTopics,getStudyVersionBody} from '../features/studyTopics/study
 import {mapQuestion} from './quantiaMappers';
 import type {Question} from '../types';
 import {isGoldTopicNumber} from './goldCurriculum';
-import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan} from './goldCoachPlan';
+import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan,type GoldPlanItem,type GoldPlanningItem,type GoldRow} from './goldCoachPlan';
 import {buildGoldGuidedRoutePlan} from './goldGuidedRoute';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
@@ -21,8 +21,17 @@ async function assertGoldPilotAccess(userId:string){
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
 }
 
-export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set())=>loadGoldPersonalCoach(userId,minutes,deferred,deferredFocusIds,true);
-export async function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
+// Reuse the same protected view, permissions and editorial metadata.
+// Neither statements, options nor correct answers are transferred for planning.
+export const GOLD_PLANNING_COLUMNS='id,study_topic_id,curriculum_key,opposition_id,audit_status,private_owner_user_id,question_origin,audit_metadata' as const;
+const PLANNING_TEXT_COLUMNS=['pregunta','opcion_a','opcion_b','opcion_c','opcion_d'] as const;
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set())=>
+ loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}));
+// Preserve the full-object contract of the existing non-guided adapter.
+export function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
+ return loadGoldCoach<Question>(userId,minutes,deferred,deferredFocusIds,sequential,false,mapQuestion);
+}
+async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null):Promise<GoldCoachPlan<Q>>{
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -36,15 +45,23 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
      manuals.set(t.id,{topicId:t.id,topicNumber:t.topicNumber,versionId:version.id});
    }
  }
- const questions:Question[]=[],metadata:GoldEligible[]=[];
+ const questions:Q[]=[],metadata:GoldEligible[]=[];
  const seen=new Set<string>();
  if(manuals.size){
    // Keep exact-count and eligibility checks. Bound concurrency to avoid
    // serial network waits without flooding the protected bank endpoint.
    const pageSize=500,maxConcurrentPages=3;
    const readPage=async(offset:number)=>{
-     const {data,error,count}=await supabase.from('gold_training_questions_v1').select('*',{count:'exact'})
-       .in('question_origin',allowedQuestionOrigins(origin.preference)).order('id',{ascending:true}).range(offset,offset+pageSize-1);
+     let query=supabase.from('gold_training_questions_v1').select(compact?GOLD_PLANNING_COLUMNS:'*',{count:'exact'})
+       .in('question_origin',allowedQuestionOrigins(origin.preference));
+     if(compact){
+       // Server-side executable-content checks. Nulls and blank content fail
+       // the regex predicates; canonical answer keys are checked but not read.
+       // Actual assigned questions still undergo mapQuestion at launch.
+       for(const column of PLANNING_TEXT_COLUMNS)query=query.not(column,'match','^[[:space:]]*$');
+       query=query.filter('respuesta_correcta','imatch','^[[:space:]]*[a-d1-4][[:space:]]*$');
+     }
+     const {data,error,count}=await query.order('id',{ascending:true}).range(offset,offset+pageSize-1);
      if(error)throw error;
      return {rows:data??[],count};
    };
@@ -63,8 +80,8 @@ export async function loadGoldPersonalCoach(userId:string,minutes:number,deferre
        const manual=manuals.get(String(row.study_topic_id));
        if(!manual)continue;
        const item=goldEligibleRow(row,manual,practicalIds);
-       const question=mapQuestion(row);
-       if(!item||!question||question.id!==item.id||question.correctAnswer===null)continue;
+       const question=mapPlanRow(row);
+       if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
        metadata.push(item);questions.push(question);
      }
    };
