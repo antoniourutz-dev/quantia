@@ -70,19 +70,27 @@ export function goldManualHeading(body:string,anchor:string):string|null{
  const readable=label?.endsWith(suffix)?label.slice(0,-suffix.length).trim():label;
  return readable&&readable.length<=300?readable:null;
 }
-// Match the existing server section's independent units to reserve its maximum
-// two rounds. The server still authorizes and assigns the actual questions.
-export function goldTeachingSection(pool:readonly GoldEligible[],focus:GoldEligible):string[]{
+// The server still authorizes and assigns the actual questions. Guided plans
+// prioritize unresolved evidence rather than padding a block with correct items.
+export type GoldSectionSelection={
+ pendingFamilies:ReadonlySet<string>;
+ deferredFamilies:ReadonlySet<string>;
+ unansweredIds:ReadonlySet<string>;
+ incorrectIds:ReadonlySet<string>;
+};
+export function goldTeachingSection(pool:readonly GoldEligible[],focus:GoldEligible,selection?:GoldSectionSelection):string[]{
  const units=new Map<string,GoldEligible>();
+ const rank=(q:GoldEligible)=>!selection?0:selection.incorrectIds.has(q.id)?0:selection.unansweredIds.has(q.id)?1:2;
  const compare=(a:GoldEligible,b:GoldEligible)=>Number(b.id===focus.id)-Number(a.id===focus.id)||
-  Number(b.family===focus.family)-Number(a.family===focus.family)||Number(a.id)-Number(b.id);
- for(const q of pool.filter(q=>q.topicNumber===focus.topicNumber&&q.versionId===focus.versionId&&q.manualAnchor===focus.manualAnchor).sort(compare)){
+  Number(b.family===focus.family)-Number(a.family===focus.family)||rank(a)-rank(b)||Number(a.id)-Number(b.id);
+ for(const q of pool.filter(q=>q.topicNumber===focus.topicNumber&&q.versionId===focus.versionId&&q.manualAnchor===focus.manualAnchor&&
+  (!selection||q.id===focus.id||(selection.pendingFamilies.has(q.family)&&!selection.deferredFamilies.has(q.family)&&rank(q)<2))).sort(compare)){
   const unit=q.redundancyGroup||'id:'+q.id;
   if(!units.has(unit))units.set(unit,q);
  }
  const focused=[...units.values()].filter(q=>q.family===focus.family).sort(compare).slice(0,3);
  const others=new Map<string,GoldEligible>();
- for(const q of [...units.values()].filter(q=>q.family!==focus.family).sort((a,b)=>Number(a.id)-Number(b.id)))if(!others.has(q.family))others.set(q.family,q);
+ for(const q of [...units.values()].filter(q=>q.family!==focus.family).sort((a,b)=>rank(a)-rank(b)||Number(a.id)-Number(b.id)))if(!others.has(q.family))others.set(q.family,q);
  return [...focused,...others.values()].sort(compare).slice(0,5)
   .sort((a,b)=>Number(a.id===focus.id)-Number(b.id===focus.id)||Number(b.family===focus.family)-Number(a.family===focus.family)||Number(a.id)-Number(b.id)).map(q=>q.id);
 }
