@@ -1,3 +1,4 @@
+import { isPedagogicalQuestion,useStudyPedagogicalCapture } from '../hooks/pedagogicalObservationContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -64,6 +65,14 @@ export default function StudyInterface({
   const activityUserId = activityContext?.userId ?? null;
   const activityCurriculum = activityContext?.curriculum ?? null;
   const activitySessionId = activityContext?.sessionId ?? null;
+  const pedagogicalCapture=useStudyPedagogicalCapture(activityUserId,activityCurriculum,activitySessionId);
+  const pedagogicalQuestionId=currentQuestion&&isPedagogicalQuestion(currentQuestion)?currentQuestion.id:null;
+  useEffect(()=>{
+    if(!pedagogicalCapture)return;
+    if(!pedagogicalQuestionId){pedagogicalCapture.hide();return;}
+    pedagogicalCapture.expose(pedagogicalQuestionId,'study',selectedAnswer??null);
+    if(selectedAnswer!=null)pedagogicalCapture.solution(pedagogicalQuestionId,'study');
+  },[pedagogicalCapture,pedagogicalQuestionId,selectedAnswer]);
   const viewOccurrencesRef = useRef(new Map<string, number>());
   const currentViewEventIdRef = useRef<string | null>(null);
   
@@ -155,6 +164,7 @@ export default function StudyInterface({
 
   const handleAnswer = (optionId: OptionKey) => {
     if (selectedAnswer !== null) return;
+    if(pedagogicalQuestionId)pedagogicalCapture?.answer(pedagogicalQuestionId,'study',optionId,selectedAnswer);
     const nextSelected = [...selectedAnswers];
     nextSelected[currentIndex] = optionId;
     setSelectedAnswers(nextSelected);
@@ -239,6 +249,7 @@ export default function StudyInterface({
             </span>
             <button
               onClick={() => {
+                if(pedagogicalQuestionId&&hasNote)pedagogicalCapture?.hint(pedagogicalQuestionId,'study');
                 setCurrentNote(notesMap[currentQuestion.id] || '');
                 setIsNoteDrawerOpen(true);
               }}
