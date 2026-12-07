@@ -1,11 +1,15 @@
+import { usePedagogicalReporter } from '../hooks/pedagogicalObservationContext';
+import type { PedagogicalCaptureContext, PedagogicalObservationSink } from '../lib/goldTestPedagogicalCapture.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { getCaseAssets, getQuestionCase, type PracticalCase, type CaseAsset } from '../lib/practicalCases';
 import PracticalCaseImage from './PracticalCaseImage';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
 import { createId } from '../lib/id';
 
-export default function PracticalCaseContext({ questionId, onStatusChange }: {
+export default function PracticalCaseContext({ questionId, onStatusChange, pedagogicalContext=null, pedagogicalObservationSink=null }: {
   questionId: string; onStatusChange?: (questionId: string, ready: boolean) => void;
+  pedagogicalContext?: PedagogicalCaptureContext|null;
+  pedagogicalObservationSink?: PedagogicalObservationSink|null;
 }) {
   const [state, setState] = useState<{ questionId: string; loading: boolean; error: boolean; context: PracticalCase | null; assets: Array<CaseAsset & { url: string }> }>({questionId,loading:true,error:false,context:null,assets:[]});
   const [attempt, setAttempt] = useState(0);
@@ -40,6 +44,16 @@ export default function PracticalCaseContext({ questionId, onStatusChange }: {
     if (image && dialog.current && !dialog.current.open) dialog.current.showModal();
     else if (!image && dialog.current?.open) dialog.current.close();
   }, [image]);
+  const report=usePedagogicalReporter(pedagogicalContext?.userId,pedagogicalContext?.curriculum,pedagogicalContext?.sessionId,pedagogicalObservationSink);
+  const visibleCaseId=state.questionId===questionId&&!state.loading&&!state.error?state.context?.id:null;
+  const caseVisit=useRef<{report:typeof report;key:string}|null>(null);
+  useEffect(()=>{
+    if(!report||!visibleCaseId){caseVisit.current=null;return;}
+    const key=questionId+':'+visibleCaseId;
+    if(caseVisit.current?.key===key&&caseVisit.current.report===report)return;
+    caseVisit.current={report,key};
+    report({kind:'question_exposed',surface:'case',questionId});
+  },[report,visibleCaseId,questionId]);
   if (state.questionId !== questionId || state.loading) return null;
   if (state.error) return (
     <div role="alert" className="m-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
