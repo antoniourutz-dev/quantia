@@ -167,6 +167,10 @@ type AuthenticatedAppShellProps = {
   session: Session;
 };
 
+function readSidebarCollapsed(key:string):boolean {
+  try {return window.localStorage.getItem(key)==='compact';} catch {return false;}
+}
+
 export default function AuthenticatedAppShell({ session, assignedKeys }: AuthenticatedAppShellProps) {
   const [selectedCurriculum, setCurriculum] = useState<string>(() => {
     try {
@@ -235,6 +239,14 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   }, [session.user.id]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarPreferenceKey = 'quantia.sidebar-mode.v1:' + session.user.id;
+  const [sidebarPreference,setSidebarPreference] = useState(()=>({key:sidebarPreferenceKey,collapsed:readSidebarCollapsed(sidebarPreferenceKey)}));
+  const sidebarCollapsed=sidebarPreference.key===sidebarPreferenceKey ? sidebarPreference.collapsed : readSidebarCollapsed(sidebarPreferenceKey);
+  const toggleSidebarCollapsed=()=>{
+    const collapsed=!sidebarCollapsed;
+    setSidebarPreference({key:sidebarPreferenceKey,collapsed});
+    try {window.localStorage.setItem(sidebarPreferenceKey,collapsed?'compact':'expanded');} catch { /* preference remains available in this session */ }
+  };
   const [practiceFocus, setPracticeFocus] = useState(false);
   const [pendingPracticeNavigation, setPendingPracticeNavigation] = useState<View | null>(null);
   const [theoryReturnSessionId, setTheoryReturnSessionId] = useState<string | null>(null);
@@ -1478,6 +1490,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
         {showShellChrome && (
           <ShellSidebar
             sidebarOpen={sidebarOpen}
+            collapsed={sidebarCollapsed}
+            onToggleCollapsed={toggleSidebarCollapsed}
             onCloseSidebar={() => setSidebarOpen(false)}
             curriculum={curriculum}
             activeCurriculumLabel={activeCurriculumLabel}

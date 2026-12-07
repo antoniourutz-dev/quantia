@@ -15,12 +15,16 @@ import Flame from 'lucide-react/dist/esm/icons/flame';
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import Check from 'lucide-react/dist/esm/icons/check';
 import X from 'lucide-react/dist/esm/icons/x';
+import PanelLeftClose from 'lucide-react/dist/esm/icons/panel-left-close';
+import PanelLeftOpen from 'lucide-react/dist/esm/icons/panel-left-open';
 import type { CurriculumOption } from '../../lib/quantiaApi';
 import type { ShellView as View } from '../../features/authenticatedShell/shellTypes';
 import { curriculumHasActivity } from '../../features/authenticatedShell/shellMetrics';
 
 type ShellSidebarProps = {
   sidebarOpen: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
   practiceLocked?: boolean;
   onCloseSidebar: () => void;
   curriculum: string;
@@ -94,6 +98,8 @@ function SidebarNavButton({ active, label, Icon, onClick, previewView }: NavButt
 
 export default function ShellSidebar({
   sidebarOpen,
+  collapsed,
+  onToggleCollapsed,
   practiceLocked = false,
   onCloseSidebar,
   curriculum,
@@ -187,7 +193,7 @@ export default function ShellSidebar({
       window.removeEventListener('touchstart', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [curriculumMenuOpen]);
+  }, [curriculumMenuOpen, collapsed]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -221,6 +227,7 @@ export default function ShellSidebar({
       />
       <aside
         aria-label={t('Navegación principal', 'Nabigazio nagusia')}
+        data-sidebar-mode={collapsed ? 'compact' : 'expanded'}
         className={`q-sidebar shrink-0 text-slate-200 flex flex-col px-3.5 py-5 border-r border-white/[0.07] fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 overflow-y-auto`}
@@ -233,6 +240,9 @@ export default function ShellSidebar({
             </div>
             <span className="q-side-label font-bold text-[19px] tracking-tight text-white">kuantia</span>
           </div>
+          <button type="button" className="q-side-toggle hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400" onClick={()=>{setCurriculumMenuOpen(false);onToggleCollapsed();}} aria-expanded={!collapsed} aria-label={collapsed?t('Expandir menú lateral','Alboko menua zabaldu'):t('Reducir menú lateral','Alboko menua txikitu')} title={collapsed?t('Expandir menú lateral','Alboko menua zabaldu'):t('Reducir menú lateral','Alboko menua txikitu')}>
+            {collapsed ? <PanelLeftOpen size={19} aria-hidden="true"/> : <PanelLeftClose size={19} aria-hidden="true"/>}
+          </button>
           <button
             type="button"
             onClick={onCloseSidebar}
@@ -250,12 +260,14 @@ export default function ShellSidebar({
             type="button"
             onClick={() => setCurriculumMenuOpen((prev) => !prev)}
             disabled={curriculumOptionsLoading || practiceLocked}
-            title={practiceLocked ? t('Finaliza el test antes de cambiar de oposición', 'Amaitu testa oposizioa aldatu aurretik') : undefined}
-            className="w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
+            title={practiceLocked ? t('Finaliza el test antes de cambiar de oposición', 'Amaitu testa oposizioa aldatu aurretik') : t('Cambiar oposición', 'Oposizioa aldatu')+' · '+activeCurriculumLabel}
+            aria-label={t('Cambiar oposición', 'Oposizioa aldatu')+' · '+activeCurriculumLabel}
+            className="q-side-curriculum w-full flex items-center justify-between gap-2.5 text-left rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 outline-none transition-colors hover:bg-white/[0.07] hover:border-white/15 focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:opacity-60"
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
           >
-            <div className="min-w-0 flex-1">
+            {!curriculumOptionsLoading && <GraduationCap className="q-side-compact-only h-5 w-5 shrink-0" aria-hidden="true"/>}
+            <div className="q-side-label min-w-0 flex-1">
               <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {t('Oposición activa', 'Oposizio aktiboa')}
               </div>
@@ -268,7 +280,7 @@ export default function ShellSidebar({
               <Loader2 className="h-4 w-4 animate-spin text-slate-400 shrink-0" />
             ) : (
               <ChevronDown
-                className={`h-4 w-4 text-slate-400 transition-transform shrink-0 ${curriculumMenuOpen ? 'rotate-180' : ''}`}
+                className={`q-side-label h-4 w-4 text-slate-400 transition-transform shrink-0 ${curriculumMenuOpen ? 'rotate-180' : ''}`}
               />
             )}
           </button>
@@ -387,7 +399,7 @@ export default function ShellSidebar({
                     )
             }
             data-streak-active-today={streakActiveToday ? 'true' : 'false'}
-            className="q-side-context mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0"
+            className="q-side-streak q-side-context mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 shrink-0"
           >
             <div className="flex items-center gap-2 min-w-0">
               <Flame
@@ -401,12 +413,13 @@ export default function ShellSidebar({
                       : 'text-slate-500 shrink-0'
                 }
               />
-              <span className="text-xs font-medium text-slate-400 truncate">
+              <span className="q-side-label text-xs font-medium text-slate-400 truncate">
                 {t('Racha diaria', 'Eguneko bolada')}
               </span>
             </div>
+            <span className="q-side-compact-only text-xs font-semibold tabular-nums text-amber-200" aria-hidden="true" title={streakValueLabel}>{safeStreak}</span>
             <span
-              className={`text-xs font-bold tabular-nums shrink-0 ${
+              className={`q-side-label text-xs font-bold tabular-nums shrink-0 ${
                 safeStreak > 0 && streakActiveToday
                   ? 'text-amber-200'
                   : safeStreak > 0
@@ -519,8 +532,8 @@ export default function ShellSidebar({
           ) : null}
 
           <div className="q-side-context pt-2">
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-2">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="q-side-profile flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 py-2">
+              <div className="q-side-label flex items-center gap-2.5 min-w-0">
                 <div
                   aria-hidden="true"
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-400/25 bg-indigo-500/15 text-xs font-bold text-indigo-200"
@@ -543,7 +556,7 @@ export default function ShellSidebar({
                 disabled={practiceLocked}
                 aria-label={t('Cerrar sesión', 'Saioa itxi')}
                 title={practiceLocked ? t('Finaliza el test antes de cerrar sesión', 'Amaitu testa saioa itxi aurretik') : t('Cerrar sesión', 'Saioa itxi')}
-                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400"
+                className="q-side-logout shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400"
               >
                 <LogOut size={16} aria-hidden="true" />
               </button>

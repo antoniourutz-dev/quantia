@@ -434,13 +434,20 @@ body {
 .q-integrated-reader .study-reader-chrome { font-family:var(--qt-font-body); }
 .q-integrated-reader[data-font='sans'] { --sr-font:var(--qt-font-body); }
 .q-integrated-reader:not([data-theme='dark']):not([data-theme='sepia']) { --sr-accent:var(--qt-accent); --sr-border:var(--qt-border); --sr-surface:var(--qt-bg); }
+.q-side-compact-only { display:none; }
 @media (min-width:1024px) {
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-sidebar { width:72px; padding:16px 10px; scrollbar-gutter:auto; }
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-sidebar :is(.q-side-label,.q-side-context) { display:none; }
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-brand { justify-content:center; padding:0; margin-bottom:12px; }
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-navigation { margin-top:4px; display:flex; flex-direction:column; gap:8px; }
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-link { min-height:44px; padding:8px; justify-content:center; gap:0; }
-  .q-design-shell:has(.q-reader-host:not(:empty)) .q-side-link svg { width:19px; height:19px; }
+  /* Same user-selected desktop rail in every workspace, including the reader. */
+  .q-sidebar[data-sidebar-mode='compact'] { width:72px; padding:16px 10px; scrollbar-gutter:auto; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-label { display:none; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-compact-only { display:inline-flex; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-brand { flex-direction:column; justify-content:center; gap:8px; padding:0; margin-bottom:12px; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-navigation { margin-top:12px; display:flex; flex-direction:column; gap:6px; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-navigation > :not([hidden]) { margin-top:0; margin-bottom:0; }
+  .q-sidebar[data-sidebar-mode='compact'] :is(.q-side-link,.q-side-curriculum) { min-height:44px; padding:8px; justify-content:center; gap:0; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-link svg { width:19px; height:19px; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-streak { padding:8px 3px; justify-content:center; gap:4px; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-profile { justify-content:center; padding:0; border:0; background:transparent; }
+  .q-sidebar[data-sidebar-mode='compact'] .q-side-logout { min-height:44px; width:100%; display:flex; align-items:center; justify-content:center; }
   .q-integrated-reader .study-column { padding-inline:clamp(20px,3vw,48px); }
 }
 @media (max-width:1023px) {

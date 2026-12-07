@@ -155,6 +155,31 @@ describe('AuthenticatedAppShell (student)', () => {
     expect(screen.getAllByText(/Realizar test/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Dashboard/i)).not.toBeInTheDocument();
   });
+  it('persists the selected sidebar width through navigation and a new authenticated mount', async()=>{
+    const first=render(<AuthenticatedAppShell session={createStudentSession()}/>);
+    const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+    expect(sidebar).toHaveAttribute('data-sidebar-mode','expanded');
+    fireEvent.click(within(sidebar).getByRole('button',{name:'Reducir menú lateral'}));
+    expect(sidebar).toHaveAttribute('data-sidebar-mode','compact');
+    expect(within(sidebar).getByRole('button',{name:'Expandir menú lateral'})).toHaveAttribute('aria-expanded','false');
+    expect(within(sidebar).getByRole('button',{name:/Cambiar oposición/})).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button',{name:'Cerrar sesión'})).toBeInTheDocument();
+    fireEvent.click(within(sidebar).getByRole('button',{name:'Realizar test'}));
+    await screen.findByText('TestSelectionMock');
+    expect(sidebar).toHaveAttribute('data-sidebar-mode','compact');
+    fireEvent.click(within(sidebar).getByRole('button',{name:'Estadísticas'}));
+    await screen.findByText('StatsDashboardMock');
+    expect(sidebar).toHaveAttribute('data-sidebar-mode','compact');
+    expect(window.localStorage.getItem('quantia.sidebar-mode.v1:user_1')).toBe('compact');
+    first.unmount();
+    render(<AuthenticatedAppShell session={createStudentSession()}/>);
+    const restored=screen.getByRole('complementary',{name:'Navegación principal'});
+    expect(restored).toHaveAttribute('data-sidebar-mode','compact');
+    fireEvent.click(within(restored).getByRole('button',{name:'Expandir menú lateral'}));
+    expect(restored).toHaveAttribute('data-sidebar-mode','expanded');
+    expect(window.localStorage.getItem('quantia.sidebar-mode.v1:user_1')).toBe('expanded');
+  });
+
   it('opens a direct manual route without first rendering test selection',async()=>{
     window.history.replaceState({},'','#temario/1/manual?ancla=T01-E01-R001');
     vi.mocked(fetchStudyTopicsAvailable).mockImplementation(()=>new Promise(()=>{}));
@@ -164,6 +189,14 @@ describe('AuthenticatedAppShell (student)', () => {
       expect(await screen.findByText('StudyTopicsLibraryMock')).toBeInTheDocument();
       expect(await within(screen.getByTestId('study-reader-host')).findByTestId('embedded-reader-mock')).toBeInTheDocument();
       const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+      const reader=within(screen.getByTestId('study-reader-host')).getByTestId('embedded-reader-mock');
+      fireEvent.click(within(sidebar).getByRole('button',{name:'Reducir menú lateral'}));
+      expect(sidebar).toHaveAttribute('data-sidebar-mode','compact');
+      expect(within(screen.getByTestId('study-reader-host')).getByTestId('embedded-reader-mock')).toBe(reader);
+      expect(window.location.hash).toContain('#temario/1/manual');
+      fireEvent.click(within(sidebar).getByRole('button',{name:'Expandir menú lateral'}));
+      expect(sidebar).toHaveAttribute('data-sidebar-mode','expanded');
+      expect(within(screen.getByTestId('study-reader-host')).getByTestId('embedded-reader-mock')).toBe(reader);
       fireEvent.click(within(sidebar).getByRole('button',{name:'Inicio'}));
       expect(window.location.hash).toBe('');
       expect(screen.queryByTestId('embedded-reader-mock')).not.toBeInTheDocument();
