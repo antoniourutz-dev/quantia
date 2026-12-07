@@ -282,6 +282,10 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await page.goto('/');
 
     await expect(page.getByLabel(/Usuario o correo electrónico/i)).toBeVisible();
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      await expect(page.getByLabel(/Usuario o correo electrónico/i)).toHaveCSS('font-size', '16px');
+      await expect(page.locator('#auth-password')).toHaveCSS('font-size', '16px');
+    }
     await assertNoHorizontalOverflow(page, 'AuthScreen (ES)');
     await assertWcagAA(page, 'AuthScreen (ES)');
 
@@ -310,6 +314,9 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     const navLandmark = page.getByRole('navigation', {
       name: isMobile ? /Navegación inferior/i : /Navegación principal/i,
     });
+    if (isMobile) {
+      await expect(page.getByRole('complementary', { name: 'Navegación principal' })).toHaveCount(0);
+    }
 
     // 2. StatsDashboard
     await navLandmark.getByRole('button', { name: /^Estadísticas$/i }).click();
@@ -320,6 +327,11 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     // 3. Estudio / Temario (StudyTopicsLibrary)
     await navLandmark.getByRole('button', { name: /^Estudio$/i }).click();
     await expect(page.getByText('Constitución Española de 1978')).toBeVisible();
+    if (isMobile) {
+      const resources = page.getByRole('navigation', { name: 'Secciones de estudio' });
+      await expect(resources).toBeVisible();
+      expect(await resources.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    }
     await assertNoHorizontalOverflow(page, 'StudyTopicsLibrary');
     await assertWcagAA(page, 'StudyTopicsLibrary');
 
@@ -336,8 +348,45 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     expect(pageErrors).toEqual([]);
   });
 
+  test('Mobile curriculum sheet stays reachable in a short viewport', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The mobile top bar only appears on small viewports.');
+    await page.setViewportSize({ width: 568, height: 240 });
+    await setupMockSession(page, true);
+    await page.goto('/');
+
+    const trigger = page.getByRole('button', { name: 'Cambiar oposición', exact: true });
+    await trigger.click();
+    const sheet = page.getByRole('dialog', { name: 'Mis oposiciones' });
+    await expect(sheet).toBeVisible();
+    expect((await sheet.boundingBox())?.y).toBeGreaterThanOrEqual(0);
+
+    const search = sheet.getByRole('searchbox', { name: 'Buscar oposición' });
+    await expect(search).toHaveCSS('font-size', '16px');
+    await search.fill('sin coincidencias');
+    await expect(sheet.getByText('No hay oposiciones que coincidan.')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Gestionar oposiciones visibles' }).scrollIntoViewIfNeeded();
+    await expect(sheet.getByRole('button', { name: 'Gestionar oposiciones visibles' })).toBeInViewport();
+
+    await sheet.getByRole('button', { name: 'Cerrar selector de oposición' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(search).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+
+    const account = page.getByRole('button', { name: 'Abrir cuenta' });
+    await account.click();
+    const accountSheet = page.getByRole('dialog', { name: 'Cuenta' });
+    await expect(accountSheet.getByRole('button', { name: 'Cerrar sesión' })).toBeInViewport();
+    await accountSheet.getByRole('button', { name: 'Cerrar panel de cuenta' }).click();
+    await expect(accountSheet).toBeHidden();
+    await expect(account).toBeFocused();
+  });
+
   test('Simulacro shows timer, protects exit with Escape-closable dialog, and passes WCAG AA', async ({
     page,
+    isMobile,
   }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -346,6 +395,8 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     await page.goto('/');
 
     await expect(page.getByTestId('today-plan-strip')).toBeVisible();
+    await page.getByRole('navigation', { name: isMobile ? 'Navegación inferior' : 'Navegación principal' })
+      .getByRole('button', { name: isMobile ? 'Test' : 'Realizar test', exact: true }).click();
     await page.getByRole('button', { name: /Simulacro/i }).first().click();
 
     // Start simulacro if mode selector requires clicking the start CTA

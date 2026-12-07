@@ -52,7 +52,7 @@ export default function AuthScreen({
   );
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-white via-slate-50 to-indigo-50 px-6 py-12 [@media(max-height:800px)]:py-8">
+    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-gradient-to-br from-white via-slate-50 to-indigo-50 py-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-12 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] [@media(max-height:800px)]:sm:py-8">
       <div className="absolute top-0 right-0 -mt-28 -mr-28 h-[760px] w-[760px] rounded-full bg-indigo-500 opacity-15 blur-[170px]" />
       <div className="absolute bottom-0 left-0 -mb-28 -ml-28 h-[560px] w-[560px] rounded-full bg-emerald-500 opacity-10 blur-[150px]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(99,102,241,0.08),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(16,185,129,0.06),transparent_45%)]" />
@@ -119,8 +119,8 @@ export default function AuthScreen({
             </div>
           </div>
 
-          <div className="rounded-[2.5rem] lg:rounded-[3rem] border border-slate-100 bg-white p-8 sm:p-10 md:p-12 [@media(max-height:800px)]:p-8 shadow-xl lg:mx-0">
-            <div className="mb-5 flex items-center justify-between gap-3 lg:hidden">
+          <div className="rounded-[2.5rem] lg:rounded-[3rem] border border-slate-100 bg-white p-5 sm:p-10 md:p-12 [@media(max-height:800px)]:sm:p-8 shadow-xl lg:mx-0">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 lg:hidden">
               <div className="inline-flex items-center gap-2.5 rounded-full border border-indigo-100 bg-indigo-50 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-indigo-700">
                 <GraduationCap size={14} aria-hidden="true" />
                 kuantia
@@ -168,9 +168,11 @@ export default function AuthScreen({
                   type="text"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-base font-semibold text-slate-800 outline-none transition-all focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 lg:text-sm"
                   placeholder={t('tu.usuario o correo@ejemplo.com', 'zure.erabiltzailea edo posta@adibidea.eus')}
                   autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                 />
               </div>
 
@@ -187,7 +189,7 @@ export default function AuthScreen({
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pr-12 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 pr-12 text-base font-semibold text-slate-800 outline-none transition-all focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 lg:text-sm"
                     placeholder="••••••••"
                     autoComplete="current-password"
                   />
@@ -199,7 +201,7 @@ export default function AuthScreen({
                         ? t('Ocultar contraseña', 'Pasahitza ezkutatu')
                         : t('Mostrar contraseña', 'Pasahitza erakutsi')
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                    className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
