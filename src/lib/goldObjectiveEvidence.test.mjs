@@ -109,3 +109,19 @@ describe('APRENDIZAJE-02.6 objective evidence',()=>{
   expect(r.dimensions.recognition.state).toBe('supported');expect(r.dimensions.discrimination.state).toBe('needs_review');expect(r.reviewRequired).toBe(true);
  });
 });
+
+describe('Probe repair and simultaneous evidence',()=>{
+ it('reopens transfer evidence after a later mistake on an already-tested unit',()=>{
+  const items=[q('a'),q('b','aplicacion'),q('c','aplicacion')],base=[a('a','s1',5),a('b','s2',4,{purpose:'transfer'}),a('c','s3',3,{purpose:'transfer'})];
+  const failed=[...base,a('b','s4',2,{isCorrect:false,novelty:'seen'})];
+  expect(state(items,failed,'transfer')).toBe('needs_review');
+  expect(state(items,[...failed,a('b','s5',1,{novelty:'seen'})],'transfer')).toBe('initial_evidence');
+ });
+ it('reopens retention evidence after a later wrong retrieval',()=>{
+  const items=[q('a'),q('b'),q('c')],base=a('a','s1',25),p=a('b','s2',18,{purpose:'retention',gapVerified:true,retentionAnchorAt:base.answeredAt}),later=a('c','s3',4,{purpose:'retention',gapVerified:true,retentionAnchorAt:p.answeredAt});
+  expect(state(items,[base,p,later,a('c','s4',0,{isCorrect:false,novelty:'seen'})],'retention')).toBe('needs_review');
+ });
+ it('simultaneous events in separate sessions do not provide two independent moments',()=>{
+  expect(state([q('a'),q('b')],[a('a','s1',1),a('b','s2',1)])).toBe('initial_evidence');
+ });
+});
