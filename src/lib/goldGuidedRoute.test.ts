@@ -37,9 +37,19 @@ describe('Ordered guided learning route',()=>{
   const p=plan(pool,activity);expect(p.gold.planner!.estimatedCompletedMinutes).toBeGreaterThan(20);
   expect(p.kind).toBe('study');expect(p.gold.manual?.anchor).toBe('T01-E01-R001');expect(p.gold.route?.position).toBe(1);
  });
- it('holds a deferred unresolved section and leaves its reading available, without opening new topics',()=>{
-  const p=plan([item('1'),item('2',2)],[event('1',false)],new Set(['1']));
-  expect(p.kind).toBe('waiting');expect(p.gold.route?.stage).toBe('waiting');expect(p.gold.manual?.topicNumber).toBe(1);expect(p.theory).toEqual([]);
+ it('continues with the next actionable section without crediting a deferred unresolved section',()=>{
+  const pool=[item('1'),item('2',2)],history=[event('1',false)];
+  const p=plan(pool,history,new Set(['1']));
+  expect(p.kind).toBe('study');expect(p.gold.route?.stage).toBe('learning');expect(p.gold.manual?.topicNumber).toBe(2);
+  expect(p.gold.route?.checkedSections).toBe(0);expect(p.theory.map(q=>q.id)).toEqual(['2']);
+  expect(p.description).toMatch(/Volveremos/);
+  const resumed=plan(pool,[...history,event('2')]);
+  expect(resumed.gold.manual?.topicNumber).toBe(1);expect(resumed.gold.route?.checkedSections).toBe(1);
+ });
+ it('waits only when every remaining incomplete section is deferred, without inventing evidence',()=>{
+  const p=plan([item('1'),item('2',2)],[event('1',false)],new Set(['1','2']));
+  expect(p.kind).toBe('waiting');expect(p.gold.route?.stage).toBe('waiting');
+  expect(p.gold.manual?.topicNumber).toBe(1);expect(p.gold.route?.checkedSections).toBe(0);expect(p.theory).toEqual([]);
  });
  it('can work another pending family in the same section while one focus is deferred',()=>{
   const p=plan([item('1'),item('2'),item('3',2)],[],new Set(['1']));
