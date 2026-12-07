@@ -24,3 +24,21 @@ describe('GOLD authenticated-shell continuity',()=>{
   await expect(c.prepare('practice',load)).rejects.toThrow('offline');await expect(c.prepare('practice',load)).resolves.toBeUndefined();expect(load).toHaveBeenCalledTimes(2);
  });
 });
+
+describe('GL-TEMA-03 study preference continuity',()=>{
+ it('retains the chosen topic across controller refresh and resets to the integral route explicitly',()=>{
+  const c=new GoldLearningContinuity();localStorage.clear();
+  try{
+   expect(c.studyTopic('u1')).toBeNull();
+   expect(c.selectStudyTopic('u1',30)).toBe(true);
+   c.remember(j);c.clear();
+   expect(c.studyTopic('u1')).toBe(30);
+   expect(new GoldLearningContinuity().studyTopic('u1')).toBe(30);
+   expect(c.studyTopic('u2')).toBeNull();
+   expect(c.selectStudyTopic('u1',35)).toBe(false);
+   expect(c.studyTopic('u1')).toBe(30);
+   expect(c.selectStudyTopic('u1',null)).toBe(true);
+   expect(new GoldLearningContinuity().studyTopic('u1')).toBeNull();
+  }finally{localStorage.clear();}
+ });
+});
