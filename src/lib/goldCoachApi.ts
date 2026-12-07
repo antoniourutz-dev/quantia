@@ -103,6 +103,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    }
  }
  const questions:Q[]=[],metadata:GoldEligible[]=[];
+ const availableTopics=new Set<number>();
  const origins=allowedQuestionOrigins(origin.preference);
  const indexKey=JSON.stringify([userId,origin.preference,[...origins].sort(),
    [...manuals.values()].map(m=>[m.topicId,m.topicNumber,m.versionId]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
@@ -117,10 +118,12 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const manual=manuals.get(String(row.study_topic_id));
      // Scope the eligible pool before building either the knowledge profile or route.
      // Keep the authorized index shared, so topic changes do not reload the bank.
-     if(!manual||topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
+     if(!manual)continue;
      const item=goldEligibleRow(row,manual,practicalIds);
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
+     availableTopics.add(manual.topicNumber);
+     if(topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      metadata.push(item);questions.push(question);
    }
  }
@@ -158,5 +161,10 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  // even if earlier pages were successfully authorized.
  await assertGoldPilotAccess(userId);
  if(snapshot&&indexSnapshot!==snapshot)throw Error('El contexto de estudio ha cambiado.');
+ // Only published topics with protected, executable material can be selected.
+ plan.gold.topicChoices=[...new Map(catalog.filter(t=>manuals.has(t.id)&&availableTopics.has(t.topicNumber))
+  .map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()]
+  .sort((a,b)=>a.topicNumber-b.topicNumber);
+ if(topicNumber!==undefined&&plan.gold.planner)plan.gold.planner={...plan.gold.planner,topics:plan.gold.planner.topics.filter(t=>t.topicNumber===topicNumber)};
  return plan;
 }
