@@ -67,9 +67,16 @@ export async function getGoldJourney(userId:string):Promise<GoldJourneyState>{
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
  return label?{...state,journey:{...j,objective_label:label}}:state;
 }
-export async function loadGuidedGoldCoach(userId:string,minutes:number):Promise<GuidedGoldCoach>{
+export type GoldCoachLoadOptions={
+ onSavedJourney?:(journey:GoldJourney)=>void;
+ includeDailyPlan?:boolean;
+};
+export async function loadGuidedGoldCoach(userId:string,minutes:number,options:GoldCoachLoadOptions={}):Promise<GuidedGoldCoach>{
  const state=await getGoldJourney(userId);
  if(state.journey){
+   // The authorized saved assignment is usable before its optional overview.
+   options.onSavedJourney?.(state.journey);
+   if(options.includeDailyPlan===false)return {journey:state.journey,plan:null};
    // The daily overview is optional while resuming a server-saved objective.
    // A bank outage must not discard the assigned session or create another one.
    let dailyPlan:GoldDailyPlan|undefined;
