@@ -1,5 +1,5 @@
 import type {PedagogicalObservation} from './goldPedagogicalEvents.mjs';
-export type PedagogicalTestSurface='test'|'mistake-review';
+export type PedagogicalTestSurface='test'|'mistake-review'|'study';
 export type PedagogicalSelection='a'|'b'|'c'|'d';
 export interface PedagogicalCaptureContext {userId:string;curriculum:string;sessionId:string}
 export interface PedagogicalObservationSink {record(context:PedagogicalCaptureContext,event:PedagogicalObservation):void}
