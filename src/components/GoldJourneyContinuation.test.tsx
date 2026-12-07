@@ -374,6 +374,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   m.load.mockImplementation(async(_u,_m,options)=>({journey:null,plan:options?.topicNumber===30?selected:full,topicChoices:choices}));
   const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
   const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+  await waitFor(()=>expect(selector).toBeEnabled());
   expect(selector).toHaveValue('');
   fireEvent.change(selector,{target:{value:'30'}});
   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30})));
@@ -394,6 +395,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:choices});
   const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
   const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+  await waitFor(()=>expect(selector).toBeEnabled());
   fireEvent.change(selector,{target:{value:'30'}});
   await screen.findByRole('button',{name:'Retomar lectura'});
   expect(screen.getByText(/El cambio se aplicará cuando termine el bloque activo/)).toBeInTheDocument();
@@ -562,6 +564,7 @@ describe('GOLD simple topic entry',()=>{
    const plan=guided();m.load.mockResolvedValue({journey:null,plan,topicChoices:choices,sectionChoices:[]});
    render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
    const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+  await waitFor(()=>expect(selector).toBeEnabled());
    expect(screen.getByText('Más opciones de estudio').closest('details')).not.toHaveAttribute('open');
    fireEvent.change(selector,{target:{value:'30'}});
    await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,examDay:'2027-01-15'})));
