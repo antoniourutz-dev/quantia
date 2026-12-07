@@ -60,6 +60,26 @@ describe('TestInterface', () => {
     window.sessionStorage.clear();
   });
 
+  it.each(['Externo', 'Kuantia'] as const)('oculta la procedencia %s sin ocultar el tema o el modo de entrenamiento', (originLabel) => {
+    const questions: Question[] = sampleQuestions.map(question => ({ ...question, originLabel }));
+    render(<TestInterface questions={questions} mode="standard" sessionTitle="A tu medida" integrated onFinish={vi.fn()} onCancel={vi.fn()}/>);
+    expect(screen.queryByText(originLabel, {exact:true})).not.toBeInTheDocument();
+    expect(screen.getByText('Ley 39/2015', {exact:true})).toBeInTheDocument();
+    expect(screen.getByTestId('practice-session-title')).toHaveTextContent('A tu medida');
+    expect(screen.getByText('Pregunta 1 / 3')).toBeInTheDocument();
+  });
+
+  it('no muestra la etiqueta oficial ni su procedencia en la pregunta, pero conserva la referencia normativa', () => {
+    const question: Question = {...sampleQuestions[0], practiceSource:'official', originLabel:'Externo',
+      officialMetadata:{sourceInstitution:'Institución de prueba',sourceYear:2024,sourceBody:null,sourceThemeNumber:3,officialQuestionNumber:12,lawShortTitle:'LPACAP',blockTitle:null,licenseLabel:null,sourceTitle:'Examen de prueba',articleLabels:['art. 21']}};
+    render(<TestInterface questions={[question]} mode="standard" onFinish={vi.fn()} onCancel={vi.fn()}/>);
+    expect(screen.queryByText(/^oficial$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Externo',{exact:true})).not.toBeInTheDocument();
+    expect(screen.queryByText(/Institución de prueba/)).not.toBeInTheDocument();
+    expect(screen.getByText('LPACAP · art. 21')).toBeInTheDocument();
+    expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
+  });
+
   it('permite dejar preguntas en blanco/saltar y omite las no contestadas en onFinish', async () => {
     window.scrollTo = vi.fn();
     const onFinish = vi.fn();

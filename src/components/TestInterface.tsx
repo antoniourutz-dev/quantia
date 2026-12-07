@@ -1067,23 +1067,10 @@ export default function TestInterface({
             <div className="min-w-0 space-y-2 pb-2">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div className="min-w-0">
-                  {officialMetadata ? (
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white">
-                        OFICIAL
-                      </span>
-                      <span className="truncate text-[10px] font-black uppercase tracking-widest text-slate-500">
-                        {officialMetadata.sourceInstitution} {officialMetadata.sourceYear ?? ''}
-                        {officialMetadata.sourceThemeNumber ? ` · Tema ${officialMetadata.sourceThemeNumber}` : ''}
-                        {` · Pregunta ${officialMetadata.officialQuestionNumber}`}
-                      </span>
-                    </div>
-                  ) : null}
                   <span className="block text-xs font-semibold tabular-nums text-slate-700">
                     {isBasque ? 'Galdera' : 'Pregunta'} {currentIndex + 1} / {activeQuestions.length}
                   </span>
                   <span className="mt-1 block max-w-full break-words text-xs text-slate-500">{currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}</span>
-                  {(currentQuestion.originLabel || officialMetadata) && <span className="block text-xs font-medium text-slate-500">{currentQuestion.originLabel ?? 'Externo'}</span>}
                   {officialMetadata ? (
                     <span className="mt-1 block truncate text-xs font-bold text-slate-500">
                       {[officialMetadata.lawShortTitle, officialMetadata.articleLabels?.join(', ')].filter(Boolean).join(' · ')}
@@ -1515,6 +1502,10 @@ export default function TestInterface({
                         <div className="mt-1 text-slate-900">{currentQuestion.correctAnswer?.toUpperCase() ?? 'Sin respuesta asignada'}</div>
                         <div className="mt-3 text-xs leading-relaxed text-slate-500">
                           Fuente: {officialMetadata.sourceTitle}
+                          {officialMetadata.sourceInstitution ? ` · ${officialMetadata.sourceInstitution}` : ''}
+                          {officialMetadata.sourceYear != null ? ` · ${officialMetadata.sourceYear}` : ''}
+                          {officialMetadata.sourceThemeNumber != null ? ` · Tema ${officialMetadata.sourceThemeNumber}` : ''}
+                          { ` · Pregunta ${officialMetadata.officialQuestionNumber}` }
                           {officialMetadata.licenseLabel ? ` · Licencia: ${officialMetadata.licenseLabel}` : ''}
                         </div>
                       </div>

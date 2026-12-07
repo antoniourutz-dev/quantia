@@ -5,3 +5,5 @@
 - Return to Inicio for sessions started there; GOLD returns to the student daily coach, retaining the existing manager fallback. Free test catalogue and theory return paths retained.
 - User correction: remove redundant desktop "Finalizar y evaluar" next to Siguiente; retain final-question Finish, existing Salir confirmation, timer and mobile controls. Tests cover absence of the extra CTA and existing confirmed finish.
 - This is a focused consolidation, not a claim that every Osakidetza topic was individually mapped or every authenticated route benchmarked. Preview only.
+
+- Follow-up browser annotation: remove the question-origin labels (Externo, Kuantia, OFICIAL) and source institution/year/ordinal from the shared active question header across modes. Keep the question topic, legal reference, official answer attribution in the explanation, audit notices and source data. Training mode and source filters are not changed. Regression tests cover both editorial origin labels and an official question.
