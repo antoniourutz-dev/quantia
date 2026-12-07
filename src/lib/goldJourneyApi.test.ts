@@ -99,7 +99,8 @@ describe('GOLD journey API',()=>{
   const started={...ready,phase:'practicing' as const,session_id:'planned-session',launched_at:'2026-12-05T10:01:00Z'};
   m.rpc.mockResolvedValueOnce(state(ready)).mockResolvedValueOnce(state(started));
   m.rows.mockResolvedValue({data:[...block.questionIds].reverse().map(id=>row(Number(id))),error:null});
-  const saved=await beginGoldJourney('u1',plan);
+  const saved=await beginGoldJourney('u1',{...plan,theory:plan.theory.map(q=>({id:q.id,planningOnly:true as const}))});
+  expect(m.from).not.toHaveBeenCalled();
   expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',{
    p_action:'begin_practice',p_origins:['own'],p_question_ids:block.questionIds.map(Number),
   });

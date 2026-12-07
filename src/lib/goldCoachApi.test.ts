@@ -1,6 +1,6 @@
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import type {Question} from '../types';
-const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn()}));
+const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn(),select:vi.fn(),not:vi.fn(),filter:vi.fn()}));
 vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:mocks.session,supabase:{from:mocks.from}}));
 vi.mock('./c1TrainingProgressApi',()=>({loadC1ConceptActivity:mocks.activity}));
 vi.mock('./quantia/questionQueries',()=>({getQuestionSnapshotFromTables:mocks.questions}));
@@ -8,7 +8,7 @@ vi.mock('./c1QuestionKind',()=>({loadC1PracticalQuestionIds:mocks.practical}));
 vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:mocks.origin,allowedQuestionOrigins:mocks.origins}));
 vi.mock('../features/studyTopics/studyTopicsApi',()=>({listStudyTopics:mocks.catalog,getStudyVersionBody:mocks.body}));
 vi.mock('./quantiaMappers',()=>({mapQuestion:mocks.map}));
-import {checkGoldPilotAccess,loadGoldPersonalCoach,loadGoldSequentialCoach} from './goldCoachApi';
+import {checkGoldPilotAccess,loadGoldPersonalCoach,loadGoldSequentialCoach,GOLD_PLANNING_COLUMNS} from './goldCoachApi';
 import {GOLD_CURRICULUM,GOLD_OPPOSITION} from './goldCoachPlan';
 const user='test-user',anchor='T11-E01-R001',versionId='manual-v1';
 const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[{id:'a',text:'A'},{id:'b',text:'B'}],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
@@ -34,8 +34,8 @@ beforeEach(()=>{
  mocks.catalog.mockResolvedValue([{id:'topic-11',topicNumber:11,status:'published',documents:[{kind:'manual',current:{id:versionId,status:'published'}}]}]);
  mocks.body.mockResolvedValue('### Título <a id="'+anchor+'"></a>');
  mocks.map.mockImplementation((r:{id:number})=>question(String(r.id)));
- const chain={select:vi.fn(),eq:vi.fn(),is:vi.fn(),in:vi.fn(),order:vi.fn(),range:mocks.range};
- for(const fn of [chain.select,chain.eq,chain.is,chain.in,chain.order])fn.mockReturnValue(chain);
+ const chain={select:mocks.select,eq:vi.fn(),is:vi.fn(),in:vi.fn(),order:vi.fn(),not:mocks.not,filter:mocks.filter,range:mocks.range};
+ for(const fn of [chain.select,chain.eq,chain.is,chain.in,chain.order,chain.not,chain.filter])fn.mockReturnValue(chain);
  mocks.access.mockResolvedValue({data:{enabled:true},error:null});
  mocks.from.mockImplementation((table:string)=>{
    if(table==='gold_pilot_access_v1')return {select:()=>({single:mocks.access})};
@@ -50,6 +50,31 @@ describe('GL-04 authenticated loader contract',()=>{
   const p=await loadGoldSequentialCoach(user,20);
   expect(p.kind).toBe('study');expect(p.gold.route).toMatchObject({stage:'learning',topicNumber:11,checkedSections:0});
   expect(p.gold.objectiveLabel).toBe('Título');expect(p.theory.map(q=>q.id)).toEqual(['2','1']);
+  expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
+ });
+ it('projects only protected planning metadata and checks executable content on the server',async()=>{
+  const p=await loadGoldSequentialCoach(user,20);
+  expect(mocks.select).toHaveBeenCalledWith(GOLD_PLANNING_COLUMNS,{count:'exact'});
+  expect(GOLD_PLANNING_COLUMNS.split(',')).toEqual(['id','study_topic_id','curriculum_key','opposition_id','audit_status','private_owner_user_id','question_origin','audit_metadata']);
+  expect(mocks.select).not.toHaveBeenCalledWith('*',expect.anything());
+  expect(mocks.not.mock.calls).toEqual(['pregunta','opcion_a','opcion_b','opcion_c','opcion_d'].map(column=>[column,'match','^[[:space:]]*$']));
+  expect(mocks.filter).toHaveBeenCalledWith('respuesta_correcta','imatch','^[[:space:]]*[a-d1-4][[:space:]]*$');
+  expect(mocks.map).not.toHaveBeenCalled();
+  expect(p.theory).toEqual([{id:'2',planningOnly:true},{id:'1',planningOnly:true}]);
+ });
+ it('keeps the same route, evidence and question IDs with a compact index and full question bodies',async()=>{
+  mocks.range.mockResolvedValue({data:[familyRow(1),familyRow(2),familyRow(3),familyRow(4)],error:null,count:4});
+  mocks.activity.mockResolvedValue([answer('1',0,true,'s1'),answer('2',0,false,'s2')]);
+  const full=await loadGoldPersonalCoach(user,20,new Set(),new Set(),true);
+  mocks.map.mockClear();
+  const compact=await loadGoldSequentialCoach(user,20);
+  expect(compact).toEqual({...full,theory:full.theory.map(q=>({id:q.id,planningOnly:true}))});
+  expect(mocks.map).not.toHaveBeenCalled();
+ });
+ it('fails closed if the compact projection is unavailable',async()=>{
+  mocks.range.mockResolvedValue({data:null,error:Error('projection unavailable'),count:null});
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('projection unavailable');
+  expect(mocks.select).not.toHaveBeenCalledWith('*',expect.anything());
   expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
  });
  it('does not replace a missing guided manual with practice or a different topic',async()=>{
