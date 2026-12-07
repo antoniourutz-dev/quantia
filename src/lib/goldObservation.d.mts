@@ -1,0 +1,11 @@
+export type ObservationOption='a'|'b'|'c'|'d';
+export type ObservationSupport='saved_marks_visible'|'saved_note_opened'|'mistake_review';
+export type ObservationSelection={option:ObservationOption;at:string};
+export type ClientLearningObservation={version:1;firstSelection:ObservationSelection|null;submittedSelection:ObservationSelection|null;selectionChanged:boolean;clearedAfterSelection:boolean;supportSignals:ObservationSupport[]};
+export function emptyObservation():ClientLearningObservation;
+export function normalizeObservation(value:unknown):ClientLearningObservation|null;
+export function addObservationSupport(value:unknown,support:readonly ObservationSupport[]):ClientLearningObservation|null;
+export function addObservationSelection(value:unknown,option:unknown,at:unknown,support?:readonly ObservationSupport[]):ClientLearningObservation|null;
+export function clearObservationSelection(value:unknown):ClientLearningObservation|null;
+export function submitObservationSelection(value:unknown,option:unknown,at:unknown):ClientLearningObservation|null;
+export function isObservationScope(curriculum:string,surface:string):boolean;
