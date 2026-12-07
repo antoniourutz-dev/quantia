@@ -453,7 +453,7 @@ describe('TestInterface', () => {
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Opción B2/i }));
 
-    // Simulate reload via unmount + remount with the same session set
+    // Remount the saved session with the same Strict Mode effects as the application.
     firstRender.unmount();
 
     render(
@@ -464,6 +464,7 @@ describe('TestInterface', () => {
         onFinish={onFinish}
         onCancel={vi.fn()}
       />,
+      { reactStrictMode: true },
     );
 
     // Must restore position (Q2), 2 answered questions, and 1 flagged question
@@ -479,6 +480,7 @@ describe('TestInterface', () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0][0].answers).toHaveLength(2);
     expect(onFinish.mock.calls[0][0].score).toBe(2);
+    expect(onFinish.mock.calls[0][0].flaggedQuestionIds).toEqual(['q1']);
     expect(window.sessionStorage.length).toBe(0);
   });
 });

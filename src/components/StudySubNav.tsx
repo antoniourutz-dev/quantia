@@ -38,7 +38,7 @@ export default function StudySubNav({
   const hasStudyTopics = useStudyTopicsAvailable();
   const audioEnabled = useAudioNavigation();
   const memoryAllowed = useMemoryNavigation();
-  const allTabs: Array<{ id: StudySubView; label: string; Icon: typeof BookOpen }> = [
+  const allTabs: Array<{ id: StudySubView; label: string; shortLabel?: string; Icon: typeof BookOpen }> = [
     {
       id: 'study-topics',
       label: t('Temario', 'Gai-zerrenda'),
@@ -47,11 +47,13 @@ export default function StudySubNav({
     {
       id: 'study-bank',
       label: t('Banco de preguntas', 'Galdera-bankua'),
+      shortLabel: t('Banco', 'Bankua'),
       Icon: BookOpen,
     },
     {
       id: audioEnabled ? 'study-audio' : 'study-notes',
       label: audioEnabled ? 'Kuantia Audio' : t('Mis notas y subrayados', 'Nire oharrak eta azpimarrak'),
+      shortLabel: audioEnabled ? 'Audio' : t('Mis notas', 'Oharrak'),
       Icon: audioEnabled ? Headphones : Highlighter,
     },
   ];
@@ -70,7 +72,7 @@ export default function StudySubNav({
       aria-label={t('Secciones de estudio', 'Ikasketa atalak')}
       className="q-nav-group q-study-resource-nav items-center gap-1 p-1"
     >
-      {tabs.map(({ id, label, Icon }) => {
+      {tabs.map(({ id, label, shortLabel, Icon }) => {
         const isActive = current === id;
         const warm = () => { if (!isActive) warmStudentView(id); };
         return (
@@ -82,14 +84,15 @@ export default function StudySubNav({
             onPointerDown={warm}
             onFocus={warm}
             onClick={() => select(id)}
-            className={`q-nav-tab inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm transition-colors ${
+            className={`q-nav-tab inline-flex flex-wrap items-center gap-1 px-1 py-2 text-xs sm:text-sm md:gap-2 md:px-3.5 transition-colors ${
               isActive
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             <Icon size={15} aria-hidden="true" />
-            <span>{label}</span>
+            <span className={shortLabel ? 'sr-only md:not-sr-only' : undefined}>{label}</span>
+            {shortLabel ? <span className="md:hidden" aria-hidden="true">{shortLabel}</span> : null}
             {id === 'study-notes' && safeCount !== null ? (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${

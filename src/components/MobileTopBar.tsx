@@ -4,6 +4,7 @@ import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
 import User from 'lucide-react/dist/esm/icons/user';
+import X from 'lucide-react/dist/esm/icons/x';
 import { useAppLocale } from '../lib/locale';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import type { CurriculumOption } from '../lib/quantiaApi';
@@ -91,8 +92,14 @@ export default function MobileTopBar({
               <button
                 type="button"
                 disabled={practiceLocked}
-                onClick={() => setSheetOpen(true)}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setQuery('');
+                  setSheetOpen(true);
+                }}
                 aria-label={t('Cambiar oposición', 'Oposizioa aldatu')}
+                aria-haspopup="dialog"
+                aria-expanded={sheetOpen && !practiceLocked}
                 className={`inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 font-semibold text-slate-800 transition-colors ${
                   compact ? 'h-11 max-w-[8.5rem] text-xs' : 'h-11 max-w-[9.75rem] text-xs'
                 }`}
@@ -104,11 +111,14 @@ export default function MobileTopBar({
               <button
                 type="button"
                 disabled={practiceLocked}
-                onClick={() => setAccountOpen(true)}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setAccountOpen(true);
+                }}
                 aria-label={t('Abrir cuenta', 'Kontua ireki')}
-                className={`flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors ${
-                  compact ? 'h-11 w-11' : 'h-11 w-11'
-                }`}
+                aria-haspopup="dialog"
+                aria-expanded={accountOpen && !practiceLocked}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors"
               >
                 <User size={16} aria-hidden="true" />
               </button>
@@ -132,18 +142,22 @@ export default function MobileTopBar({
             aria-modal="true"
             aria-labelledby="mobile-account-sheet-title"
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl outline-none"
+            className="q-mobile-sheet"
           >
-            <div className="px-6 pt-3">
-              <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
-            </div>
-            <div className="px-6 pt-5 pb-4">
-              <div className="text-xs font-semibold text-slate-600">{t('Cuenta', 'Kontua')}</div>
-              <h2 id="mobile-account-sheet-title" className="mt-2 text-xl font-bold tracking-tight text-slate-900">
-                {t('Acciones rápidas', 'Ekintza azkarrak')}
+            <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
+              <h2 id="mobile-account-sheet-title" className="text-xl font-bold tracking-tight text-slate-900">
+                {t('Cuenta', 'Kontua')}
               </h2>
+              <button
+                type="button"
+                aria-label={t('Cerrar panel de cuenta', 'Kontu-panela itxi')}
+                onClick={() => setAccountOpen(false)}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-700 hover:bg-slate-100"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
             </div>
-            <div className="px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div className="q-mobile-sheet-body px-4">
               <button
                 type="button"
                 onClick={() => {
@@ -175,31 +189,31 @@ export default function MobileTopBar({
             aria-modal="true"
             aria-labelledby="mobile-curriculum-sheet-title"
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl outline-none"
+            className="q-mobile-sheet"
           >
-            <div className="px-6 pt-3">
-              <div className="mx-auto h-1.5 w-12 rounded-full bg-slate-200" />
-            </div>
-            <div className="px-6 pt-5 pb-4">
-              <div className="text-xs font-semibold text-slate-600">
-                {t('Selecciona oposición', 'Hautatu oposizioa')}
-              </div>
-              <h2 id="mobile-curriculum-sheet-title" className="mt-2 text-xl font-bold tracking-tight text-slate-900">
+            <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
+              <h2 id="mobile-curriculum-sheet-title" className="text-xl font-bold tracking-tight text-slate-900">
                 {t('Mis oposiciones', 'Nire oposizioak')}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('Elige la oposición que quieres preparar.', 'Aukeratu prestatu nahi duzun oposizioa.')}</p>
-              <div className="mt-4">
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  aria-label={t('Buscar oposición', 'Bilatu oposizioa')}
-                  className="q-control w-full px-4 py-3 text-sm font-medium"
-                  placeholder={t('Buscar...', 'Bilatu...')}
-                />
-              </div>
+              <button
+                type="button"
+                aria-label={t('Cerrar selector de oposición', 'Oposizio-hautatzailea itxi')}
+                onClick={() => setSheetOpen(false)}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-700 hover:bg-slate-100"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div className="q-mobile-sheet-body px-4">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t('Buscar oposición', 'Bilatu oposizioa')}
+                className="q-control my-2 w-full px-4 py-2 text-base font-medium"
+                placeholder={t('Buscar...', 'Bilatu...')}
+              />
               {curriculumOptionsLoading ? (
                 <div className="flex items-center justify-center gap-3 px-6 py-10 font-bold text-slate-500">
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -214,7 +228,6 @@ export default function MobileTopBar({
                       onClick={() => {
                         onSelectCurriculum(opt.id);
                         setSheetOpen(false);
-                        setQuery('');
                       }}
                       className="flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 text-left transition-all hover:bg-slate-100"
                     >
@@ -223,14 +236,14 @@ export default function MobileTopBar({
                         {opt.id === curriculumId ? <div className="mt-1 text-xs font-bold text-emerald-700">{t('Oposición activa', 'Oposizio aktiboa')}</div> : null}
                       </div>
                       {opt.id === curriculumId ? (
-                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50">
                           <Check className="h-5 w-5 text-emerald-700" />
                         </div>
                       ) : null}
                     </button>
                   ))}
                   {filteredOptions.length === 0 ? <p className="px-5 py-4 text-sm text-slate-600">{t('No hay oposiciones que coincidan.', 'Ez da bat datorren oposiziorik aurkitu.')}</p> : null}
-                  <button type="button" onClick={() => { setSheetOpen(false); setQuery(''); onManageCurriculums(); }} className="w-full rounded-2xl px-5 py-4 text-left text-sm font-bold text-indigo-700 hover:bg-indigo-50">
+                  <button type="button" onClick={() => { setSheetOpen(false); onManageCurriculums(); }} className="w-full rounded-2xl px-5 py-4 text-left text-sm font-bold text-indigo-700 hover:bg-indigo-50">
                     {t('Gestionar oposiciones visibles', 'Ikusgai dauden oposizioak kudeatu')}
                   </button>
                 </div>
