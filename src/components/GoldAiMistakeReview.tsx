@@ -1,3 +1,4 @@
+import { isPedagogicalQuestion,usePedagogicalReview } from '../hooks/pedagogicalObservationContext';
 import {useState} from 'react';
 import {Brain} from 'lucide-react';
 import GoldAiTutorPanel from './GoldAiTutorPanel';
@@ -13,6 +14,8 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing}:
   const allowed=useGoldAiPermission(userId,mistakes.length>0);
   const [choice,setChoice]=useState('');
   const item=mistakes.find(m=>m.question.id===choice)??mistakes[0];
+  const observed=allowed&&item&&isPedagogicalQuestion(item.question)?item.question.id:null;
+  usePedagogicalReview(userId,'gv_adm_c1_2026',sessionId,observed,'mistake-review',true);
   if(!allowed||!item)return null;
   const q=item.question;
   return <section aria-label="GOLD AI · Entiende tus errores" className="q-panel q-card-pad space-y-3">
@@ -30,6 +33,6 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing}:
       <details className="pt-1"><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary><p className="whitespace-pre-wrap pt-2">{q.explanation}</p></details>
     </div>
     {syncing?<p role="status" className="text-sm text-slate-600">Guardando tus respuestas para habilitar la explicación práctica…</p>:
-      <GoldAiTutorPanel key={userId+':'+sessionId+':'+q.id} userId={userId} sessionId={sessionId} questionId={q.id} showStatus/>}
+      <GoldAiTutorPanel key={userId+':'+sessionId+':'+q.id} userId={userId} sessionId={sessionId} questionId={q.id} showStatus observePedagogy={Boolean(observed)}/>}
   </section>;
 }
