@@ -82,7 +82,7 @@ export default function GoldKnowledgeMapPanel({map,selection,disabled,onSelect,e
            <ul className="divide-y divide-slate-200">{s.rules.filter(r=>matchesGoldMapFilter(r.counts,filter)).map(r=><li key={r.anchor} className="space-y-2 py-3">
              <div className="flex flex-wrap items-start justify-between gap-2"><h4 className="min-w-0 flex-1 text-sm font-medium">{r.title}</h4><Selected active={selection.anchor===r.anchor}/></div>
              <Counts counts={r.counts}/><p className="text-xs text-slate-600">{goldMapReason(r.counts)}</p>
-             <button type="button" className={button} disabled={disabled||!r.counts.total} aria-label={'Estudiar '+r.title} onClick={()=>onSelect({topicNumber:detail.topicNumber,epigraph:s.epigraph,anchor:r.anchor})}>Estudiar conocimiento</button>
+             <button type="button" className={button} disabled={disabled||!r.counts.total} aria-label={'Estudiar conocimiento: '+r.title} onClick={()=>onSelect({topicNumber:detail.topicNumber,epigraph:s.epigraph,anchor:r.anchor})}>Estudiar conocimiento</button>
            </li>)}</ul>
          </div>
        </details>)}

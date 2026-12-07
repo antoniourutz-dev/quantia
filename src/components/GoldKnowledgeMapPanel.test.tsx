@@ -26,7 +26,7 @@ describe('GL-TEMA-05 knowledge map UI',()=>{
    fireEvent.click(screen.getByText('Mapa de conocimientos',{selector:'summary'}));
    await screen.findByRole('heading',{name:'Tema 1 · Apartados y conocimientos'});
    fireEvent.click(screen.getByText('Derechos · 1 familia',{selector:'summary'}));
-   const rule=screen.getByRole('button',{name:'Estudiar Igualdad'});
+   const rule=screen.getByRole('button',{name:'Estudiar conocimiento: Igualdad'});
    fireEvent.click(rule);expect(select).toHaveBeenCalledWith({topicNumber:1,epigraph:'E01',anchor:'T01-E01-R001'});
    rerender(<GoldKnowledgeMapPanel map={map} selection={{topicNumber:1}} disabled onSelect={select}/>);
    expect(rule).toBeDisabled();fireEvent.click(rule);expect(select).toHaveBeenCalledTimes(1);

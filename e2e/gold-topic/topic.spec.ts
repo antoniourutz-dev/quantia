@@ -30,8 +30,8 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await expect(map.getByRole('heading',{name:'Tema 30 · Apartados y conocimientos'})).toBeVisible();
  await map.getByRole('combobox',{name:'Filtrar mapa de conocimientos'}).selectOption('difficulty');
  await map.getByText('Concepto y requisitos · 2 familias',{exact:true}).click();
- await expect(map.getByRole('button',{name:'Estudiar Requisitos del acto administrativo'})).toBeVisible();
- await expect(map.getByRole('button',{name:'Estudiar Concepto del acto'})).toHaveCount(0);
+ await expect(map.getByRole('button',{name:'Estudiar conocimiento: Requisitos del acto administrativo'})).toBeVisible();
+ await expect(map.getByRole('button',{name:'Estudiar conocimiento: Concepto del acto'})).toHaveCount(0);
  await audit(page);
  await page.getByText('Mapa de conocimientos',{exact:true}).click();
  await page.getByText('Calendario de repasos',{exact:true}).click();
