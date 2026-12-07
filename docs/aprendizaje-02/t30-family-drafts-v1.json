@@ -1,0 +1,452 @@
+{
+  "format": "APRENDIZAJE-02.4-family-drafts-v1",
+  "date": "2026-12-07",
+  "curriculum": "gv_adm_c1_2026",
+  "topic": 30,
+  "map_version": "GOLD-MAP-0.5.0",
+  "manual": {
+    "version": "1.4",
+    "version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+    "sha256": "b0f96ff29ccf73988cb44dff7bac74e3689d681c53569d9772a7ebe6f6757b34"
+  },
+  "status": "editorial_draft_not_published",
+  "policy": "No activation, no reserved assessment items, no inference of mastery. Proposed family IDs not canonical. Complete and secondary links are editorial candidates. Variants require independent legal/semantic review, cross-bank duplicate check, scope review and controlled publication. Recognition items 7643 and 7646 stay separate and unchanged.",
+  "families": [
+    {
+      "family_id": "PROPOSAL-T30-INCOMPETENCIA-01",
+      "concept": "Incompetencia manifiesta por materia o territorio frente a incompetencia jerárquica",
+      "manual_rules": [
+        "T30-E08-R061",
+        "T30-E02-R012"
+      ],
+      "reuse_existing": [],
+      "related_existing_support": [
+        {
+          "question_id": 7604,
+          "why": "Competencia del órgano como requisito; no demuestra la calificación del vicio."
+        },
+        {
+          "question_id": 7635,
+          "why": "Convalidación por superior competente; no sustituye al contraste entre tipos de incompetencia."
+        }
+      ],
+      "questions": [
+        {
+          "id": "T30-DRAFT-F01-01",
+          "operation": "reconocimiento",
+          "stem": "¿Qué clase de incompetencia contempla específicamente el artículo 47.1.b como causa de nulidad de pleno derecho?",
+          "options": {
+            "a": "Cualquier discrepancia entre órganos jerárquicamente ordenados.",
+            "b": "La incompetencia evidente en materia o ámbito territorial.",
+            "c": "La falta de una autorización preceptiva, sea cual sea el caso.",
+            "d": "La intervención de un órgano consultivo no vinculante."
+          },
+          "correct_answer": "b",
+          "explanation": "La causa exige que la falta de competencia sea manifiesta y se refiera a la materia o al territorio. Una mera cuestión jerárquica no encaja por sí sola.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R061-K01",
+              "scope": "complete_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F01-02",
+          "operation": "comprension",
+          "stem": "Un órgano actúa fuera de su nivel jerárquico, pero dentro de la materia y del territorio que corresponden a su Administración. Consta que el vicio es únicamente jerárquico y no concurre otra causa de nulidad. ¿Por qué no puede calificarse de nulo invocando sin más el artículo 47.1.b?",
+          "options": {
+            "a": "Porque los defectos de competencia nunca tienen consecuencias jurídicas.",
+            "b": "Porque el superior siempre puede subsanar cualquier acto nulo.",
+            "c": "Porque esa causa exige incompetencia manifiesta material o territorial, no una infracción meramente jerárquica.",
+            "d": "Porque la notificación transforma cualquier vicio de competencia en una irregularidad."
+          },
+          "correct_answer": "c",
+          "explanation": "La distinción depende del tipo de incompetencia. Si el vicio es de los que no generan nulidad, procede analizar la anulabilidad y, cuando se cumplan sus requisitos, la convalidación.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R061-K02",
+              "scope": "complete_candidate"
+            },
+            {
+              "objective_id": "T30-E08-R061-K01",
+              "scope": "partial_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            },
+            {
+              "article": "48.1",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            },
+            {
+              "article": "52.3",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a52"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F01-03",
+          "operation": "contraste",
+          "stem": "Se comparan dos actos: uno dictado por un órgano cuya incompetencia territorial es manifiesta y otro afectado únicamente por incompetencia jerárquica, sin otra causa de nulidad. ¿Qué diferencia jurídica resulta decisiva?",
+          "options": {
+            "a": "El primero incurre en la causa de nulidad del artículo 47.1.b; el segundo no incurre en ella por ese solo vicio.",
+            "b": "Ambos incurren necesariamente en nulidad por idéntica razón.",
+            "c": "El primero es siempre convalidable y el segundo nunca lo es.",
+            "d": "El segundo es necesariamente nulo y el primero constituye solo una irregularidad."
+          },
+          "correct_answer": "a",
+          "explanation": "El artículo 47.1.b incluye la incompetencia territorial manifiesta; el defecto puramente jerárquico no basta para subsumir el acto en esa causa.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R061-K02",
+              "scope": "complete_candidate"
+            },
+            {
+              "objective_id": "T30-E08-R061-K01",
+              "scope": "partial_candidate"
+            },
+            {
+              "objective_id": "T30-E02-R012-K01",
+              "scope": "secondary_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            },
+            {
+              "article": "48.1",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            },
+            {
+              "article": "52.3",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a52"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F01-04",
+          "operation": "aplicacion",
+          "stem": "Un órgano encargado exclusivamente de gestionar ayudas culturales impone una sanción ambiental. La norma atribuye inequívocamente esa materia a otro órgano, sin delegación ni otro título habilitante; la incompetencia material es manifiesta. ¿Cómo se califica el acto por ese vicio?",
+          "options": {
+            "a": "Válido si se dicta dentro del plazo.",
+            "b": "Convalidado automáticamente al notificarse.",
+            "c": "Anulable únicamente por defecto de forma.",
+            "d": "Nulo de pleno derecho por incompetencia manifiesta en razón de la materia."
+          },
+          "correct_answer": "d",
+          "explanation": "Los hechos delimitan expresamente la incompetencia material manifiesta, que constituye causa de nulidad, sin inferirla de un reparto de competencias dudoso.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R061-K01",
+              "scope": "partial_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        }
+      ]
+    },
+    {
+      "family_id": "PROPOSAL-T30-OMISION-PROCEDIMIENTO-01",
+      "concept": "Omisión total del procedimiento frente a un defecto formal aislado",
+      "manual_rules": [
+        "T30-E08-R064",
+        "T30-E02-R012",
+        "T30-E09-R069"
+      ],
+      "reuse_existing": [],
+      "related_existing_support": [
+        {
+          "question_id": 7636,
+          "why": "Evalúa anulabilidad formal por requisito indispensable o indefensión; no evalúa omisión total."
+        }
+      ],
+      "questions": [
+        {
+          "id": "T30-DRAFT-F02-01",
+          "operation": "reconocimiento",
+          "stem": "¿Qué supuesto procedimental se encuentra expresamente incluido entre las causas de nulidad del artículo 47.1.e?",
+          "options": {
+            "a": "Dictar el acto omitiendo por completo el procedimiento exigido legalmente.",
+            "b": "Cometer una errata inocua en el identificador de un expediente.",
+            "c": "Dictar cualquier acto fuera de plazo, sin atender a su naturaleza.",
+            "d": "No enviar un aviso informativo de puesta a disposición."
+          },
+          "correct_answer": "a",
+          "explanation": "La causa aquí examinada requiere prescindir de todo el procedimiento legalmente establecido. El apartado también contempla las reglas esenciales colegiadas, que son otro objetivo.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R064-K01",
+              "scope": "complete_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.e",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            },
+            {
+              "article": "48.2",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            },
+            {
+              "article": "48.3",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F02-02",
+          "operation": "comprension",
+          "stem": "¿Por qué no es correcto equiparar automáticamente cualquier omisión de un trámite con la nulidad por ausencia de procedimiento?",
+          "options": {
+            "a": "Porque únicamente los defectos penales pueden generar nulidad.",
+            "b": "Porque los trámites son siempre facultativos.",
+            "c": "Porque la firma del acto suple todos los trámites omitidos.",
+            "d": "Porque debe distinguirse la omisión total del procedimiento de otros defectos, cuya relevancia se analiza según las normas aplicables."
+          },
+          "correct_answer": "d",
+          "explanation": "El artículo 47.1.e no convierte toda omisión singular en nulidad. El alcance real del defecto es determinante; no se excluye que un supuesto concreto pueda integrar una omisión equivalente o incurrir en otra causa.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R064-K01",
+              "scope": "complete_candidate"
+            },
+            {
+              "objective_id": "T30-E02-R012-K02",
+              "scope": "secondary_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.e",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            },
+            {
+              "article": "48.2",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F02-03",
+          "operation": "contraste",
+          "stem": "En el expediente A no se sigue en absoluto el procedimiento legal exigible. En el expediente B se tramita correctamente el procedimiento y solo se omite una formalidad que no afecta al fin del acto ni causa indefensión. No concurren otros vicios. ¿Cómo deben distinguirse?",
+          "options": {
+            "a": "Ambos actos son nulos por omisión del procedimiento.",
+            "b": "El expediente A da lugar a nulidad por omisión total; el defecto descrito en B no determina invalidez por sí solo.",
+            "c": "El expediente A es una irregularidad y el B es necesariamente nulo.",
+            "d": "Ambos actos son necesariamente anulables por defecto de forma."
+          },
+          "correct_answer": "b",
+          "explanation": "La falta completa del procedimiento encaja en el artículo 47.1.e; la formalidad inocua descrita no reúne los criterios invalidantes del artículo 48.2.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R064-K01",
+              "scope": "complete_candidate"
+            },
+            {
+              "objective_id": "T30-E02-R012-K02",
+              "scope": "secondary_candidate"
+            },
+            {
+              "objective_id": "T30-E09-R069-K02",
+              "scope": "secondary_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.e",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            },
+            {
+              "article": "48.2",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a48"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F02-04",
+          "operation": "aplicacion",
+          "stem": "La normativa exige un procedimiento previo para conceder una autorización. Sin excepción legal aplicable, el órgano dicta directamente la decisión final: no inicia expediente ni realiza actuación alguna del procedimiento exigido. ¿Qué vicio describe el supuesto?",
+          "options": {
+            "a": "Una simple demora en el plazo de notificación.",
+            "b": "La falta de una mención accesoria en la resolución.",
+            "c": "La nulidad de pleno derecho por haberse omitido íntegramente el procedimiento.",
+            "d": "La conservación automática del acto por ser favorable."
+          },
+          "correct_answer": "c",
+          "explanation": "La hipótesis fija una omisión integral, no una discusión sobre la importancia de un trámite singular.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E08-R064-K01",
+              "scope": "complete_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "47.1.e",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        }
+      ]
+    },
+    {
+      "family_id": "PROPOSAL-T30-NOTIFICACION-INFRUCTUOSA-01",
+      "concept": "Supuestos de notificación infructuosa y anuncio preceptivo en el BOE",
+      "manual_rules": [
+        "T30-E06-R044",
+        "T30-E06-R041",
+        "T30-E06-R042"
+      ],
+      "reuse_existing": [
+        {
+          "question_id": 7643,
+          "operation": "reconocimiento",
+          "facet": "medio obligatorio"
+        },
+        {
+          "question_id": 7646,
+          "operation": "reconocimiento",
+          "facet": "supuestos habilitantes"
+        }
+      ],
+      "related_existing_support": [
+        {
+          "question_id": 7633,
+          "why": "Rechazo expreso documentado; conservar separado de infructuosidad."
+        }
+      ],
+      "questions": [
+        {
+          "id": "T30-DRAFT-F03-01",
+          "operation": "comprension",
+          "stem": "En un supuesto del artículo 44, la Administración publica previamente un anuncio en el tablón municipal. ¿Qué relación existe entre esa actuación y el anuncio estatal exigido para la notificación infructuosa?",
+          "options": {
+            "a": "El anuncio municipal sustituye siempre al del BOE.",
+            "b": "El anuncio estatal solo es necesario cuando lo pide el interesado.",
+            "c": "El anuncio previo municipal es facultativo y no elimina la obligación de anunciar en el BOE; otros medios complementarios tampoco la sustituyen.",
+            "d": "La Administración puede optar libremente por un único periódico privado."
+          },
+          "correct_answer": "c",
+          "explanation": "El artículo 44 diferencia el anuncio obligatorio en el BOE de los anuncios previos facultativos y de los medios complementarios.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E06-R044-K01",
+              "scope": "partial_candidate"
+            },
+            {
+              "objective_id": "T30-E06-R044-K02",
+              "scope": "secondary_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "44",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a44"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F03-02",
+          "operation": "contraste",
+          "stem": "¿Qué diferencia debe establecerse entre el rechazo expreso de una notificación por su destinatario, debidamente documentado, y la imposibilidad de practicarla tras los intentos legalmente exigidos?",
+          "options": {
+            "a": "Los dos supuestos obligan necesariamente a repetir el procedimiento desde el inicio.",
+            "b": "El rechazo expreso exige anuncio en el BOE, pero el fracaso de los intentos permite archivar sin más.",
+            "c": "La imposibilidad de practicarla se trata como rechazo voluntario aunque no conste voluntad alguna.",
+            "d": "En el rechazo se da por realizado el trámite y se continúa; si la notificación resulta infructuosa tras los intentos exigibles, procede anuncio en el BOE."
+          },
+          "correct_answer": "d",
+          "explanation": "Rechazo e infructuosidad son situaciones distintas. Se aplica el artículo 41.5 en el primer caso y el 44 en el segundo.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E06-R044-K01",
+              "scope": "partial_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "41.5",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a41"
+            },
+            {
+              "article": "44",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a44"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        },
+        {
+          "id": "T30-DRAFT-F03-03",
+          "operation": "aplicacion",
+          "stem": "Una unidad tiene cuatro expedientes: interesado desconocido; lugar de notificación ignorado; intentos legalmente exigibles fallidos; y destinatario conocido que ha rechazado expresamente la entrega y cuyo rechazo consta en el expediente. ¿Qué actuación asigna correctamente a cada situación?",
+          "options": {
+            "a": "Anunciar en el BOE en los tres supuestos de infructuosidad y continuar el cuarto tras documentar el rechazo.",
+            "b": "Anunciar solo el del interesado desconocido y archivar los otros tres.",
+            "c": "Sustituir la notificación de los cuatro por un aviso en el tablón municipal.",
+            "d": "Repetir indefinidamente las cuatro notificaciones antes de decidir."
+          },
+          "correct_answer": "a",
+          "explanation": "Se deben reconocer los tres hechos que activan el artículo 44, seleccionar el medio preceptivo y no confundirlos con un rechazo expreso.",
+          "objective_links": [
+            {
+              "objective_id": "T30-E06-R044-K01",
+              "scope": "complete_candidate"
+            }
+          ],
+          "references": [
+            {
+              "article": "41.5",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a41"
+            },
+            {
+              "article": "44",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a44"
+            }
+          ],
+          "status": "draft_pending_independent_review"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "draft_items": 11,
+    "distinct_ids": 11,
+    "distinct_stems": 11,
+    "correct_position_counts": {
+      "a": 3,
+      "b": 2,
+      "c": 3,
+      "d": 3
+    },
+    "all_four_operations_in_each_family": true,
+    "existing_question_ids_verified": true,
+    "target_objective_ids_verified": true
+  }
+}
