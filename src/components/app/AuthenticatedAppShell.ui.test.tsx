@@ -14,6 +14,10 @@ import {fetchStudyTopicsAvailable, useStudyTopicsAvailable} from '../../features
 vi.mock('../../features/studyTopics/availability',()=>({fetchStudyTopicsAvailable:vi.fn(async()=>false),setStudyTopicsAvailable:vi.fn(),useStudyTopicsAvailable:vi.fn(()=>false)}));
 vi.mock('../../features/studyTopics/StudyTopicsLibrary',async()=>{const {createPortal}=await import('react-dom');return {default:({readerHost}:{readerHost?:HTMLElement|null})=> <div>StudyTopicsLibraryMock{readerHost&&window.location.hash.startsWith('#temario/')&&createPortal(<div data-testid="embedded-reader-mock">Reader</div>,readerHost)}</div>};});
 
+const goldAccessMock=vi.hoisted(()=>vi.fn(async()=>false));
+vi.mock('../../lib/goldCoachApi',async()=>({...await vi.importActual<typeof import('../../lib/goldCoachApi')>('../../lib/goldCoachApi'),checkGoldPilotAccess:goldAccessMock}));
+vi.mock('../GoldPilotCoach',()=>({default:({surface,onStudy,onGoldStart}:{surface?:string;onStudy:(topic:number,anchor:string,version:string)=>void;onGoldStart:(launch:import('../../lib/goldJourneyApi').GoldLaunch)=>void})=><div data-testid="mock-gold-coach">{surface==='manual'?<button onClick={()=>onGoldStart({journeyId:'gold-j1',sessionId:'gold-s1',startedAt:'2026-12-07T10:00:00Z',title:'GOLD-LEARNING · Práctica',questions:[{id:'q1',number:null,text:'Pregunta',options:['A','B','C','D'],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}]})}>Comprobar apartado de prueba</button>:<button onClick={()=>onStudy(1,'T01-E01-R001','v1')}>Estudiar apartado de prueba</button>}</div>}));
+vi.mock('../../features/studyTopics/GoldFocusedReader',()=>({default:({target,renderContinuation}:{target:import('../../lib/goldCoachPlan').GoldManualTarget;renderContinuation:(manual:import('../../lib/goldJourneyApi').GoldReaderContext)=>import('react').ReactNode})=><div data-testid="gold-focused-reader">{renderContinuation(target)}</div>}));
 const getRandomPracticeBatchMock = vi.fn();
 const loadDashboardPrimaryBundleMock = vi.fn();
 const settingsPanelSpy = vi.fn();
@@ -115,6 +119,8 @@ describe('AuthenticatedAppShell (student)', () => {
     vi.mocked(fetchStudyTopicsAvailable).mockReset().mockResolvedValue(false);
     vi.mocked(useStudyTopicsAvailable).mockReset().mockReturnValue(false);
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    goldAccessMock.mockReset().mockResolvedValue(false);
     getRandomPracticeBatchMock.mockReset();
     loadDashboardPrimaryBundleMock.mockReset();
     settingsPanelSpy.mockReset();
@@ -149,6 +155,54 @@ describe('AuthenticatedAppShell (student)', () => {
     expect(screen.queryByTestId('today-plan-strip')).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button',{name:/Inicio/i})[0]);
     expect(await screen.findByTestId('today-plan-strip')).toBeInTheDocument();
+  });
+
+  it('integrates GOLD in the same sidebar, keeps the selected module during practice, and requests confirmation before switching to ordinary tests',async()=>{
+    goldAccessMock.mockResolvedValue(true);
+    window.localStorage.setItem('quantia_curriculum','gv_adm_c1_2026');
+    window.history.replaceState({},'','#gold-learning');
+    try{
+      render(<AuthenticatedAppShell session={createStudentSession()} assignedKeys={['gv_adm_c1_2026']}/>);
+      const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+      const gold=await within(sidebar).findByRole('button',{name:'GOLD-LEARNING'});
+      const test=within(sidebar).getByRole('button',{name:'Realizar test'});
+      expect(gold).toHaveAttribute('aria-current','page');expect(test).not.toHaveAttribute('aria-current');
+      expect(gold.querySelector('svg.lucide-route')).not.toBeNull();
+      expect(gold.querySelector('svg.lucide-brain')).toBeNull();
+      const mobileGold=within(screen.getByRole('navigation',{name:'Navegación inferior'})).getByRole('button',{name:'GOLD-LEARNING'});
+      expect(mobileGold).toHaveAttribute('aria-current','page');
+      expect(mobileGold.querySelector('svg.lucide-route')).not.toBeNull();
+      expect(screen.queryByText('TestSelectionMock')).toBeNull();
+      fireEvent.click(await screen.findByRole('button',{name:'Estudiar apartado de prueba'}));
+      await screen.findByTestId('gold-focused-reader');
+      expect(screen.getByRole('complementary',{name:'Navegación principal'})).toBe(sidebar);
+      expect(window.location.hash).toBe('#gold-learning');
+      fireEvent.click(await screen.findByRole('button',{name:'Comprobar apartado de prueba'}));
+      await screen.findByText('TestInterfaceMock');
+      expect(screen.getByRole('complementary',{name:'Navegación principal'})).toBe(sidebar);
+      expect(gold).toHaveAttribute('aria-current','page');expect(test).not.toHaveAttribute('aria-current');
+      fireEvent.click(gold);expect(screen.queryByRole('button',{name:'Descartar test de prueba'})).toBeNull();
+      fireEvent.click(test);await screen.findByRole('button',{name:'Seguir en test de prueba'});
+      fireEvent.click(screen.getByRole('button',{name:'Seguir en test de prueba'}));
+      expect(screen.getByText('TestInterfaceMock')).toBeInTheDocument();
+      fireEvent.click(test);fireEvent.click(await screen.findByRole('button',{name:'Descartar test de prueba'}));
+      await screen.findByText('TestSelectionMock');expect(window.location.hash).toBe('');
+      expect(test).toHaveAttribute('aria-current','page');expect(gold).not.toHaveAttribute('aria-current');
+      fireEvent.click(gold);await screen.findByTestId('mock-gold-coach');expect(window.location.hash).toBe('#gold-learning');
+    }finally{window.history.replaceState({},'','/');}
+  });
+  it('does not expose GOLD navigation or its coach for a denied account even on a direct link',async()=>{
+    window.localStorage.setItem('quantia_curriculum','gv_adm_c1_2026');
+    window.history.replaceState({},'','#gold-learning');
+    try{
+      render(<AuthenticatedAppShell session={createStudentSession()} assignedKeys={['gv_adm_c1_2026']}/>);
+      await screen.findByText('GOLD-LEARNING no está disponible para esta cuenta.');
+      const sidebar=screen.getByRole('complementary',{name:'Navegación principal'});
+      expect(within(sidebar).queryByRole('button',{name:'GOLD-LEARNING'})).toBeNull();
+      expect(screen.queryByTestId('mock-gold-coach')).toBeNull();
+      fireEvent.click(within(sidebar).getByRole('button',{name:'Realizar test'}));
+      await screen.findByText('TestSelectionMock');expect(window.location.hash).toBe('');
+    }finally{window.history.replaceState({},'','/');}
   });
 
   it('no muestra el boton "Dashboard" en el sidebar', () => {

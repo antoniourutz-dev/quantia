@@ -1,3 +1,4 @@
+import Route from 'lucide-react/dist/esm/icons/route';
 import BookOpen from 'lucide-react/dist/esm/icons/book-open';
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list';
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
@@ -7,17 +8,19 @@ import { useAppLocale } from '../lib/locale';
 import { warmStudentView } from '../features/authenticatedShell/studentViewPreload';
 import type { ShellView } from '../features/authenticatedShell/shellTypes';
 
-type MobileTabKey = 'dashboard' | 'test-selection' | 'stats' | 'study' | 'settings';
+type MobileTabKey = 'dashboard' | 'gold-learning' | 'test-selection' | 'stats' | 'study' | 'settings';
 
 export default function MobileTabBar({
   active,
   onChange,
   showDashboard,
+  goldAllowed = false,
   studyView = 'study-bank',
 }: {
   active: MobileTabKey;
   onChange: (next: MobileTabKey) => void;
   showDashboard: boolean;
+  goldAllowed?: boolean;
   studyView?: ShellView;
 }) {
   const locale = useAppLocale();
@@ -31,6 +34,7 @@ export default function MobileTabBar({
   }> = [
     { key: 'dashboard', label: t('Inicio', 'Hasiera'), Icon: LayoutDashboard },
     { key: 'study', label: t('Estudio', 'Ikasketa'), Icon: BookOpen },
+    ...(goldAllowed?[{key:'gold-learning' as const,label:'GOLD',Icon:Route}]:[]),
     { key: 'test-selection', label: t('Test', 'Test'), Icon: ClipboardList },
     { key: 'stats', label: t('Estadísticas', 'Estatistikak'), Icon: TrendingUp },
     { key: 'settings', label: t('Ajustes', 'Doikuntzak'), Icon: Settings },
@@ -56,11 +60,12 @@ export default function MobileTabBar({
               onFocus={warm}
               onClick={() => onChange(key)}
               aria-current={selected ? 'page' : undefined}
+              aria-label={key==='gold-learning'?'GOLD-LEARNING':undefined}
               className={`flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors ${
                 selected ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-800'
               }`}
             >
-              <Icon size={20} strokeWidth={selected ? 2.5 : 2} aria-hidden="true" className={selected ? 'rounded-full bg-indigo-100 box-content px-3 py-1' : 'px-3 py-1 box-content'} />
+              <Icon size={20} strokeWidth={selected ? 2.5 : 2} aria-hidden="true" className={selected ? 'rounded-full bg-indigo-100 box-content px-2 py-1' : 'px-2 py-1 box-content'} />
               <span className={`max-w-full truncate text-[10px] leading-tight tracking-normal ${selected ? 'font-semibold' : 'font-medium'}`}>
                 {label}
               </span>

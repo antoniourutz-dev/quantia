@@ -50,6 +50,7 @@ export default function ShellDesktopHeader({
     t('Opositor', 'Oposiziogilea');
 
   const title = titleOverride ?? (
+    currentView==='gold-learning'?'GOLD-LEARNING':
     currentView === 'dashboard'
       ? `${t('Hola', 'Kaixo')}, ${displayName}`
       : currentView === 'study-memory'

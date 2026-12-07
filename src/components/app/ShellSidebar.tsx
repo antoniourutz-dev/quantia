@@ -7,6 +7,7 @@ import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
 import Brain from 'lucide-react/dist/esm/icons/brain';
+import Route from 'lucide-react/dist/esm/icons/route';
 import Database from 'lucide-react/dist/esm/icons/database';
 import Settings from 'lucide-react/dist/esm/icons/settings';
 import Users from 'lucide-react/dist/esm/icons/users';
@@ -39,6 +40,7 @@ type ShellSidebarProps = {
   hasManagementAccess: boolean;
   canManageQuestions: boolean;
   currentView: View;
+  goldAllowed?: boolean;
   isStudyView: boolean;
   memoryAllowed?: boolean;
   studyHomeView: View;
@@ -114,6 +116,7 @@ export default function ShellSidebar({
   hasManagementAccess,
   canManageQuestions,
   currentView,
+  goldAllowed = false,
   isStudyView,
   memoryAllowed = false,
   studyHomeView,
@@ -485,6 +488,7 @@ export default function ShellSidebar({
                     previewView={studyHomeView}
                     onClick={() => navigate(studyHomeView)}
                   />
+                  {goldAllowed&&<SidebarNavButton active={currentView==='gold-learning'} label="GOLD-LEARNING" Icon={Route} onClick={()=>navigate('gold-learning')}/>}
                   <SidebarNavButton
                     active={currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active'}
                     label={t('Realizar test', 'Testa egin')}
@@ -511,6 +515,15 @@ export default function ShellSidebar({
               </div>
             </>
           )}
+          {hasManagementAccess&&goldAllowed&&<div>
+            <div className="q-side-label px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{t('Preparación','Prestakuntza')}</div>
+            <div className="space-y-1">
+              <SidebarNavButton active={isStudyView&&currentView!=='study-memory'} label={t('Estudio','Ikasketa')} Icon={BookOpen} previewView={studyHomeView} onClick={()=>navigate(studyHomeView)}/>
+              <SidebarNavButton active={currentView==='gold-learning'} label="GOLD-LEARNING" Icon={Route} onClick={()=>navigate('gold-learning')}/>
+              <SidebarNavButton active={currentView==='test-selection'||currentView==='test-active'||currentView==='test-results'} label={t('Realizar test','Testa egin')} Icon={ClipboardList} previewView="test-selection" onClick={()=>navigate('test-selection')}/>
+              <SidebarNavButton active={currentView==='stats'} label={t('Estadísticas','Estatistikak')} Icon={TrendingUp} previewView="stats" onClick={()=>navigate('stats')}/>
+            </div>
+          </div>}
           {memoryAllowed && <div className="space-y-1"><SidebarNavButton active={currentView === 'study-memory'} label="Memoria" Icon={Brain} onClick={() => navigate('study-memory')} /></div>}
         </nav>
 

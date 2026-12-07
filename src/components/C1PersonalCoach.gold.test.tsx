@@ -32,6 +32,16 @@ afterEach(()=>{cleanup();vi.resetAllMocks();sessionStorage.clear();localStorage.
 function setup(children?:ReactNode,disabled=false){const start=vi.fn(),study=vi.fn(),guided=vi.fn(),onMinutes=vi.fn();render(<C1PersonalCoach userId="test-user" minutes={20} onMinutes={onMinutes} disabled={disabled} examNear={false} onStart={start} onGoldStart={guided} onStudy={study}>{children}</C1PersonalCoach>);return {start,study,guided,onMinutes};}
 async function toggle(){fireEvent.click(await screen.findByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'}));}
 describe('FF-04 guided protected coach',()=>{
+ it('exposes an authorized GOLD shortcut without hiding ordinary tests or loading a second coach',async()=>{
+  sessionStorage.setItem('kuantia.gold-learning.pilot:test-user','1');const open=vi.fn();
+  const view=render(<C1PersonalCoach userId="test-user" minutes={20} disabled={false} examNear={false} onStart={vi.fn()} onStudy={vi.fn()} onGoldOpen={open} integratedGold goldAllowed><div>Tests convencionales</div></C1PersonalCoach>);
+  await screen.findByText('Entrenador habitual');
+  expect(screen.getByText('Tests convencionales')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Continuar aprendizaje'}));expect(open).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeNull();expect(m.load).not.toHaveBeenCalled();
+  view.rerender(<C1PersonalCoach userId="test-user" minutes={20} disabled={false} examNear={false} onStart={vi.fn()} onStudy={vi.fn()} onGoldOpen={open} integratedGold goldAllowed={false}><div>Tests convencionales</div></C1PersonalCoach>);
+  expect(screen.queryByRole('button',{name:'Continuar aprendizaje'})).toBeNull();expect(screen.getByText('Tests convencionales')).toBeInTheDocument();
+ });
  it('makes the guided itinerary the primary experience and collapses ordinary tests until explicitly opened',async()=>{
   setup(<div>Tests convencionales</div>);await screen.findByText('Entrenador habitual');expect(screen.getByText('Tests convencionales')).toBeInTheDocument();
   await toggle();await screen.findByRole('button',{name:'Empezar'});expect(screen.queryByText('Tests convencionales')).toBeNull();
