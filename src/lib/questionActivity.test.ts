@@ -216,4 +216,27 @@ describe('questionActivity', () => {
     expect(rows.find((x:any)=>x.event_id==='flagged')).not.toHaveProperty('learning_observation_v1');
   });
 
+  it('falls back to the legacy payload only for a missing optional observation column',async()=>{
+    vi.stubEnv('VITE_GOLD_OBSERVATION_SHADOW','true');
+    const ctx={...context,curriculum:'gv_adm_c1_2026'},eventId='missing-shadow-column';
+    recordQuestionView({...ctx,eventId,sessionId:'s-missing-column',surface:'test',mode:'standard',question});
+    recordQuestionAnswer({...ctx,eventId,isCorrect:true,selectedOption:'b',selectionAt:new Date().toISOString()});
+    upsertMock.mockResolvedValueOnce({error:{code:'PGRST204',message:'Missing learning_observation_v1 column'}});
+    await syncQuestionActivity(ctx);
+    expect(upsertMock).toHaveBeenCalledTimes(2);
+    expect(upsertMock.mock.calls[0][0][0]).toHaveProperty('learning_observation_v1');
+    expect(upsertMock.mock.calls[1][0][0]).not.toHaveProperty('learning_observation_v1');
+    expect(upsertMock.mock.calls[1][0][0].is_correct).toBe(true);
+    expect(getPendingQuestionActivity(ctx)).toHaveLength(0);
+  });
+  it('does not bypass an authorization error or discard pending data',async()=>{
+    vi.stubEnv('VITE_GOLD_OBSERVATION_SHADOW','true');
+    const ctx={...context,curriculum:'gv_adm_c1_2026'},eventId='denied-shadow';
+    recordQuestionView({...ctx,eventId,sessionId:'s-denied',surface:'test',mode:'standard',question});
+    upsertMock.mockResolvedValueOnce({error:{code:'42501',message:'permission denied'}});
+    await expect(syncQuestionActivity(ctx)).rejects.toMatchObject({code:'42501'});
+    expect(upsertMock).toHaveBeenCalledTimes(1);
+    expect(getPendingQuestionActivity(ctx)).toHaveLength(1);
+  });
+
 });
