@@ -383,6 +383,18 @@ body {
 .q-design-shell[data-qt-practice-focus='true'] .q-sidebar, .q-design-shell[data-qt-practice-focus='true'] .q-shell-desktop-header { display: none; }
 @media (max-width: 639px) { .q-practice-inline { --qt-practice-pad: 12px; padding-bottom: 16px; margin-bottom: 88px; } .q-practice-inline .q-answer-option { min-height: 48px; } }
 
+@media (max-width: 1023px) {
+  [data-compact-gold-practice] :is(.q-practice-session-title, .q-practice-score, .q-practice-answer-progress, .q-practice-question-context, .q-practice-map-flag-count) { display:none; }
+  [data-compact-gold-practice] .q-practice-toolbar { padding-bottom:8px; }
+  [data-compact-gold-practice] .q-practice-toolbar-row { flex-wrap:nowrap; gap:4px; }
+  [data-compact-gold-practice] .q-practice-toolbar-actions { gap:4px; }
+  [data-compact-gold-practice] .q-practice-toolbar-actions button { white-space:nowrap; }
+  [data-compact-gold-practice] .q-practice-question-copy { display:flex; flex-direction:column; gap:8px; }
+  [data-compact-gold-practice] .q-practice-question-copy > * { margin-block:0; }
+  [data-compact-gold-practice] .q-practice-question-details { order:1; }
+  [data-compact-gold-practice] :is(.q-practice-toolbar-actions, .q-practice-question-details) button { min-width:44px; min-height:44px; }
+}
+
 /* DESIGN 009 — compact list grammar, independent of domain/scoring. */
 .q-catalog-list { list-style:none; margin:0; padding:0 16px; border:1px solid var(--qt-border); border-radius:var(--qt-radius-card); background:var(--qt-surface); box-shadow:var(--qt-elevation); }
 .q-catalog-item + .q-catalog-item { border-top:1px solid var(--qt-border); }
@@ -481,11 +493,13 @@ body {
   .q-home-flow .q-home-extras > * { margin-top:0 !important; min-width:0; }
 }
 /* One resource bar belongs to the shell, not to an asynchronously loaded page. */
-.q-study-resource-bar { position:sticky; top:calc(4.5rem + env(safe-area-inset-top)); z-index:20; background:var(--qt-bg); padding:4px 0 12px; }
+.q-study-resource-bar { padding:4px 0 12px; }
 .q-study-resource-nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); width:100%; min-width:0; }
 .q-study-resource-nav .q-nav-tab { justify-content:center; min-width:0; text-align:center; overflow-wrap:anywhere; }
 .q-study-resource-nav .q-nav-tab svg { flex-shrink:0; }
-@media (min-width: 1024px) { .q-study-resource-bar { top:0; } }
+@media (min-width: 1024px) {
+  .q-study-resource-bar { position:sticky; top:0; z-index:20; background:var(--qt-bg); }
+}
 
 
 /* DESIGN: a single visual language for study resources and the daily session. */

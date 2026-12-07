@@ -1186,6 +1186,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   // Guided and conventional tests share the workspace; only legacy study and
   // the explicitly chosen Focus mode retain a distraction-free presentation.
   const inlinePractice = currentView === 'test-active' && Boolean(activeSession);
+  const compactGoldPractice = inlinePractice && Boolean(activeSession?.goldJourneyId);
   const focusActive = inlinePractice && practiceFocus;
   const showShellChrome = !isTesting || inlinePractice;
   const practiceTitle = goldWorkspaceActive?'GOLD-LEARNING':inlinePractice ? (activeSession?.goldJourneyId ? t('Práctica guiada', 'Praktika gidatua') : activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
@@ -1228,8 +1229,9 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   useEffect(() => {
     if (currentView === 'study-memory' && memoryAccess === 'denied') setCurrentView(hasManagementAccess ? 'admin-dashboard' : studyHomeView);
   }, [currentView, memoryAccess, hasManagementAccess, studyHomeView]);
-  const showMobileTopBar = showShellChrome && !focusActive && !isAdminView && currentView !== 'telemetry';
+  const showMobileTopBar = showShellChrome && !focusActive && !compactGoldPractice && !isAdminView && currentView !== 'telemetry';
   const showMobileBottomNav = showMobileTopBar && !isTesting;
+  const mobileHeaderPadding = isStudyView ? 'pt-[calc(4.5rem+env(safe-area-inset-top))]' : 'pt-[calc(5.15rem+env(safe-area-inset-top))]';
   const activeMobileTab = (() => {
     if(goldWorkspaceActive)return 'gold-learning';
     if (currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active') return 'test-selection';
@@ -1641,8 +1643,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             isTesting && (!inlinePractice || focusActive)
               ? 'px-3 pt-[calc(.75rem+env(safe-area-inset-top))] sm:p-4 lg:px-8 lg:py-6'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
-                  showMobileTopBar
-                    ? 'pt-[calc(5.15rem+env(safe-area-inset-top))] lg:pt-6 xl:pt-8'
+                  compactGoldPractice
+                    ? 'pt-[calc(.75rem+env(safe-area-inset-top))] lg:pt-6 xl:pt-8'
+                    : showMobileTopBar
+                    ? `${mobileHeaderPadding} lg:pt-6 xl:pt-8`
                     : isAdminView
                       ? 'pt-[calc(4.5rem+env(safe-area-inset-top))] lg:pt-8'
                       : isTestSelectionView
@@ -2105,6 +2109,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 navigationExitRequested={pendingPracticeNavigation !== null}
                 onDismissExitRequest={() => setPendingPracticeNavigation(null)}
                 onFocusChange={setPracticeFocus}
+                onPauseGold={compactGoldPractice ? exitGoldWorkspace : undefined}
                 attempt={activeSession.simulacroAttempt}
                 answerOrderSeed={activeSession.id}
                 questions={activeQuestions}
