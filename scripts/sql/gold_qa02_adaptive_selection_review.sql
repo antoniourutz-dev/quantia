@@ -51,7 +51,11 @@ AS $function$
    FROM section_pool p JOIN family_stats f USING(family)
    LEFT JOIN latest l ON l.question_id=p.id::text
    WHERE p.id=p_focus_id OR ((f.has_error OR f.correct_units<least(2,f.units))
-     AND l.is_correct IS DISTINCT FROM true AND p.family NOT IN (SELECT family FROM deferred))
+     AND l.is_correct IS DISTINCT FROM true AND p.family NOT IN (SELECT family FROM deferred)
+     AND (l.is_correct=false OR NOT EXISTS (
+       SELECT 1 FROM family_pool q JOIN latest good ON good.question_id=q.id::text
+       WHERE q.family=p.family AND q.unit=p.unit AND good.is_correct=true
+     )))
  ), distinct_units AS (
    SELECT DISTINCT ON (unit) id,family,unit,priority FROM candidates
    ORDER BY unit,(id=p_focus_id) DESC,(family=p_family) DESC,priority,id
@@ -272,8 +276,12 @@ begin
                 AND a.surface='test' AND a.is_correct IS NOT NULL AND a.answered_at<=now()
             )
           ORDER BY p.unit,p.id
+        ), ranked AS (
+          SELECT c.*,row_number() OVER (PARTITION BY c.family ORDER BY c.priority,(c.id=t.id) DESC,c.id) family_rank
+          FROM (SELECT * FROM failed UNION ALL SELECT * FROM variants) c CROSS JOIN target t
         ), chosen AS (
-          SELECT c.* FROM (SELECT * FROM failed UNION ALL SELECT * FROM variants) c CROSS JOIN target t
+          SELECT c.* FROM ranked c CROSS JOIN target t
+          WHERE c.family<>t.family OR c.family_rank<=3
           ORDER BY c.priority,(c.id=t.id) DESC,c.id LIMIT 5
         )
         SELECT t.id,t.family,
