@@ -428,3 +428,64 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   expect(p.onStudy).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
  });
 });
+
+describe('GL-TEMA-04 hierarchical scope selector',()=>{
+ const choices=[{topicNumber:30,title:'Acto administrativo'}];
+ const sections=[
+   {epigraph:'E01',title:'1. Concepto',knowledge:[{anchor:'T30-E01-R001',title:'Definición'},{anchor:'T30-E01-R002',title:'Rasgos'}]},
+   {epigraph:'E02',title:'2. Eficacia',knowledge:[{anchor:'T30-E02-R003',title:'Efectos'}]},
+ ];
+ const makePlan=(anchor='T30-E01-R001')=>{
+   const metadata:GoldEligible[]=[30,31].map(id=>({id:String(id),family:'GF-T30-TEST',topicNumber:30,versionId:'v30',manualAnchor:anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+   const questions:Question[]=metadata.map(q=>({id:q.id,number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
+   const now=Date.parse('2026-12-05T10:00:00Z');
+   const p=buildGoldGuidedRoutePlan(buildGoldCoachPlan(questions,metadata,[],20,now),questions,metadata,[],now);
+   p.gold.topicChoices=choices;p.gold.sectionChoices=sections;return p;
+ };
+ it('chooses a published epigraph then its exact rule and restores both after reload',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudyTopic('u1',30);
+   m.load.mockImplementation(async(_u,_m,o)=>({journey:null,plan:makePlan(o?.anchor),topicChoices:choices,sectionChoices:sections}));
+   const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   const section=await screen.findByRole('combobox',{name:'Apartado de estudio'});
+   fireEvent.change(section,{target:{value:'E01'}});
+   const knowledge=await screen.findByRole('combobox',{name:'Conocimiento concreto'});
+   await waitFor(()=>expect(knowledge).toBeEnabled());
+   fireEvent.change(knowledge,{target:{value:'T30-E01-R002'}});
+   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'})));
+   await waitFor(()=>expect(knowledge).toBeEnabled());
+   expect(continuity.studySelection('u1')).toEqual({topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   expect(m.begin).not.toHaveBeenCalled();view.unmount();
+   render(<GoldPilotCoach {...p} continuous continuity={new GoldLearningContinuity()}/>);
+   const restored=await screen.findByRole('combobox',{name:'Conocimiento concreto'});expect(restored).toHaveValue('T30-E01-R002');
+   await waitFor(()=>expect(restored).toBeEnabled());
+   const sectionAgain=screen.getByRole('combobox',{name:'Apartado de estudio'});
+   fireEvent.change(sectionAgain,{target:{value:'E02'}});
+   await waitFor(()=>expect(sectionAgain).toBeEnabled());
+   expect(screen.getByRole('combobox',{name:'Conocimiento concreto'})).toHaveValue('');
+   expect(m.load.mock.lastCall?.[2]).not.toHaveProperty('anchor');
+ });
+ it('keeps the active assignment and propagates the detailed scope after it closes',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();
+   continuity.selectStudySelection('u1',{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   const plan=makePlan('T30-E01-R002'),target=plan.gold.manual!;
+   const next={...reading,id:'rule2',topic_number:30,manual_anchor:target.anchor,manual_version_id:target.versionId,focus_question_id:Number(plan.gold.intervention!.questionId),family:plan.gold.intervention!.family};
+   m.get.mockResolvedValue(state({...feedback,correct_count:2}));
+   m.advance.mockResolvedValue(state(null));m.load.mockResolvedValue({journey:null,plan,topicChoices:choices,sectionChoices:sections});
+   m.begin.mockResolvedValue(next);m.verify.mockResolvedValue(target);
+   render(<GoldPilotCoach {...p} continuous continuity={continuity} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+   fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+   await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(30,'T30-E01-R002','v30'));
+   expect(m.load).toHaveBeenLastCalledWith('u1',20,{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002',includeDailyPlan:false});
+ });
+ it('does not auto-open an assignment from a different rule in the same topic',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();
+   continuity.selectStudySelection('u1',{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   const plan=makePlan('T30-E01-R002');
+   m.load.mockResolvedValue({journey:null,plan,topicChoices:choices,sectionChoices:sections});
+   m.begin.mockResolvedValue({...reading,topic_number:30,manual_version_id:'v30',manual_anchor:'T30-E01-R001',focus_question_id:Number(plan.gold.intervention!.questionId)});
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByRole('button',{name:'Estudiar este apartado'}));
+   await screen.findByRole('button',{name:'Retomar lectura'});
+   expect(p.onStudy).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
+ });
+});
