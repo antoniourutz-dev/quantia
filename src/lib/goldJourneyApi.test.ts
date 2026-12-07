@@ -131,3 +131,21 @@ describe('GOLD journey API',()=>{
   m.body.mockResolvedValue('### Otro apartado');await expect(verifyGoldManual('u1',j)).rejects.toThrow(/cambiado/);
  });
 });
+
+describe('GL-TEMA-02/03 scoped journey loading',()=>{
+ it('forwards the selected topic and returns its catalog after the authoritative journey read',async()=>{
+  const plan=planned();plan.gold.topicChoices=[{topicNumber:11,title:'Prevención'}];
+  m.rpc.mockResolvedValue(state(null));m.plan.mockResolvedValue(plan);
+  const loaded=await loadGuidedGoldCoach('u1',20,{topicNumber:11,freshIndex:true});
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']),{freshIndex:true,topicNumber:11});
+  expect(loaded.topicChoices).toEqual(plan.gold.topicChoices);
+ });
+ it('does not replace a saved active assignment when another topic is selected',async()=>{
+  const plan=planned();m.plan.mockResolvedValue(plan);
+  const saved=await loadGuidedGoldCoach('u1',20,{topicNumber:30});
+  expect(saved.journey?.id).toBe(j.id);expect(saved.plan).toBeNull();
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:30});
+  expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
+ });
+});
