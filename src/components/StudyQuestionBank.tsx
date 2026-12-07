@@ -1,3 +1,4 @@
+import { isPedagogicalQuestion,usePedagogicalReporter,usePedagogicalReview } from '../hooks/pedagogicalObservationContext';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useViewMemoryState, useViewScroll } from '../features/authenticatedShell/viewContinuity';
 import { BookOpen, ChevronLeft, ChevronRight, CheckCircle2, Info, Search, X } from 'lucide-react';
@@ -149,6 +150,26 @@ export default function StudyQuestionBank({
   const requestKey = JSON.stringify([filterKey, pageIndex]);
   const pagePending = listLoading || loadedKey !== requestKey;
   const bankReady = !pagePending && !error;
+  const report=usePedagogicalReporter(userId,curriculum,activitySessionIdRef.current);
+  const detailObservedId=selectedId&&selectedQuestion?.id===selectedId&&isPedagogicalQuestion(selectedQuestion)&&!detailError?selectedId:null;
+  usePedagogicalReview(userId,curriculum,activitySessionIdRef.current,detailObservedId,'question-bank',true);
+  // The grid already displays answer letters. Observe only intersecting cells,
+  // never all prefetched page records. These are possible answer exposures,
+  // not proof that the learner read a question or knew its solution.
+  useEffect(()=>{
+    if(!report||!bankReady||typeof IntersectionObserver==='undefined'||!gridRef.current)return;
+    const seen=new Set<string>();
+    const observer=new IntersectionObserver(entries=>{
+      if(document.visibilityState==='hidden')return;
+      for(const entry of entries){
+        const id=(entry.target as HTMLElement).dataset.pedagogicalSolution;
+        if(!entry.isIntersecting||!id||seen.has(id))continue;
+        seen.add(id);report({kind:'solution_viewed',surface:'question-bank',questionId:id});
+      }
+    });
+    gridRef.current.querySelectorAll('[data-pedagogical-solution]').forEach(node=>observer.observe(node));
+    return ()=>observer.disconnect();
+  },[report,bankReady,pageItems]);
   const bankRef = useViewScroll('study-bank', bankReady);
 
   const listErrorMessage = t(
@@ -464,6 +485,7 @@ export default function StudyQuestionBank({
                         key={question.id}
                         type="button"
                         aria-haspopup="dialog"
+                        data-pedagogical-solution={report&&isPedagogicalQuestion(question)?question.id:undefined}
                         onClick={() => {
                           setSelectedQuestion(null);
                           setDetailError(null);
