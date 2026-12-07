@@ -1,8 +1,9 @@
 import {isGoldTopicNumber} from './goldCurriculum';
 import {goldManualHeading,type GoldCoachPlan,type GoldPlanItem,type GoldSectionChoice,type GoldEligible} from './goldCoachPlan';
 import type {GoldJourney} from './goldJourneyApi';
+import {isGoldExamDay} from './goldReview';
 
-export type GoldStudySelection={topicNumber:number|null;epigraph?:string;anchor?:string};
+export type GoldStudySelection={topicNumber:number|null;epigraph?:string;anchor?:string;reviewOnly?:true;examDay?:string};
 const key=(userId:string)=>'kuantia.gold-learning.scope.v1:gv_adm_c1_2026:'+userId;
 const integral=():GoldStudySelection=>({topicNumber:null});
 const prefix=(topic:number)=>'T'+String(topic).padStart(2,'0');
@@ -10,6 +11,7 @@ const epigraphCodes=(value:string)=>value.split('+');
 export function isGoldStudySelection(value:unknown):value is GoldStudySelection{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const s=value as Record<string,unknown>;
+ if(s.reviewOnly!==undefined&&s.reviewOnly!==true||s.examDay!==undefined&&!isGoldExamDay(s.examDay))return false;
  if(s.topicNumber===null)return s.epigraph===undefined&&s.anchor===undefined;
  if(typeof s.topicNumber!=='number'||!isGoldTopicNumber(s.topicNumber))return false;
  if(s.epigraph!==undefined&&(typeof s.epigraph!=='string'||!/^E\d{2}(?:\+E\d{2})*$/.test(s.epigraph)||
@@ -17,8 +19,8 @@ export function isGoldStudySelection(value:unknown):value is GoldStudySelection{
  return s.anchor===undefined||(typeof s.anchor==='string'&&typeof s.epigraph==='string'&&
   new RegExp('^'+prefix(s.topicNumber)+'-E\\d{2}-R\\d{3}$').test(s.anchor)&&epigraphCodes(s.epigraph).includes(s.anchor.split('-')[1]));
 }
-export function goldStudyOptions(s:GoldStudySelection):{topicNumber?:number;epigraph?:string;anchor?:string}{
- return s.topicNumber===null?{}:{topicNumber:s.topicNumber,...(s.epigraph?{epigraph:s.epigraph}:{}),...(s.anchor?{anchor:s.anchor}:{})};
+export function goldStudyOptions(s:GoldStudySelection):{topicNumber?:number;epigraph?:string;anchor?:string;reviewOnly?:true;examDay?:string}{
+ return {...(s.topicNumber===null?{}:{topicNumber:s.topicNumber,...(s.epigraph?{epigraph:s.epigraph}:{}),...(s.anchor?{anchor:s.anchor}:{})}),...(s.reviewOnly?{reviewOnly:true as const}:{}),...(s.examDay?{examDay:s.examDay}:{})};
 }
 /** A local study preference, never an authorization, assignment or learning record.
  * The former numeric preference remains readable. Only identifiers are persisted. */
@@ -29,12 +31,12 @@ export function readGoldStudySelection(userId:string):GoldStudySelection{
   if(!raw||raw==='integral')return integral();
   if(/^\d+$/.test(raw)){const topic=Number(raw);return isGoldTopicNumber(topic)?{topicNumber:topic}:integral();}
   const parsed:unknown=JSON.parse(raw);
-  return isGoldStudySelection(parsed)?{topicNumber:parsed.topicNumber,...(parsed.epigraph?{epigraph:parsed.epigraph}:{}),...(parsed.anchor?{anchor:parsed.anchor}:{})}:integral();
+  return isGoldStudySelection(parsed)?{topicNumber:parsed.topicNumber,...(parsed.epigraph?{epigraph:parsed.epigraph}:{}),...(parsed.anchor?{anchor:parsed.anchor}:{}),...(parsed.reviewOnly?{reviewOnly:true as const}:{}),...(parsed.examDay?{examDay:parsed.examDay}:{})}:integral();
  }catch{return integral();}
 }
 export function saveGoldStudySelection(userId:string,s:GoldStudySelection):boolean{
  if(!userId||!isGoldStudySelection(s))return false;
- try{localStorage.setItem(key(userId),s.topicNumber===null?'integral':JSON.stringify(s));return true;}catch{return false;}
+ try{localStorage.setItem(key(userId),s.topicNumber===null&&!s.reviewOnly&&!s.examDay?'integral':JSON.stringify(s));return true;}catch{return false;}
 }
 export function readGoldStudyScope(userId:string):number|null{return readGoldStudySelection(userId).topicNumber;}
 export function saveGoldStudyScope(userId:string,topicNumber:number|null):boolean{return saveGoldStudySelection(userId,{topicNumber});}
@@ -80,6 +82,12 @@ export function buildGoldSectionChoices(body:string,topicNumber:number,versionId
 /** An active assignment created concurrently wins over the requested plan.
  * Do not auto-launch it as if it were the student's new scoped choice. */
 export function matchesGoldScopedPlan(journey:GoldJourney,plan:GoldCoachPlan<GoldPlanItem>,topicNumber:number|null,epigraph?:string,anchor?:string):boolean{
+ // A mixed review must match the exact fresh proposal even in global mode.
+ if(plan.gold.reviewOnly){
+   const ids=new Set(plan.theory.map(q=>q.id));
+   return journey.kind==='mixed'&&plan.kind==='practice'&&ids.size>0&&ids.size===plan.theory.length&&
+     journey.question_ids.length===ids.size&&new Set(journey.question_ids).size===ids.size&&journey.question_ids.every(id=>ids.has(String(id)));
+ }
  if(topicNumber===null)return !epigraph&&!anchor;
  const manual=plan.gold.manual;
  if(!manual||manual.topicNumber!==topicNumber||epigraph&&!epigraphCodes(epigraph).includes(manual.anchor.split('-')[1])||anchor&&manual.anchor!==anchor)return false;

@@ -5,6 +5,8 @@ import {GoldAiDuePanel} from './GoldAiTutorPanel';
 import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
 import GoldKnowledgeMapPanel from './GoldKnowledgeMapPanel';
+import GoldReviewPanel from './GoldReviewPanel';
+import {isGoldExamDay,type GoldReviewOverview} from '../lib/goldReview';
 import type {GoldKnowledgeMap,GoldMapFilter} from '../lib/goldKnowledgeMap';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
 import {readGoldPlannerGoal,saveGoldPlannerGoal} from '../lib/goldPlannerGoal';
@@ -24,7 +26,7 @@ type Props={
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;modeControl?:ReactNode;
 };
-type Model={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan;topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[];knowledgeMap?:GoldKnowledgeMap};
+type Model={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan;topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[];knowledgeMap?:GoldKnowledgeMap;reviewOverview?:GoldReviewOverview};
 type Action='begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read';
 const primary='q-button q-button--primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm';
 const secondary='q-button q-button--secondary inline-flex items-center justify-center px-3 py-2 text-xs';
@@ -55,7 +57,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [scopeChoice,setScopeChoice]=useState<{userId:string;scope:GoldLearningContinuity|undefined;selection:GoldStudySelection}|null>(null);
  const selection=scopeChoice?.userId===userId&&scopeChoice.scope===continuity?scopeChoice.selection:
    continuity?continuity.studySelection(userId):readGoldStudySelection(userId);
- const {topicNumber,epigraph,anchor}=selection;
+ const {topicNumber,epigraph,anchor,reviewOnly,examDay}=selection;
  const [scopeStored,setScopeStored]=useState(true);
  const [mapExpanded,setMapExpanded]=useState(false);
  const [mapFilter,setMapFilter]=useState<GoldMapFilter>('all');
@@ -69,7 +71,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
  const [goalStored,setGoalStored]=useState(true);
  useEffect(()=>{if(surface==='coach')setGoalStored(saveGoldPlannerGoal(userId,minutes));},[userId,minutes,surface]);
- const contextKey=JSON.stringify([userId,minutes,surface,manual?.topicNumber,manual?.versionId,manual?.anchor,expectedJourneyId,expectedSessionId,topicNumber,epigraph,anchor]);
+ const contextKey=JSON.stringify([userId,minutes,surface,manual?.topicNumber,manual?.versionId,manual?.anchor,expectedJourneyId,expectedSessionId,topicNumber,epigraph,anchor,reviewOnly,examDay]);
  const contextRef=useRef(contextKey);contextRef.current=contextKey;
  const continuityRef=useRef(continuity);continuityRef.current=continuity;
  const [loaded,setLoaded]=useState<{key:string;scope:GoldLearningContinuity|undefined;model:Model}|null>(()=>{
@@ -97,11 +99,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      if(choices!==undefined)setCatalog({userId,scope:continuity,choices});
      const details=m.sectionChoices??m.plan?.gold.sectionChoices;
      if(details!==undefined&&topicNumber!==null)setDetailCatalog({userId,scope:continuity,topicNumber,choices:details});
-     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner,knowledgeMap:m.knowledgeMap??m.plan?.gold.knowledgeMap}});
+     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner,knowledgeMap:m.knowledgeMap??m.plan?.gold.knowledgeMap,reviewOverview:m.reviewOverview??m.plan?.gold.reviewOverview}});
      setValidatedKey(contextKey);setRefreshing(false);return true;
    };
    const freshIndex=forceIndexRefresh.current;forceIndexRefresh.current=false;
-   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{...goldStudyOptions({topicNumber,epigraph,anchor}),freshIndex,includeKnowledgeMap:true,onSavedJourney:j=>{
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{...goldStudyOptions({topicNumber,epigraph,anchor,reviewOnly,examDay}),freshIndex,includeKnowledgeMap:true,onSavedJourney:j=>{
      resumed=publish({journey:j,plan:null});
    }}):getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
    void task.then(m=>{
@@ -110,29 +112,30 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      const choices='topicChoices' in m?m.topicChoices:m.plan?.gold.topicChoices;
      const details='sectionChoices' in m?m.sectionChoices:m.plan?.gold.sectionChoices;
      const knowledgeMap='knowledgeMap' in m?m.knowledgeMap:m.plan?.gold.knowledgeMap;
-     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan,topicChoices:choices,sectionChoices:details,knowledgeMap});return;}
+     const reviewOverview='reviewOverview' in m?m.reviewOverview:m.plan?.gold.reviewOverview;
+     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan,topicChoices:choices,sectionChoices:details,knowledgeMap,reviewOverview});return;}
      // An overview finishing after a transition must never restore old state.
      if(continuity&&continuity.generation()!==generation)return;
      const returned=m.journey;
      if(choices!==undefined)setCatalog({userId,scope:continuity,choices});
      if(details!==undefined&&topicNumber!==null)setDetailCatalog({userId,scope:continuity,topicNumber,choices:details});
      else if(topicNumber!==null)setDetailCatalog(null);
-     if((dailyPlan||knowledgeMap)&&returned)setLoaded(current=>{
+     if((dailyPlan||knowledgeMap||reviewOverview)&&returned)setLoaded(current=>{
        const j=current?.model.journey;
        if(!current||current.key!==contextKey||current.scope!==continuity||!j||
          j.id!==returned.id||j.phase!==returned.phase||j.session_id!==returned.session_id)return current;
-       return {...current,model:{...current.model,dailyPlan,knowledgeMap}};
+       return {...current,model:{...current.model,dailyPlan,knowledgeMap,reviewOverview}};
      });
    },()=>{
      if(!active)return;
      continuity?.clear();setLoaded(null);setCatalog(null);setDetailCatalog(null);setError(true);setRefreshing(false);
    });
    return()=>{active=false;};
- },[userId,minutes,contextKey,retry,surface,disabled,continuity,topicNumber,epigraph,anchor]);
+ },[userId,minutes,contextKey,retry,surface,disabled,continuity,topicNumber,epigraph,anchor,reviewOnly,examDay]);
  const renderGeneration=continuity?.generation();
  const live=()=>alive.current&&contextRef.current===contextKey&&continuityRef.current===continuity&&continuity?.generation()===renderGeneration;
  const update=(j:GoldJourney|null,p:GoldCoachPlan<GoldPlanItem>|null=null)=>{
-   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan,knowledgeMap:p?.gold.knowledgeMap??model?.knowledgeMap}});
+   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan,knowledgeMap:p?.gold.knowledgeMap??model?.knowledgeMap,reviewOverview:p?.gold.reviewOverview??model?.reviewOverview}});
  };
  // Keep the next code module warm while the current activity is still visible.
  useEffect(()=>{
@@ -235,7 +238,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
          const fresh=await loadGuidedGoldCoach(userId,minutes,{...scopeOptions,includeDailyPlan:false});
          if(!live())return;
          if(fresh.journey){
-           if(topicNumber===null)await enterNext(fresh.journey,journey);
+           if(topicNumber===null&&!reviewOnly)await enterNext(fresh.journey,journey);
            else{continuity?.remember(fresh.journey);if(onReturn)onReturn();else update(fresh.journey);}
            return;
          }
@@ -263,12 +266,13 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  if(surface==='manual'&&error&&!model)return <section aria-label="Continuación GOLD-LEARNING" className="shrink-0 border-t p-2 text-xs" role="alert">No se ha podido verificar el itinerario. <button type="button" disabled={disabled||busy||refreshing} className="font-bold underline" onClick={()=>void act('refresh')}>Reintentar</button></section>;
  if(surface==='manual'&&(!model||!matchingManual||!journey||!['reading','ready','practicing'].includes(journey.phase)))return null;
  const blocked=disabled||busy||!model||refreshing||validatedKey!==contextKey;
- const applyScope=(next:GoldStudySelection)=>{
+ const commitSelection=(next:GoldStudySelection)=>{
    if(blocked||lock.current||error)return;
-   if(next.topicNumber===topicNumber&&next.epigraph===epigraph&&next.anchor===anchor)return;
+   if(next.topicNumber===topicNumber&&next.epigraph===epigraph&&next.anchor===anchor&&next.reviewOnly===reviewOnly&&next.examDay===examDay)return;
    const stored=continuity?continuity.selectStudySelection(userId,next):saveGoldStudySelection(userId,next);
    setScopeStored(stored);setScopeChoice({userId,scope:continuity,selection:next});
  };
+ const applyScope=(next:GoldStudySelection)=>commitSelection({...next,...(reviewOnly?{reviewOnly}:{}),...(examDay?{examDay}:{})});
  const selectScope=(value:string)=>{
    if(!topicChoices)return;
    const next=value===''?null:Number(value);
@@ -379,6 +383,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         </label>}
         {sectionChoices.length===0&&<p className="text-xs text-slate-600">No hay apartados con material GOLD verificable para este tema.</p>}
       </>}
+      {reviewOnly&&<p className="text-xs font-semibold text-indigo-700">Modo repaso activo · {topicNumber===null?'Todos los temas':anchor?'Conocimiento seleccionado':epigraph?'Apartado seleccionado':'Tema seleccionado'}</p>}
       <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo o elige un tema concreto.':anchor?'Estudio y repaso de esta regla del manual y sus preguntas vinculadas. Tu aprendizaje cuenta también en la formación integral.':epigraph?'Avanza por los conocimientos de este apartado, sin salir de él. Tu aprendizaje cuenta también en la formación integral.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
       {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
     </div>}
@@ -410,19 +415,22 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
        </div>:plan&&<div className="q-gold-plan-content space-y-3">
-        <h3 title={plan.gold.objectiveLabel??plan.title} className="q-daily-title">{plan.gold.objectiveLabel?plan.gold.objectiveLabel:plan.gold.route?plan.title:mainSurface&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
-        <p className={'text-sm '+muted}>{plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
+        <h3 title={plan.gold.objectiveLabel??plan.title} className="q-daily-title">{plan.gold.reviewOnly?plan.title:plan.gold.objectiveLabel?plan.gold.objectiveLabel:plan.gold.route?plan.title:mainSurface&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
+        <p className={'text-sm '+muted}>{plan.gold.reviewOnly||plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
         {mainSurface&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-600">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
         {plan.gold.route&&<p aria-label="Tu ruta de aprendizaje" className="text-xs text-indigo-700">Leer → Practicar → Comprobar{plan.gold.route.stage==='review'?' · Repaso de un apartado anterior':''}</p>}
-        {plan.gold.route?.stage==='complete'&&anchor&&plan.gold.manual?btn('Consultar este conocimiento','read'):plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
+        {plan.gold.reviewOnly&&plan.kind==='practice'?btn('Comenzar repaso','begin'):plan.gold.reviewOnly?btn('Actualizar repasos','refresh',true):plan.gold.route?.stage==='complete'&&anchor&&plan.gold.manual?btn('Consultar este conocimiento','read'):plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
           {btn('Continuar aprendiendo','begin')}
          </>:plan.kind==='study'?btn(mainSurface?'Empezar lectura':'Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(mainSurface?'Empezar':plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
         {!mainSurface&&['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>
 
-     {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={applyScope} expanded={mapExpanded} onExpandedChange={setMapExpanded} activeFilter={mapFilter} onFilterChange={setMapFilter}/>}
-     {surface==='coach'&&topicNumber===null&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
+     {surface==='coach'&&model.reviewOverview&&<GoldReviewPanel overview={model.reviewOverview} selection={selection} disabled={blocked||error}
+       onMode={enabled=>commitSelection({topicNumber,epigraph,anchor,examDay,...(enabled?{reviewOnly:true}:{})})}
+       onExamDay={value=>{if(!value||isGoldExamDay(value))commitSelection({topicNumber,epigraph,anchor,reviewOnly,...(value?{examDay:value}:{})});}}/>}
+     {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={next=>commitSelection({...next,...(examDay?{examDay}:{})})} expanded={mapExpanded} onExpandedChange={setMapExpanded} activeFilter={mapFilter} onFilterChange={setMapFilter}/>}
+     {surface==='coach'&&topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
      {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">

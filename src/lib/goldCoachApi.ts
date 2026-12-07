@@ -12,6 +12,7 @@ import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,bu
 import {createGoldGuidedRoutePlanner} from './goldGuidedRoute';
 import {buildGoldSectionChoices,isGoldStudySelection} from './goldStudyScope';
 import {buildGoldKnowledgeMap} from './goldKnowledgeMap';
+import {buildGoldReviewSnapshot,buildGoldReviewPlan} from './goldReview';
 import type {GoldSectionChoice} from './goldCoachPlan';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
@@ -84,15 +85,15 @@ async function readBankRows(origins:string[],compact:boolean):Promise<GoldRow[]>
  if(rows.length!==expected)throw Error('Lectura incompleta del banco experimental.');
  return rows;
 }
-export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean;topicNumber?:number;epigraph?:string;anchor?:string;mapDeferredFocusIds?:ReadonlySet<string>}={})=>
- loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true,options.topicNumber,options.epigraph,options.anchor,options.mapDeferredFocusIds);
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean;topicNumber?:number;epigraph?:string;anchor?:string;mapDeferredFocusIds?:ReadonlySet<string>;reviewOnly?:true;examDay?:string}={})=>
+ loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true,options.topicNumber,options.epigraph,options.anchor,options.mapDeferredFocusIds,options.reviewOnly,options.examDay);
 // Preserve the full-object contract of the existing non-guided adapter.
 export function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
  return loadGoldCoach<Question>(userId,minutes,deferred,deferredFocusIds,sequential,false,mapQuestion);
 }
-async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false,topicNumber?:number,epigraph?:string,anchor?:string,mapDeferredFocusIds?:ReadonlySet<string>):Promise<GoldCoachPlan<Q>>{
+async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false,topicNumber?:number,epigraph?:string,anchor?:string,mapDeferredFocusIds?:ReadonlySet<string>,reviewOnly?:true,examDay?:string):Promise<GoldCoachPlan<Q>>{
  if(topicNumber!==undefined&&!isGoldTopicNumber(topicNumber))throw Error('Tema GOLD no válido.');
- if(!isGoldStudySelection({topicNumber:topicNumber??null,epigraph,anchor}))throw Error('Ámbito de estudio GOLD no válido.');
+ if(!isGoldStudySelection({topicNumber:topicNumber??null,epigraph,anchor,reviewOnly,examDay}))throw Error('Ámbito de estudio GOLD no válido.');
  await assertGoldPilotAccess(userId);
  const origin=await getQuestionOriginContext();
  if(origin.userId!==userId)throw Error('Contexto de preguntas no válido.');
@@ -128,7 +129,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
      availableTopicIds.add(manual.topicId);
-     if(mapDeferredFocusIds!==undefined)fullMapPool.push(item);
+     if(mapDeferredFocusIds!==undefined||reviewOnly)fullMapPool.push(item);
      if(topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      metadata.push(item);questions.push(question);
    }
@@ -161,8 +162,10 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  const scopedIds=topicNumber===undefined?null:new Set(metadata.map(q=>q.id));
  const scopedActivity=scopedIds?activity.filter(e=>scopedIds.has(e.questionId)):activity;
  let plan=buildGoldCoachPlan(questions,metadata,scopedActivity,minutes,planningNow,deferred,deferredFocusIds);
+ const review=mapDeferredFocusIds!==undefined||reviewOnly?buildGoldReviewSnapshot(fullMapPool,metadata,activity,planningNow,mapDeferredFocusIds??deferredFocusIds,deferredFocusIds,examDay):undefined;
+ if(reviewOnly&&review)plan=buildGoldReviewPlan(plan,questions,review);
  const adaptiveBase=plan;
- const guided=sequential?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,scopedActivity,planningNow,deferredFocusIds):null;
+ const guided=sequential&&!reviewOnly?createGoldGuidedRoutePlanner(adaptiveBase,questions,metadata,scopedActivity,planningNow,deferredFocusIds):null;
  if(guided)plan=guided();
  const target=plan.gold.manual;
  if(target){
@@ -202,6 +205,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
   .map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()]
   .sort((a,b)=>a.topicNumber-b.topicNumber);
  if(sectionChoices!==undefined)plan.gold.sectionChoices=sectionChoices;
+ if(review)plan.gold.reviewOverview=review.overview;
  if(mapDeferredFocusIds!==undefined){
    const published=[...new Map(catalog.filter(t=>manuals.has(t.id)).map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()];
    plan.gold.knowledgeMap=buildGoldKnowledgeMap(fullMapPool,activity,planningNow,mapDeferredFocusIds,published,topicNumber,sectionChoices);
