@@ -100,24 +100,24 @@ describe('TestInterface', () => {
 
     expect(screen.getByText('Primera pregunta del examen')).toBeInTheDocument();
     expect(screen.getByText('Pregunta 1 / 3')).toBeInTheDocument();
-    const progress = screen.getByRole('progressbar', {name:'Preguntas respondidas'});
-    expect(progress).toHaveAttribute('aria-valuenow', '0');
-    expect(progress).toHaveAttribute('aria-valuemax', '3');
+    const responses = screen.getByRole('status', {name:'Preguntas respondidas'});
+    expect(responses).toHaveTextContent('0 de 3 respondidas');
 
     // Skip Q1 using the desktop "Dejar en blanco" button
     const skipButtons = screen.getAllByRole('button', { name: /Dejar en blanco/i });
     await user.click(skipButtons[0]);
-    expect(progress).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByText('Pregunta 2 / 3')).toBeInTheDocument();
+    expect(responses).toHaveTextContent('0 de 3 respondidas');
 
     // Answer Q2 correctly (Option B)
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Opción B2/i }));
     expect(screen.queryByRole('button', { name: /Añadir nota|Editar nota|Reportar errata/i })).toBeNull();
     expect(screen.getByText('Selecciona texto para subrayar')).toBeInTheDocument();
-    expect(progress).toHaveAttribute('aria-valuenow', '1');
+    expect(responses).toHaveTextContent('1 de 3 respondidas');
     const nextButtons = screen.getAllByRole('button', { name: /Siguiente/i });
     await user.click(nextButtons[0]);
-    expect(progress).toHaveAttribute('aria-valuenow', '1');
+    expect(responses).toHaveTextContent('1 de 3 respondidas');
 
     // Leave Q3 blank and finish directly
     expect(screen.getByText('Tercera pregunta del examen')).toBeInTheDocument();
@@ -152,21 +152,20 @@ describe('TestInterface', () => {
       />,
     );
 
-    expect(screen.getByText('0/3')).toBeInTheDocument();
+    const responses = screen.getByRole('status', {name:'Preguntas respondidas'});
+    expect(responses).toHaveTextContent('0 de 3 respondidas');
     await user.click(screen.getByRole('button', { name: /Opción A1/i }));
-    expect(screen.getByText('1/3')).toBeInTheDocument();
+    expect(responses).toHaveTextContent('1 de 3 respondidas');
 
     // Clear answer using "Borrar respuesta" button
-    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '1');
     await user.click(screen.getByRole('button', { name: /Borrar respuesta/i }));
-    expect(screen.getByText('0/3')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
+    expect(responses).toHaveTextContent('0 de 3 respondidas');
 
     // Select again and unselect by clicking the same option in simulacro
     await user.click(screen.getByRole('button', { name: /Opción A1/i }));
-    expect(screen.getByText('1/3')).toBeInTheDocument();
+    expect(responses).toHaveTextContent('1 de 3 respondidas');
     await user.click(screen.getByRole('button', { name: /Opción A1/i }));
-    expect(screen.getByText('0/3')).toBeInTheDocument();
+    expect(responses).toHaveTextContent('0 de 3 respondidas');
   });
 
   it('permite marcar bandera de duda y saltar a cualquier pregunta desde el mapa rápido', async () => {
@@ -192,12 +191,12 @@ describe('TestInterface', () => {
     await user.click(gridToggle);
 
     expect(screen.getByText('Contestadas: 0')).toBeInTheDocument();
-    expect(screen.getByText('En blanco: 3')).toBeInTheDocument();
+    expect(screen.getByText('Sin responder: 3')).toBeInTheDocument();
     expect(screen.getByText('Con duda: 1')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Pregunta 3' }));
     expect(screen.getByText('Tercera pregunta del examen')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', {name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByRole('status', {name:'Preguntas respondidas'})).toHaveTextContent('0 de 3 respondidas');
   });
 
   it('soporta atajos de teclado (A-D, 1-4, flechas, E para explicación) y respeta foco en inputs', () => {
@@ -469,8 +468,7 @@ describe('TestInterface', () => {
 
     // Must restore position (Q2), 2 answered questions, and 1 flagged question
     expect(screen.getByText('Segunda pregunta del examen')).toBeInTheDocument();
-    const progress = screen.getByRole('progressbar', { name: 'Preguntas respondidas' });
-    expect(progress).toHaveAttribute('aria-valuenow', '2');
+    expect(screen.getByRole('status', { name: 'Preguntas respondidas' })).toHaveTextContent('2 de 3 respondidas');
     await user.click(screen.getByRole('button', { name: /Mapa de preguntas/i }));
     expect(screen.getByText('Con duda: 1')).toBeInTheDocument();
 
@@ -592,7 +590,7 @@ describe('APRENDIZAJE-01 answer presentation', () => {
     expect(screen.getByText(questions[1].text)).toBeInTheDocument();
     expect([...resumed.container.querySelectorAll('.q-answer-stack > button')].map(b=>b.textContent?.replace(/\s+/g,'')))
       .toEqual(display(questions[1]).map(x=>(x.label.toUpperCase()+x.option.text).replace(/\s+/g,'')));
-    expect(screen.getByRole('progressbar',{name:'Preguntas respondidas'})).toHaveAttribute('aria-valuenow','2');
+    expect(screen.getByRole('status',{name:'Preguntas respondidas'})).toHaveTextContent('2 de 2 respondidas');
     await user.click(screen.getAllByRole('button',{name:/^Finalizar$/i})[0]);
     expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({score:2,answerOrderSeed:seed}));
   });

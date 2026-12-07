@@ -47,17 +47,17 @@ describe('StudyInterface (Ola 1 option text click)', () => {
   });
   it('mantiene las alternativas legibles y el progreso real tras un error', () => {
     render(<StudyInterface questions={sampleQuestions} mode="standard" curriculum="osakidetza_admin" onFinish={vi.fn()} onCancel={vi.fn()} />);
-    const progress = screen.getByRole('progressbar');
-    expect(progress).toHaveAttribute('aria-valuenow','0');
+    const answered = screen.getByRole('status', { name: 'Preguntas respondidas' });
+    expect(answered).toHaveTextContent('0 de 1 respondidas');
     fireEvent.click(screen.getByText('Quince días hábiles.'));
-    expect(progress).toHaveAttribute('aria-valuenow','1');
+    expect(answered).toHaveTextContent('1 de 1 respondidas');
     expect(screen.getByRole('group',{name:/Respuesta correcta/i})).toBeInTheDocument();
     expect(screen.getByRole('group',{name:/Tres meses en todo caso/i}).className).not.toContain('opacity-40');
-    expect(screen.getByRole('status')).toHaveTextContent('Incorrecto');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Incorrecto');
   });
   it('no presenta como incorrecta una pregunta sin clave', () => {
     render(<StudyInterface questions={[{...sampleQuestions[0],correctAnswer:null}]} mode="standard" curriculum="osakidetza_admin" onFinish={vi.fn()} onCancel={vi.fn()} />);
     fireEvent.click(screen.getByText('Quince días hábiles.'));
-    expect(screen.getByRole('status')).toHaveTextContent('Sin evaluar');
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Sin evaluar');
   });
 });

@@ -271,10 +271,6 @@ export default function TestInterface({
     () => activeAnswerDetails.filter((answer) => answer?.isCorrect).length,
     [activeAnswerDetails],
   );
-  const activeScorableCount = useMemo(
-    () => activeQuestions.filter((question) => question.correctAnswer != null).length,
-    [activeQuestions],
-  );
   const answeredCount = useMemo(
     () => activeSelectedAnswers.filter((answer) => answer !== null).length,
     [activeSelectedAnswers],
@@ -820,8 +816,6 @@ export default function TestInterface({
     scrollAppToTop('smooth');
   };
 
-  const progress = activeQuestions.length > 0 ? (answeredCount / activeQuestions.length) * 100 : 0;
-
   const frictionBadgeLabel = useMemo(() => {
     if (!currentFriction) return null;
     if (currentFriction.primaryTag === 'repeated_error') {
@@ -868,14 +862,11 @@ export default function TestInterface({
                     paused={closingSession}
                     onExpire={requestFinish}
                   />
-                  <span className="mx-0.5 text-slate-200">|</span>
-                  <Trophy size={14} className="text-slate-500" />
-                  <span>{answeredCount}/{activeQuestions.length}</span>
                 </div>
                 ) : (
                   <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
-                    <Trophy size={14} className="text-emerald-600" />
-                    <span>{score}/{activeScorableCount}</span>
+                    <Trophy size={14} className="text-emerald-600" aria-hidden="true" />
+                    <span>{isBasque ? `${score} zuzen` : `${score} ${score === 1 ? 'acierto' : 'aciertos'}`}</span>
                     {isMistakeReview ? (
                       <span className="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-700">
                         {mistakeReview?.kind === 'all'
@@ -978,20 +969,12 @@ export default function TestInterface({
                 )}
               </div>
             </div>
-            <div
-              role="progressbar"
+            <output
               aria-label={isBasque ? 'Erantzundako galderak' : 'Preguntas respondidas'}
-              aria-valuemin={0}
-              aria-valuemax={activeQuestions.length}
-              aria-valuenow={answeredCount}
-              aria-valuetext={isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
-              className="q-practice-answer-progress mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
+              className="q-practice-answer-count mt-1.5 block text-xs font-medium tabular-nums text-slate-600"
             >
-              <div
-                className="h-full bg-indigo-600 transition-[width] duration-150 ease-out motion-reduce:transition-none"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+              {isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
+            </output>
             {canStartMistakeReview || canStartFullMistakeReview ? (
               <div className="mt-3 flex flex-wrap justify-end gap-2">
                 {canStartMistakeReview ? (
@@ -1033,7 +1016,7 @@ export default function TestInterface({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full border border-slate-300 bg-slate-100" />
-                {isBasque ? `Zuri: ${blankCount}` : `En blanco: ${blankCount}`}
+                {isBasque ? `Erantzun gabe: ${blankCount}` : `Sin responder: ${blankCount}`}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />

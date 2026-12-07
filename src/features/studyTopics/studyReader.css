@@ -84,6 +84,18 @@
 .study-prose > * + * {
   margin-top: 0.9em;
 }
+@media (min-width: 1024px) {
+  .study-prose.gold-focused-article {
+    max-inline-size: 100rem;
+    padding-inline: clamp(2rem, 4vw, 5rem);
+  }
+  .gold-focused-article > :not(.study-table-wrap) {
+    max-inline-size: 82ch;
+  }
+  .gold-focused-article > :first-child {
+    margin-block-start: 0;
+  }
+}
 .study-prose h2,
 .study-prose h3,
 .study-prose h4 {

@@ -363,11 +363,11 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     expect(pageErrors).toEqual([]);
   });
 
-  test('GOLD mobile reading stays unobstructed and the test keeps a single toolbar', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The mobile workspace has its own layout.');
+  async function openGoldReader(page: Page) {
     await setupMockSession(page, true, 'gv_adm_c1_2026');
     const body = [
       '## Apartado de destino <a id="T01-E01-R001"></a>',
+      '| Art. | Materia | Aspectos que debes recordar |\n| --- | --- | --- |\n| 39 | Familia | Protección social, económica y jurídica. |',
       ...Array.from({ length: 16 }, (_, index) =>
         `Párrafo ${index + 1}. ` + 'Texto del apartado para leer antes de la comprobación. '.repeat(5)),
     ].join('\n\n');
@@ -407,6 +407,31 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
 
     await page.goto('/#gold-learning');
     await page.getByRole('button', { name: 'Retomar lectura' }).click();
+  }
+
+  test('GOLD desktop gives tables more room while keeping the paragraphs readable', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'This test checks large desktop widths.');
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openGoldReader(page);
+    const article = page.getByTestId('gold-focused-article');
+    const table = article.getByRole('table');
+    const paragraph = article.getByText(/^Párrafo 1\./);
+    await expect(table).toBeVisible();
+    for (const width of [1920, 2560]) {
+      await page.setViewportSize({ width, height: 1080 });
+      const { width: panelWidth } = (await page.getByTestId('gold-focused-reader').boundingBox())!;
+      const { width: tableWidth, x: tableLeft } = (await table.boundingBox())!;
+      const { width: paragraphWidth, x: paragraphLeft } = (await paragraph.boundingBox())!;
+      expect(tableWidth).toBeGreaterThan(panelWidth * 0.73);
+      expect(tableWidth).toBeGreaterThan(paragraphWidth * 1.2);
+      expect(Math.abs(tableLeft - paragraphLeft)).toBeLessThan(2);
+      expect(await article.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('GOLD mobile reading stays unobstructed and the test keeps a single toolbar', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The mobile workspace has its own layout.');
+    await openGoldReader(page);
     const article = page.getByTestId('gold-focused-article');
     const check = page.getByRole('button', { name: /Comprobar aprendizaje/ });
     await expect(article.getByRole('heading', { name: 'Apartado de destino' })).toBeVisible();
@@ -509,12 +534,15 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
     // The fixture has two eligible questions for the requested fifty.
     await page.getByRole('button', { name: 'Aceptar e iniciar' }).click();
 
+    const answered = page.getByRole('status', { name: 'Preguntas respondidas' });
+    await expect(answered).toHaveText('0 de 2 respondidas');
     await expect(page.getByRole('button', { name: /^Análisis$/i })).toBeVisible();
     await assertNoHorizontalOverflow(page, 'TestInterface (Simulacro)');
     await assertWcagAA(page, 'TestInterface (Simulacro)');
 
     // Answer whichever mock question is shuffled first and flag it
     await page.getByRole('button', { name: /La libertad, la justicia|Diez días hábiles/i }).first().click();
+    await expect(answered).toHaveText('1 de 2 respondidas');
     await page.getByRole('button', { name: /^Duda$/i }).click();
 
     // Clicking Salir opens accessible exit-confirmation modal; Escape closes it
@@ -526,6 +554,7 @@ test.describe('Kuantia Excellence QA — WCAG 2.1 AA, Responsive & Simulacro', (
 
     // Finish cleanly and land on PostTestStats
     await page.getByRole('button', { name: /^Siguiente$/i }).first().click();
+    await expect(answered).toHaveText('1 de 2 respondidas');
     await page.getByRole('button', { name: /^Finalizar(\s+test)?$/i }).first().click();
     await expect(page.getByRole('button', { name: /Ver desglose|Ver mis estadísticas/i }).first()).toBeVisible();
     await assertNoHorizontalOverflow(page, 'PostTestStats');
