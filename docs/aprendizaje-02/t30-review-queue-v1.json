@@ -1,0 +1,3467 @@
+{
+  "format": "APRENDIZAJE-02.4-review-queue-v1",
+  "date": "2026-12-07",
+  "curriculum": "gv_adm_c1_2026",
+  "topic": 30,
+  "map_version": "GOLD-MAP-0.5.0",
+  "scope_version": "GOLD-SCOPE-0.5.0",
+  "manual": {
+    "version": "1.4",
+    "version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+    "sha256": "b0f96ff29ccf73988cb44dff7bac74e3689d681c53569d9772a7ebe6f6757b34"
+  },
+  "baseline": {
+    "approved_shared_questions": 102,
+    "nuclear_candidates": 151,
+    "complete_primary": 54,
+    "partial_only": 22,
+    "no_recorded_link": 75,
+    "question_hash_algorithm": "PostgreSQL md5 of canonical jsonb fields including gold_families_v1; editorial concurrency marker, not security signature",
+    "question_snapshots": [
+      {
+        "id": 7578,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "42cdb35563ce45b1aa65a075aa8ccf66"
+      },
+      {
+        "id": 7579,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "6396c632ba614dda2e71504645ac9ddf"
+      },
+      {
+        "id": 7580,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "b1ef04859e78f7ebf192202cba699a5f"
+      },
+      {
+        "id": 7581,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "58eac613a48d276fc01540c16470dda6"
+      },
+      {
+        "id": 7582,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "9dee057ea2abbfd32adc911cd7190fbf"
+      },
+      {
+        "id": 7583,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "8dc26cf6d1a09aaeae07e97800ef233e"
+      },
+      {
+        "id": 7584,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "eb22571584e1ded21a04c6ede6fad6f0"
+      },
+      {
+        "id": 7585,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "a2b1bd5cb660fd5da541b637611e6200"
+      },
+      {
+        "id": 7586,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "822eeccf2d483c80ef62857bcf22ef8d"
+      },
+      {
+        "id": 7587,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "74824de9d773ac686aa9bd5ec1d46a25"
+      },
+      {
+        "id": 7588,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "a55cfc0c0e38b108186dca52f02746d6"
+      },
+      {
+        "id": 7589,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "429f0cda6d6e1db4153f10816bb49f3d"
+      },
+      {
+        "id": 7590,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "133887640a64454bef96cb62778941e3"
+      },
+      {
+        "id": 7591,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "50fafe88582dac945ff9bcc79b20f2a8"
+      },
+      {
+        "id": 7592,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "50537fce2c4ba0b61fa88f48f5fdfa34"
+      },
+      {
+        "id": 7593,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "c113b5121b37d4541106753b059b86d3"
+      },
+      {
+        "id": 7594,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "771c7a6a39d6fb6635c79b1663176c97"
+      },
+      {
+        "id": 7595,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "431c5dd399a985de89852c657684af2e"
+      },
+      {
+        "id": 7596,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "23a732fb8b7c93bbf3380a13f4c7b765"
+      },
+      {
+        "id": 7597,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "2f57605ae91612d3f0e2d27ad63c3afc"
+      },
+      {
+        "id": 7599,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "8cd87fc7b7c53638bbcb62f595052e55"
+      },
+      {
+        "id": 7600,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "fff2a4088a617ac508ec6b8bf78efc49"
+      },
+      {
+        "id": 7601,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "bfebbdd4cc2145156cd774490aaf43a0"
+      },
+      {
+        "id": 7602,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "aaf7eea3a6e73870b634a232df9f1222"
+      },
+      {
+        "id": 7603,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "fc945817d5d6f8d0d80ed47671a1fce3"
+      },
+      {
+        "id": 7604,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "595af5a83994d318ce5f9e278c8d0467"
+      },
+      {
+        "id": 7605,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "80c3298346f50001283b2dfb61273978"
+      },
+      {
+        "id": 7606,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "1cd336d02675e2ec27f91a88cd2ec2d4"
+      },
+      {
+        "id": 7607,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "44b8c93226d45d5b35c65678d4572401"
+      },
+      {
+        "id": 7608,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "715a2b892f56fbc1c8d5d0452747249f"
+      },
+      {
+        "id": 7610,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "0fedc9b25108dcba9ddbb0922703f820"
+      },
+      {
+        "id": 7611,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "17d2b32b7e7c2b10a17c7946761c6045"
+      },
+      {
+        "id": 7612,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "08c9a93b779c38bac8de1c6599f3a23d"
+      },
+      {
+        "id": 7613,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "6b56d86b8b493d11c62d0cce3a64c3fa"
+      },
+      {
+        "id": 7614,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "350f982878be907c97be4a228813b18a"
+      },
+      {
+        "id": 7615,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "4860acc57525de0aade9e0907c5f0b44"
+      },
+      {
+        "id": 7616,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "5f947636bda00b9e889b1d3869148ab1"
+      },
+      {
+        "id": 7617,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "55af6097b56bf8dc47119b3abd27499b"
+      },
+      {
+        "id": 7618,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "b51e18baa80142ae7ae0a33fe7afd738"
+      },
+      {
+        "id": 7620,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "8b79d92494db134fec08f7db025efef5"
+      },
+      {
+        "id": 7621,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "92a7789087fd131051247dac13885374"
+      },
+      {
+        "id": 7622,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "e3b65f7cf1ae760f22a94529e3935d85"
+      },
+      {
+        "id": 7623,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "f75f12d75e01dc2d44214543b99fdd9c"
+      },
+      {
+        "id": 7624,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "3911b9600bc28f39fe69224c75da7f0d"
+      },
+      {
+        "id": 7625,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "1cd6e8d5421568808632fb2e022aed32"
+      },
+      {
+        "id": 7626,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "bca82e91887dc89824df93cef31ec75c"
+      },
+      {
+        "id": 7627,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "8020dcc77fd761246f62a7922ef2ee67"
+      },
+      {
+        "id": 7628,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "cae390430b3fc58d06a3a352d7c452e7"
+      },
+      {
+        "id": 7629,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "eb8f4e05ad1717178b9ede0c4ab29a52"
+      },
+      {
+        "id": 7630,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "aa44881e8ac4d026bf4a02e33b242f4a"
+      },
+      {
+        "id": 7631,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "eab0ab71fa53a6f9c31cb0c81dc9103e"
+      },
+      {
+        "id": 7632,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "27d40fdbdba4dfc254e2e15792d213b8"
+      },
+      {
+        "id": 7633,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "bbd7cbf57ade3fe736861927375cc6d0"
+      },
+      {
+        "id": 7634,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "f7bc47024ca751054e7a3e3c73303459"
+      },
+      {
+        "id": 7635,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "9a0be808a8d6612a9016b3c727022c28"
+      },
+      {
+        "id": 7636,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "b30cd8c408c21baf70d6b13a6f2c207e"
+      },
+      {
+        "id": 7637,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "4ad4e4c3e1278d46873fa94db907ab7d"
+      },
+      {
+        "id": 7639,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "05b709e84d79718393502eb2925afccd"
+      },
+      {
+        "id": 7640,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "75bd598e915bf101a876698380534c84"
+      },
+      {
+        "id": 7641,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "34929e23773b5e68fffdb863153f0eea"
+      },
+      {
+        "id": 7642,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "09a28e856185ef04fc75609e1200bda0"
+      },
+      {
+        "id": 7643,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "91bdf0745bc100d1a0fe1cb7614e0407"
+      },
+      {
+        "id": 7644,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "3144fd1fed31de6c6602902b25a58a33"
+      },
+      {
+        "id": 7645,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "d5e25aa4a3c100720e8e6c9f5f1631d0"
+      },
+      {
+        "id": 7646,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "073aaf53ac846e40139ec3971fe7ebea"
+      },
+      {
+        "id": 7647,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "6e47ab822a4074ec139e1940b0591027"
+      },
+      {
+        "id": 7994,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "6fd209f19cd225230593e4103cc406cb"
+      },
+      {
+        "id": 7995,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "9988c83711a67872bf42b7a4c9fc790b"
+      },
+      {
+        "id": 7996,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "1eb3f0062720f134f246a049f9288b45"
+      },
+      {
+        "id": 8065,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "9640f23cc959859543f1db06c7a7a5f8"
+      },
+      {
+        "id": 8068,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "4e8f8d82263adad828516a22c312b862"
+      },
+      {
+        "id": 8069,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "0fba6ca90387d0173d7cf2d89669f9f0"
+      },
+      {
+        "id": 8070,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "742d206e3fa1a1e52ee8cab3b8e773d4"
+      },
+      {
+        "id": 8082,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "e98c522893f6adf496a575b52c5f7e94"
+      },
+      {
+        "id": 9251,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "e145c28298af45793fd07e412a13c307"
+      },
+      {
+        "id": 9252,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "37d765b38f30db11b19550ed25a144f8"
+      },
+      {
+        "id": 9253,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "bf6f1e7eb6630d43e7c717169b6e7f31"
+      },
+      {
+        "id": 9254,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "16239547bf849b42f188df69064abec4"
+      },
+      {
+        "id": 9255,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "f6a470c0666e0fa4547ced296c0154c0"
+      },
+      {
+        "id": 9256,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "43f68faa6466bade486e5205f6159e04"
+      },
+      {
+        "id": 9257,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "0ab3819e821bda99509e2a9f6d8319f3"
+      },
+      {
+        "id": 9258,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "26e3a0c7bd03340a07c97ae71c2e9e65"
+      },
+      {
+        "id": 9259,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "e6396ef157fe737d5bc0e67bbd7d99da"
+      },
+      {
+        "id": 9260,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "eb442268d43ec7a635675aecc661d9f2"
+      },
+      {
+        "id": 9261,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "97f2230866fd05db1e7849b57e2f3579"
+      },
+      {
+        "id": 9262,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "220fd5aebc29c8c6710bf57a880fca3e"
+      },
+      {
+        "id": 9263,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "2746085cf17156cc6773cc344621b2f0"
+      },
+      {
+        "id": 9264,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "20c8aebd00b8e2fd62734f92e8d966c6"
+      },
+      {
+        "id": 9265,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "b68a2e64f1e42dfd607b661525b330c2"
+      },
+      {
+        "id": 9266,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "c5fd15dfa752385ff13fd6f672e5ec31"
+      },
+      {
+        "id": 9267,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "fda70410b53c108da56be55920d000d1"
+      },
+      {
+        "id": 9268,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "c300073e996257b16c572cbb8dbdb9ab"
+      },
+      {
+        "id": 9269,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "ba454ad2bb4985a7c50bdf5de652721c"
+      },
+      {
+        "id": 9270,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "d94674dc8e6b83a271fc1c22f3b627b4"
+      },
+      {
+        "id": 9271,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "5c7ec4bcc4dc379315d083e169383e78"
+      },
+      {
+        "id": 9272,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "cea6680f860d852bd338f13373afbeca"
+      },
+      {
+        "id": 9273,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "0d647a0988be411695ba8e56437a6bfb"
+      },
+      {
+        "id": 9274,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "127787b3d6bda10b24b6ad7dd2bc0ea3"
+      },
+      {
+        "id": 9275,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "b49a9c06531d4604d2e3f08aa7723fe2"
+      },
+      {
+        "id": 9276,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "bc9431785464d8ffc0ee7c16c56ce7d0"
+      },
+      {
+        "id": 9277,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "068062f53815a956ccefd614011e5ddd"
+      },
+      {
+        "id": 9278,
+        "updated_at": "2026-12-05 11:04:08.269156+00",
+        "hash": "ea2959bdbff79eb73585b0532ec28452"
+      }
+    ]
+  },
+  "caveat": "Scope and proposals pending editorial review. Same-rule candidates are a retrieval aid, not validated semantic links. Cross-rule search remains necessary. No change to production, existing keys, coverage counts or authorization. Joint facets do not count as complete single-item evidence.",
+  "decision_totals": {
+    "review_missing_facets": 18,
+    "review_same_rule_candidates": 37,
+    "search_cross_rule_then_draft_if_gap": 34,
+    "structure_existing_secondary_full": 3,
+    "hold_normative_reservation": 3,
+    "review_joint_complementary_facets": 2
+  },
+  "reservations": [
+    {
+      "question_id": 7579,
+      "status": "official_source_confirms_key_manual_gap",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a21",
+      "manual_target": "T30-E07-R048/R049, line 513",
+      "proposal": "Add distinct LPAC 21.5 objective on authorization chain for personnel/material resources: resolving body on reasoned instructor proposal or its superior on resolving body's proposal. Keep separate from art. 23 enlargement. Manual/map revision required."
+    },
+    {
+      "question_id": 7601,
+      "status": "hold_ambiguous_distractor",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a47",
+      "support": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a85",
+      "proposal": "Keep original D and flag for editorial decision. Art. 47.2 refers to reservation to law; legislative decrees are delegated legislation. Do not equate wording mechanically or mark it definitively erroneous. Scope remitted to T28."
+    },
+    {
+      "question_id": 7642,
+      "status": "official_source_confirms_key_manual_gap",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#tiii",
+      "proposal": "Add structural reference: Title III, administrative acts. Mark supporting orientation, not automatically a nuclear objective."
+    },
+    {
+      "question_id": 7645,
+      "status": "official_source_confirms_key_manual_gap",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#tiii",
+      "proposal": "Add structural reference: Title III runs from art. 34 to 52, Title IV follows. Mark supporting orientation; no forced semantic link."
+    }
+  ],
+  "questions_without_explicit_objective": [
+    {
+      "question_id": 7579,
+      "label": "Órganos y propuestas para habilitar medios por exceso de volumen",
+      "existing_note": "El mapa no contiene objetivo de órganos y propuestas para habilitar medios del artículo 21.5; además, falta desarrollo decisivo en manual.",
+      "status": "unresolved",
+      "context": "theory"
+    },
+    {
+      "question_id": 7608,
+      "label": "Petición del certificado de silencio en cualquier momento",
+      "existing_note": "Solicitar certificado en cualquier momento es distinto de computar los quince días de expedición del K04.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 7611,
+      "label": "Publicación web de plazos máximos y efectos del silencio",
+      "existing_note": "El complemento de R048 desarrolla publicidad web del 21.4 sin objetivo puntual correspondiente.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 7617,
+      "label": "Acumulación fuera de la enumeración autónoma de motivación del artículo 35.1",
+      "existing_note": "El catálogo reparte categorías positivas del 35.1; no formula objetivo de ausencia de acumulación como supuesto autónomo. No se arrastran objetivos desde alternativas correctas.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 7622,
+      "label": "Recurso contencioso tras requerimiento interadministrativo rechazado",
+      "existing_note": "La vía del 39.5 está dentro de R031, cuyos objetivos solo cubren retroactividad.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 7623,
+      "label": "Observancia de actos competentes sin dependencia jerárquica ni misma Administración",
+      "existing_note": "La observancia interorgánica del 39.4 está dentro de R031, sin objetivo equivalente.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 7642,
+      "label": "Denominación del título III de la LPAC",
+      "existing_note": "No hay objetivo de denominación del título III ni apoyo explícito del dato en manual.",
+      "status": "unresolved",
+      "context": "theory"
+    },
+    {
+      "question_id": 7645,
+      "label": "Artículos comprendidos en el título III de la LPAC",
+      "existing_note": "No hay objetivo del rango de artículos del título III ni apoyo explícito de esa estructura en manual.",
+      "status": "unresolved",
+      "context": "theory"
+    },
+    {
+      "question_id": 9254,
+      "label": "Alegaciones, proposición de prueba y audiencia en nuevo procedimiento",
+      "existing_note": "Ningún objetivo de R058 contempla los tres trámites obligatorios del nuevo procedimiento del artículo 95.3.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 9256,
+      "label": "Ejecución subsidiaria de actuación no personalísima a costa del obligado",
+      "existing_note": "Los objetivos R032 cubren ejecutoriedad y suspensión, no el medio de ejecución subsidiaria del complemento.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 9257,
+      "label": "Un mes sin respuesta a solicitud de suspensión de ejecución",
+      "existing_note": "El plazo de un mes del artículo 117.3 no tiene objetivo puntual en el mapa.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 9258,
+      "label": "Diez días para comunicar plazo máximo y silencio tras solicitud",
+      "existing_note": "El plazo de comunicación informativa del artículo 21.4 no es el plazo máximo del procedimiento y no tiene objetivo puntual.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 9259,
+      "label": "Multa coercitiva independiente y compatible con sanciones",
+      "existing_note": "Compatibilidad de multa coercitiva y sanción no tiene objetivo puntual en R032.",
+      "status": "direct",
+      "context": "theory"
+    },
+    {
+      "question_id": 9267,
+      "label": "Pérdida del derecho a trámite no indispensable sin caducidad",
+      "existing_note": "La pérdida del derecho al trámite no indispensable del 95.2 carece de objetivo puntual entre caducidad, archivo y prescripción.",
+      "status": "direct",
+      "context": "theory"
+    }
+  ],
+  "queue": [
+    {
+      "objective_id": "T30-E01-R001-K01",
+      "objective": "Definir acto como declaración de voluntad juicio conocimiento o deseo",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R001",
+      "reference": "IVAP T31 1.A",
+      "source_lines": [
+        51,
+        61
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9274,
+          "facet": "Autor administrativo y declaración frente a solicitud privada",
+          "reason": "No se enumeran ni distinguen las cuatro clases de declaración.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9274,
+          "link_status": "direct",
+          "operation": "contraste",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R001-K02",
+      "objective": "Distinguir potestad administrativa y reglamentaria",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R001",
+      "reference": "IVAP T31 1.A",
+      "source_lines": [
+        51,
+        61
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9274,
+          "link_status": "direct",
+          "operation": "contraste",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R002-K01",
+      "objective": "Distinguir acto que aplica y reglamento que innova",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R002",
+      "reference": "LPAC 37,47–48",
+      "source_lines": [
+        62,
+        73
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R002-K02",
+      "objective": "Comparar invalidez y vinculación",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R002",
+      "reference": "LPAC 37,47–48",
+      "source_lines": [
+        62,
+        73
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R003-K01",
+      "objective": "Distinguir declaración y actuación material",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R003",
+      "reference": "IVAP T31 1.A; LPAC 38–39",
+      "source_lines": [
+        74,
+        82
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R003-K02",
+      "objective": "Distinguir acto administrativo y negocio privado",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R003",
+      "reference": "IVAP T31 1.A; LPAC 38–39",
+      "source_lines": [
+        74,
+        82
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R004-K01",
+      "objective": "Distinguir favorable y gravamen",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R004",
+      "reference": "LPAC 24,35,39,47,51 (doctrina)",
+      "source_lines": [
+        83,
+        94
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R004-K02",
+      "objective": "Distinguir expreso y presunto",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R004",
+      "reference": "LPAC 24,35,39,47,51 (doctrina)",
+      "source_lines": [
+        83,
+        94
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E01-R004-K03",
+      "objective": "Distinguir definitivo y trámite",
+      "epigraph": "E01",
+      "rule_id": "T30-E01-R004",
+      "reference": "LPAC 24,35,39,47,51 (doctrina)",
+      "source_lines": [
+        83,
+        94
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E02-R009-K01",
+      "objective": "Identificar exigencia de órgano competente",
+      "epigraph": "E02",
+      "rule_id": "T30-E02-R009",
+      "reference": "LPAC 34.1",
+      "source_lines": [
+        105,
+        121
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": {
+        "question_id": 7604,
+        "context": "theory",
+        "reason": "B exige órgano competente; C introduce explícitamente incompetencia. El metadato previo reconoce objetivo completo secundario; no se atribuyen requisitos y procedimiento por aparecer sin contraste."
+      },
+      "complementary_facets": null,
+      "decision": "structure_existing_secondary_full",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E02-R010-K01",
+      "objective": "Identificar requisitos y procedimiento",
+      "epigraph": "E02",
+      "rule_id": "T30-E02-R010",
+      "reference": "LPAC 34.1; IVAP pp.634–635",
+      "source_lines": [
+        105,
+        121
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E02-R010-K02",
+      "objective": "Reconocer excepciones legales a procedimiento formalizado previo",
+      "epigraph": "E02",
+      "rule_id": "T30-E02-R010",
+      "reference": "LPAC 34.1; IVAP pp.634–635",
+      "source_lines": [
+        105,
+        121
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E02-R012-K01",
+      "objective": "Distinguir incompetencia manifiesta y jerárquica",
+      "epigraph": "E02",
+      "rule_id": "T30-E02-R012",
+      "reference": "LPAC 34,47–48,52",
+      "source_lines": [
+        122,
+        137
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9255,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E02-R012-K02",
+      "objective": "Distinguir omisión total y trámite omitido",
+      "epigraph": "E02",
+      "rule_id": "T30-E02-R012",
+      "reference": "LPAC 34,47–48,52",
+      "source_lines": [
+        122,
+        137
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9255,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E03-R014-K01",
+      "objective": "Distinguir potestad reglada y discrecional",
+      "epigraph": "E03",
+      "rule_id": "T30-E03-R014",
+      "reference": "IVAP T31 1.C.1; LPAC 35.1.i",
+      "source_lines": [
+        151,
+        158
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9253,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E03-R015-K01",
+      "objective": "Distinguir declarativo y constitutivo",
+      "epigraph": "E03",
+      "rule_id": "T30-E03-R015",
+      "reference": "IVAP T31 (doctrina)",
+      "source_lines": [
+        159,
+        164
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9278,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E03-R015-K02",
+      "objective": "Reconocer condición término y modo",
+      "epigraph": "E03",
+      "rule_id": "T30-E03-R015",
+      "reference": "IVAP T31 (doctrina)",
+      "source_lines": [
+        159,
+        164
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9278,
+          "facet": "Término de fecha cierta frente a condición incierta",
+          "reason": "No se evalúa modo o carga accesoria.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9278,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R017-K01",
+      "objective": "Identificar referencia sucinta a hechos y fundamentos",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R017",
+      "reference": "LPAC 35.1.a",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": {
+        "question_id": 9253,
+        "context": "theory",
+        "reason": "C exige motivación sucinta con hechos y fundamentos. El metadato previo reconoce objetivo completo secundario; conservar R014 como regla primaria."
+      },
+      "complementary_facets": null,
+      "decision": "structure_existing_secondary_full",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R017-K02",
+      "objective": "Reconocer motivación de limitación de derechos o intereses",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R017",
+      "reference": "LPAC 35.1.a",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R019-K01",
+      "objective": "Identificar separación de precedentes o dictámenes incluso no vinculantes",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R019",
+      "reference": "LPAC 35.1.c",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R020-K01",
+      "objective": "Identificar suspensión y medidas provisionales",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R020",
+      "reference": "LPAC 35.1.d–f",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7617,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7618,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9260,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R020-K02",
+      "objective": "Identificar urgencia ampliación y actuaciones complementarias",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R020",
+      "reference": "LPAC 35.1.d–f",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9260,
+          "facet": "Motivación de urgencia",
+          "reason": "No se evalúan ampliación ni actuaciones complementarias.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7617,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7618,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9260,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R021-K01",
+      "objective": "Identificar imposibilidad material y desistimiento administrativo de oficio",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R021",
+      "reference": "LPAC 35.1.g–h",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 9262,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R021-K02",
+      "objective": "Identificar propuestas sancionadoras y resoluciones sancionadoras y patrimoniales",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R021",
+      "reference": "LPAC 35.1.g–h",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9262,
+          "facet": "Motivación de propuesta sancionadora",
+          "reason": "No se evalúan resoluciones sancionadoras o de responsabilidad patrimonial.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9262,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R022-K01",
+      "objective": "Identificar discrecionalidad y exigencia expresa",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R022",
+      "reference": "LPAC 35.1.i,35.2,88.6",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7620,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 8070,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E04-R022-K03",
+      "objective": "Identificar incorporación de informes o dictámenes como motivación",
+      "epigraph": "E04",
+      "rule_id": "T30-E04-R022",
+      "reference": "LPAC 35.1.i,35.2,88.6",
+      "source_lines": [
+        173,
+        206
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7620,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 8070,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E05-R023-K02",
+      "objective": "Reconocer excepción cuando naturaleza exija otra forma",
+      "epigraph": "E05",
+      "rule_id": "T30-E05-R023",
+      "reference": "LPAC 36.1",
+      "source_lines": [
+        209,
+        216
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7621,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E05-R025-K01",
+      "objective": "Identificar refundición facultativa de actos homogéneos",
+      "epigraph": "E05",
+      "rule_id": "T30-E05-R025",
+      "reference": "LPAC 36.3",
+      "source_lines": [
+        226,
+        231
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7624,
+          "facet": "Nombramientos, concesiones y licencias como ejemplos",
+          "reason": "Refundición facultativa, homogeneidad e individualización están dadas en enunciado.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7624,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E05-R025-K02",
+      "objective": "Reconocer competencia e individualización de efectos",
+      "epigraph": "E05",
+      "rule_id": "T30-E05-R025",
+      "reference": "LPAC 36.3",
+      "source_lines": [
+        226,
+        231
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7624,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E05-R026-K01",
+      "objective": "Distinguir estructura orientativa y requisitos legales",
+      "epigraph": "E05",
+      "rule_id": "T30-E05-R026",
+      "reference": "IVAP pp.639–640; LPAC 40.2,88.3",
+      "source_lines": [
+        232,
+        239
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E05-R026-K02",
+      "objective": "Identificar decisión órgano fecha y pie de recursos",
+      "epigraph": "E05",
+      "rule_id": "T30-E05-R026",
+      "reference": "IVAP pp.639–640; LPAC 40.2,88.3",
+      "source_lines": [
+        232,
+        239
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R027-K02",
+      "objective": "Identificar nulidad literal y controversia señalada en manual",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R027",
+      "reference": "LPAC 37.1–2",
+      "source_lines": [
+        242,
+        252
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7626,
+          "facet": "Consecuencia literal son nulas del artículo 37.2",
+          "reason": "No se evalúa reconocimiento de la controversia doctrinal; la clasificación se limita a lectura literal.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7625,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7626,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "hold_normative_reservation",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R028-K02",
+      "objective": "Distinguir ejecutividad y ejecución forzosa",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R028",
+      "reference": "LPAC 38",
+      "source_lines": [
+        253,
+        258
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7605,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R031-K01",
+      "objective": "Identificar dos supuestos excepcionales de retroactividad",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R031",
+      "reference": "LPAC 39.3",
+      "source_lines": [
+        272,
+        291
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7622,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7623,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9263,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "hold_normative_reservation",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R031-K02",
+      "objective": "Reconocer existencia previa de hechos y ausencia de lesión ajena",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R031",
+      "reference": "LPAC 39.3",
+      "source_lines": [
+        272,
+        291
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9263,
+          "facet": "Ausencia de lesión de derechos ajenos como límite",
+          "reason": "La existencia previa de hechos está afirmada, no se discrimina como requisito independiente.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7622,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7623,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9263,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "hold_normative_reservation",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R033-K01",
+      "objective": "Identificar órgano y destinatarios",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R033",
+      "reference": "LPAC 40.1–2,30.2",
+      "source_lines": [
+        309,
+        319
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7593,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R033-K02",
+      "objective": "Aplicar diez días hábiles para cursar",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R033",
+      "reference": "LPAC 40.1–2,30.2",
+      "source_lines": [
+        309,
+        319
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7593,
+          "facet": "Diez días desde dictado para cursar notificación",
+          "reason": "No se contrasta naturaleza hábil frente a natural ni se realiza cómputo.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7593,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R033-K03",
+      "objective": "Identificar texto íntegro fin de vía recursos órgano y plazo",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R033",
+      "reference": "LPAC 40.1–2,30.2",
+      "source_lines": [
+        309,
+        319
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7593,
+          "facet": "Texto íntegro e indicación de fin de vía",
+          "reason": "No se identifican todos los elementos de recursos, órgano y plazo.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7593,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R034-K02",
+      "objective": "Distinguir intento y notificación efectiva",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R034",
+      "reference": "LPAC 40.4",
+      "source_lines": [
+        331,
+        336
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7588,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R035-K01",
+      "objective": "Identificar aviso y carácter informativo",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R035",
+      "reference": "LPAC 41.1,41.6",
+      "source_lines": [
+        365,
+        376
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R035-K02",
+      "objective": "Reconocer validez sin aviso",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R035",
+      "reference": "LPAC 41.1,41.6",
+      "source_lines": [
+        365,
+        376
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": {
+        "question_id": 7995,
+        "context": "case_only",
+        "reason": "D afirma que falta de aviso no invalida el acceso real; metadato previo reconoce objetivo completo secundario. Conservar caso completo y no usar en pool teórico."
+      },
+      "complementary_facets": null,
+      "decision": "structure_existing_secondary_full",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R036-K01",
+      "objective": "Identificar publicación por norma o interés público",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R036",
+      "reference": "LPAC 45.1",
+      "source_lines": [
+        443,
+        459
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7595,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7647,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 8065,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R037-K01",
+      "objective": "Seleccionar modalidad de notificación por destinatario medio y circunstancias",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R037",
+      "reference": "LPAC 41–46; L3/2022 72 (doctrina)",
+      "source_lines": [
+        468,
+        482
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R038-K01",
+      "objective": "Identificar requisito de texto íntegro",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R038",
+      "reference": "LPAC 40.3",
+      "source_lines": [
+        320,
+        330
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R038-K02",
+      "objective": "Reconocer efectos por conocimiento o recurso",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R038",
+      "reference": "LPAC 40.3",
+      "source_lines": [
+        320,
+        330
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R039-K01",
+      "objective": "Identificar medidas facultativas de protección de datos con varios interesados",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R039",
+      "reference": "LPAC 40.5",
+      "source_lines": [
+        337,
+        340
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K01",
+      "objective": "Identificar preferencia y obligación electrónica",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K02",
+      "objective": "Reconocer comparecencia espontánea y entrega directa excepcionales",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7994,
+          "facet": "Comparecencia espontánea con solicitud de notificación personal",
+          "reason": "No se evalúa entrega directa por empleado público como otra excepción.",
+          "context": "case_only"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K03",
+      "objective": "Identificar garantías de constancia y acreditación",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K04",
+      "objective": "Reconocer elección de no obligados y obligación reglamentaria",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K05",
+      "objective": "Identificar elementos no convertibles y medios de pago",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7600,
+          "facet": "Medios de pago como exclusión de notificación electrónica",
+          "reason": "No se evalúan elementos no convertibles.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R040-K06",
+      "objective": "Aplicar medio señalado a solicitud y alternativa",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R040",
+      "reference": "LPAC 41.1–4",
+      "source_lines": [
+        341,
+        364
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7600,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7634,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7994,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R042-K02",
+      "objective": "Reconocer recepción por persona mayor de catorce años identificada",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R042",
+      "reference": "LPAC 42",
+      "source_lines": [
+        377,
+        389
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7606,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7631,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R042-K03",
+      "objective": "Aplicar único segundo intento dentro de tres días",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R042",
+      "reference": "LPAC 42",
+      "source_lines": [
+        377,
+        389
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7606,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7631,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R042-K05",
+      "objective": "Identificar anuncio tras segundo fallo",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R042",
+      "reference": "LPAC 42",
+      "source_lines": [
+        377,
+        389
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7606,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7631,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R042-K06",
+      "objective": "Reconocer ofrecimiento de medio electrónico tras acceso",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R042",
+      "reference": "LPAC 42",
+      "source_lines": [
+        377,
+        389
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7606,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7631,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R043-K01",
+      "objective": "Identificar sede y DEHú y comparecencia identificada",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R043",
+      "reference": "LPAC 43",
+      "source_lines": [
+        390,
+        401
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7628,
+          "facet": "Acceso identificado como comparecencia",
+          "reason": "No se identifican los sistemas sede y DEHú como opciones de práctica.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7628,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7630,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7996,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        },
+        {
+          "question_id": 9276,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R043-K04",
+      "objective": "Reconocer puesta a disposición para plazo máximo y acceso por PAG",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R043",
+      "reference": "LPAC 43",
+      "source_lines": [
+        390,
+        401
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7996,
+          "facet": "Puesta a disposición para cumplimiento del plazo máximo",
+          "reason": "No se evalúa acceso por Punto de Acceso General.",
+          "context": "case_only"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7628,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7630,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7996,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        },
+        {
+          "question_id": 9276,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R044-K01",
+      "objective": "Identificar tres supuestos de anuncio obligatorio BOE",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R044",
+      "reference": "LPAC 44",
+      "source_lines": [
+        430,
+        442
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7643,
+          "facet": "Anuncio obligatorio en BOE",
+          "reason": "Los tres supuestos habilitantes ya vienen dados en enunciado.",
+          "context": "theory"
+        },
+        {
+          "question_id": 7646,
+          "facet": "Reconocimiento de los tres supuestos de infructuosidad",
+          "reason": "El medio BOE aparece solo en explicación, no como decisión preguntada.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7643,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7646,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": {
+        "ids": [
+          7643,
+          7646
+        ],
+        "reason": "Facetas complementarias: anuncio obligatorio en BOE y reconocimiento de los tres supuestos. Mantener vínculos parciales individuales y preparar aplicación combinada."
+      },
+      "decision": "review_joint_complementary_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R044-K02",
+      "objective": "Reconocer anuncios previos facultativos y medios complementarios",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R044",
+      "reference": "LPAC 44",
+      "source_lines": [
+        430,
+        442
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7643,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7646,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R045-K01",
+      "objective": "Identificar contenido y defecto de publicación",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R045",
+      "reference": "LPAC 45.2–4",
+      "source_lines": [
+        443,
+        459
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7607,
+          "facet": "Remisión al artículo 40.2 para contenido",
+          "reason": "No se enumeran elementos ni se pregunta defecto de publicación.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7607,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R045-K02",
+      "objective": "Reconocer publicación conjunta de aspectos comunes",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R045",
+      "reference": "LPAC 45.2–4",
+      "source_lines": [
+        443,
+        459
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7607,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R045-K03",
+      "objective": "Identificar diario oficial y equivalencia de tablón sin perjuicio de art.44",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R045",
+      "reference": "LPAC 45.2–4",
+      "source_lines": [
+        443,
+        459
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7607,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R046-K02",
+      "objective": "Reconocer lugar de comparecencia y plazo establecido",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R046",
+      "reference": "LPAC 46",
+      "source_lines": [
+        460,
+        467
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7641,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K01",
+      "objective": "Identificar consentimiento solicitud u obligación electrónica",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K02",
+      "objective": "Reconocer comparecencia y puesta a disposición",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K03",
+      "objective": "Identificar rechazo presunto y excepción técnica o material comprobada",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K04",
+      "objective": "Reconocer información previa y comparecencia voluntaria",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K05",
+      "objective": "Identificar contenido de acuse",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K06",
+      "objective": "Reconocer ampliación de plazo no vencido por incidencia",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K07",
+      "objective": "Identificar aviso y deber de actualizar contacto",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K08",
+      "objective": "Reconocer primera notificación de oficio en papel a obligado sin contacto",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E06-R076-K09",
+      "objective": "Distinguir tablón adicional al BOE y publicación selectiva",
+      "epigraph": "E06",
+      "rule_id": "T30-E06-R076",
+      "reference": "D91 88–89; L3/2022 72.4–5",
+      "source_lines": [
+        402,
+        429
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R047-K02",
+      "objective": "Reconocer resolución declarativa de circunstancias de terminación",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R047",
+      "reference": "LPAC 21.1",
+      "source_lines": [
+        485,
+        493
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7589,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R049-K02",
+      "objective": "Distinguir inicio por acuerdo de oficio y registro competente a solicitud",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R049",
+      "reference": "LPAC 21.3",
+      "source_lines": [
+        494,
+        516
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7590,
+          "facet": "Fecha del acuerdo en iniciación de oficio",
+          "reason": "No se identifica completo el registro competente para iniciación a solicitud.",
+          "context": "theory"
+        },
+        {
+          "question_id": 7612,
+          "facet": "Entrada de solicitud en registro electrónico competente",
+          "reason": "No se identifica independientemente inicio por acuerdo de oficio.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7583,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7590,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7612,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": {
+        "ids": [
+          7590,
+          7612
+        ],
+        "reason": "Facetas complementarias: acuerdo de iniciación de oficio y entrada en registro electrónico competente a solicitud. No equivalen a una pregunta de contraste ni a transferencia."
+      },
+      "decision": "review_joint_complementary_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R050-K02",
+      "objective": "Reconocer excepciones por ley UE o Derecho internacional",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R050",
+      "reference": "LPAC 24.1 párr.1",
+      "source_lines": [
+        517,
+        524
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7613,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R050-K03",
+      "objective": "Identificar razones imperiosas para acceso o ejercicio de actividades",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R050",
+      "reference": "LPAC 24.1 párr.1",
+      "source_lines": [
+        517,
+        524
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7613,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R051-K01",
+      "objective": "Identificar petición dominio o servicio público medio ambiente y responsabilidad",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R051",
+      "reference": "LPAC 24.1 párr.2–3",
+      "source_lines": [
+        525,
+        537
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7581,
+          "facet": "Petición, dominio o servicio público y responsabilidad patrimonial",
+          "reason": "No se evalúa la excepción de actividades que puedan dañar el medio ambiente.",
+          "context": "theory"
+        },
+        {
+          "question_id": 7584,
+          "facet": "Denominación de responsabilidad patrimonial frente a civil",
+          "reason": "No se exige identificar íntegramente las cuatro materias del objetivo.",
+          "context": "theory"
+        },
+        {
+          "question_id": 9277,
+          "facet": "Facultades sobre dominio público como excepción",
+          "reason": "No se evalúan las restantes materias del objetivo.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7581,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7584,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9277,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R051-K02",
+      "objective": "Reconocer impugnación y revisión de oficio a solicitud",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R051",
+      "reference": "LPAC 24.1 párr.2–3",
+      "source_lines": [
+        525,
+        537
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7581,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7584,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9277,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R052-K02",
+      "objective": "Reconocer exclusiones materiales y plazo tres meses",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R052",
+      "reference": "LPAC 24.1,122.2",
+      "source_lines": [
+        538,
+        551
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 8082,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "case_only"
+        },
+        {
+          "question_id": 9251,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        },
+        {
+          "question_id": 9269,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R053-K01",
+      "objective": "Distinguir acto finalizador estimatorio y ficción desestimatoria para recurrir",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R053",
+      "reference": "LPAC 24.2",
+      "source_lines": [
+        552,
+        560
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9268,
+          "facet": "Naturaleza de acto finalizador del silencio estimatorio",
+          "reason": "No se define de forma independiente la ficción desestimatoria para recurrir.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9268,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R055-K02",
+      "objective": "Reconocer efectos desde vencimiento y prueba por cualquier medio",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R055",
+      "reference": "LPAC 24.4",
+      "source_lines": [
+        570,
+        581
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7585,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7586,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7608,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9272,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R055-K05",
+      "objective": "Distinguir certificado declarativo y constitutivo",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R055",
+      "reference": "LPAC 24.4",
+      "source_lines": [
+        570,
+        581
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7585,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7586,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 7608,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9272,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R058-K02",
+      "objective": "Reconocer archivo y diferencia con prescripción",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R058",
+      "reference": "LPAC 25.1.b,95.3",
+      "source_lines": [
+        582,
+        596
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7592,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9254,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        },
+        {
+          "question_id": 9267,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E07-R059-K02",
+      "objective": "Distinguir suspensión por requerimiento y caducidad a solicitud",
+      "epigraph": "E07",
+      "rule_id": "T30-E07-R059",
+      "reference": "LPAC 25.2,22.1.a,95.1",
+      "source_lines": [
+        597,
+        604
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9261,
+          "facet": "Suspensión potestativa por requerimiento de subsanación",
+          "reason": "No se evalúa completo el contraste con caducidad a solicitud del artículo 95.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9261,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9266,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R060-K01",
+      "objective": "Identificar lesión de derechos susceptibles de amparo",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R060",
+      "reference": "LPAC 47.1.a; CE 53.2",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 7640,
+          "facet": "Delimitación entre mera limitación y lesión susceptible de amparo",
+          "reason": "No se identifica completo el ámbito constitucional de amparo ni toda causa positiva.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7640,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R060-K02",
+      "objective": "Reconocer ámbito de amparo",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R060",
+      "reference": "LPAC 47.1.a; CE 53.2",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7640,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R061-K01",
+      "objective": "Identificar incompetencia manifiesta por materia o territorio",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R061",
+      "reference": "LPAC 47.1.b",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R061-K02",
+      "objective": "Excluir incompetencia meramente jerárquica",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R061",
+      "reference": "LPAC 47.1.b",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R062-K01",
+      "objective": "Distinguir contenido imposible y dificultad",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R062",
+      "reference": "LPAC 47.1.c",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9264,
+          "facet": "Contenido materialmente imposible como causa de nulidad",
+          "reason": "No se contrasta con un supuesto de mera dificultad de ejecución.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 9264,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R063-K01",
+      "objective": "Identificar infracción penal o acto consecuencia de ella",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R063",
+      "reference": "LPAC 47.1.d",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R064-K01",
+      "objective": "Identificar omisión total y absoluta",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R064",
+      "reference": "LPAC 47.1.e",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E08-R064-K02",
+      "objective": "Identificar infracción de reglas esenciales colegiadas",
+      "epigraph": "E08",
+      "rule_id": "T30-E08-R064",
+      "reference": "LPAC 47.1.e",
+      "source_lines": [
+        607,
+        628
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E09-R068-K01",
+      "objective": "Identificar anulabilidad por infracción incluida desviación de poder",
+      "epigraph": "E09",
+      "rule_id": "T30-E09-R068",
+      "reference": "LPAC 48.1,52.1,106–107",
+      "source_lines": [
+        637,
+        648
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E09-R068-K02",
+      "objective": "Distinguir convalidación y cauces de revisión",
+      "epigraph": "E09",
+      "rule_id": "T30-E09-R068",
+      "reference": "LPAC 48.1,52.1,106–107",
+      "source_lines": [
+        637,
+        648
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "search_cross_rule_then_draft_if_gap",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E09-R069-K02",
+      "objective": "Distinguir irregularidad no invalidante",
+      "epigraph": "E09",
+      "rule_id": "T30-E09-R069",
+      "reference": "LPAC 48.2",
+      "source_lines": [
+        649,
+        659
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "no_recorded_link",
+      "explicit_partial_links": [],
+      "same_rule_candidates": [
+        {
+          "question_id": 7636,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_same_rule_candidates",
+      "editorial_status": "proposed_not_approved"
+    },
+    {
+      "objective_id": "T30-E09-R071-K02",
+      "objective": "Identificar independencia parcial y excepción de parte esencial",
+      "epigraph": "E09",
+      "rule_id": "T30-E09-R071",
+      "reference": "LPAC 49",
+      "source_lines": [
+        666,
+        672
+      ],
+      "scope_review": "pending_individual_review",
+      "current_coverage": "partial_only",
+      "explicit_partial_links": [
+        {
+          "question_id": 9252,
+          "facet": "Excepción de importancia determinante de parte viciada",
+          "reason": "La independencia de las partes viene dada en enunciado.",
+          "context": "theory"
+        }
+      ],
+      "same_rule_candidates": [
+        {
+          "question_id": 7603,
+          "link_status": "direct",
+          "operation": "reconocimiento",
+          "context": "theory"
+        },
+        {
+          "question_id": 9252,
+          "link_status": "direct",
+          "operation": "aplicacion",
+          "context": "theory"
+        }
+      ],
+      "proposed_secondary_full": null,
+      "complementary_facets": null,
+      "decision": "review_missing_facets",
+      "editorial_status": "proposed_not_approved"
+    }
+  ]
+}
