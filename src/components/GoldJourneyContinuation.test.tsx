@@ -502,3 +502,20 @@ describe('GL-TEMA-04 hierarchical scope selector',()=>{
    expect(p.onStudy).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
  });
 });
+
+describe('GL-TEMA-05 map navigation',()=>{
+ it('requests the authorized knowledge map, then queues a topic selected from the map without replacing the active assignment',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();
+   const counts={total:1,unseen:0,difficulty:1,initial:0,needsConfirmation:0,variedSpaced:0,reviewDue:1,deferred:0,reviewDeferred:0,availableDifficulty:1,linkedQuestions:1,answeredQuestions:1};
+   const map={overall:counts,topics:[{topicNumber:30,title:'Acto administrativo',counts}]};
+   m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:[{topicNumber:30,title:'Acto administrativo'}],knowledgeMap:map});
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   const toggle=await screen.findByText('Mapa de conocimientos',{selector:'summary'});
+   fireEvent.click(toggle);
+   fireEvent.click(await screen.findByRole('button',{name:'Estudiar tema 30'}));
+   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,includeKnowledgeMap:true})));
+   await screen.findByRole('button',{name:'Retomar lectura'});
+   expect(continuity.studyTopic('u1')).toBe(30);
+   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
+ });
+});

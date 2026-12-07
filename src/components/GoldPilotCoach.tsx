@@ -4,6 +4,8 @@ import GoldTeachingSupport from './GoldTeachingSupport';
 import {GoldAiDuePanel} from './GoldAiTutorPanel';
 import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
 import GoldDailyPlanSummary from './GoldDailyPlanSummary';
+import GoldKnowledgeMapPanel from './GoldKnowledgeMapPanel';
+import type {GoldKnowledgeMap} from '../lib/goldKnowledgeMap';
 import type {GoldDailyPlan} from '../lib/goldDailyPlanner';
 import {readGoldPlannerGoal,saveGoldPlannerGoal} from '../lib/goldPlannerGoal';
 import {goldConfirmedFocusOutcome} from '../lib/goldTeaching';
@@ -22,7 +24,7 @@ type Props={
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
  continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;modeControl?:ReactNode;
 };
-type Model={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan;topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[]};
+type Model={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan;topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[];knowledgeMap?:GoldKnowledgeMap};
 type Action='begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read';
 const primary='q-button q-button--primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm';
 const secondary='q-button q-button--secondary inline-flex items-center justify-center px-3 py-2 text-xs';
@@ -93,11 +95,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      if(choices!==undefined)setCatalog({userId,scope:continuity,choices});
      const details=m.sectionChoices??m.plan?.gold.sectionChoices;
      if(details!==undefined&&topicNumber!==null)setDetailCatalog({userId,scope:continuity,topicNumber,choices:details});
-     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner}});
+     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner,knowledgeMap:m.knowledgeMap??m.plan?.gold.knowledgeMap}});
      setValidatedKey(contextKey);setRefreshing(false);return true;
    };
    const freshIndex=forceIndexRefresh.current;forceIndexRefresh.current=false;
-   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{...goldStudyOptions({topicNumber,epigraph,anchor}),freshIndex,onSavedJourney:j=>{
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{...goldStudyOptions({topicNumber,epigraph,anchor}),freshIndex,includeKnowledgeMap:true,onSavedJourney:j=>{
      resumed=publish({journey:j,plan:null});
    }}):getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
    void task.then(m=>{
@@ -105,18 +107,19 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      const dailyPlan='dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner;
      const choices='topicChoices' in m?m.topicChoices:m.plan?.gold.topicChoices;
      const details='sectionChoices' in m?m.sectionChoices:m.plan?.gold.sectionChoices;
-     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan,topicChoices:choices,sectionChoices:details});return;}
+     const knowledgeMap='knowledgeMap' in m?m.knowledgeMap:m.plan?.gold.knowledgeMap;
+     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan,topicChoices:choices,sectionChoices:details,knowledgeMap});return;}
      // An overview finishing after a transition must never restore old state.
      if(continuity&&continuity.generation()!==generation)return;
      const returned=m.journey;
      if(choices!==undefined)setCatalog({userId,scope:continuity,choices});
      if(details!==undefined&&topicNumber!==null)setDetailCatalog({userId,scope:continuity,topicNumber,choices:details});
      else if(topicNumber!==null)setDetailCatalog(null);
-     if(dailyPlan&&returned)setLoaded(current=>{
+     if((dailyPlan||knowledgeMap)&&returned)setLoaded(current=>{
        const j=current?.model.journey;
        if(!current||current.key!==contextKey||current.scope!==continuity||!j||
          j.id!==returned.id||j.phase!==returned.phase||j.session_id!==returned.session_id)return current;
-       return {...current,model:{...current.model,dailyPlan}};
+       return {...current,model:{...current.model,dailyPlan,knowledgeMap}};
      });
    },()=>{
      if(!active)return;
@@ -127,7 +130,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const renderGeneration=continuity?.generation();
  const live=()=>alive.current&&contextRef.current===contextKey&&continuityRef.current===continuity&&continuity?.generation()===renderGeneration;
  const update=(j:GoldJourney|null,p:GoldCoachPlan<GoldPlanItem>|null=null)=>{
-   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan}});
+   if(live())setLoaded({key:contextKey,scope:continuity,model:{journey:continuity?continuity.remember(j):j,plan:p,dailyPlan:p?.gold.planner??model?.dailyPlan,knowledgeMap:p?.gold.knowledgeMap??model?.knowledgeMap}});
  };
  // Keep the next code module warm while the current activity is still visible.
  useEffect(()=>{
@@ -416,6 +419,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
        </div>}
      </div>
 
+     {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={applyScope}/>}
      {surface==='coach'&&topicNumber===null&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
      {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
