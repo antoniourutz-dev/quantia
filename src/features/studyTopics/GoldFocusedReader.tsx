@@ -29,7 +29,7 @@ export default function GoldFocusedReader({target,onReturn,renderContinuation}:{
   </div>
   {error?<div className="p-5" role="alert"><p>No se ha podido localizar el apartado exacto del manual. Tu progreso se conserva.</p><button className="q-button q-button--secondary mt-3 px-3 py-2 text-sm" onClick={()=>setRetry(n=>n+1)}>Reintentar lectura</button></div>:
    body===null?<div className="flex min-h-40 items-center justify-center gap-2 text-sm text-slate-600" role="status"><Loader2 size={16} className="animate-spin motion-reduce:animate-none"/>Preparando tu apartado…</div>:<>
-   <article ref={article} className="study-prose mx-auto max-w-[74ch] px-4 py-5 sm:px-8 sm:py-7" data-testid="gold-focused-article"><MarkdownBody body={body} focused/></article>
+   <article ref={article} className="study-prose gold-focused-article mx-auto max-w-[74ch] px-4 py-5 sm:px-8 sm:py-7" data-testid="gold-focused-article"><MarkdownBody body={body} focused/></article>
    <footer>{renderContinuation({...target,hasRenderedTarget:()=>!!(article.current&&goldReaderHeading(article.current,target.anchor))})}</footer>
    </>}
  </section>;
