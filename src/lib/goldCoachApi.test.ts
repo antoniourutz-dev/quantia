@@ -95,6 +95,19 @@ describe('GL-04 authenticated loader contract',()=>{
    expect(p.gold.planner?.topics.reduce((total,t)=>total+t.availableFamilies,0)).toBe(count);
    expect(mocks.questions).not.toHaveBeenCalled();
  });
+ it('starts remaining protected pages concurrently and assembles the complete snapshot',async()=>{
+   const rows=Array.from({length:1501},(_,i)=>familyRow(i+1));
+   let release!:()=>void;
+   const slow=new Promise<void>(resolve=>{release=resolve;});
+   mocks.range.mockImplementation(async(start:number,end:number)=>{
+     if(start===500)await slow;
+     return {data:rows.slice(start,end+1),error:null,count:rows.length};
+   });
+   const pending=loadGoldPersonalCoach(user,20);
+   await vi.waitFor(()=>expect(mocks.range.mock.calls).toEqual([[0,499],[500,999],[1000,1499],[1500,1999]]));
+   release();
+   expect((await pending).gold.eligible).toBe(1501);
+ });
  it('rejects a later page error without returning a partial plan or using the ordinary bank',async()=>{
    const first=Array.from({length:500},(_,i)=>familyRow(i+1));
    mocks.range.mockResolvedValueOnce({data:first,error:null,count:1001})
