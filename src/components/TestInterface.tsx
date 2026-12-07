@@ -20,7 +20,7 @@ import type { StudyQuestionData } from '../lib/quantiaApi';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
 import EditorialExplanation from './EditorialExplanation';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
-import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
+import { recordQuestionAnswer, recordQuestionView, recordQuestionSelection, recordQuestionSupport, recordQuestionClear } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
 import {
   buildSimulacroDraftKey,
@@ -436,6 +436,8 @@ export default function TestInterface({
           curriculum: activityCurriculum,
           eventId,
           isCorrect: finalDetail.isCorrect,
+          selectedOption: finalDetail.selectedOption??undefined,
+          selectionAt: finalDetail.answeredAt,
         });
       });
     }
@@ -480,13 +482,15 @@ export default function TestInterface({
 
   const clearCurrentAnswer = useCallback(() => {
     if (closingSession || !isSimulacro || selectedAnswer === null) return;
+    if(activityUserId&&activityCurriculum&&currentQuestion?.id&&currentViewEventIdRef.current)
+      recordQuestionClear({userId:activityUserId,curriculum:activityCurriculum,eventId:currentViewEventIdRef.current,questionId:currentQuestion.id});
     const nextSelected = [...activeSelectedAnswers];
     nextSelected[currentIndex] = null;
     const nextDetails = [...activeAnswerDetails];
     nextDetails[currentIndex] = null;
     setSelectedAnswers(nextSelected);
     setAnswerDetails(nextDetails);
-  }, [activeAnswerDetails, activeSelectedAnswers, closingSession, currentIndex, isSimulacro, selectedAnswer]);
+  }, [activeAnswerDetails, activeSelectedAnswers, activityUserId, activityCurriculum, currentQuestion, closingSession, currentIndex, isSimulacro, selectedAnswer]);
 
   const handleAnswer = useCallback(
     (optionId: OptionKey) => {
@@ -521,6 +525,13 @@ export default function TestInterface({
         changedAnswer,
         changedFromCorrect,
       };
+      if(currentQuestion.correctAnswer&&activityUserId&&activityCurriculum&&currentViewEventIdRef.current){
+        const id=currentQuestion.id;
+        const marksVisible=(showMarks||isMistakeReview)&&((highlightsMap[id]?.length??0)>0||
+          currentQuestion.options.some((_,index)=>(highlightsMap[`${id}_ans_${index}`]?.length??0)>0));
+        recordQuestionSelection({userId:activityUserId,curriculum:activityCurriculum,eventId:currentViewEventIdRef.current,
+          questionId:id,option:optionId,at:answeredAt,signals:marksVisible?['saved_marks_visible']:[]});
+      }
       if (
         (!isSimulacro || isMistakeReview) &&
         currentQuestion.correctAnswer &&
@@ -533,6 +544,8 @@ export default function TestInterface({
           curriculum: activityCurriculum,
           eventId: currentViewEventIdRef.current,
           isCorrect: detail.isCorrect,
+          selectedOption: optionId,
+          selectionAt: answeredAt,
         });
       }
 
@@ -572,6 +585,9 @@ export default function TestInterface({
       currentIndex,
       currentQuestion,
       isSimulacro,
+      isMistakeReview,
+      showMarks,
+      highlightsMap,
       mistakeReview,
       questionStartAt,
       selectedAnswer,
@@ -1203,7 +1219,12 @@ export default function TestInterface({
                     return (
                       <button
                         type="button"
-                        onClick={() => setNoteOpen((prev) => !prev)}
+                        onClick={() => {
+                          if(!noteOpen&&activityUserId&&activityCurriculum&&currentViewEventIdRef.current)
+                            recordQuestionSupport({userId:activityUserId,curriculum:activityCurriculum,eventId:currentViewEventIdRef.current,
+                              questionId:currentQuestion.id,signals:['saved_note_opened']});
+                          setNoteOpen((prev) => !prev);
+                        }}
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:bg-slate-50"
                       >
                         <Info size={14} className="text-indigo-600" />
