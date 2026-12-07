@@ -219,7 +219,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
          if(state.journey){await enterNext(state.journey,journey);return;}
          const fresh=await loadGuidedGoldCoach(userId,minutes,{...scopeOptions,includeDailyPlan:false});
          if(!live())return;
-         if(fresh.journey){await enterNext(fresh.journey,journey);return;}
+         if(fresh.journey){
+           if(topicNumber===null)await enterNext(fresh.journey,journey);
+           else{continuity?.remember(fresh.journey);if(onReturn)onReturn();else update(fresh.journey);}
+           return;
+         }
          if(fresh.plan&&fresh.plan.gold.route?.stage!=='waiting'&&
            (fresh.plan.kind==='study'||(fresh.plan.kind==='practice'&&fresh.plan.theory.length))){
            const next=await beginGoldJourney(userId,fresh.plan);
@@ -323,11 +327,11 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         Recorrido de estudio
         <select aria-label="Recorrido de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={topicNumber??''} disabled={blocked||error} onChange={e=>selectScope(e.target.value)}>
           <option value="">Formación integral</option>
-          {topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}
+          <optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>
           {topicNumber!==null&&!topicChoices.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber} · Sin material disponible</option>}
         </select>
       </label>
-      <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
+      <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo o elige un tema concreto.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
       {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
     </div>}
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
