@@ -134,10 +134,13 @@ export const syncQuestionActivity = async (context: ActivityContext): Promise<vo
         if (!persisted) {
           break;
         }
-      } else {
-        break;
       }
-      pending = readEvents(context).filter((event) => event.pending).slice(0, SYNC_BATCH_SIZE);
+      const nextPending = readEvents(context).filter((event) => event.pending).slice(0, SYNC_BATCH_SIZE);
+      // A newer selection or support signal can arrive while the previous
+      // payload is in flight. Its version was intentionally not acknowledged.
+      // Continue with new work; break only if there is no progress to make.
+      if (!changed && nextPending.every(event => versions.get(event.eventId) === eventVersion(event))) break;
+      pending = nextPending;
     }
   })().finally(() => runningSyncs.delete(key));
 
