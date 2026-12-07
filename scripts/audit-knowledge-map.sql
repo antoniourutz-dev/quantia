@@ -11,15 +11,15 @@ with params(curriculum_key, topic_number, map_version, scope_version) as (
   from public.study_topics t join params p using(curriculum_key,topic_number)
 ), map_rows as (
   select m.*, v.id as published_version_id, v.body_sha256 as actual_sha,
+         d.id as verified_manual_document_id,
          regexp_split_to_array(v.body_md,E'\n') as lines
   from private.gold_knowledge_map m join target t
     on (m.opposition_id,m.topic_id,m.map_version)=(t.opposition_id,t.id,t.map_version)
   left join public.study_document_versions v on v.id=m.source_version_id and v.status='published'
   left join public.study_documents d on d.id=v.document_id and d.topic_id=t.id and d.kind='manual'
-  where v.id is null or d.id is not null
 ), source_check as (
   select m.*,
-    coalesce(published_version_id=source_version_id and actual_sha=source_sha256
+    coalesce(verified_manual_document_id is not null and published_version_id=source_version_id and actual_sha=source_sha256
       and source_line_start>=1 and source_line_end>=source_line_start
       and source_line_end<=cardinality(lines)
       and array_to_string(lines[source_line_start:source_line_end],E'\n')=source_block
