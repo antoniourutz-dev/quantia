@@ -186,6 +186,7 @@ describe('AuthenticatedAppShell (student)', () => {
     expect(sidebar).toHaveAttribute('data-sidebar-mode','compact');
     expect(within(sidebar).getByRole('button',{name:'Expandir menú lateral'})).toHaveAttribute('aria-expanded','false');
     expect(within(sidebar).getByRole('button',{name:/Cambiar oposición/})).toBeInTheDocument();
+    await waitFor(()=>expect(within(within(sidebar).getByRole('button',{name:/Cambiar oposición/})).getByTestId('curriculum-switch-icon')).toBeInTheDocument());
     expect(within(sidebar).getByRole('button',{name:'Cerrar sesión'})).toBeInTheDocument();
     fireEvent.click(within(sidebar).getByRole('button',{name:'Realizar test'}));
     await screen.findByText('TestSelectionMock');

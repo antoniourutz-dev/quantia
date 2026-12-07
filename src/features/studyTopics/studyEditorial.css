@@ -227,3 +227,16 @@ details[open] > .q-reader-official::after { content: '−'; }
 .q-original-catalog .q-catalog-list--grid .q-catalog-resources { margin-top:12px; padding:12px 0 0; }
 .q-catalog-list--grid .q-catalog-empty { grid-column:1/-1; background:var(--qt-surface); border:1px solid var(--qt-border); border-radius:var(--qt-radius-card); }
 @media (max-width: 700px) { .q-catalog-layout-toggle { margin-left:auto; } .q-catalog-layout-option { min-height:40px; } }
+
+/* Reading coverage palette. Colors indicate reading, never knowledge mastery. */
+.q-original-catalog .q-catalog-list--grid > .q-catalog-item { --reading-bg:var(--qt-surface); --reading-border:var(--qt-border); --reading-accent:#64748b; --reading-icon:#f1f5f9; background:var(--reading-bg); border-color:var(--reading-border); border-top:3px solid var(--reading-accent); }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="early"] { --reading-bg:#fff1f2; --reading-border:#fecdd3; --reading-accent:#be123c; --reading-icon:#ffe4e6; }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="developing"] { --reading-bg:#fffbeb; --reading-border:#fde68a; --reading-accent:#a16207; --reading-icon:#fef3c7; }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="half"] { --reading-bg:#eff6ff; --reading-border:#bfdbfe; --reading-accent:#1d4ed8; --reading-icon:#dbeafe; }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="advanced"] { --reading-bg:#f0fdf4; --reading-border:#bbf7d0; --reading-accent:#15803d; --reading-icon:#dcfce7; }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="read"] { --reading-bg:#d1fae5; --reading-border:#6ee7b7; --reading-accent:#047857; --reading-icon:#a7f3d0; }
+.q-original-catalog .q-catalog-list--grid > [data-reading-tone="unknown"] { --reading-bg:#f8fafc; border-style:dashed; border-top-width:3px; }
+.q-original-catalog .q-catalog-list--grid .q-catalog-icon { background:var(--reading-icon); color:var(--reading-accent); }
+.q-original-catalog .q-catalog-list--grid .q-catalog-track { background:var(--reading-border); }
+.q-original-catalog .q-catalog-list--grid .q-catalog-track > span { background:var(--reading-accent); }
+.q-original-catalog .q-catalog-list--grid .q-catalog-percent { color:var(--reading-accent); }

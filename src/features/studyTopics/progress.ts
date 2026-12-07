@@ -68,3 +68,14 @@ export const topicState = (topic: StudyTopicSummary, progress: Record<string, St
     completedAt: done ? completedAt : null,
   };
 };
+
+/** Presentation bands for the same rounded reading percentage shown in the catalog. */
+export const readingProgressTone = (percentage: number | null): 'unknown' | 'unstarted' | 'early' | 'developing' | 'half' | 'advanced' | 'read' => {
+  if (percentage === null || !Number.isFinite(percentage)) return 'unknown';
+  if (percentage <= 0) return 'unstarted';
+  if (percentage < 25) return 'early';
+  if (percentage < 50) return 'developing';
+  if (percentage < 75) return 'half';
+  if (percentage < 100) return 'advanced';
+  return 'read';
+};

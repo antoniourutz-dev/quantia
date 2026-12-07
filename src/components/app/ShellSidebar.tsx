@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list';
 import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
+import ArrowLeftRight from 'lucide-react/dist/esm/icons/arrow-left-right';
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
@@ -266,7 +267,7 @@ export default function ShellSidebar({
             aria-haspopup="true"
             aria-expanded={curriculumMenuOpen}
           >
-            {!curriculumOptionsLoading && <GraduationCap className="q-side-compact-only h-5 w-5 shrink-0" aria-hidden="true"/>}
+            {!curriculumOptionsLoading && <ArrowLeftRight data-testid="curriculum-switch-icon" className="q-side-compact-only h-5 w-5 shrink-0" aria-hidden="true"/>}
             <div className="q-side-label min-w-0 flex-1">
               <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {t('Oposición activa', 'Oposizio aktiboa')}

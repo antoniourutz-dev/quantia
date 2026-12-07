@@ -14,7 +14,7 @@ import { useViewMemoryState, useViewScroll } from '../authenticatedShell/viewCon
 
 const StudyTopicReader = lazy(() => import('./StudyTopicReader'));
 import { listStudyProgress, listStudyTopics } from './studyTopicsApi';
-import { docState, topicState, type TopicState } from './progress';
+import { docState, topicState, readingProgressTone, type TopicState } from './progress';
 import { formatStudyHash, parseStudyHash } from './route';
 import {
   DOCUMENT_KIND_LABEL,
@@ -361,7 +361,7 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
             return Boolean(prior && doc.current && prior.versionId!==doc.current.id && (prior.progress>0||prior.completedAt));
           };
           const primaryLabel = !progressUnavailable && primaryState.read>0&&!primaryState.done ? 'Continuar' : 'Estudiar';
-          return <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} className="q-catalog-item">
+          return <li key={topic.id} data-testid={`study-topic-card-${topic.topicNumber}`} data-reading-tone={readingProgressTone(progressUnavailable ? null : pct)} className="q-catalog-item">
             <div className="q-catalog-row">
               <div className="q-catalog-copy">
                 <TopicIcon title={title}/>

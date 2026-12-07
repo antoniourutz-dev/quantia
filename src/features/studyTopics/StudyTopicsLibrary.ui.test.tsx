@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import StudyTopicsLibrary from './StudyTopicsLibrary';
 import type { StudyTopicSummary } from './types';
+import { readingProgressTone } from './progress';
 
 const { loadTopics, loadProgress } = vi.hoisted(()=>({loadTopics:vi.fn(),loadProgress:vi.fn()}));
 vi.mock('./studyTopicsApi',()=>({listStudyTopics:loadTopics,listStudyProgress:loadProgress}));
@@ -15,6 +16,19 @@ const topics:StudyTopicSummary[]=[
 ];
 beforeEach(()=>{window.history.replaceState(null,'','/');window.localStorage.clear();loadTopics.mockReset().mockResolvedValue(topics);loadProgress.mockReset().mockResolvedValue([{documentId:'1-manual',versionId:'1-manual-v1',progress:0.5,lastBlock:null,completedAt:null,updatedAt:'2026-01-01'}]);});
 afterEach(()=>cleanup());
+
+describe('Reading coverage palette',()=>{
+  it.each([[null,'unknown'],[NaN,'unknown'],[0,'unstarted'],[1,'early'],[24,'early'],[25,'developing'],[49,'developing'],[50,'half'],[74,'half'],[75,'advanced'],[99,'advanced'],[100,'read']] as const)('maps %s to %s',(pct,tone)=>{
+    expect(readingProgressTone(pct)).toBe(tone);
+  });
+  it('uses the reading percentage on the actual grid cards',async()=>{
+    render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+    const list=await screen.findByRole('list',{name:'Temas y recursos'});
+    fireEvent.click(screen.getByRole('button',{name:'Vista de tarjetas'}));
+    expect(within(list).getByTestId('study-topic-card-1')).toHaveAttribute('data-reading-tone','developing');
+    expect(within(list).getByTestId('study-topic-card-2')).toHaveAttribute('data-reading-tone','unstarted');
+  });
+});
 
 describe('Original catalog presentation',()=>{
   it('uses the default list, correct reading metric and existing secondary actions',async()=>{
@@ -76,6 +90,8 @@ describe('Original catalog presentation',()=>{
     render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
     const list=await screen.findByRole('list',{name:'Temas y recursos'});
     expect(within(list).queryByRole('progressbar')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Vista de tarjetas'}));
+    expect(within(list).getByTestId('study-topic-card-1')).toHaveAttribute('data-reading-tone','unknown');
     expect(within(list).getByTestId('study-topic-card-2').querySelector('[data-topic-icon="procurement"]')).not.toBeNull();
     expect(screen.getByRole('button',{name:'Sin empezar'})).toBeDisabled();
     expect(within(list).getByRole('button',{name:/Estudiar Tema 1/})).toBeEnabled();
