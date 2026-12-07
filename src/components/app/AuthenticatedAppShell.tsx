@@ -1,3 +1,5 @@
+import { PedagogicalObservationProvider } from '../../hooks/pedagogicalObservationContext';
+import type { PedagogicalObservationSink } from '../../lib/goldTestPedagogicalCapture.mjs';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { createPortal } from 'react-dom';
@@ -165,13 +167,15 @@ type NavigatorWithConnection = Navigator & {
 type AuthenticatedAppShellProps = {
   assignedKeys?: string[];
   session: Session;
+  /** Optional future server-authorized pilot; unset by production entrypoint. */
+  pedagogicalObservationSink?: PedagogicalObservationSink | null;
 };
 
 function readSidebarCollapsed(key:string):boolean {
   try {return window.localStorage.getItem(key)==='compact';} catch {return false;}
 }
 
-export default function AuthenticatedAppShell({ session, assignedKeys }: AuthenticatedAppShellProps) {
+export default function AuthenticatedAppShell({ session, assignedKeys, pedagogicalObservationSink = null }: AuthenticatedAppShellProps) {
   const [selectedCurriculum, setCurriculum] = useState<string>(() => {
     try {
       return (
@@ -1474,6 +1478,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const statsRecommendation = goldSurfaceEnabled ? (hasManagementAccess ? renderC1Recommendation() : <section className="q-panel q-card-pad space-y-2"><h2 className="q-title">Tu sesión de hoy</h2><p className="text-sm text-slate-600">Consulta tu recomendación personalizada y continúa tu itinerario desde Inicio.</p><button type="button" className="q-button q-button--secondary px-3 text-sm" onClick={()=>setCurrentView('dashboard')}>Ver mi sesión</button></section>) : undefined;
 
   return (
+    <PedagogicalObservationProvider userId={session.user.id} curriculum={curriculum} sink={pedagogicalObservationSink}>
     <LocaleProvider locale={locale}>
       <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
@@ -2291,5 +2296,6 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       </MemoryNavigationContext.Provider>
       </ViewMemoryContext.Provider>
     </LocaleProvider>
+    </PedagogicalObservationProvider>
   );
 }
