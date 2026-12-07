@@ -2069,6 +2069,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 onDismissExitRequest={() => setPendingPracticeNavigation(null)}
                 onFocusChange={setPracticeFocus}
                 attempt={activeSession.simulacroAttempt}
+                answerOrderSeed={activeSession.id}
                 questions={activeQuestions}
                 sessionTitle={activeSession.title}
                 localOnly={hasPrivatePreviewQuestions(activeQuestions)}

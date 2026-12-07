@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PostTestStats from './PostTestStats';
 import type { FinishedTestPayload, PracticeMode, Question } from '../types';
+import { presentOptions } from '../lib/answerOrder';
 
 describe('PostTestStats', () => {
   it('CTA home vuelve a test (onGoHome)', async () => {
@@ -613,3 +614,20 @@ describe('PostTestStats', () => {
   });
 });
 
+
+it('reviews the exact displayed permutation and keeps the correct and chosen canonical texts',async()=>{
+  const question:Question={id:'review-q',number:1,text:'Pregunta sobre instituciones',
+    options:[{id:'a',text:'Comisión Europea'},{id:'b',text:'Consejo de la UE'},{id:'c',text:'Consejo Europeo'},{id:'d',text:'Tribunal de Justicia'}],
+    correctAnswer:'b',explanation:'El Consejo comparte la función legislativa.',syllabus:'specific',category:'Instituciones',questionScope:'specific'};
+  const seed=Array.from({length:100},(_,i)=>'review-'+i).find(s=>presentOptions(question,s)[0].option.id!=='a')!;
+  const payload:FinishedTestPayload={score:0,answerOrderSeed:seed,answers:[{questionId:question.id,selectedOption:'a',correctOption:'b',isCorrect:false,answeredAt:'2026-12-07T10:00:00Z',responseTimeMs:1000,timeToFirstSelectionMs:1000,changedAnswer:false}]};
+  const user=userEvent.setup();
+  render(<PostTestStats questions={[question]} payload={payload} mode="standard" curriculum="osakidetza_admin" localOnly onRestart={vi.fn()} onGoBack={vi.fn()} onGoHome={vi.fn()}/>);
+  await user.click(screen.getByRole('button',{name:/Analizar 1 fallo/i}));
+  for(const entry of presentOptions(question,seed)){
+    const row=screen.getByText(entry.option.text).closest('.rounded-xl.border');
+    expect(row).toHaveTextContent(entry.label+'.');
+    if(entry.option.id==='a')expect(row).toHaveTextContent('Tu respuesta');
+    if(entry.option.id==='b')expect(row).toHaveTextContent('Respuesta correcta');
+  }
+});

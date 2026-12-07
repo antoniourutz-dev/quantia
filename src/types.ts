@@ -213,6 +213,8 @@ export interface TestAnswer {
 }
 
 export interface FinishedTestPayload {
+  /** Presentation only: answer identities remain canonical. */
+  answerOrderSeed?: string;
   score: number;
   answers: TestAnswer[];
   flaggedQuestionIds?: string[];

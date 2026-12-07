@@ -7,6 +7,8 @@ const retentionMs = 6 * 60 * 60 * 1000;
 type Choice = Pick<TestAnswer, 'answeredAt' | 'responseTimeMs' | 'timeToFirstSelectionMs' | 'changedAnswer' | 'changedFromCorrect'> & { selectedOption: OptionKey };
 export interface SimulacroAttempt {
   id: string;
+  /** Missing or null on legacy attempts: preserve the original order. */
+  answerOrderSeed?: string | null;
   startedAt: number;
   deadline: number;
   scope: SyllabusType | null;
@@ -34,6 +36,7 @@ export function readAttempt(key: string, now = Date.now()): SimulacroAttempt | n
         !a.ids.every(id => typeof id === 'string' && id.length > 0) || new Set(a.ids).size !== a.ids.length ||
         typeof a.id !== 'string' || !a.id || ![null,'common','specific'].includes(a.scope) ||
         !['none','quarter','third'].includes(a.penaltyRule) ||
+        (a.answerOrderSeed != null && (typeof a.answerOrderSeed !== 'string' || !a.answerOrderSeed || a.answerOrderSeed.length > 200)) ||
         !Number.isFinite(a.startedAt) || a.startedAt > now || now - a.startedAt > retentionMs ||
         a.deadline !== a.startedAt + a.ids.length * questionDurationMs ||
         !Number.isInteger(a.index) || a.index < 0 || a.index >= a.ids.length ||

@@ -1,5 +1,5 @@
 import type {Question,TestAnswer,OptionKey} from '../types';
-type Draft={ids:string[];currentIndex:number;answerDetails:Array<TestAnswer|null>;flaggedQuestionIds:string[]};
+type Draft={ids:string[];answerOrderSeed?:string|null;currentIndex:number;answerDetails:Array<TestAnswer|null>;flaggedQuestionIds:string[]};
 const key=(userId:string,sessionId:string)=>'kuantia.gold-practice.v1:'+encodeURIComponent(userId)+':'+encodeURIComponent(sessionId);
 export function readGoldPracticeDraft(userId:string,sessionId:string,questions:Question[]):(Draft&{selectedAnswers:(OptionKey|null)[]})|null{
  try{

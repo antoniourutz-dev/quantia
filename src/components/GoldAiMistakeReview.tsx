@@ -2,19 +2,22 @@ import {useState} from 'react';
 import {Brain} from 'lucide-react';
 import GoldAiTutorPanel from './GoldAiTutorPanel';
 import type {Question} from '../types';
+import { presentOptions } from '../lib/answerOrder';
 import {useGoldAiPermission} from '../hooks/useGoldAiPermission';
 
 export type GoldAiMistake={question:Question;index:number;selected:string};
-type Props={userId:string;sessionId:string;mistakes:GoldAiMistake[];syncing:boolean};
+type Props={userId:string;sessionId:string;mistakes:GoldAiMistake[];syncing:boolean;answerOrderSeed?:string};
 
 // Independent of GOLD journey state. One selected mistake, one free probe;
 // no pre-generation and no rendering for students without an explicit grant.
-export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing}:Props){
+export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing,answerOrderSeed}:Props){
   const allowed=useGoldAiPermission(userId,mistakes.length>0);
   const [choice,setChoice]=useState('');
   const item=mistakes.find(m=>m.question.id===choice)??mistakes[0];
   if(!allowed||!item)return null;
   const q=item.question;
+  const presented=presentOptions(q,answerOrderSeed);
+  const displayedLabel=(id:string|null)=>presented.find(x=>x.option.id===id)?.label.toUpperCase();
   return <section aria-label="GOLD AI · Entiende tus errores" className="q-panel q-card-pad space-y-3">
     <h2 className="q-title flex items-center gap-2"><Brain size={17} className="text-indigo-600" aria-hidden="true"/> Entiende tus errores</h2>
     <p className="text-sm text-slate-600">Pide un ejemplo de la vida cotidiana para entender por qué has fallado. Tú decides cuándo consultar al tutor.</p>
@@ -25,8 +28,8 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing}:
     </label>}
     <div className="rounded-xl bg-slate-50 p-3 text-sm space-y-1">
       <p className="font-semibold">{q.text}</p>
-      <p className="text-rose-700">Tu respuesta: {item.selected.toUpperCase()}. {q.options.find(o=>o.id===item.selected)?.text}</p>
-      <p className="text-emerald-800">Correcta: {q.correctAnswer?.toUpperCase()}. {q.options.find(o=>o.id===q.correctAnswer)?.text}</p>
+      <p className="text-rose-700">Tu respuesta: {displayedLabel(item.selected)}. {q.options.find(o=>o.id===item.selected)?.text}</p>
+      <p className="text-emerald-800">Correcta: {displayedLabel(q.correctAnswer)}. {q.options.find(o=>o.id===q.correctAnswer)?.text}</p>
       <details className="pt-1"><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary><p className="whitespace-pre-wrap pt-2">{q.explanation}</p></details>
     </div>
     {syncing?<p role="status" className="text-sm text-slate-600">Guardando tus respuestas para habilitar la explicación práctica…</p>:
