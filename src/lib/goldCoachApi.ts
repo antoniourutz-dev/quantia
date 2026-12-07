@@ -103,7 +103,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
    }
  }
  const questions:Q[]=[],metadata:GoldEligible[]=[];
- const availableTopics=new Set<number>();
+ const availableTopicIds=new Set<string>();
  const origins=allowedQuestionOrigins(origin.preference);
  const indexKey=JSON.stringify([userId,origin.preference,[...origins].sort(),
    [...manuals.values()].map(m=>[m.topicId,m.topicNumber,m.versionId]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
@@ -122,7 +122,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const item=goldEligibleRow(row,manual,practicalIds);
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
-     availableTopics.add(manual.topicNumber);
+     availableTopicIds.add(manual.topicId);
      if(topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      metadata.push(item);questions.push(question);
    }
@@ -162,7 +162,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  await assertGoldPilotAccess(userId);
  if(snapshot&&indexSnapshot!==snapshot)throw Error('El contexto de estudio ha cambiado.');
  // Only published topics with protected, executable material can be selected.
- plan.gold.topicChoices=[...new Map(catalog.filter(t=>manuals.has(t.id)&&availableTopics.has(t.topicNumber))
+ plan.gold.topicChoices=[...new Map(catalog.filter(t=>manuals.has(t.id)&&availableTopicIds.has(t.id))
   .map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()]
   .sort((a,b)=>a.topicNumber-b.topicNumber);
  if(topicNumber!==undefined&&plan.gold.planner)plan.gold.planner={...plan.gold.planner,topics:plan.gold.planner.topics.filter(t=>t.topicNumber===topicNumber)};
