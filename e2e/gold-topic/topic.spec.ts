@@ -1,0 +1,68 @@
+import {expect,test,type Page} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+async function audit(page:Page){
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const axe=await new AxeBuilder({page}).analyze();
+ expect(axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+}
+test.beforeEach(async({page})=>{
+ await page.route(/https:\/\//,route=>route.abort());
+});
+test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exact review',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/checks/gold-guided-route/?state=thematic');
+ const coach=page.getByRole('region',{name:'Tu sesión de hoy'});
+ const primary=coach.getByRole('button',{name:'Estudiar este apartado'});
+ await expect(primary).toBeVisible();
+ const box=await primary.boundingBox();expect(box).not.toBeNull();expect(box!.y+box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+ const topic=page.getByRole('combobox',{name:'Recorrido de estudio'});
+ await expect(topic.locator('optgroup option')).toHaveCount(34);
+ await audit(page);
+ await topic.selectOption('30');
+ await page.getByRole('combobox',{name:'Apartado de estudio'}).selectOption('E01');
+ await page.getByRole('combobox',{name:'Conocimiento concreto'}).selectOption('T30-E01-R002');
+ await expect(primary).toBeEnabled();
+ await page.evaluate(()=>window.scrollTo(0,0));
+ const detailBox=await primary.boundingBox();expect(detailBox).not.toBeNull();expect(detailBox!.y).toBeGreaterThanOrEqual(0);expect(detailBox!.y+detailBox!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+ await page.getByText('Mapa de conocimientos',{exact:true}).click();
+ const map=page.getByRole('region',{name:'Mapa de conocimientos GOLD'});
+ await expect(map.getByRole('heading',{name:'Tema 30 · Apartados y conocimientos'})).toBeVisible();
+ await map.getByRole('combobox',{name:'Filtrar mapa de conocimientos'}).selectOption('difficulty');
+ await map.getByText('Concepto y requisitos · 2 familias',{exact:true}).click();
+ await expect(map.getByRole('button',{name:'Estudiar conocimiento: Requisitos del acto administrativo'})).toBeVisible();
+ await expect(map.getByRole('button',{name:'Estudiar conocimiento: Concepto del acto'})).toHaveCount(0);
+ await audit(page);
+ await page.getByText('Mapa de conocimientos',{exact:true}).click();
+ await page.getByText('Calendario de repasos',{exact:true}).click();
+ const input=page.getByLabel('Fecha de examen',{exact:true});
+ await input.fill('2026-12-10');
+ await page.getByRole('button',{name:'Guardar fecha'}).click();
+ await expect(page.getByText(/Días hasta el examen: 5/)).toBeVisible();
+ await expect(input).toHaveValue('2026-12-10');
+ await page.getByRole('button',{name:'Activar modo repaso'}).click();
+ await expect(page.getByRole('button',{name:'Comenzar repaso'})).toBeEnabled();
+ await page.reload();
+ await expect(page.getByRole('combobox',{name:'Recorrido de estudio'})).toHaveValue('30');
+ await expect(page.getByRole('combobox',{name:'Conocimiento concreto'})).toHaveValue('T30-E01-R002');
+ await expect(page.getByRole('button',{name:'Volver al aprendizaje'})).toBeVisible();
+ await page.getByText('Calendario de repasos',{exact:true}).click();
+ await expect(input).toHaveValue('2026-12-10');
+ await audit(page);
+ await page.getByRole('button',{name:'Comenzar repaso'}).click();
+ await expect(page.getByText('Destino simulado: Práctica · 3003',{exact:true})).toBeVisible();
+ expect(errors).toEqual([]);
+});
+test('GL-TEMA-QA — active assignment stays resumable after choosing a different topic and review mode',async({page})=>{
+ await page.goto('/checks/gold-guided-route/?state=thematic-active');
+ const resume=page.getByRole('button',{name:'Retomar lectura'});
+ await expect(resume).toBeEnabled();
+ await page.getByRole('combobox',{name:'Recorrido de estudio'}).selectOption('30');
+ await page.getByRole('button',{name:'Activar modo repaso'}).click();
+ await expect(page.getByText(/Próximo bloque: repaso/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Comenzar repaso'})).toHaveCount(0);
+ await expect(resume).toBeEnabled();
+ await audit(page);
+ await resume.click();
+ await expect(page.getByText('Destino simulado: Manual · Tema 1 · T01-E01-R001',{exact:true})).toBeVisible();
+});

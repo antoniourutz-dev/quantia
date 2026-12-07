@@ -131,3 +131,63 @@ describe('GOLD journey API',()=>{
   m.body.mockResolvedValue('### Otro apartado');await expect(verifyGoldManual('u1',j)).rejects.toThrow(/cambiado/);
  });
 });
+
+describe('GL-TEMA-02/03 scoped journey loading',()=>{
+ it('forwards the selected topic and returns its catalog after the authoritative journey read',async()=>{
+  const plan=planned();plan.gold.topicChoices=[{topicNumber:11,title:'Prevención'}];
+  m.rpc.mockResolvedValue(state(null));m.plan.mockResolvedValue(plan);
+  const loaded=await loadGuidedGoldCoach('u1',20,{topicNumber:11,freshIndex:true});
+  expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'get'}));
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5']),{freshIndex:true,topicNumber:11});
+  expect(loaded.topicChoices).toEqual(plan.gold.topicChoices);
+ });
+ it('does not replace a saved active assignment when another topic is selected',async()=>{
+  const plan=planned();m.plan.mockResolvedValue(plan);
+  const saved=await loadGuidedGoldCoach('u1',20,{topicNumber:30});
+  expect(saved.journey?.id).toBe(j.id);expect(saved.plan).toBeNull();
+  expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:30});
+  expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
+ });
+});
+
+describe('GL-TEMA-04 scoped journey API',()=>{
+ it('passes the requested epigraph and anchor through both overview and fresh planning',async()=>{
+   const plan=planned();const sectionChoices=[{epigraph:'E01',title:'Conceptos',knowledge:[{anchor:'T11-E01-R001',title:'Regla'}]}];
+   plan.gold.sectionChoices=sectionChoices;m.plan.mockResolvedValue(plan);
+   const options={topicNumber:11,epigraph:'E01',anchor:'T11-E01-R001'};
+   const active=await loadGuidedGoldCoach('u1',20,options);
+   expect(active.journey?.id).toBe(j.id);expect(active.sectionChoices).toEqual(sectionChoices);
+   expect(m.plan).toHaveBeenLastCalledWith('u1',20,new Set(),new Set(['5','3','2']),options);
+   m.rpc.mockResolvedValue(state(null));
+   const next=await loadGuidedGoldCoach('u1',20,options);
+   expect(next.sectionChoices).toEqual(sectionChoices);
+   expect(m.plan).toHaveBeenLastCalledWith('u1',20,new Set(),new Set(['5']),options);
+ });
+});
+
+describe('GL-TEMA-05 map overview',()=>{
+ it('separates server review deferrals from active assignment exclusions',async()=>{
+   const p=planned();
+   const counts={total:0,unseen:0,difficulty:0,initial:0,needsConfirmation:0,variedSpaced:0,reviewDue:0,deferred:0,reviewDeferred:0,availableDifficulty:0,linkedQuestions:0,answeredQuestions:0};
+   p.gold.knowledgeMap={overall:counts,topics:[]};m.plan.mockResolvedValue(p);
+   const result=await loadGuidedGoldCoach('u1',20,{includeKnowledgeMap:true,topicNumber:11});
+   expect(result.knowledgeMap).toEqual(p.gold.knowledgeMap);
+   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:11,mapDeferredFocusIds:new Set(['5'])});
+ });
+});
+
+describe('GL-TEMA-06 review-mode journey',()=>{
+ it('reuses the existing active assignment before preparing the optional calendar',async()=>{
+   const p=planned();p.gold.reviewOnly=true;m.plan.mockResolvedValue(p);
+   const result=await loadGuidedGoldCoach('u1',20,{reviewOnly:true,examDay:'2026-12-12',includeKnowledgeMap:true,topicNumber:11});
+   expect(result.journey?.id).toBe(j.id);expect(result.plan).toBeNull();
+   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:11,reviewOnly:true,examDay:'2026-12-12',mapDeferredFocusIds:new Set(['5'])});
+   expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
+ });
+ it('saves an explicitly accepted review as ordinary protected mixed practice',async()=>{
+   const p=planned();p.kind='practice';p.gold.reviewOnly=true;p.gold.intervention=null;
+   const ids=p.theory.map(q=>Number(q.id));m.rpc.mockResolvedValue(state({...j,kind:'mixed',question_ids:ids,phase:'ready'}));
+   const saved=await beginGoldJourney('u1',p);
+   expect(saved.question_ids).toEqual(ids);expect(m.rpc).toHaveBeenCalledWith('gold_journey_v1',expect.objectContaining({p_action:'begin_practice',p_question_ids:ids}));
+ });
+});

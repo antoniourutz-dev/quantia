@@ -24,3 +24,52 @@ describe('GOLD authenticated-shell continuity',()=>{
   await expect(c.prepare('practice',load)).rejects.toThrow('offline');await expect(c.prepare('practice',load)).resolves.toBeUndefined();expect(load).toHaveBeenCalledTimes(2);
  });
 });
+
+describe('GL-TEMA-03 study preference continuity',()=>{
+ it('retains the chosen topic across controller refresh and resets to the integral route explicitly',()=>{
+  const c=new GoldLearningContinuity();localStorage.clear();
+  try{
+   expect(c.studyTopic('u1')).toBeNull();
+   expect(c.selectStudyTopic('u1',30)).toBe(true);
+   c.remember(j);c.clear();
+   expect(c.studyTopic('u1')).toBe(30);
+   expect(new GoldLearningContinuity().studyTopic('u1')).toBe(30);
+   expect(c.studyTopic('u2')).toBeNull();
+   expect(c.selectStudyTopic('u1',35)).toBe(false);
+   expect(c.studyTopic('u1')).toBe(30);
+   expect(c.selectStudyTopic('u1',null)).toBe(true);
+   expect(new GoldLearningContinuity().studyTopic('u1')).toBeNull();
+  }finally{localStorage.clear();}
+ });
+});
+
+describe('GL-TEMA-04 detail preference',()=>{
+ it('migrates the former numeric preference and isolates saved detail per account',()=>{
+   const key='kuantia.gold-learning.scope.v1:gv_adm_c1_2026:u1';localStorage.clear();
+   try{
+     localStorage.setItem(key,'30');
+     const c=new GoldLearningContinuity();expect(c.studySelection('u1')).toEqual({topicNumber:30});
+     const selection={topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'};
+     expect(c.selectStudySelection('u1',selection)).toBe(true);
+     c.clear();expect(new GoldLearningContinuity().studySelection('u1')).toEqual(selection);
+     expect(c.studySelection('u2')).toEqual({topicNumber:null});
+     expect(c.selectStudySelection('u1',{...selection,anchor:'T11-E01-R002'})).toBe(false);
+     expect(c.studySelection('u1')).toEqual(selection);
+     c.selectStudyTopic('u1',11);expect(new GoldLearningContinuity().studySelection('u1')).toEqual({topicNumber:11});
+   }finally{localStorage.clear();}
+ });
+});
+
+describe('GL-TEMA-06 review preference',()=>{
+ it('preserves global review and an explicitly entered valid exam date without altering the journey',()=>{
+   localStorage.clear();
+   try{
+     const c=new GoldLearningContinuity(),selection={topicNumber:null,reviewOnly:true as const,examDay:'2027-01-15'};
+     c.remember(j);expect(c.selectStudySelection('u1',selection)).toBe(true);
+     expect(c.snapshot()).toEqual(j);expect(new GoldLearningContinuity().studySelection('u1')).toEqual(selection);
+     expect(c.selectStudySelection('u1',{...selection,examDay:'2027-02-30'})).toBe(false);
+     expect(c.studySelection('u2')).toEqual({topicNumber:null});
+     c.clear();expect(c.studySelection('u1')).toEqual(selection);
+   }finally{localStorage.clear();}
+ });
+});
