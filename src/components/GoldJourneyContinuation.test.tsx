@@ -357,3 +357,74 @@ describe('Continuar aprendiendo after the daily goal',()=>{
   expect(screen.getByRole('combobox',{name:'Tiempo del plan diario'})).toHaveValue('20');
  });
 });
+
+describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
+ const choices=[{topicNumber:11,title:'Prevención'},{topicNumber:30,title:'Acto administrativo'}];
+ const topicPlan=()=>{
+  const anchor='T30-E01-R001',versionId='v30';
+  const metadata:GoldEligible[]=[30,31].map(id=>({id:String(id),family:'GF-T30-TEST',topicNumber:30,versionId,manualAnchor:anchor,historicalSignal:'unknown',direct:true,reserved:false,inCase:false,assessment:false}));
+  const questions:Question[]=metadata.map(q=>({id:q.id,number:null,text:'Pregunta',options:[],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'}));
+  const now=Date.parse('2026-12-05T10:00:00Z');
+  const plan=buildGoldGuidedRoutePlan(buildGoldCoachPlan(questions,metadata,[],20,now),questions,metadata,[],now);
+  plan.gold.topicChoices=choices;
+  return plan;
+ };
+ it('switches between a real topic and the integral plan, without creating an assignment',async()=>{
+  const full=guided(),selected=topicPlan(),p=props(),continuity=new GoldLearningContinuity();
+  m.load.mockImplementation(async(_u,_m,options)=>({journey:null,plan:options?.topicNumber===30?selected:full,topicChoices:choices}));
+  const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+  const selector=await screen.findByRole('combobox',{name:'Recorrido de estudio'});
+  expect(selector).toHaveValue('');
+  fireEvent.change(selector,{target:{value:'30'}});
+  await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30})));
+  await waitFor(()=>expect(selector).not.toBeDisabled());
+  expect(selector).toHaveValue('30');expect(continuity.studyTopic('u1')).toBe(30);
+  expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
+  view.unmount();
+  render(<GoldPilotCoach {...p} continuous continuity={new GoldLearningContinuity()}/>);
+  const restored=await screen.findByRole('combobox',{name:'Recorrido de estudio'});expect(restored).toHaveValue('30');
+  await waitFor(()=>expect(restored).not.toBeDisabled());
+  fireEvent.change(restored,{target:{value:''}});
+  await waitFor(()=>expect(restored).not.toBeDisabled());
+  expect(m.load.mock.lastCall?.[2]).not.toHaveProperty('topicNumber');
+  expect(restored).toHaveValue('');
+ });
+ it('queues the chosen topic while a saved assignment is active and starts it only after the confirmed block closes',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity();
+  m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:choices});
+  const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+  const selector=await screen.findByRole('combobox',{name:'Recorrido de estudio'});
+  fireEvent.change(selector,{target:{value:'30'}});
+  await screen.findByRole('button',{name:'Retomar lectura'});
+  expect(screen.getByText(/El cambio se aplicará cuando termine el bloque activo/)).toBeInTheDocument();
+  expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
+  expect(continuity.studyTopic('u1')).toBe(30);
+  view.unmount();
+  const next=topicPlan(),target=next.gold.manual!;
+  const newJourney={...reading,id:'j30',topic_number:30,manual_anchor:target.anchor,manual_version_id:target.versionId,focus_question_id:Number(next.gold.intervention!.questionId),family:next.gold.intervention!.family};
+  m.get.mockResolvedValue(state({...feedback,correct_count:2}));
+  m.advance.mockResolvedValue(state(null));m.load.mockResolvedValue({journey:null,plan:next,topicChoices:choices});
+  m.begin.mockResolvedValue(newJourney);m.verify.mockResolvedValue(target);
+  render(<GoldPilotCoach {...p} continuous continuity={continuity} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(30,target.anchor,target.versionId));
+  expect(m.load).toHaveBeenLastCalledWith('u1',20,{topicNumber:30,includeDailyPlan:false});
+  expect(m.advance).toHaveBeenCalledWith('u1','j1');
+ });
+ it('finishes the existing second round before applying a queued scope',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudyTopic('u1',30);
+  m.get.mockResolvedValue(state(feedback));m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));
+  render(<GoldPilotCoach {...p} continuous continuity={continuity} surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Reforzar este conocimiento'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,manual.anchor,'v1'));
+  expect(m.load).not.toHaveBeenCalled();expect(continuity.studyTopic('u1')).toBe(30);
+ });
+ it('does not auto-open a concurrently created assignment outside the requested topic',async()=>{
+  const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudyTopic('u1',30);
+  const plan=topicPlan();m.load.mockResolvedValue({journey:null,plan,topicChoices:choices});m.begin.mockResolvedValue(reading);
+  render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Estudiar este apartado'}));
+  await screen.findByRole('button',{name:'Retomar lectura'});
+  expect(p.onStudy).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
+ });
+});
