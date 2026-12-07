@@ -16,10 +16,17 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  const primary=coach.getByRole('button',{name:'Estudiar este apartado'});
  await expect(primary).toBeVisible();
  const box=await primary.boundingBox();expect(box).not.toBeNull();expect(box!.y+box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
- const topic=page.getByRole('combobox',{name:'Recorrido de estudio'});
+ const topic=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
  await expect(topic.locator('optgroup option')).toHaveCount(34);
  await audit(page);
+ const selectorBox=await topic.boundingBox();expect(selectorBox).not.toBeNull();expect(selectorBox!.y).toBeLessThan(box!.y);
  await topic.selectOption('30');
+ const startTopic=coach.getByRole('button',{name:'Estudiar tema 30'});
+ await expect(startTopic).toBeEnabled();
+ expect(await page.getByText('Más opciones de estudio',{exact:true}).evaluate(el=>el.closest('details')?.open)).toBe(false);
+ await expect(page.getByRole('combobox',{name:'Apartado de estudio'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
+ await page.getByText('Más opciones de estudio',{exact:true}).click();
  await page.getByRole('combobox',{name:'Apartado de estudio'}).selectOption('E01');
  await page.getByRole('combobox',{name:'Conocimiento concreto'}).selectOption('T30-E01-R002');
  await expect(primary).toBeEnabled();
@@ -43,7 +50,8 @@ test('GL-TEMA-QA — hierarchy, evidence map, calendar, persisted scope and exac
  await page.getByRole('button',{name:'Activar modo repaso'}).click();
  await expect(page.getByRole('button',{name:'Comenzar repaso'})).toBeEnabled();
  await page.reload();
- await expect(page.getByRole('combobox',{name:'Recorrido de estudio'})).toHaveValue('30');
+ await expect(page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'})).toHaveValue('30');
+ await page.getByText('Más opciones de estudio',{exact:true}).click();
  await expect(page.getByRole('combobox',{name:'Conocimiento concreto'})).toHaveValue('T30-E01-R002');
  await expect(page.getByRole('button',{name:'Volver al aprendizaje'})).toBeVisible();
  await page.getByText('Calendario de repasos',{exact:true}).click();
@@ -57,7 +65,8 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
  await page.goto('/checks/gold-guided-route/?state=thematic-active');
  const resume=page.getByRole('button',{name:'Retomar lectura'});
  await expect(resume).toBeEnabled();
- await page.getByRole('combobox',{name:'Recorrido de estudio'}).selectOption('30');
+ await page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'}).selectOption('30');
+ await page.getByText('Más opciones de estudio',{exact:true}).click();
  await page.getByRole('button',{name:'Activar modo repaso'}).click();
  await expect(page.getByText(/Próximo bloque: repaso/)).toBeVisible();
  await expect(page.getByRole('button',{name:'Comenzar repaso'})).toHaveCount(0);
@@ -65,4 +74,16 @@ test('GL-TEMA-QA — active assignment stays resumable after choosing a differen
  await audit(page);
  await resume.click();
  await expect(page.getByText('Destino simulado: Manual · Tema 1 · T01-E01-R001',{exact:true})).toBeVisible();
+});
+
+test('GOLD simple topic entry — select Tema 30 and start without advanced decisions',async({page})=>{
+ await page.goto('/checks/gold-guided-route/?state=thematic');
+ const selector=page.getByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+ await selector.selectOption('30');
+ const start=page.getByRole('button',{name:'Estudiar tema 30'});
+ await expect(start).toBeEnabled();
+ await expect(page.getByRole('combobox',{name:'Apartado de estudio'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Activar modo repaso'})).toHaveCount(0);
+ await start.click();
+ await expect(page.getByText('Destino simulado: Manual · Tema 30 · T30-E01-R002',{exact:true})).toBeVisible();
 });

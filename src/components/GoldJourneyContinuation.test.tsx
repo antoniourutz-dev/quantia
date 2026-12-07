@@ -373,7 +373,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   const full=guided(),selected=topicPlan(),p=props(),continuity=new GoldLearningContinuity();
   m.load.mockImplementation(async(_u,_m,options)=>({journey:null,plan:options?.topicNumber===30?selected:full,topicChoices:choices}));
   const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
-  const selector=await screen.findByRole('combobox',{name:'Recorrido de estudio'});
+  const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
   expect(selector).toHaveValue('');
   fireEvent.change(selector,{target:{value:'30'}});
   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30})));
@@ -382,7 +382,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   expect(m.begin).not.toHaveBeenCalled();expect(m.advance).not.toHaveBeenCalled();
   view.unmount();
   render(<GoldPilotCoach {...p} continuous continuity={new GoldLearningContinuity()}/>);
-  const restored=await screen.findByRole('combobox',{name:'Recorrido de estudio'});expect(restored).toHaveValue('30');
+  const restored=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});expect(restored).toHaveValue('30');
   await waitFor(()=>expect(restored).not.toBeDisabled());
   fireEvent.change(restored,{target:{value:''}});
   await waitFor(()=>expect(restored).not.toBeDisabled());
@@ -393,7 +393,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   const p=props(),continuity=new GoldLearningContinuity();
   m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:choices});
   const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
-  const selector=await screen.findByRole('combobox',{name:'Recorrido de estudio'});
+  const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
   fireEvent.change(selector,{target:{value:'30'}});
   await screen.findByRole('button',{name:'Retomar lectura'});
   expect(screen.getByText(/El cambio se aplicará cuando termine el bloque activo/)).toBeInTheDocument();
@@ -423,7 +423,7 @@ describe('GL-TEMA-02/03 scoped selector and safe continuation',()=>{
   const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudyTopic('u1',30);
   const plan=topicPlan();m.load.mockResolvedValue({journey:null,plan,topicChoices:choices});m.begin.mockResolvedValue(reading);
   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
-  fireEvent.click(await screen.findByRole('button',{name:'Estudiar este apartado'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Estudiar tema 30'}));
   await screen.findByRole('button',{name:'Retomar lectura'});
   expect(p.onStudy).not.toHaveBeenCalled();expect(p.onGoldStart).not.toHaveBeenCalled();
  });
@@ -446,6 +446,7 @@ describe('GL-TEMA-04 hierarchical scope selector',()=>{
    const p=props(),continuity=new GoldLearningContinuity();continuity.selectStudyTopic('u1',30);
    m.load.mockImplementation(async(_u,_m,o)=>({journey:null,plan:makePlan(o?.anchor),topicChoices:choices,sectionChoices:sections}));
    const view=render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByText('Más opciones de estudio',{selector:'summary'}));
    const section=await screen.findByRole('combobox',{name:'Apartado de estudio'});
    fireEvent.change(section,{target:{value:'E01'}});
    const knowledge=await screen.findByRole('combobox',{name:'Conocimiento concreto'});
@@ -456,6 +457,7 @@ describe('GL-TEMA-04 hierarchical scope selector',()=>{
    expect(continuity.studySelection('u1')).toEqual({topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
    expect(m.begin).not.toHaveBeenCalled();view.unmount();
    render(<GoldPilotCoach {...p} continuous continuity={new GoldLearningContinuity()}/>);
+   fireEvent.click(await screen.findByText('Más opciones de estudio',{selector:'summary'}));
    const restored=await screen.findByRole('combobox',{name:'Conocimiento concreto'});expect(restored).toHaveValue('T30-E01-R002');
    await waitFor(()=>expect(restored).toBeEnabled());
    const sectionAgain=screen.getByRole('combobox',{name:'Apartado de estudio'});
@@ -510,6 +512,7 @@ describe('GL-TEMA-05 map navigation',()=>{
    const map={overall:counts,topics:[{topicNumber:30,title:'Acto administrativo',counts}]};
    m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:[{topicNumber:30,title:'Acto administrativo'}],knowledgeMap:map});
    render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByText('Más opciones de estudio',{selector:'summary'}));
    const toggle=await screen.findByText('Mapa de conocimientos',{selector:'summary'});
    fireEvent.click(toggle);
    fireEvent.click(await screen.findByRole('button',{name:'Estudiar tema 30'}));
@@ -526,6 +529,7 @@ describe('GL-TEMA-06 review mode continuity',()=>{
    const p=props(),continuity=new GoldLearningContinuity(),choices=[{topicNumber:11,title:'Prevención'}];
    m.load.mockResolvedValue({journey:reading,plan:null,topicChoices:choices,reviewOverview:overview});
    render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   fireEvent.click(await screen.findByText('Más opciones de estudio',{selector:'summary'}));
    fireEvent.click(await screen.findByRole('button',{name:'Activar modo repaso'}));
    await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({reviewOnly:true,includeKnowledgeMap:true})));
    await screen.findByRole('button',{name:'Retomar lectura'});
@@ -547,5 +551,21 @@ describe('GL-TEMA-06 review mode continuity',()=>{
    fireEvent.click(await screen.findByRole('button',{name:'Comenzar repaso'}));
    await screen.findByRole('button',{name:'Continuar práctica'});
    expect(p.onGoldStart).not.toHaveBeenCalled();expect(p.onStudy).not.toHaveBeenCalled();
+ });
+});
+
+describe('GOLD simple topic entry',()=>{
+ it('starts whole-topic learning when choosing a new topic, retaining the exam date but not advanced scope or review mode',async()=>{
+   const p=props(),continuity=new GoldLearningContinuity();
+   continuity.selectStudySelection('u1',{topicNumber:11,epigraph:'E01',anchor:'T11-E01-R001',reviewOnly:true,examDay:'2027-01-15'});
+   const choices=[{topicNumber:11,title:'Prevención'},{topicNumber:30,title:'Acto administrativo'}];
+   const plan=guided();m.load.mockResolvedValue({journey:null,plan,topicChoices:choices,sectionChoices:[]});
+   render(<GoldPilotCoach {...p} continuous continuity={continuity}/>);
+   const selector=await screen.findByRole('combobox',{name:'¿Qué quieres estudiar? · Recorrido de estudio'});
+   expect(screen.getByText('Más opciones de estudio').closest('details')).not.toHaveAttribute('open');
+   fireEvent.change(selector,{target:{value:'30'}});
+   await waitFor(()=>expect(m.load).toHaveBeenLastCalledWith('u1',20,expect.objectContaining({topicNumber:30,examDay:'2027-01-15'})));
+   expect(continuity.studySelection('u1')).toEqual({topicNumber:30,examDay:'2027-01-15'});
+   expect(m.begin).not.toHaveBeenCalled();
  });
 });

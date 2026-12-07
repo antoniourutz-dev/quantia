@@ -62,6 +62,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
  const [mapExpanded,setMapExpanded]=useState(false);
  const [mapFilter,setMapFilter]=useState<GoldMapFilter>('all');
  const [calendarExpanded,setCalendarExpanded]=useState(false);
+ const [toolsExpanded,setToolsExpanded]=useState(false);
  const [catalog,setCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;choices:GoldTopicChoice[]}|null>(null);
  const topicChoices=catalog?.userId===userId&&catalog.scope===continuity?catalog.choices:undefined;
  const [detailCatalog,setDetailCatalog]=useState<{userId:string;scope:GoldLearningContinuity|undefined;topicNumber:number;choices:GoldSectionChoice[]}|null>(null);
@@ -279,7 +280,9 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    if(!topicChoices)return;
    const next=value===''?null:Number(value);
    if(next!==null&&!topicChoices.some(t=>t.topicNumber===next))return;
-   applyScope({topicNumber:next});
+   // The everyday topic selector means learning the whole chosen topic.
+   // Advanced scopes and review mode must not silently carry over.
+   commitSelection({topicNumber:next,...(examDay?{examDay}:{})});
  };
  const selectEpigraph=(value:string)=>{
    if(topicNumber===null||!sectionChoices)return;
@@ -358,6 +361,23 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    </div>
    <div data-testid={surface==='results'?'gold-result-layout':undefined} className={'q-gold-body '+(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
+   {surface==='coach'&&(!error||topicChoices)&&<div className="space-y-2 border-b border-slate-200 pb-3">
+      <label className="block text-sm font-bold text-slate-900">
+        ¿Qué quieres estudiar?
+        <span className="sr-only"> · Recorrido de estudio</span>
+        <select aria-label="¿Qué quieres estudiar? · Recorrido de estudio" className="q-control mt-1.5 block min-h-11 w-full min-w-0 px-3 py-2 text-sm font-semibold" value={topicNumber??''} disabled={blocked||error||!topicChoices} onChange={e=>selectScope(e.target.value)}>
+          <option value="">Formación integral · Todos los temas</option>
+          {topicChoices&&<optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>}
+          {topicNumber!==null&&!topicChoices?.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber}</option>}
+        </select>
+      </label>
+      {!topicChoices?<p className="text-xs text-slate-600">{refreshing||!model?'Cargando temas disponibles…':'Los temas no están disponibles en este momento.'}</p>:journey?<p className="text-xs text-slate-600">{topicNumber!==null?'Tema '+topicNumber+' seleccionado. ':''}El cambio se aplicará cuando termine el bloque activo y su posible refuerzo.</p>:null}
+      {(epigraph||reviewOnly)&&<div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-600">{reviewOnly?(journey?'Próximo bloque: repaso':'Modo repaso activo'):anchor?'Conocimiento concreto seleccionado':'Apartado seleccionado'}</p>
+        <button type="button" className={secondary} disabled={blocked||error} onClick={()=>commitSelection({topicNumber,...(examDay?{examDay}:{})})}>{topicNumber===null?'Continuar formación integral':'Estudiar tema completo'}</button>
+      </div>}
+      {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
+    </div>}
    {waitingForResult?<GoldResultPending saving={disabled}/>:
     !model&&!error?<div role="status" className={'q-gold-pending flex items-center justify-center gap-2 text-sm '+(surface==='coach'?'min-h-16':'min-h-[18rem]')}><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
@@ -389,22 +409,16 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         <p className={'text-sm '+muted}>{plan.gold.reviewOnly||plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
         {mainSurface&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-600">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
         {plan.gold.route&&<p aria-label="Tu ruta de aprendizaje" className="text-xs text-indigo-700">Leer → Practicar → Comprobar{plan.gold.route.stage==='review'?' · Repaso de un apartado anterior':''}</p>}
-        {plan.gold.reviewOnly&&plan.kind==='practice'?btn('Comenzar repaso','begin'):plan.gold.reviewOnly?btn('Actualizar repasos','refresh',true):plan.gold.route?.stage==='complete'&&anchor&&plan.gold.manual?btn('Consultar este conocimiento','read'):plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
+        {plan.gold.reviewOnly&&plan.kind==='practice'?btn('Comenzar repaso','begin'):plan.gold.reviewOnly?btn('Actualizar repasos','refresh',true):plan.gold.route?.stage==='complete'&&anchor&&plan.gold.manual?btn('Consultar este conocimiento','read'):plan.gold.route?.stage==='waiting'&&plan.gold.manual?btn('Seguir estudiando este apartado','read'):surface==='coach'&&topicNumber!==null&&!epigraph&&!reviewOnly&&['study','practice'].includes(plan.kind)?btn('Estudiar tema '+topicNumber,'begin'):plan.gold.route?.stage==='learning'?btn('Estudiar este apartado','begin'):plan.gold.planner?.additionalMode&&['study','practice'].includes(plan.kind)?<>
           {btn('Continuar aprendiendo','begin')}
          </>:plan.kind==='study'?btn(mainSurface?'Empezar lectura':'Estudiar apartado recomendado','begin'):plan.kind==='practice'?btn(mainSurface?'Empezar':plan.gold.planner?'Comenzar bloque':'Comenzar aprendizaje','begin'):btn('Comprobar disponibilidad','refresh',true)}
         {!mainSurface&&['study','practice'].includes(plan.kind)&&<p className={'text-xs '+muted}>El bloque se guarda al comenzar. El plan de hoy se reajusta con tus respuestas sincronizadas.</p>}
        </div>}
      </div>
 
-   {surface==='coach'&&topicChoices&&<div className="space-y-2 rounded-xl border border-slate-200 p-3">
-      <label className="block text-sm font-semibold text-slate-900">
-        Recorrido de estudio
-        <select aria-label="Recorrido de estudio" className="q-control mt-2 block w-full min-w-0 px-3 py-2 text-sm" value={topicNumber??''} disabled={blocked||error} onChange={e=>selectScope(e.target.value)}>
-          <option value="">Formación integral</option>
-          <optgroup label="Estudiar un tema">{topicChoices.map(t=><option key={t.topicNumber} value={t.topicNumber}>{t.title==='Tema '+t.topicNumber?t.title:'Tema '+t.topicNumber+' · '+t.title}</option>)}</optgroup>
-          {topicNumber!==null&&!topicChoices.some(t=>t.topicNumber===topicNumber)&&<option value={topicNumber}>Tema {topicNumber} · Sin material disponible</option>}
-        </select>
-      </label>
+     {surface==='coach'&&(sectionChoices||model.reviewOverview||model.knowledgeMap||topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026'))&&<details className="q-gold-details rounded-xl border border-slate-200" open={toolsExpanded} onToggle={e=>setToolsExpanded(e.currentTarget.open)}>
+       <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium text-slate-600 focus-visible:outline focus-visible:outline-2">Más opciones de estudio</summary>
+       <div className="space-y-3 border-t border-slate-200 p-3 sm:p-4">
       {topicNumber!==null&&sectionChoices&&<>
         <label className="block text-sm font-semibold text-slate-900">
           Apartado
@@ -424,16 +438,15 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
         </label>}
         {sectionChoices.length===0&&<p className="text-xs text-slate-600">No hay apartados con material GOLD verificable para este tema.</p>}
       </>}
-      {reviewOnly&&<p className="text-xs font-semibold text-indigo-700">{journey?'Próximo bloque: repaso':'Modo repaso activo'} · {topicNumber===null?'Todos los temas':anchor?'Conocimiento seleccionado':epigraph?'Apartado seleccionado':'Tema seleccionado'}</p>}
-      <p className="text-xs text-slate-600">{journey?'El cambio se aplicará cuando termine el bloque activo y su posible refuerzo. Tu actividad pendiente se conserva.':topicNumber===null?'Sigue el recorrido completo a tu ritmo o elige un tema concreto.':anchor?'Estudio y repaso de esta regla del manual y sus preguntas vinculadas. Tu aprendizaje cuenta también en la formación integral.':epigraph?'Avanza por los conocimientos de este apartado, sin salir de él. Tu aprendizaje cuenta también en la formación integral.':'Estudia y repasa solo el tema elegido. Tu aprendizaje cuenta también en la formación integral.'}</p>
-      {!scopeStored&&<p role="status" className="text-xs text-slate-600">No se ha podido guardar esta preferencia en el navegador.</p>}
-    </div>}
+
      {surface==='coach'&&model.reviewOverview&&<GoldReviewPanel overview={model.reviewOverview} selection={selection} disabled={blocked||error}
        calendarExpanded={calendarExpanded} onCalendarExpanded={setCalendarExpanded}
        onMode={enabled=>commitSelection({topicNumber,epigraph,anchor,examDay,...(enabled?{reviewOnly:true}:{})})}
        onExamDay={value=>{if(!value||isGoldExamDay(value))commitSelection({topicNumber,epigraph,anchor,reviewOnly,...(value?{examDay:value}:{})});}}/>}
      {surface==='coach'&&model.knowledgeMap&&<GoldKnowledgeMapPanel map={model.knowledgeMap} selection={selection} disabled={blocked||error} onSelect={next=>commitSelection({...next,...(examDay?{examDay}:{})})} expanded={mapExpanded} onExpandedChange={setMapExpanded} activeFilter={mapFilter} onFilterChange={setMapFilter}/>}
      {surface==='coach'&&topicNumber===null&&!reviewOnly&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
+       </div>
+     </details>}
      {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">
