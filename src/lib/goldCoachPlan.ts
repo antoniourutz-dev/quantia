@@ -10,6 +10,7 @@ import {diagnoseGoldTeachingDemand,type GoldTeachingDiagnosis} from './goldTeach
 import {buildGoldStudyPriority,classifyIvapSignal,findGoldStudyIntervention,type PriorityQuestion,type PriorityReason} from './goldStudyPriority';
 export const GOLD_CURRICULUM='gv_adm_c1_2026';
 export const GOLD_OPPOSITION='d6414eb0-9de5-4180-a01f-ad2ce932166f';
+export type GoldTopicChoice={topicNumber:number;title:string};
 export type GoldManual={topicId:string;topicNumber:number;versionId:string};
 export type GoldRow=Record<string,unknown>;
 export type GoldEligible=PriorityQuestion & {topicNumber:number;versionId:string};
@@ -19,7 +20,7 @@ export type GoldLearningRoute={stage:'learning'|'review'|'waiting'|'complete'|'u
 // Planning-only items cannot be passed to a test as full Question objects.
 export type GoldPlanningItem={id:string;planningOnly:true};
 export type GoldPlanItem=Question|GoldPlanningItem;
-export type GoldCoachPlan<Q extends GoldPlanItem=Question>=Omit<CoachTodayPlan,'theory'> & {theory:Q[];gold:{eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
+export type GoldCoachPlan<Q extends GoldPlanItem=Question>=Omit<CoachTodayPlan,'theory'> & {theory:Q[];gold:{topicChoices?:GoldTopicChoice[];eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
