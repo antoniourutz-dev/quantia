@@ -23,7 +23,7 @@ describe('Original catalog presentation',()=>{
     const list=await screen.findByRole('list',{name:'Temas y recursos'});
     const row=within(list).getByTestId('study-topic-card-1');
     expect(row.querySelector('[data-topic-icon="constitution"]')).not.toBeNull();
-    expect(within(list).getByTestId('study-topic-card-2').querySelector('[data-topic-icon="procurement"]')).not.toBeNull();
+    expect(within(list).getByTestId('study-topic-card-2').querySelector('[data-topic-icon="territory"]')).not.toBeNull();
     expect(within(row).getByRole('progressbar',{name:'Lectura del tema 1'})).toHaveAttribute('aria-valuenow','38');
     expect(within(row).queryByRole('button',{name:/Practicar Tema/})).not.toBeInTheDocument();
     fireEvent.click(within(row).getByRole('button',{name:'Más materiales del Tema 1'}));
@@ -38,6 +38,7 @@ describe('Original catalog presentation',()=>{
     render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
     const list=await screen.findByRole('list',{name:'Temas y recursos'});
     expect(within(list).queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(within(list).getByTestId('study-topic-card-2').querySelector('[data-topic-icon="procurement"]')).not.toBeNull();
     expect(screen.getByRole('button',{name:'Sin empezar'})).toBeDisabled();
     expect(within(list).getByRole('button',{name:/Estudiar Tema 1/})).toBeEnabled();
   });
