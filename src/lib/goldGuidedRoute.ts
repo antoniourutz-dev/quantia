@@ -23,12 +23,18 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const order=new Map(anchorOrder.map((anchor,i)=>[anchor,i]));
  const sections=[...grouped.values()].sort((a,b)=>a[0].topicNumber-b[0].topicNumber||
   (order.get(a[0].manualAnchor!)??Infinity)-(order.get(b[0].manualAnchor!)??Infinity)||a[0].manualAnchor!.localeCompare(b[0].manualAnchor!));
- const checked=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].every(f=>goldInitiallyChecked(byFamily.get(f)!));
- const frontier=sections.findIndex(s=>!checked(s));
- const checkedSections=sections.filter(checked).length;
- const earlier=frontier<0?sections:sections.slice(0,frontier);
- const earlierKeys=new Set(earlier.map(s=>sectionKey(s[0])));
+ const pendingIn=(section:GoldEligible[])=>[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!));
+ const checked=(section:GoldEligible[])=>pendingIn(section).length===0;
  const deferredFamilies=new Set(pool.filter(q=>deferredFocusIds.has(q.id)).map(q=>q.family));
+ const firstPending=sections.findIndex(s=>!checked(s));
+ // A server-scheduled deferral is not a pass. Continue with the next
+ // actionable section and return to the earliest pending section when possible.
+ const actionable=sections.findIndex(s=>pendingIn(s).some(f=>!deferredFamilies.has(f)));
+ const frontier=actionable>=0?actionable:firstPending;
+ const skippedDeferred=firstPending>=0&&frontier>firstPending;
+ const checkedSections=sections.filter(checked).length;
+ const earlier=firstPending<0?sections:sections.slice(0,firstPending);
+ const earlierKeys=new Set(earlier.map(s=>sectionKey(s[0])));
  const last=[...valid].sort((a,b)=>Date.parse(b.answeredAt)-Date.parse(a.answeredAt)||a.sessionId.localeCompare(b.sessionId))[0];
  const lastSession=last?valid.filter(e=>e.sessionId===last.sessionId):[];
  const sessionStart=lastSession.length?Math.min(...lastSession.map(e=>Date.parse(e.answeredAt))):now;
@@ -41,7 +47,7 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const section=review?sections.find(s=>sectionKey(s[0])===sectionKey(byId.get(review.questionId)!)):frontier<0?undefined:sections[frontier];
  let stage:GoldLearningRoute['stage']=review?'review':section?'learning':pool.length?'complete':'unavailable';
  let ids:string[]=[],focus:GoldEligible|undefined;
- const pending=section?[...new Set(section.map(q=>q.family))].filter(f=>!goldInitiallyChecked(byFamily.get(f)!)):[];
+ const pending=section?pendingIn(section):[];
  if(stage==='review'&&section){ids=reviews.filter(c=>sectionKey(byId.get(c.questionId)!)===sectionKey(section![0])).slice(0,5).map(c=>c.questionId);}
  else if(section){
   const family=pending.find(f=>!deferredFamilies.has(f));
@@ -59,7 +65,7 @@ export function buildGoldGuidedRoutePlan(base:GoldCoachPlan,questions:Question[]
  const route:GoldLearningRoute={stage,checkedSections,totalSections:sections.length,position:section?sections.indexOf(section)+1:sections.length,topicNumber:target?.topicNumber??null,anchor:target?.anchor??null,versionId:target?.versionId??null,pendingFamilies:pending.length};
  const kind=stage==='learning'?'study':stage==='review'?'practice':stage==='unavailable'?'empty':'waiting';
  const title=stage==='learning'?'Estudia este apartado':stage==='review'?'Repasamos lo anterior':stage==='waiting'?'Sigamos con este apartado':stage==='complete'?'Tu recorrido sigue en repaso':'No hay apartados disponibles';
- const description=stage==='learning'?'Primero leeremos el apartado; después comprobaremos lo aprendido.':stage==='review'?'Recordaremos un apartado ya trabajado antes de retomar el recorrido.':stage==='waiting'?'Este apartado sigue pendiente. Puedes estudiarlo mientras llega su próxima comprobación.':stage==='complete'?'Has realizado la comprobación inicial del material disponible. Los próximos repasos comprobarán su retención.':'Aún no hay material autorizado para preparar el recorrido.';
+ const description=stage==='learning'?(skippedDeferred?'Seguimos con el siguiente apartado disponible. Volveremos a los anteriores cuando toque su comprobación.':'Primero leeremos el apartado; después comprobaremos lo aprendido.'):stage==='review'?'Recordaremos un apartado ya trabajado antes de retomar el recorrido.':stage==='waiting'?'Este apartado sigue pendiente. Puedes estudiarlo mientras llega su próxima comprobación.':stage==='complete'?'Has realizado la comprobación inicial del material disponible. Los próximos repasos comprobarán su retención.':'Aún no hay material autorizado para preparar el recorrido.';
  const planner=base.gold.planner;
  const lane=stage==='review'?'review':section?.some(q=>byFamily.get(q.family)?.status==='difficulty')?'repair':'advance';
  const minutes=ids.length*(stage==='review'?1:2),reserve=stage==='learning'?minutes*2:minutes;
