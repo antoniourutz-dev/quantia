@@ -1,12 +1,15 @@
 import type { Question } from '../types';
 import type { PracticeMode } from '../types';
 import { supabase } from './supabaseClient';
+import {emptyObservation,normalizeObservation,addObservationSupport,addObservationSelection,clearObservationSelection,submitObservationSelection,isObservationScope,type ClientLearningObservation,type ObservationSupport} from './goldObservation.mjs';
 
 const STORAGE_PREFIX = 'quantia.question_activity.v1';
 const MAX_EVENTS = 20000;
 const SYNC_BATCH_SIZE = 100;
 const SYNC_DELAY_MS = 500;
 const ACTIVE_VIEW_RETENTION_MS = 24 * 60 * 60 * 1000;
+// Deliberately off unless the reviewed schema and pilot are ready. No runtime mastery credit.
+const observationEnabled = () => import.meta.env.VITE_GOLD_OBSERVATION_SHADOW === 'true';
 
 export type QuestionActivityEvent = {
   eventId: string;
@@ -21,6 +24,7 @@ export type QuestionActivityEvent = {
   answeredAt: string | null;
   isCorrect: boolean | null;
   pending: boolean;
+  learningObservation?: ClientLearningObservation;
 };
 
 export type ActivityContext = { userId: string; curriculum: string };
@@ -61,6 +65,7 @@ const readEvents = (context: ActivityContext): QuestionActivityEvent[] => {
         answeredAt: raw.answeredAt ?? (raw.isCorrect == null ? null : raw.viewedAt),
         isCorrect: typeof raw.isCorrect === 'boolean' ? raw.isCorrect : null,
         pending: raw.pending !== false,
+        ...(normalizeObservation(raw.learningObservation) ? {learningObservation:normalizeObservation(raw.learningObservation)!} : {}),
       } satisfies QuestionActivityEvent];
     });
   } catch {
@@ -81,10 +86,11 @@ const toCloudRow = (context: ActivityContext, event: QuestionActivityEvent) => (
   viewed_at: event.viewedAt,
   answered_at: event.answeredAt,
   is_correct: event.isCorrect,
+  ...(observationEnabled()&&event.learningObservation?{learning_observation_v1:event.learningObservation}:{}),
 });
 
 const eventVersion = (event: QuestionActivityEvent) =>
-  `${event.isCorrect ?? 'unanswered'}:${event.answeredAt ?? ''}`;
+  `${event.isCorrect ?? 'unanswered'}:${event.answeredAt ?? ''}:${JSON.stringify(event.learningObservation??null)}`;
 
 const compactDurableEvents = (events: QuestionActivityEvent[], now = Date.now()) => {
   const activeViewCutoff = now - ACTIVE_VIEW_RETENTION_MS;
@@ -202,13 +208,35 @@ export const recordQuestionView = (input: ViewInput) => {
     answeredAt: null,
     isCorrect: null,
     pending: true,
+    ...(observationEnabled()&&isObservationScope(input.curriculum,input.surface)&&input.question.practiceSource!=='official'&&!input.question.auditIncident
+      ? {learningObservation:addObservationSupport(emptyObservation(),input.surface==='mistake-review'?['mistake_review']:[])!}:{}),
   });
   writeEvents(input, events);
   scheduleSync(input);
 };
 
+type ObservationContext=ActivityContext & {eventId:string;questionId:string};
+// Only mutate a matching existing occurrence. Never create an authoritative
+// first response from a resume, a final score or an old row.
+function updateObservation(context:ObservationContext,update:(value:ClientLearningObservation)=>ClientLearningObservation|null){
+  if(!observationEnabled())return;
+  const events=readEvents(context);
+  const index=events.findIndex(e=>e.eventId===context.eventId&&e.questionId===context.questionId);
+  const event=events[index];
+  if(!event?.learningObservation||event.isCorrect!==null)return;
+  const next=update(event.learningObservation);
+  if(!next||JSON.stringify(next)===JSON.stringify(event.learningObservation))return;
+  events[index]={...event,learningObservation:next,pending:true};
+  writeEvents(context,events);scheduleSync(context);
+}
+export const recordQuestionSupport=(context:ObservationContext & {signals:readonly ObservationSupport[]})=>
+  updateObservation(context,o=>addObservationSupport(o,context.signals));
+export const recordQuestionSelection=(context:ObservationContext & {option:string;at:string;signals?:readonly ObservationSupport[]})=>
+  updateObservation(context,o=>addObservationSelection(o,context.option,context.at,context.signals));
+export const recordQuestionClear=(context:ObservationContext)=>updateObservation(context,clearObservationSelection);
+
 export const recordQuestionAnswer = (
-  context: ActivityContext & { eventId: string; isCorrect: boolean },
+  context: ActivityContext & { eventId: string; isCorrect: boolean; selectedOption?:string; selectionAt?:string },
 ) => {
   const events = readEvents(context);
   const index = events.findIndex((event) => event.eventId === context.eventId);
@@ -217,6 +245,8 @@ export const recordQuestionAnswer = (
     ...events[index],
     answeredAt: new Date().toISOString(),
     isCorrect: context.isCorrect,
+    ...(observationEnabled()&&events[index].learningObservation&&context.selectedOption&&context.selectionAt
+      ? {learningObservation:submitObservationSelection(events[index].learningObservation,context.selectedOption,context.selectionAt)??events[index].learningObservation}:{}),
     pending: true,
   };
   writeEvents(context, events);
