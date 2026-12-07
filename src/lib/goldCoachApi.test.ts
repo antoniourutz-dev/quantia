@@ -372,3 +372,44 @@ describe('GL-TEMA-02 published topic choices',()=>{
   expect(p.theory.map(q=>q.id)).toEqual(['30']);
  });
 });
+
+describe('GL-TEMA-04 published epigraphs and knowledge',()=>{
+ const detailRow=(id:number,rule:string)=>{const r=topicRow(id,30);return {...r,audit_metadata:{gold_families_v1:{...r.audit_metadata.gold_families_v1,rule_id:rule}}};};
+ const body='## 1. Concepto (E01)\n### 1.1. Definición <a id="T30-E01-R001"></a>'+'\x60R001\x60'+
+ '\n### 1.2. Rasgos <a id="T30-E01-R002"></a>\n### Sin preguntas <a id="T30-E01-R009"></a>'+
+ '\n## 2. Eficacia (E02)\n**2.1. Efectos** <a id="T30-E02-R003"></a>';
+ beforeEach(()=>{
+   mocks.catalog.mockResolvedValue([topicCatalog(30),topicCatalog(1)]);
+   mocks.range.mockResolvedValue({data:[topicRow(1,1),detailRow(30,'T30-E01-R001'),detailRow(31,'T30-E01-R002'),detailRow(32,'T30-E02-R003')],error:null,count:4});
+   mocks.body.mockImplementation(async(version:string)=>version==='manual-30'?body:'### Constitución <a id="T01-E01-R001"></a>');
+ });
+ it('lists only linked published rules in manual order, and preserves the same catalog within a detail',async()=>{
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E02'});
+   expect(p.gold.sectionChoices).toEqual([
+    {epigraph:'E01',title:'1. Concepto',knowledge:[{anchor:'T30-E01-R001',title:'1.1. Definición'},{anchor:'T30-E01-R002',title:'1.2. Rasgos'}]},
+    {epigraph:'E02',title:'2. Eficacia',knowledge:[{anchor:'T30-E02-R003',title:'2.1. Efectos'}]},
+   ]);
+   expect(p.gold.eligible).toBe(1);expect(p.theory.map(q=>q.id)).toEqual(['32']);
+   expect(mocks.body).toHaveBeenCalledTimes(1);
+ });
+ it('isolates the selected rule and rebuilds from shared evidence without silently widening scope',async()=>{
+   const scope={topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'};
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),scope);
+   expect(p.gold.manual?.anchor).toBe(scope.anchor);expect(p.theory.map(q=>q.id)).toEqual(['31']);
+   mocks.activity.mockResolvedValue([answer('31',0,true,'confirmed')]);
+   const checked=await loadGoldSequentialCoach(user,20,new Set(),new Set(),scope);
+   expect(checked.gold.route).toMatchObject({stage:'complete',checkedSections:1,totalSections:1});
+   const topic=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30});
+   expect(topic.gold.route?.checkedSections).toBe(1);expect(topic.gold.manual?.anchor).toBe('T30-E01-R001');
+   const stale=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{...scope,anchor:'T30-E01-R009'});
+   expect(stale.gold.route?.stage).toBe('unavailable');expect(stale.theory).toEqual([]);
+   expect(mocks.range).toHaveBeenCalledTimes(1);
+ });
+ it('rejects mismatched identifiers and duplicate anchors are never selectable',async()=>{
+   await expect(loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E02',anchor:'T30-E01-R002'})).rejects.toThrow('Ámbito de estudio');
+   mocks.body.mockResolvedValue(body+'\n### Duplicado <a id="T30-E01-R002"></a>');
+   const p=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   expect(p.gold.route?.stage).toBe('unavailable');
+   expect(p.gold.sectionChoices?.flatMap(s=>s.knowledge).some(k=>k.anchor==='T30-E01-R002')).toBe(false);
+ });
+});

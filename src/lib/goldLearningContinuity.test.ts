@@ -42,3 +42,20 @@ describe('GL-TEMA-03 study preference continuity',()=>{
   }finally{localStorage.clear();}
  });
 });
+
+describe('GL-TEMA-04 detail preference',()=>{
+ it('migrates the former numeric preference and isolates saved detail per account',()=>{
+   const key='kuantia.gold-learning.scope.v1:gv_adm_c1_2026:u1';localStorage.clear();
+   try{
+     localStorage.setItem(key,'30');
+     const c=new GoldLearningContinuity();expect(c.studySelection('u1')).toEqual({topicNumber:30});
+     const selection={topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'};
+     expect(c.selectStudySelection('u1',selection)).toBe(true);
+     c.clear();expect(new GoldLearningContinuity().studySelection('u1')).toEqual(selection);
+     expect(c.studySelection('u2')).toEqual({topicNumber:null});
+     expect(c.selectStudySelection('u1',{...selection,anchor:'T11-E01-R002'})).toBe(false);
+     expect(c.studySelection('u1')).toEqual(selection);
+     c.selectStudyTopic('u1',11);expect(new GoldLearningContinuity().studySelection('u1')).toEqual({topicNumber:11});
+   }finally{localStorage.clear();}
+ });
+});

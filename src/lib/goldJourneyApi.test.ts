@@ -149,3 +149,18 @@ describe('GL-TEMA-02/03 scoped journey loading',()=>{
   expect(m.rpc.mock.calls.map(call=>call[1].p_action)).toEqual(['get']);
  });
 });
+
+describe('GL-TEMA-04 scoped journey API',()=>{
+ it('passes the requested epigraph and anchor through both overview and fresh planning',async()=>{
+   const plan=planned();const sectionChoices=[{epigraph:'E01',title:'Conceptos',knowledge:[{anchor:'T11-E01-R001',title:'Regla'}]}];
+   plan.gold.sectionChoices=sectionChoices;m.plan.mockResolvedValue(plan);
+   const options={topicNumber:11,epigraph:'E01',anchor:'T11-E01-R001'};
+   const active=await loadGuidedGoldCoach('u1',20,options);
+   expect(active.journey?.id).toBe(j.id);expect(active.sectionChoices).toEqual(sectionChoices);
+   expect(m.plan).toHaveBeenLastCalledWith('u1',20,new Set(),new Set(['5','3','2']),options);
+   m.rpc.mockResolvedValue(state(null));
+   const next=await loadGuidedGoldCoach('u1',20,options);
+   expect(next.sectionChoices).toEqual(sectionChoices);
+   expect(m.plan).toHaveBeenLastCalledWith('u1',20,new Set(),new Set(['5']),options);
+ });
+});
