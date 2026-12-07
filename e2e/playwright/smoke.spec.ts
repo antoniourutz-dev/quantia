@@ -782,7 +782,7 @@ test('Simulacro C1 recupera un error de catálogo con reintento',async({page})=>
   await expect(page.getByRole('button',{name:'Salir',exact:true})).toBeVisible();
 });
 
-test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y práctica vinculada', async ({page}) => {
+test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y práctica vinculada', async ({page,isMobile}) => {
   const c1 = 'gv_adm_c1_2026';
   await setupMockQuantia(page, false, c1);
   const official7 = 'Administración electrónica. Sede y portal: sistemas de identificación y firma electrónica. El archivo y el expediente administrativo.';
@@ -815,19 +815,21 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
       study_section_key:'T07-E04-R017',curriculum:c1,curriculum_key:c1,audit_status:'approved',question_origin:'own'}]));
   });
   await page.goto('/#temario/7/manual');
-  const dialog=page.getByRole('dialog',{name:'Tema 7 · Administración electrónica'});
-  await expect(dialog.getByRole('heading',{name:'Tema 7 · Administración electrónica',level:1})).toBeVisible();
-  await expect(dialog.getByText(official7,{exact:true})).toBeHidden();
-  await dialog.getByText('Enunciado oficial completo',{exact:true}).click();
-  await expect(dialog.getByText(official7,{exact:true})).toBeVisible();
-  await dialog.getByText('Enunciado oficial completo',{exact:true}).click();
-  await dialog.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
-  const inline=dialog.getByRole('button',{name:'Practicar este apartado: Sistemas de identificación y firma electrónica'});
+  const reader=page.getByRole(isMobile?'dialog':'region',{name:'Tema 7 · Administración electrónica'});
+  await expect(reader.getByRole('heading',{name:'Tema 7 · Administración electrónica',level:1})).toBeVisible();
+  await expect(reader.getByText(official7,{exact:true})).toBeHidden();
+  const officialTitle = reader.locator('summary').filter({ hasText: 'Enunciado oficial completo' });
+  if (isMobile) await officialTitle.tap();
+  else await officialTitle.click();
+  await expect(reader.getByText(official7,{exact:true})).toBeVisible();
+  await officialTitle.click();
+  await reader.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
+  const inline=reader.getByRole('button',{name:'Practicar este apartado: Sistemas de identificación y firma electrónica'});
   await inline.scrollIntoViewIfNeeded();
   await expect(inline).toBeVisible();
-  await expect(dialog.locator('article').getByRole('button',{name:/Practicar este apartado/})).toHaveCount(1);
+  await expect(reader.locator('article').getByRole('button',{name:/Practicar este apartado/})).toHaveCount(1);
   expect(await inline.evaluate(el=>Boolean((el.closest('article')?.querySelector('#T07-E05-R023')?.compareDocumentPosition(el) ?? 0) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
-  await dialog.getByRole('button',{name:'Volver al temario',exact:true}).click();
+  await reader.getByRole('button',{name:'Volver al temario',exact:true}).click();
   const list = page.getByRole('list', { name: 'Temas y recursos' });
   await expect(page.getByText('34 / 34 temas', { exact: true })).toBeVisible();
   await expect(page.getByRole('button',{name:'Continuar estudiando · Tema 7',exact:true})).toBeVisible();
@@ -855,7 +857,7 @@ test('Temario Administrativo C1: 34 títulos claros, búsqueda oficial y prácti
   await t30.getByRole('button',{name:/Repasar Tema 30/}).click();
   await expect(page).toHaveURL(/#temario\/30\/repaso$/);
   await page.goto('/#temario/7/manual');
-  await dialog.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
+  await reader.getByRole('navigation',{name:'Apartados principales'}).getByRole('link',{name:/Identificación y firma/}).click();
   await inline.click();
   await expect(page.getByText('¿Qué permite la firma electrónica?',{exact:true})).toBeVisible();
 });
