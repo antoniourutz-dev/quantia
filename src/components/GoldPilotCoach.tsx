@@ -72,13 +72,30 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
    let active=true;setRefreshing(true);setValidatedKey(null);setError(false);
    const generation=continuity?.generation();
    if(surface==='results'&&disabled)return ()=>{active=false;};
-   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes):
-     getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
+   let resumed=false;
+   const publish=(m:Model)=>{
+     if(!active)return false;
+     if(continuity&&continuity.generation()!==generation){setLoaded(null);setError(true);setRefreshing(false);return false;}
+     const j=continuity?continuity.remember(m.journey,generation):m.journey;
+     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:m.dailyPlan??m.plan?.gold.planner}});
+     setValidatedKey(contextKey);setRefreshing(false);return true;
+   };
+   const task=surface==='coach'?loadGuidedGoldCoach(userId,minutes,{onSavedJourney:j=>{
+     resumed=publish({journey:j,plan:null});
+   }}):getGoldJourney(userId).then(s=>({journey:s.journey,plan:null}));
    void task.then(m=>{
      if(!active)return;
-     if(continuity&&continuity.generation()!==generation){setLoaded(null);setError(true);setRefreshing(false);return;}
-     const j=continuity?continuity.remember(m.journey,generation):m.journey;
-     setLoaded({key:contextKey,scope:continuity,model:{journey:j,plan:m.plan,dailyPlan:'dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner}});setValidatedKey(contextKey);setRefreshing(false);
+     const dailyPlan='dailyPlan' in m?m.dailyPlan:m.plan?.gold.planner;
+     if(!resumed){publish({journey:m.journey,plan:m.plan,dailyPlan});return;}
+     // An overview finishing after a transition must never restore old state.
+     if(continuity&&continuity.generation()!==generation)return;
+     const returned=m.journey;
+     if(dailyPlan&&returned)setLoaded(current=>{
+       const j=current?.model.journey;
+       if(!current||current.key!==contextKey||current.scope!==continuity||!j||
+         j.id!==returned.id||j.phase!==returned.phase||j.session_id!==returned.session_id)return current;
+       return {...current,model:{...current.model,dailyPlan}};
+     });
    },()=>{
      if(!active)return;
      continuity?.clear();setLoaded(null);setError(true);setRefreshing(false);
@@ -126,7 +143,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      }
      if((action==='begin'||action==='read')&&plan){
        // Re-evaluate the recommendation before accepting it; no hidden change of objective.
-       const fresh=await loadGuidedGoldCoach(userId,minutes);
+       const fresh=await loadGuidedGoldCoach(userId,minutes,{includeDailyPlan:false});
        if(!live())return;
        if(fresh.journey){update(fresh.journey);return;}
        if(!fresh.plan||fresh.plan.kind!==plan.kind||fresh.plan.gold.intervention?.key!==plan.gold.intervention?.key||fresh.plan.gold.planner?.signature!==plan.gold.planner?.signature){
