@@ -1,0 +1,1115 @@
+{
+  "release": "APRENDIZAJE-02.5-0.1.0",
+  "date": "2026-12-07",
+  "manual": {
+    "version": "1.4",
+    "version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+    "sha256": "b0f96ff29ccf73988cb44dff7bac74e3689d681c53569d9772a7ebe6f6757b34"
+  },
+  "map_version": "GOLD-MAP-0.5.0",
+  "status": "draft_not_published",
+  "policy": "Targeted variants based on explicit missing facets. IDs are provisional. Manual/official text consulted; no independent legal audit, no exhaustive semantic duplicate check, no activation. Existing case-linked questions stay in original case. Objectives remain scope candidates.",
+  "validation": {
+    "drafts": 33,
+    "distinct_targets": 33,
+    "complete_candidates": 29,
+    "partial_candidates": 4,
+    "exact_normalized_stem_duplicates_against_102_and_11": 0,
+    "original_bank_items_checked": 102,
+    "prior_drafts_checked": 11,
+    "by_block": {
+      "B": 19,
+      "C": 5,
+      "D": 9
+    }
+  },
+  "items": [
+    {
+      "id": "T30-A025-001",
+      "block": "B",
+      "objective_id": "T30-E01-R001-K01",
+      "rule_id": "T30-E01-R001",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        51,
+        61
+      ],
+      "operation": "contraste",
+      "stem": "Según la clasificación doctrinal del manual, ¿qué correspondencia es adecuada entre una licencia concedida, un informe jurídico, un certificado de empadronamiento y una propuesta de resolución?",
+      "options": {
+        "a": "Voluntad, juicio, conocimiento y deseo, respectivamente.",
+        "b": "Conocimiento, voluntad, deseo y juicio.",
+        "c": "Juicio, deseo, voluntad y conocimiento.",
+        "d": "Deseo, conocimiento, juicio y voluntad."
+      },
+      "correct_answer": "a",
+      "explanation": "El manual distingue las cuatro clases de declaración; es una clasificación doctrinal, no una definición literal de la LPAC.",
+      "references": {
+        "text": "IVAP T31 §1.A",
+        "urls": [
+          "https://www.euskadi.eus/contenidos/empleo_publico/2022_adm_ope/es_def/adjuntos/Temario-Administrativos-2021-CAST-DIG.pdf"
+        ]
+      },
+      "existing_question_candidates": [
+        9274
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-002",
+      "block": "B",
+      "objective_id": "T30-E03-R015-K02",
+      "rule_id": "T30-E03-R015",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        159,
+        164
+      ],
+      "operation": "contraste",
+      "stem": "Las bases de tres ayudas prevén, respectivamente, eficacia ligada a un hecho futuro incierto, eficacia desde una fecha futura fija y obligación accesoria de destinar la ayuda a una finalidad. ¿Cómo se clasifican esas tres determinaciones?",
+      "options": {
+        "a": "Condición, modo y término.",
+        "b": "Condición, término y modo.",
+        "c": "Término, modo y condición.",
+        "d": "Modo, condición y término."
+      },
+      "correct_answer": "b",
+      "explanation": "La incertidumbre distingue la condición del término; el modo impone una carga accesoria dentro de la cobertura normativa.",
+      "references": {
+        "text": "IVAP T31 §1.C.3",
+        "urls": [
+          "https://www.euskadi.eus/contenidos/empleo_publico/2022_adm_ope/es_def/adjuntos/Temario-Administrativos-2021-CAST-DIG.pdf"
+        ]
+      },
+      "existing_question_candidates": [
+        9278
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-003",
+      "block": "B",
+      "objective_id": "T30-E04-R020-K02",
+      "rule_id": "T30-E04-R020",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        173,
+        206
+      ],
+      "operation": "contraste",
+      "stem": "Un servicio prepara acuerdos de tramitación de urgencia, ampliación de un plazo y realización de actuaciones complementarias. ¿En cuáles debe expresar la motivación exigida por el artículo 35.1.e?",
+      "options": {
+        "a": "Solo en los dos que alteran el plazo.",
+        "b": "Solo en el de actuaciones complementarias.",
+        "c": "En los tres acuerdos.",
+        "d": "Solo en el de urgencia."
+      },
+      "correct_answer": "c",
+      "explanation": "Los tres tipos de acuerdo están expresamente incluidos en la letra e.",
+      "references": {
+        "text": "35.1.e",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9260,
+        7617,
+        7618
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-004",
+      "block": "B",
+      "objective_id": "T30-E04-R021-K02",
+      "rule_id": "T30-E04-R021",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        173,
+        206
+      ],
+      "operation": "contraste",
+      "stem": "Se prepara una propuesta de resolución sancionadora, una resolución sancionadora y una resolución de responsabilidad patrimonial. ¿Qué documentos están sujetos al deber de motivación del artículo 35.1.h?",
+      "options": {
+        "a": "Únicamente las dos resoluciones definitivas.",
+        "b": "La propuesta y la resolución sancionadora, pero no la patrimonial.",
+        "c": "Solo la resolución de responsabilidad patrimonial.",
+        "d": "Los tres."
+      },
+      "correct_answer": "d",
+      "explanation": "La obligación alcanza la propuesta sancionadora y las decisiones finales de ambos tipos de procedimiento.",
+      "references": {
+        "text": "35.1.h",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9262
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-005",
+      "block": "B",
+      "objective_id": "T30-E05-R025-K01",
+      "rule_id": "T30-E05-R025",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        226,
+        231
+      ],
+      "operation": "aplicacion",
+      "stem": "Una unidad debe resolver una serie de nombramientos de idéntica naturaleza. El órgano competente puede identificar individualmente a cada persona. ¿Qué opción permite la ley respecto de la forma de esos actos?",
+      "options": {
+        "a": "Reunirlos en un único acto, si se individualizan los efectos.",
+        "b": "Dictar obligatoriamente un acto separado por cada persona.",
+        "c": "Reunirlos únicamente si todos los efectos son idénticos y no se individualizan.",
+        "d": "Reunirlos solo mediante una disposición reglamentaria."
+      },
+      "correct_answer": "a",
+      "explanation": "La refundición es facultativa para actos homogéneos, acordada por órgano competente e individualizando los efectos.",
+      "references": {
+        "text": "36.3",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7624
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-006",
+      "block": "B",
+      "objective_id": "T30-E06-R033-K02",
+      "rule_id": "T30-E06-R033",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        309,
+        319
+      ],
+      "operation": "contraste",
+      "stem": "Sin regla especial de cómputo, ¿qué diferencia hay entre el plazo para cursar una notificación desde que se dicta el acto y el plazo de no acceso que permite presumir rechazo en una notificación electrónica obligatoria?",
+      "options": {
+        "a": "Ambos son diez días naturales desde el acceso.",
+        "b": "Diez días hábiles para cursarla y diez naturales desde la puesta a disposición para el rechazo.",
+        "c": "Diez naturales para cursarla y diez hábiles para el rechazo.",
+        "d": "Ambos son diez días hábiles desde el dictado."
+      },
+      "correct_answer": "b",
+      "explanation": "El artículo 40.2 no fija días naturales, por lo que rige 30.2; el artículo 43.2 sí los establece expresamente para el rechazo.",
+      "references": {
+        "text": "40.2;30.2;43.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7593
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-007",
+      "block": "B",
+      "objective_id": "T30-E06-R033-K03",
+      "rule_id": "T30-E06-R033",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        309,
+        319
+      ],
+      "operation": "aplicacion",
+      "stem": "Una notificación contiene el texto completo y señala que la resolución no pone fin a la vía administrativa. Sin embargo, omite toda información sobre la impugnación. ¿Qué debe incorporar para completar su contenido, además de esos elementos ya incluidos?",
+      "options": {
+        "a": "Únicamente la fecha en que se firmó la resolución.",
+        "b": "La conformidad previa del interesado y del órgano judicial.",
+        "c": "Los recursos procedentes en su caso, ante qué órgano presentarlos y en qué plazo.",
+        "d": "Solo el nombre del funcionario que redactó el expediente."
+      },
+      "correct_answer": "c",
+      "explanation": "La revisión debe comprobar texto íntegro, fin de vía, recursos administrativos o judiciales procedentes, órgano y plazo. El enunciado aporta los dos primeros; esta variante evalúa la faceta pendiente.",
+      "references": {
+        "text": "40.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7593
+      ],
+      "link_scope": "partial_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-008",
+      "block": "B",
+      "objective_id": "T30-E06-R040-K02",
+      "rule_id": "T30-E06-R040",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        341,
+        364
+      ],
+      "operation": "aplicacion",
+      "stem": "En dos expedientes de una persona obligada a relacionarse electrónicamente, su representante comparece espontáneamente en una oficina de asistencia en materia de registro y pide recibir la primera notificación en persona; para la otra resulta necesaria la entrega directa por empleado público de la Administración notificante para asegurar la eficacia. ¿Qué permite el artículo 41.1?",
+      "options": {
+        "a": "Solo la primera; nunca se admite entrega directa de un empleado.",
+        "b": "Solo la segunda; la comparecencia espontánea no constituye excepción.",
+        "c": "Ninguna de las dos por existir obligación electrónica.",
+        "d": "Practicar ambas notificaciones por medios no electrónicos en esos supuestos."
+      },
+      "correct_answer": "d",
+      "explanation": "Son las dos excepciones facultativas previstas en 41.1, distintas de las exclusiones absolutas de 41.2.",
+      "references": {
+        "text": "41.1.a-b",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7994,
+        7600,
+        7634
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-009",
+      "block": "B",
+      "objective_id": "T30-E06-R040-K05",
+      "rule_id": "T30-E06-R040",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        341,
+        364
+      ],
+      "operation": "contraste",
+      "stem": "En un expediente, el acto debe acompañarse de un elemento que no puede convertirse en formato electrónico; en otro, la notificación contiene un cheque a favor de una persona obligada. ¿Cómo debe proceder la Administración respecto del canal electrónico?",
+      "options": {
+        "a": "No utilizarlo en ninguno de los dos supuestos.",
+        "b": "Utilizarlo en el primero si la persona está obligada.",
+        "c": "Utilizarlo en el segundo si la persona está obligada.",
+        "d": "Utilizarlo en ambos si conserva copia en sede."
+      },
+      "correct_answer": "a",
+      "explanation": "El artículo 41.2 excluye ambos supuestos del canal electrónico, incluso aunque exista obligación general.",
+      "references": {
+        "text": "41.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7600,
+        7634,
+        7994
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-010",
+      "block": "B",
+      "objective_id": "T30-E06-R043-K01",
+      "rule_id": "T30-E06-R043",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        390,
+        401
+      ],
+      "operation": "comprension",
+      "stem": "¿Qué descripción distingue correctamente los sistemas de práctica de la notificación electrónica y la comparecencia en sede?",
+      "options": {
+        "a": "La sede permite exclusivamente consultar notificaciones en papel y no requiere identificación.",
+        "b": "Puede practicarse por sede, dirección electrónica habilitada única o ambos sistemas según disponga la Administración; comparecer en sede exige acceso identificado al contenido.",
+        "c": "Solo se practica por correo electrónico ordinario; abrir un aviso equivale a comparecer.",
+        "d": "Siempre deben usarse conjuntamente sede y dirección habilitada; basta consultar la lista de avisos."
+      },
+      "correct_answer": "b",
+      "explanation": "La norma permite sede, DEHú o ambos y exige que el acceso al contenido en sede se produzca con identificación.",
+      "references": {
+        "text": "43.1",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7628,
+        7630,
+        7996,
+        9276
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-011",
+      "block": "B",
+      "objective_id": "T30-E06-R043-K04",
+      "rule_id": "T30-E06-R043",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        390,
+        401
+      ],
+      "operation": "contraste",
+      "stem": "¿Qué distinción existe entre la puesta a disposición de una notificación íntegra en sede o dirección electrónica habilitada única y el Punto de Acceso General electrónico?",
+      "options": {
+        "a": "El Punto de Acceso General fija por sí solo la fecha de dictado de todos los actos.",
+        "b": "Ambos conceptos se refieren exclusivamente al momento en que la persona abre el correo ordinario.",
+        "c": "La puesta a disposición cumple la obligación temporal del artículo 40.4; el Punto de Acceso General funciona como portal desde el que se puede acceder a notificaciones.",
+        "d": "La puesta a disposición solo es un aviso y el Punto de Acceso General es el único medio de practicar la notificación."
+      },
+      "correct_answer": "c",
+      "explanation": "El artículo 43.3 trata el cumplimiento del plazo máximo y el 43.4 define el portal de acceso. No se identifican con el acceso efectivo.",
+      "references": {
+        "text": "40.4;43.3-4",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7996,
+        7628,
+        7630,
+        9276
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-012",
+      "block": "B",
+      "objective_id": "T30-E06-R045-K01",
+      "rule_id": "T30-E06-R045",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        443,
+        459
+      ],
+      "operation": "aplicacion",
+      "stem": "Se publica un acto con el texto íntegro, pero sin indicar el órgano ni el plazo de recurso. La persona interesada realiza después actuaciones que demuestran conocimiento del contenido y alcance. ¿Qué regla resulta aplicable?",
+      "options": {
+        "a": "La publicación no necesita informar de recursos y surte efectos siempre desde que aparece.",
+        "b": "La omisión convierte necesariamente el acto en nulo y excluye cualquier eficacia posterior.",
+        "c": "El artículo 40.3 solo se aplica a notificaciones en papel.",
+        "d": "La publicación exige los elementos de la notificación y el defecto puede producir efectos desde esa actuación de conocimiento conforme al artículo 40.3."
+      },
+      "correct_answer": "d",
+      "explanation": "El artículo 45.2 remite a los requisitos de 40.2 y al régimen de defectos de 40.3. Esta variante evalúa la remisión y su aplicación, no la enumeración íntegra de 40.2.",
+      "references": {
+        "text": "45.2;40.2-3",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7607
+      ],
+      "link_scope": "partial_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-013",
+      "block": "B",
+      "objective_id": "T30-E07-R049-K02",
+      "rule_id": "T30-E07-R049",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        494,
+        516
+      ],
+      "operation": "contraste",
+      "stem": "Dos procedimientos tienen un plazo máximo de tres meses. El primero se inicia de oficio por acuerdo de 4 de marzo y el segundo a solicitud que entra el 9 de marzo en el registro electrónico de la Administración competente para tramitar. No hay especialidad de cómputo. ¿Cuáles son las fechas de referencia para iniciar sus respectivos plazos máximos?",
+      "options": {
+        "a": "4 de marzo para el primero y 9 de marzo para el segundo.",
+        "b": "9 de marzo para ambos.",
+        "c": "5 de marzo y 10 de marzo respectivamente.",
+        "d": "4 de marzo para ambos."
+      },
+      "correct_answer": "a",
+      "explanation": "El acuerdo de iniciación y la entrada de la solicitud en el registro electrónico competente son las referencias diferenciadas del 21.3.",
+      "references": {
+        "text": "21.3.a-b",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7590,
+        7612,
+        7583
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-014",
+      "block": "B",
+      "objective_id": "T30-E07-R051-K01",
+      "rule_id": "T30-E07-R051",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        525,
+        537
+      ],
+      "operation": "contraste",
+      "stem": "Se presentan cuatro solicitudes: ejercicio del derecho de petición constitucional, transferencia de facultades sobre dominio público, actividad que puede dañar el medio ambiente y responsabilidad patrimonial. Vence el plazo sin resolución notificada y no concurre norma especial. ¿En cuáles opera la regla desestimatoria del artículo 24.1, párrafo segundo?",
+      "options": {
+        "a": "En las tres primeras, pero no en responsabilidad patrimonial.",
+        "b": "En las cuatro.",
+        "c": "Solo en petición y responsabilidad patrimonial.",
+        "d": "Solo en dominio público y actividad ambiental."
+      },
+      "correct_answer": "b",
+      "explanation": "La excepción comprende las cuatro categorías. El ejemplo de dominio público no comprueba por sí solo el servicio público, que se conserva como faceta pendiente.",
+      "references": {
+        "text": "24.1",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7581,
+        7584,
+        9277
+      ],
+      "link_scope": "partial_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-015",
+      "block": "B",
+      "objective_id": "T30-E07-R053-K01",
+      "rule_id": "T30-E07-R053",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        552,
+        560
+      ],
+      "operation": "contraste",
+      "stem": "En un expediente se ha producido válidamente silencio estimatorio y en otro, silencio desestimatorio. ¿Qué diferencia jurídica establece el artículo 24.2?",
+      "options": {
+        "a": "Ninguno permite recurso hasta que se dicte resolución expresa.",
+        "b": "El estimatorio solo habilita recurrir y el desestimatorio extingue el deber de resolver.",
+        "c": "El estimatorio se considera acto finalizador a todos los efectos; el desestimatorio habilita el recurso procedente.",
+        "d": "Ambos son actos finales idénticos a una resolución expresa."
+      },
+      "correct_answer": "c",
+      "explanation": "El silencio positivo produce un acto finalizador; el negativo abre la vía de impugnación sin equivaler a una resolución expresa.",
+      "references": {
+        "text": "24.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9268
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-016",
+      "block": "B",
+      "objective_id": "T30-E07-R059-K02",
+      "rule_id": "T30-E07-R059",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        597,
+        604
+      ],
+      "operation": "contraste",
+      "stem": "En un procedimiento se requiere al interesado subsanar documentos. En otro, iniciado a solicitud, una actuación indispensable se paraliza por causa imputable al interesado y se le advierte de las consecuencias legales. ¿Qué diferencia existe entre ambos mecanismos?",
+      "options": {
+        "a": "El requerimiento produce siempre caducidad automática a los diez días.",
+        "b": "Ambos reinician íntegramente el plazo máximo de resolución.",
+        "c": "La caducidad se produce sin advertencia tan pronto como falta un documento.",
+        "d": "El requerimiento puede suspender el plazo máximo en los términos del art. 22.1.a; la paralización del segundo puede dar lugar a caducidad tras la advertencia y tres meses si se cumplen los requisitos del art. 95.1."
+      },
+      "correct_answer": "d",
+      "explanation": "Se distinguen suspensión potestativa por subsanación y caducidad a solicitud tras advertencia e inactividad en los términos legales.",
+      "references": {
+        "text": "22.1.a;95.1",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9261,
+        9266
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-017",
+      "block": "B",
+      "objective_id": "T30-E08-R060-K01",
+      "rule_id": "T30-E08-R060",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        607,
+        628
+      ],
+      "operation": "aplicacion",
+      "stem": "Una resolución lesiona de forma acreditada el derecho fundamental a la igualdad susceptible de amparo constitucional. No se trata únicamente de una limitación ordinaria de un interés legítimo. ¿Qué causa de invalidez describe el supuesto?",
+      "options": {
+        "a": "Nulidad de pleno derecho por lesión de un derecho susceptible de amparo.",
+        "b": "Anulabilidad exclusivamente por falta de motivación.",
+        "c": "Irregularidad que no afecta nunca a la validez.",
+        "d": "Caducidad del procedimiento por falta de resolución."
+      },
+      "correct_answer": "a",
+      "explanation": "La hipótesis delimita la causa del 47.1.a, sin afirmar que cualquier limitación o desigualdad alegada la integre.",
+      "references": {
+        "text": "47.1.a",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7640
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-018",
+      "block": "B",
+      "objective_id": "T30-E08-R062-K01",
+      "rule_id": "T30-E08-R062",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        607,
+        628
+      ],
+      "operation": "contraste",
+      "stem": "Una orden exige una actuación que, desde el momento de dictarse, es materialmente imposible. Otra orden tiene objeto existente y realizable, aunque su ejecución es costosa y difícil. No concurren otros vicios. ¿Cuál es la diferencia relevante para el artículo 47.1.c?",
+      "options": {
+        "a": "Ninguna puede ser nula si el órgano era competente.",
+        "b": "El contenido imposible puede determinar nulidad por esa causa; la mera dificultad no basta.",
+        "c": "Ambas son nulas porque toda dificultad equivale a imposibilidad.",
+        "d": "Solo la actuación costosa se considera imposible."
+      },
+      "correct_answer": "b",
+      "explanation": "La imposibilidad de contenido y la dificultad de ejecución son conceptos distintos. Se evita un supuesto fronterizo de imposibilidad jurídica.",
+      "references": {
+        "text": "47.1.c",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9264
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-019",
+      "block": "B",
+      "objective_id": "T30-E09-R071-K02",
+      "rule_id": "T30-E09-R071",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        666,
+        672
+      ],
+      "operation": "contraste",
+      "stem": "Una resolución contiene dos partes independientes. En un supuesto, el acto se habría dictado igualmente sin la parte viciada; en otro, esa parte resulta tan importante que sin ella no se habría dictado el acto. ¿Qué regla de extensión de la invalidez procede?",
+      "options": {
+        "a": "En ambos se extiende siempre la invalidez por formar un único documento.",
+        "b": "La independencia solo importa si los dos contenidos se notifican por separado.",
+        "c": "En el primer supuesto la parte independiente no queda afectada por esa sola invalidez; en el segundo opera la excepción legal.",
+        "d": "En ambos supuestos debe mantenerse siempre la parte independiente."
+      },
+      "correct_answer": "c",
+      "explanation": "El criterio es la independencia de la parte y la excepción por su importancia determinante para que se dicte el acto.",
+      "references": {
+        "text": "49.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        9252,
+        7603
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-020",
+      "block": "C",
+      "objective_id": "T30-E08-R060-K02",
+      "rule_id": "T30-E08-R060",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        607,
+        628
+      ],
+      "operation": "reconocimiento",
+      "stem": "¿Qué conjunto identifica el ámbito de derechos constitucionales susceptible del recurso de amparo previsto en el artículo 53.2 de la Constitución?",
+      "options": {
+        "a": "Todos los principios rectores del capítulo tercero del título I.",
+        "b": "Todos los derechos patrimoniales reconocidos por cualquier ley ordinaria.",
+        "c": "Solo los derechos de reunión y asociación.",
+        "d": "Artículo 14, sección primera del capítulo segundo del título I y objeción de conciencia del artículo 30."
+      },
+      "correct_answer": "d",
+      "explanation": "Se sigue la delimitación constitucional recogida en el manual; el amparo no abarca indiscriminadamente cualquier derecho.",
+      "references": {
+        "text": "CE 53.2;47.1.a",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229",
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7640
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-021",
+      "block": "C",
+      "objective_id": "T30-E08-R063-K01",
+      "rule_id": "T30-E08-R063",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        607,
+        628
+      ],
+      "operation": "contraste",
+      "stem": "Se comparan un acto constitutivo de infracción penal, otro dictado como consecuencia de una infracción penal y un tercero con una mera irregularidad disciplinaria que no constituye delito. ¿Cuáles encajan por esa razón en el artículo 47.1.d?",
+      "options": {
+        "a": "Los dos primeros, pero no el tercero por la mera irregularidad disciplinaria.",
+        "b": "Solo el primero; el acto consecuencia del delito queda siempre excluido.",
+        "c": "Los tres, por tratarse de cualquier incumplimiento.",
+        "d": "Solo el tercero."
+      },
+      "correct_answer": "a",
+      "explanation": "La letra d incluye el acto constitutivo de infracción penal y el que se dicta como consecuencia de ella. No se asimila una mera infracción disciplinaria.",
+      "references": {
+        "text": "47.1.d",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-022",
+      "block": "C",
+      "objective_id": "T30-E08-R064-K02",
+      "rule_id": "T30-E08-R064",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        607,
+        628
+      ],
+      "operation": "aplicacion",
+      "stem": "Un órgano colegiado adopta un acuerdo sin reunir el quórum exigido. Se acredita expresamente que se ha prescindido de una regla esencial para formar su voluntad. ¿Qué causa de invalidez corresponde?",
+      "options": {
+        "a": "Irregularidad inocua porque el órgano era competente.",
+        "b": "Nulidad de pleno derecho por vulneración de las reglas esenciales de formación de voluntad colegiada.",
+        "c": "Anulabilidad únicamente por retraso.",
+        "d": "Conversión automática en resolución de un órgano unipersonal."
+      },
+      "correct_answer": "b",
+      "explanation": "La segunda modalidad de 47.1.e se refiere a reglas esenciales de formación de la voluntad colegiada; la hipótesis las delimita expresamente.",
+      "references": {
+        "text": "47.1.e",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-023",
+      "block": "C",
+      "objective_id": "T30-E09-R068-K01",
+      "rule_id": "T30-E09-R068",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        637,
+        648
+      ],
+      "operation": "comprension",
+      "stem": "Sin concurrir una causa de nulidad de pleno derecho ni una excepción de los apartados 2 y 3 del artículo 48, ¿cómo se califica un acto contrario al ordenamiento, incluida una desviación de poder?",
+      "options": {
+        "a": "Válido si lo dicta un órgano competente.",
+        "b": "Únicamente ineficaz hasta su publicación.",
+        "c": "Anulable, conforme a la regla general de infracción del ordenamiento.",
+        "d": "Nulo de pleno derecho por cualquier infracción."
+      },
+      "correct_answer": "c",
+      "explanation": "La regla general del 48.1 comprende la desviación de poder y se distingue de las causas tasadas del 47.",
+      "references": {
+        "text": "48.1",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-024",
+      "block": "C",
+      "objective_id": "T30-E09-R069-K02",
+      "rule_id": "T30-E09-R069",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        649,
+        659
+      ],
+      "operation": "aplicacion",
+      "stem": "Una resolución contiene una errata de mecanografía en un dato accesorio. Está acreditado que no afecta a ningún requisito indispensable para el fin del acto ni causa indefensión. No concurre otro vicio. ¿Qué consecuencia tiene esa errata?",
+      "options": {
+        "a": "Nulidad de pleno derecho por cualquier error formal.",
+        "b": "Anulabilidad necesariamente, aunque no afecte al fin ni cause indefensión.",
+        "c": "Caducidad automática.",
+        "d": "Por sí sola es una irregularidad formal no invalidante."
+      },
+      "correct_answer": "d",
+      "explanation": "El artículo 48.2 reserva la anulabilidad por defecto formal a los supuestos de requisito indispensable o indefensión.",
+      "references": {
+        "text": "48.2",
+        "urls": [
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [
+        7636
+      ],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-025",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K01",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "reconocimiento",
+      "stem": "En el ámbito regulado por el Decreto 91/2023, ¿qué presupuestos contempla su artículo 88.1 para practicar notificaciones electrónicas?",
+      "options": {
+        "a": "Solicitud o consentimiento de la persona interesada, o imposición por norma legal o reglamentaria.",
+        "b": "Solo consentimiento, incluso cuando una ley lo impone.",
+        "c": "Solo disponibilidad de un número de móvil, aunque no exista solicitud ni obligación.",
+        "d": "Siempre que la Administración disponga de sede, sin otro presupuesto."
+      },
+      "correct_answer": "a",
+      "explanation": "El artículo identifica las vías voluntaria y obligatoria; no convierte la mera disponibilidad de datos de contacto en consentimiento.",
+      "references": {
+        "text": "D91 88.1",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-026",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K02",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "contraste",
+      "stem": "La Administración vasca pone a disposición una notificación íntegra en sede dentro del plazo máximo. La persona destinataria se identifica y accede posteriormente. ¿Qué diferencia existe entre ambos hechos?",
+      "options": {
+        "a": "El aviso por SMS sustituye a ambos.",
+        "b": "La puesta a disposición satisface la obligación de notificar en plazo; la comparecencia identificada y acceso practican la notificación.",
+        "c": "La puesta a disposición practica siempre la notificación y el acceso carece de efecto.",
+        "d": "Solo el acceso posterior satisface el deber temporal, aunque la puesta a disposición sea tempestiva."
+      },
+      "correct_answer": "b",
+      "explanation": "Se distinguen el cumplimiento de la obligación temporal y la práctica por comparecencia, conforme al decreto y a la LPAC.",
+      "references": {
+        "text": "D91 88.2-4",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-027",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K03",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "aplicacion",
+      "stem": "Una entidad obligada recibe una notificación electrónica. Han transcurrido diez días naturales desde su puesta a disposición, sin acceso, pero la Administración comprueba una imposibilidad técnica o material de acceder. ¿Puede aplicar sin más la presunción de rechazo?",
+      "options": {
+        "a": "Sí, únicamente porque la entidad está obligada.",
+        "b": "Debe presumir aceptación del acto por silencio.",
+        "c": "No: la imposibilidad comprobada es la excepción específica a esa presunción.",
+        "d": "Sí, en todos los casos una vez transcurridos diez días naturales."
+      },
+      "correct_answer": "c",
+      "explanation": "En el ámbito del decreto, la imposibilidad técnica o material comprobada impide aplicar automáticamente el rechazo presunto. Se parte de una notificación obligatoria, no de una mera copia voluntaria.",
+      "references": {
+        "text": "D91 88.5;43.2",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf",
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-028",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K04",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "contraste",
+      "stem": "Antes de acceder a una notificación electrónica se informa de los efectos de acceso, rechazo expreso y rechazo presunto en sus presupuestos legales. Una persona no obligada que no ha elegido ese canal comparece voluntariamente, se identifica y accede al contenido. ¿Qué efecto produce?",
+      "options": {
+        "a": "Ninguno, por no haber elegido previamente el canal electrónico.",
+        "b": "Solo el envío de un aviso permite que el acceso produzca efectos.",
+        "c": "Debe presumirse rechazo aunque haya accedido al contenido.",
+        "d": "El acceso voluntario tiene plenos efectos jurídicos; la información previa no transforma la mera inactividad de esa persona en rechazo presunto."
+      },
+      "correct_answer": "d",
+      "explanation": "El apartado 7 reconoce efectos del acceso voluntario y del rechazo expreso; el enunciado da por aportada la información previa del apartado 6, por lo que solo se propone cobertura parcial de este objetivo compuesto.",
+      "references": {
+        "text": "D91 88.6-7",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "partial_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-029",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K05",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "aplicacion",
+      "stem": "Un equipo diseña el acuse de recibo de una notificación por comparecencia en sede vasca. ¿Qué conjunto mínimo debe poder acreditar el documento?",
+      "options": {
+        "a": "Identificación del acto y de la persona destinataria, fecha y hora de puesta a disposición y fecha y hora de acceso o rechazo.",
+        "b": "Únicamente el correo electrónico y fecha de envío del aviso.",
+        "c": "Identificación del órgano y fecha del acto, sin fechas de puesta a disposición ni acceso.",
+        "d": "Solo el número del expediente y la fecha de impresión."
+      },
+      "correct_answer": "a",
+      "explanation": "El acuse acredita el acto y destinatario y ambas referencias temporales, de acuerdo con el apartado 8.",
+      "references": {
+        "text": "D91 88.8",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-030",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K06",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "aplicacion",
+      "stem": "Una incidencia técnica impide el funcionamiento ordinario de la sede electrónica y afecta a notificaciones cuyo plazo de acceso todavía no ha vencido. ¿Qué actuación establece el Decreto 91/2023?",
+      "options": {
+        "a": "Sustituir toda notificación por una publicación informativa.",
+        "b": "Determinar una ampliación del plazo no vencido para comparecer y acceder.",
+        "c": "Dar automáticamente por rechazadas todas las notificaciones afectadas.",
+        "d": "Reabrir de forma automática cualquier plazo ya vencido, incluso anterior a la incidencia."
+      },
+      "correct_answer": "b",
+      "explanation": "El apartado 9 contempla ampliación de plazos todavía abiertos ante la incidencia descrita.",
+      "references": {
+        "text": "D91 88.9",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-031",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K07",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "contraste",
+      "stem": "Una persona facilita voluntariamente su correo para recibir avisos y luego pierde el acceso sin comunicarlo. ¿Qué afirmación distingue correctamente aviso, validez de la notificación y deber de actualización?",
+      "options": {
+        "a": "La pérdida de acceso convierte automáticamente todos los actos en nulos.",
+        "b": "El interesado no tiene deber alguno de comunicar que dejó de acceder al medio indicado.",
+        "c": "El aviso informa de la disponibilidad; su ausencia no invalida por sí sola la notificación y la persona debe comunicar que ese medio dejó de ser operativo.",
+        "d": "El correo es la propia notificación y la Administración debe garantizar indefinidamente que la dirección funciona."
+      },
+      "correct_answer": "c",
+      "explanation": "El aviso es informativo y los datos de contacto deben mantenerse operativos o comunicarse su cambio. Se evita equiparar la regla literal a una presunción absoluta de ausencia de indefensión.",
+      "references": {
+        "text": "D91 89.1-4",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-032",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K08",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "aplicacion",
+      "stem": "En un procedimiento iniciado de oficio, la persona interesada está obligada a relacionarse electrónicamente, pero la Administración vasca carece de datos de contacto para avisarle. ¿Cómo se realiza la primera notificación conforme al artículo 89.5?",
+      "options": {
+        "a": "Siempre electrónicamente sin aviso y sin ninguna información adicional.",
+        "b": "Todas las notificaciones del expediente deben hacerse en papel.",
+        "c": "Solo mediante anuncio en el BOE aunque el domicilio sea conocido.",
+        "d": "En papel en los términos del artículo 42.2 LPAC, advirtiendo que las sucesivas serán electrónicas e informando de cómo designar contacto para avisos."
+      },
+      "correct_answer": "d",
+      "explanation": "La especialidad exige conjuntamente iniciación de oficio, obligación electrónica y ausencia de contacto para aviso; no altera el canal de las sucesivas.",
+      "references": {
+        "text": "D91 89.5",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    },
+    {
+      "id": "T30-A025-033",
+      "block": "D",
+      "objective_id": "T30-E06-R076-K09",
+      "rule_id": "T30-E06-R076",
+      "manual_version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+      "manual_lines": [
+        402,
+        429
+      ],
+      "operation": "contraste",
+      "stem": "En el ámbito vasco, un expediente presenta notificación infructuosa en los términos del artículo 44 LPAC; otro corresponde a un proceso selectivo cuya convocatoria identifica el tablón electrónico. ¿Qué regla diferencia ambos usos del tablón?",
+      "options": {
+        "a": "En el primero se añade el tablón vasco al anuncio preceptivo en BOE; en el segundo se utiliza el tablón indicado en convocatoria, sin perjuicio de los demás medios exigidos.",
+        "b": "El tablón sustituye al BOE en el primer expediente y puede omitirse en todos los selectivos.",
+        "c": "El tablón es exclusivamente un portal de avisos sin efectos en ambos supuestos.",
+        "d": "En el proceso selectivo cualquier web sustituye al medio previsto en la convocatoria."
+      },
+      "correct_answer": "a",
+      "explanation": "Se conserva la complementariedad del tablón en infructuosidad y su uso específico en selectivos, sin eliminar otros medios legalmente exigidos.",
+      "references": {
+        "text": "D91 88.11-12;L3/2022 72.4-5;44;45.1.b",
+        "urls": [
+          "https://www.euskadi.eus/bopv2/datos/2023/06/2303141a.pdf",
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2022-8833",
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+        ]
+      },
+      "existing_question_candidates": [],
+      "link_scope": "complete_candidate",
+      "editorial_status": "draft_pending_independent_review",
+      "activation_status": "not_imported"
+    }
+  ]
+}
