@@ -73,7 +73,7 @@ const readEvents = (context: ActivityContext): QuestionActivityEvent[] => {
   }
 };
 
-const toCloudRow = (context: ActivityContext, event: QuestionActivityEvent) => ({
+const toCloudRow = (context: ActivityContext, event: QuestionActivityEvent, includeObservation=observationEnabled()) => ({
   event_id: event.eventId,
   user_id: context.userId,
   curriculum: context.curriculum,
@@ -86,7 +86,7 @@ const toCloudRow = (context: ActivityContext, event: QuestionActivityEvent) => (
   viewed_at: event.viewedAt,
   answered_at: event.answeredAt,
   is_correct: event.isCorrect,
-  ...(observationEnabled()&&event.learningObservation?{learning_observation_v1:event.learningObservation}:{}),
+  ...(includeObservation&&event.learningObservation?{learning_observation_v1:event.learningObservation}:{}),
 });
 
 const eventVersion = (event: QuestionActivityEvent) =>
@@ -115,10 +115,17 @@ export const syncQuestionActivity = async (context: ActivityContext): Promise<vo
     let pending = readEvents(context).filter((event) => event.pending).slice(0, SYNC_BATCH_SIZE);
     while (pending.length > 0) {
       const versions = new Map(pending.map((event) => [event.eventId, eventVersion(event)]));
-      const { error } = await supabase
-        .from('user_question_activity')
-        .upsert(pending.map((event) => toCloudRow(context, event)), { onConflict: 'event_id' });
-      if (error) throw error;
+      const includeObservation=observationEnabled()&&pending.some(event=>event.learningObservation);
+      let {error}=await supabase.from('user_question_activity')
+        .upsert(pending.map(event=>toCloudRow(context,event,includeObservation)),{onConflict:'event_id'});
+      // A rollout with a stale PostgREST schema must not break ordinary scores.
+      // Only a specific missing telemetry column is eligible for legacy retry.
+      // The unpersisted shadow report is not evidence; other errors retain the queue.
+      if(includeObservation&&error&&['PGRST204','42703'].includes(error.code)&&error.message.includes('learning_observation_v1')){
+        ({error}=await supabase.from('user_question_activity')
+          .upsert(pending.map(event=>toCloudRow(context,event,false)),{onConflict:'event_id'}));
+      }
+      if(error)throw error;
 
       const latest = readEvents(context);
       let changed = false;
