@@ -85,6 +85,20 @@ describe('Ordered guided learning route',()=>{
   expect(p.theory.map(q=>q.id)).not.toContain('1');
   expect(p.gold.route?.checkedSections).toBe(0);
  });
+ it('does not prioritize an unanswered paraphrase of a correctly answered unit',()=>{
+  const pool=[item('1',1,1,'shared','same'),item('2',1,1,'shared','same'),item('3',1,1,'shared','new'),item('4',1,1,'other')];
+  const p=plan(pool,[event('1')]);
+  expect(p.gold.intervention?.questionId).toBe('3');
+  expect(p.theory.map(q=>q.id)).toEqual(['4','3']);
+  expect(p.gold.route?.checkedSections).toBe(0);
+ });
+ it('still requires explicit correction of a previously failed redundant item',()=>{
+  const pool=[item('1',1,1,'shared','same'),item('2',1,1,'shared','same'),item('3',1,2)];
+  const p=plan(pool,[event('1'),event('2',false)]);
+  expect(p.gold.intervention?.questionId).toBe('2');
+  expect(p.gold.route?.checkedSections).toBe(0);
+  expect(plan(pool,[event('1'),event('2',false),{...event('2'),answeredAt:new Date(now-1).toISOString()},event('3')]).gold.route?.checkedSections).toBeLessThan(2);
+ });
  it('moves to the anchor with missing independent evidence for a cross-anchor family',()=>{
   const pool=[item('1',1,1,'shared'),item('2',1,2,'shared'),item('3',1,3)];
   const p=plan(pool,[event('1')]);
