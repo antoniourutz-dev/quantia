@@ -1,0 +1,4482 @@
+{
+  "release": "APRENDIZAJE-02.5E-DIVERSITY-0.1.0",
+  "date": "2026-12-07",
+  "source": {
+    "version": "1.4",
+    "version_id": "a40a92bf-59e0-4411-98ee-63b2c3d27715",
+    "sha256": "b0f96ff29ccf73988cb44dff7bac74e3689d681c53569d9772a7ebe6f6757b34"
+  },
+  "stats": {
+    "nuclear_candidates": 151,
+    "documented_theory_operation_counts": {
+      "0": 100,
+      "1": 51,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "projected_theory_operation_counts": {
+      "0": 61,
+      "1": 88,
+      "2": 1,
+      "3": 0,
+      "4": 1
+    },
+    "drafts_compared": 44,
+    "lexical_review_flags": 0,
+    "existing_questions": 102
+  },
+  "policy": "Only explicit full primary links count as documented operations. Staged full secondary and complete draft candidates count only in projection; case items excluded from theoretical projection. A cognitive operation is not evidence of mastery or independent transfer. Four operations are descriptive, not a requirement to generate four questions for every objective. Lexical Jaccard flags are retrieval aids, not semantic duplicate decisions.",
+  "matrix": [
+    {
+      "objective_id": "T30-E01-R001-K01",
+      "label": "Definir acto como declaración de voluntad juicio conocimiento o deseo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9274,
+          "facet": "Autor administrativo y declaración frente a solicitud privada"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-001",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R001-K02",
+      "label": "Distinguir potestad administrativa y reglamentaria",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R002-K01",
+      "label": "Distinguir acto que aplica y reglamento que innova",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R002-K02",
+      "label": "Comparar invalidez y vinculación",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R003-K01",
+      "label": "Distinguir declaración y actuación material",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R003-K02",
+      "label": "Distinguir acto administrativo y negocio privado",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R004-K01",
+      "label": "Distinguir favorable y gravamen",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R004-K02",
+      "label": "Distinguir expreso y presunto",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E01-R004-K03",
+      "label": "Distinguir definitivo y trámite",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R008-K01",
+      "label": "Identificar producción de oficio o a instancia",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7604,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PRODUCCION-INICIACION-COMPETENCIA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R009-K01",
+      "label": "Identificar exigencia de órgano competente",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [
+        {
+          "question_id": 7604,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "status": "staged"
+        }
+      ],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R010-K01",
+      "label": "Identificar requisitos y procedimiento",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R010-K02",
+      "label": "Reconocer excepciones legales a procedimiento formalizado previo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R012-K01",
+      "label": "Distinguir incompetencia manifiesta y jerárquica",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F01-03",
+          "operation": "contraste",
+          "scope": "secondary_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R012-K02",
+      "label": "Distinguir omisión total y trámite omitido",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F02-02",
+          "operation": "comprension",
+          "scope": "secondary_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F02-03",
+          "operation": "contraste",
+          "scope": "secondary_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E02-R012-K03",
+      "label": "Identificar desviación de poder",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9255,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-DESVIACION-PODER-ANULABILIDAD"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R013-K01",
+      "label": "Identificar ajuste al ordenamiento",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7616,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONTENIDO-ORDENAMIENTO-FINES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R013-K02",
+      "label": "Reconocer contenido determinado y adecuado a fines",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7616,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONTENIDO-ORDENAMIENTO-FINES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R014-K01",
+      "label": "Distinguir potestad reglada y discrecional",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R014-K02",
+      "label": "Reconocer deber de motivar discrecionalidad",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9253,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-DISCRECIONALIDAD-MOTIVACION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R015-K01",
+      "label": "Distinguir declarativo y constitutivo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E03-R015-K02",
+      "label": "Reconocer condición término y modo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9278,
+          "facet": "Término de fecha cierta frente a condición incierta"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-002",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R017-K01",
+      "label": "Identificar referencia sucinta a hechos y fundamentos",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [
+        {
+          "question_id": 9253,
+          "operation": "aplicacion",
+          "context": "theory",
+          "status": "staged"
+        }
+      ],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R017-K02",
+      "label": "Reconocer motivación de limitación de derechos o intereses",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R018-K01",
+      "label": "Identificar motivación de revisión recursos arbitraje e inadmisión",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7597,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-MOTIVACION-REVISION-RECURSO-ARBITRAJE"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R019-K01",
+      "label": "Identificar separación de precedentes o dictámenes incluso no vinculantes",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R020-K01",
+      "label": "Identificar suspensión y medidas provisionales",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R020-K02",
+      "label": "Identificar urgencia ampliación y actuaciones complementarias",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9260,
+          "facet": "Motivación de urgencia"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-003",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R020-K03",
+      "label": "Reconocer rechazo de pruebas",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7618,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-MOTIVACION-PRUEBA-INTERESADOS"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R021-K01",
+      "label": "Identificar imposibilidad material y desistimiento administrativo de oficio",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R021-K02",
+      "label": "Identificar propuestas sancionadoras y resoluciones sancionadoras y patrimoniales",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9262,
+          "facet": "Motivación de propuesta sancionadora"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-004",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R022-K01",
+      "label": "Identificar discrecionalidad y exigencia expresa",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R022-K02",
+      "label": "Reconocer motivación de selectivos según bases y constancia de fundamentos",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7620,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-MOTIVACION-CONVOCATORIA-FUNDAMENTOS"
+        },
+        {
+          "question_id": 8070,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-MOTIVACION-CONVOCATORIA-FUNDAMENTOS"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E04-R022-K03",
+      "label": "Identificar incorporación de informes o dictámenes como motivación",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R023-K01",
+      "label": "Identificar regla escrita electrónica",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7621,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-FORMA-ESCRITA-ELECTRONICA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R023-K02",
+      "label": "Reconocer excepción cuando naturaleza exija otra forma",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R024-K01",
+      "label": "Identificar quién documenta y firma acto verbal y procedencia",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7599,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-VERBAL-CONSTANCIA-RECEPTOR"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R024-K02",
+      "label": "Reconocer autorización de relación de resoluciones verbales",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9275,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-VERBAL-RELACION-AUTORIZADA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R025-K01",
+      "label": "Identificar refundición facultativa de actos homogéneos",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7624,
+          "facet": "Nombramientos, concesiones y licencias como ejemplos"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-005",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R025-K02",
+      "label": "Reconocer competencia e individualización de efectos",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R026-K01",
+      "label": "Distinguir estructura orientativa y requisitos legales",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E05-R026-K02",
+      "label": "Identificar decisión órgano fecha y pie de recursos",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R027-K01",
+      "label": "Reconocer inderogabilidad incluso por superior",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7625,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-INDEROGABILIDAD-SUPERIOR"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R027-K02",
+      "label": "Identificar nulidad literal y controversia señalada en manual",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7626,
+          "facet": "Consecuencia literal son nulas del artículo 37.2"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R028-K01",
+      "label": "Identificar ejecutividad de actos sujetos a Derecho Administrativo",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7605,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-EJECUTIVIDAD-LPAC"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R028-K02",
+      "label": "Distinguir ejecutividad y ejecución forzosa",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R029-K01",
+      "label": "Identificar presunción de validez",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7594,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PRESUNCION-EFECTOS-FECHA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R029-K02",
+      "label": "Reconocer efectos desde fecha del acto salvo disposición contraria",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7594,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PRESUNCION-EFECTOS-FECHA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R030-K01",
+      "label": "Identificar demora por contenido notificación publicación o aprobación superior",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7627,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-DEMORA-CONTENIDO-NOTIFICACION-APROBACION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R031-K01",
+      "label": "Identificar dos supuestos excepcionales de retroactividad",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R031-K02",
+      "label": "Reconocer existencia previa de hechos y ausencia de lesión ajena",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9263,
+          "facet": "Ausencia de lesión de derechos ajenos como límite"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R033-K01",
+      "label": "Identificar órgano y destinatarios",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R033-K02",
+      "label": "Aplicar diez días hábiles para cursar",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7593,
+          "facet": "Diez días desde dictado para cursar notificación"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-006",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R033-K03",
+      "label": "Identificar texto íntegro fin de vía recursos órgano y plazo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7593,
+          "facet": "Texto íntegro e indicación de fin de vía"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-007",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R034-K01",
+      "label": "Identificar texto íntegro e intento acreditado para cumplimiento de plazo máximo",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7588,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PLAZO-INTENTO-TEXTO-INTEGRO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R034-K02",
+      "label": "Distinguir intento y notificación efectiva",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R035-K01",
+      "label": "Identificar aviso y carácter informativo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R035-K02",
+      "label": "Reconocer validez sin aviso",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [
+        {
+          "question_id": 7995,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "status": "staged"
+        }
+      ],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R036-K01",
+      "label": "Identificar publicación por norma o interés público",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R036-K02",
+      "label": "Reconocer pluralidad indeterminada o insuficiencia de individual",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7647,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PUBLICACION-PLURALIDAD-CONCURRENCIA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R036-K03",
+      "label": "Identificar selectivos y concurrencia y medio de convocatoria",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7647,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PUBLICACION-PLURALIDAD-CONCURRENCIA"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7595,
+          "facet": "Publicación necesaria en selectivos y concurrencia"
+        },
+        {
+          "question_id": 8065,
+          "facet": "Necesidad del medio señalado en convocatoria"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R037-K01",
+      "label": "Seleccionar modalidad de notificación por destinatario medio y circunstancias",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R038-K01",
+      "label": "Identificar requisito de texto íntegro",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R038-K02",
+      "label": "Reconocer efectos por conocimiento o recurso",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R039-K01",
+      "label": "Identificar medidas facultativas de protección de datos con varios interesados",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K01",
+      "label": "Identificar preferencia y obligación electrónica",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K02",
+      "label": "Reconocer comparecencia espontánea y entrega directa excepcionales",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7994,
+          "facet": "Comparecencia espontánea con solicitud de notificación personal"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-008",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K03",
+      "label": "Identificar garantías de constancia y acreditación",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K04",
+      "label": "Reconocer elección de no obligados y obligación reglamentaria",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K05",
+      "label": "Identificar elementos no convertibles y medios de pago",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7600,
+          "facet": "Medios de pago como exclusión de notificación electrónica"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-009",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K06",
+      "label": "Aplicar medio señalado a solicitud y alternativa",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R040-K07",
+      "label": "Reconocer consulta de padrón a solos efectos de iniciación de oficio",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7634,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-INICIO-OFICIO-INE-PADRON"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R041-K01",
+      "label": "Identificar rechazo expreso y constancia y continuación",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7633,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-RECHAZO-EXPRESO-CONSTANCIA-CONTINUA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R041-K02",
+      "label": "Aplicar primera fecha entre cauces",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7632,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-VARIOS-CAUCES-PRIMERA-FECHA"
+        },
+        {
+          "question_id": 7995,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-PRIMER-ACCESO-VOLUNTARIO-SIN-AVISO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K01",
+      "label": "Identificar disponibilidad electrónica de papel",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7606,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PAPEL-SEDE-ACCESO-VOLUNTARIO"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7995,
+          "facet": "Acceso voluntario a puesta a disposición de notificación en papel"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K02",
+      "label": "Reconocer recepción por persona mayor de catorce años identificada",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K03",
+      "label": "Aplicar único segundo intento dentro de tres días",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K04",
+      "label": "Aplicar franjas antes y después de 15 horas y tres horas mínimas",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7631,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-SEGUNDO-INTENTO-FRANJAS-TRES-HORAS"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K05",
+      "label": "Identificar anuncio tras segundo fallo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R042-K06",
+      "label": "Reconocer ofrecimiento de medio electrónico tras acceso",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R043-K01",
+      "label": "Identificar sede y DEHú y comparecencia identificada",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7628,
+          "facet": "Acceso identificado como comparecencia"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-010",
+          "operation": "comprension",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "comprension"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R043-K02",
+      "label": "Reconocer momento de acceso",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7996,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-DISPONIBILIDAD-PLAZO-ACCESO-PRACTICA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R043-K03",
+      "label": "Aplicar diez días naturales si obligación o elección expresa",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7630,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-RECHAZO-DIEZ-NATURALES"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9276,
+          "facet": "Obligatoriedad o elección expresa como presupuesto"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R043-K04",
+      "label": "Reconocer puesta a disposición para plazo máximo y acceso por PAG",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7996,
+          "facet": "Puesta a disposición para cumplimiento del plazo máximo"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-011",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R044-K01",
+      "label": "Identificar tres supuestos de anuncio obligatorio BOE",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7643,
+          "facet": "Anuncio obligatorio en BOE"
+        },
+        {
+          "question_id": 7646,
+          "facet": "Reconocimiento de los tres supuestos de infructuosidad"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F03-01",
+          "operation": "comprension",
+          "scope": "partial_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F03-02",
+          "operation": "contraste",
+          "scope": "partial_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F03-03",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R044-K02",
+      "label": "Reconocer anuncios previos facultativos y medios complementarios",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F03-01",
+          "operation": "comprension",
+          "scope": "secondary_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R045-K01",
+      "label": "Identificar contenido y defecto de publicación",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7607,
+          "facet": "Remisión al artículo 40.2 para contenido"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-012",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R045-K02",
+      "label": "Reconocer publicación conjunta de aspectos comunes",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R045-K03",
+      "label": "Identificar diario oficial y equivalencia de tablón sin perjuicio de art.44",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R046-K01",
+      "label": "Identificar somera indicación por lesión de derechos",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7641,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-SOMERA-INDICACION-LESION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R046-K02",
+      "label": "Reconocer lugar de comparecencia y plazo establecido",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K01",
+      "label": "Identificar consentimiento solicitud u obligación electrónica",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-025",
+          "operation": "reconocimiento",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K02",
+      "label": "Reconocer comparecencia y puesta a disposición",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-026",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K03",
+      "label": "Identificar rechazo presunto y excepción técnica o material comprobada",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-027",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K04",
+      "label": "Reconocer información previa y comparecencia voluntaria",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-028",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K05",
+      "label": "Identificar contenido de acuse",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-029",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K06",
+      "label": "Reconocer ampliación de plazo no vencido por incidencia",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-030",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K07",
+      "label": "Identificar aviso y deber de actualizar contacto",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-031",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K08",
+      "label": "Reconocer primera notificación de oficio en papel a obligado sin contacto",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-032",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E06-R076-K09",
+      "label": "Distinguir tablón adicional al BOE y publicación selectiva",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-033",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R047-K01",
+      "label": "Identificar obligación de resolver y notificar cualquiera sea inicio",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7589,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-RESOLVER-TODOS-EXCEPCIONES"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7629,
+          "facet": "Persistencia de obligación general pese a silencio"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R047-K02",
+      "label": "Reconocer resolución declarativa de circunstancias de terminación",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R047-K03",
+      "label": "Identificar excepciones por pacto convenio declaración o comunicación",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7589,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-RESOLVER-TODOS-EXCEPCIONES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R048-K01",
+      "label": "Identificar plazo fijado por norma y máximo seis meses",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7578,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PLAZO-NORMA-TECHO-EXCEPCIONES"
+        },
+        {
+          "question_id": 7629,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-RESOLVER-PLAZO-NO-FIJO"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7587,
+          "facet": "Fuente del plazo en norma reguladora del procedimiento"
+        },
+        {
+          "question_id": 7615,
+          "facet": "Techo ordinario de seis meses"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R048-K02",
+      "label": "Reconocer excepción de ley o Derecho UE",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7578,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PLAZO-NORMA-TECHO-EXCEPCIONES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R049-K01",
+      "label": "Identificar plazo supletorio tres meses",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7583,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-PLAZO-SUPLETORIO-TRES-MESES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R049-K02",
+      "label": "Distinguir inicio por acuerdo de oficio y registro competente a solicitud",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7590,
+          "facet": "Fecha del acuerdo en iniciación de oficio"
+        },
+        {
+          "question_id": 7612,
+          "facet": "Entrada de solicitud en registro electrónico competente"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-013",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R050-K01",
+      "label": "Identificar silencio estimatorio a solicitud",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7613,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-SOLICITUD-SILENCIO-POSITIVO-GENERAL"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R050-K02",
+      "label": "Reconocer excepciones por ley UE o Derecho internacional",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R050-K03",
+      "label": "Identificar razones imperiosas para acceso o ejercicio de actividades",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R051-K01",
+      "label": "Identificar petición dominio o servicio público medio ambiente y responsabilidad",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7581,
+          "facet": "Petición, dominio o servicio público y responsabilidad patrimonial"
+        },
+        {
+          "question_id": 7584,
+          "facet": "Denominación de responsabilidad patrimonial frente a civil"
+        },
+        {
+          "question_id": 9277,
+          "facet": "Facultades sobre dominio público como excepción"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-014",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R051-K02",
+      "label": "Reconocer impugnación y revisión de oficio a solicitud",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R052-K01",
+      "label": "Identificar condiciones de doble silencio en alzada",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 8082,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-DOBLE-SILENCIO-ALZADA-POSITIVO"
+        }
+      ],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9251,
+          "facet": "Alzada y exclusión de reposición"
+        },
+        {
+          "question_id": 9269,
+          "facet": "Necesidad de desestimación inicial presunta"
+        }
+      ],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R052-K02",
+      "label": "Reconocer exclusiones materiales y plazo tres meses",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R053-K01",
+      "label": "Distinguir acto finalizador estimatorio y ficción desestimatoria para recurrir",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9268,
+          "facet": "Naturaleza de acto finalizador del silencio estimatorio"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-015",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R054-K01",
+      "label": "Identificar resolución tardía confirmatoria de positivo",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9270,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-POSITIVO-TARDIA-CONFIRMATORIA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R054-K02",
+      "label": "Reconocer ausencia de vinculación tras negativo",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7582,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-NEGATIVO-TARDIA-LIBRE"
+        },
+        {
+          "question_id": 7614,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-NEGATIVO-TARDIA-LIBRE"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R055-K01",
+      "label": "Identificar eficacia frente a Administración y terceros",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7585,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-SILENCIO-ANTE-ADMINISTRACION-TERCEROS"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R055-K02",
+      "label": "Reconocer efectos desde vencimiento y prueba por cualquier medio",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R055-K03",
+      "label": "Identificar certificado de oficio en quince días",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7586,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CERTIFICADO-OFICIO-QUINCE"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R055-K04",
+      "label": "Aplicar cómputo a petición desde día siguiente de entrada competente",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9272,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-CERTIFICADO-PETICION-DIA-SIGUIENTE"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R055-K05",
+      "label": "Distinguir certificado declarativo y constitutivo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R056-K01",
+      "label": "Reconocer persistencia de deber de resolver de oficio",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7580,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-OFICIO-PERSISTE-RESOLVER"
+        },
+        {
+          "question_id": 7591,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-OFICIO-PERSISTE-RESOLVER"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R057-K01",
+      "label": "Identificar silencio negativo de comparecidos en procedimientos favorables",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7610,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-OFICIO-FAVORABLE-SILENCIO-NEGATIVO"
+        },
+        {
+          "question_id": 8068,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-OFICIO-FAVORABLE-SILENCIO-NEGATIVO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R058-K01",
+      "label": "Identificar caducidad sancionadora o de intervención desfavorable",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7592,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-OFICIO-GRAVAMEN-CADUCIDAD"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R058-K02",
+      "label": "Reconocer archivo y diferencia con prescripción",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R059-K01",
+      "label": "Identificar interrupción por paralización imputable",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9266,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-PARALIZACION-IMPUTABLE-INTERRUPCION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E07-R059-K02",
+      "label": "Distinguir suspensión por requerimiento y caducidad a solicitud",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9261,
+          "facet": "Suspensión potestativa por requerimiento de subsanación"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-016",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R060-K01",
+      "label": "Identificar lesión de derechos susceptibles de amparo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 7640,
+          "facet": "Delimitación entre mera limitación y lesión susceptible de amparo"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-017",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R060-K02",
+      "label": "Reconocer ámbito de amparo",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-020",
+          "operation": "reconocimiento",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R061-K01",
+      "label": "Identificar incompetencia manifiesta por materia o territorio",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F01-01",
+          "operation": "reconocimiento",
+          "scope": "complete_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F01-02",
+          "operation": "comprension",
+          "scope": "partial_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F01-03",
+          "operation": "contraste",
+          "scope": "partial_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F01-04",
+          "operation": "aplicacion",
+          "scope": "partial_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R061-K02",
+      "label": "Excluir incompetencia meramente jerárquica",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F01-02",
+          "operation": "comprension",
+          "scope": "complete_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F01-03",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "comprension",
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R062-K01",
+      "label": "Distinguir contenido imposible y dificultad",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9264,
+          "facet": "Contenido materialmente imposible como causa de nulidad"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-018",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R063-K01",
+      "label": "Identificar infracción penal o acto consecuencia de ella",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-021",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R064-K01",
+      "label": "Identificar omisión total y absoluta",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F02-01",
+          "operation": "reconocimiento",
+          "scope": "complete_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F02-02",
+          "operation": "comprension",
+          "scope": "complete_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F02-03",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        },
+        {
+          "draft_id": "T30-DRAFT-F02-04",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ],
+      "missing_projected_operations": []
+    },
+    {
+      "objective_id": "T30-E08-R064-K02",
+      "label": "Identificar infracción de reglas esenciales colegiadas",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-022",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R065-K01",
+      "label": "Identificar acto expreso o presunto contrario al ordenamiento que atribuye derechos sin requisitos esenciales",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9271,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-PRESUNTO-REQUISITO-ESENCIAL-NULO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E08-R066-K01",
+      "label": "Identificar causa expresa establecida por norma con rango de ley",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7639,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-NULIDAD-OTRAS-CAUSAS-LEY"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R068-K01",
+      "label": "Identificar anulabilidad por infracción incluida desviación de poder",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-023",
+          "operation": "comprension",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "comprension"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R068-K02",
+      "label": "Distinguir convalidación y cauces de revisión",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R069-K01",
+      "label": "Identificar defecto formal indispensable o indefensión",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7636,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-DEFECTO-FORMAL-INDEFENSION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R069-K02",
+      "label": "Distinguir irregularidad no invalidante",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [],
+      "proposed": [
+        {
+          "draft_id": "T30-DRAFT-F02-03",
+          "operation": "contraste",
+          "scope": "secondary_candidate"
+        },
+        {
+          "draft_id": "T30-A025-024",
+          "operation": "aplicacion",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R070-K01",
+      "label": "Identificar anulabilidad por extemporaneidad solo según naturaleza del plazo",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 8069,
+          "operation": "aplicacion",
+          "context": "case_only",
+          "family": "GF-T30-EXTEMPORANEIDAD-NATURALEZA-PLAZO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R071-K01",
+      "label": "Reconocer independencia de actos sucesivos",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7603,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-INVALIDEZ-SUCESIVOS-INDEPENDIENTES"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R071-K02",
+      "label": "Identificar independencia parcial y excepción de parte esencial",
+      "scope_status": "pending_individual_review",
+      "primary": [],
+      "secondary": [],
+      "partial": [
+        {
+          "question_id": 9252,
+          "facet": "Excepción de importancia determinante de parte viciada"
+        }
+      ],
+      "proposed": [
+        {
+          "draft_id": "T30-A025-019",
+          "operation": "contraste",
+          "scope": "complete_candidate"
+        }
+      ],
+      "documented_theory_operations": [],
+      "projected_theory_operations": [
+        "contraste"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R072-K01",
+      "label": "Identificar conversión por elementos constitutivos de otro acto",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7644,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONVERSION-EFECTOS-OTRO-ACTO"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R073-K01",
+      "label": "Identificar conservación obligatoria de actos y trámites de contenido inalterado",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7602,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONSERVACION-CONTENIDO-IGUAL"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R074-K01",
+      "label": "Identificar convalidación de anulables y no nulos",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7596,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONVALIDACION-ANULABLES-NO-NULOS"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R074-K02",
+      "label": "Reconocer efectos desde fecha y excepción retroactiva",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9273,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONVALIDACION-EFECTOS-FECHA"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R074-K03",
+      "label": "Identificar superior competente en incompetencia no nula",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 7635,
+          "operation": "reconocimiento",
+          "context": "theory",
+          "family": "GF-T30-CONVALIDACION-SUPERIOR-COMPETENTE"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "reconocimiento"
+      ],
+      "projected_theory_operations": [
+        "reconocimiento"
+      ],
+      "missing_projected_operations": [
+        "comprension",
+        "contraste",
+        "aplicacion"
+      ]
+    },
+    {
+      "objective_id": "T30-E09-R074-K04",
+      "label": "Reconocer otorgamiento de autorización omitida",
+      "scope_status": "pending_individual_review",
+      "primary": [
+        {
+          "question_id": 9265,
+          "operation": "aplicacion",
+          "context": "theory",
+          "family": "GF-T30-AUTORIZACION-OMITIDA-CONVALIDACION"
+        }
+      ],
+      "secondary": [],
+      "partial": [],
+      "proposed": [],
+      "documented_theory_operations": [
+        "aplicacion"
+      ],
+      "projected_theory_operations": [
+        "aplicacion"
+      ],
+      "missing_projected_operations": [
+        "reconocimiento",
+        "comprension",
+        "contraste"
+      ]
+    }
+  ],
+  "lexical_review_candidates": [
+    {
+      "id": "T30-DRAFT-F01-01",
+      "nearest": [
+        {
+          "question_id": 7601,
+          "lexical_jaccard": 0.182
+        },
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.182
+        },
+        {
+          "question_id": 7637,
+          "lexical_jaccard": 0.143
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F01-02",
+      "nearest": [
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.139
+        },
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.094
+        },
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.075
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F01-03",
+      "nearest": [
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.105
+        },
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.097
+        },
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.081
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F01-04",
+      "nearest": [
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 9271,
+          "lexical_jaccard": 0.083
+        },
+        {
+          "question_id": 9253,
+          "lexical_jaccard": 0.075
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F02-01",
+      "nearest": [
+        {
+          "question_id": 7603,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 7602,
+          "lexical_jaccard": 0.077
+        },
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.077
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F02-02",
+      "nearest": [
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.105
+        },
+        {
+          "question_id": 7603,
+          "lexical_jaccard": 0.091
+        },
+        {
+          "question_id": 7635,
+          "lexical_jaccard": 0.091
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F02-03",
+      "nearest": [
+        {
+          "question_id": 9265,
+          "lexical_jaccard": 0.069
+        },
+        {
+          "question_id": 9266,
+          "lexical_jaccard": 0.069
+        },
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.065
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F02-04",
+      "nearest": [
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.118
+        },
+        {
+          "question_id": 9260,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.091
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F03-01",
+      "nearest": [
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.118
+        },
+        {
+          "question_id": 7633,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 9253,
+          "lexical_jaccard": 0.1
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F03-02",
+      "nearest": [
+        {
+          "question_id": 9253,
+          "lexical_jaccard": 0.067
+        },
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.065
+        },
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.059
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-DRAFT-F03-03",
+      "nearest": [
+        {
+          "question_id": 7633,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 7630,
+          "lexical_jaccard": 0.086
+        },
+        {
+          "question_id": 7632,
+          "lexical_jaccard": 0.061
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-001",
+      "nearest": [
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.077
+        },
+        {
+          "question_id": 7587,
+          "lexical_jaccard": 0.053
+        },
+        {
+          "question_id": 7608,
+          "lexical_jaccard": 0.05
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-002",
+      "nearest": [
+        {
+          "question_id": 9278,
+          "lexical_jaccard": 0.065
+        },
+        {
+          "question_id": 9263,
+          "lexical_jaccard": 0.049
+        },
+        {
+          "question_id": 7627,
+          "lexical_jaccard": 0.04
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-003",
+      "nearest": [
+        {
+          "question_id": 9260,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 7587,
+          "lexical_jaccard": 0.056
+        },
+        {
+          "question_id": 7602,
+          "lexical_jaccard": 0.056
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-004",
+      "nearest": [
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.136
+        },
+        {
+          "question_id": 7587,
+          "lexical_jaccard": 0.063
+        },
+        {
+          "question_id": 7620,
+          "lexical_jaccard": 0.056
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-005",
+      "nearest": [
+        {
+          "question_id": 7624,
+          "lexical_jaccard": 0.171
+        },
+        {
+          "question_id": 7586,
+          "lexical_jaccard": 0.12
+        },
+        {
+          "question_id": 7621,
+          "lexical_jaccard": 0.111
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-006",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.175
+        },
+        {
+          "question_id": 7591,
+          "lexical_jaccard": 0.053
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.049
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-007",
+      "nearest": [
+        {
+          "question_id": 7591,
+          "lexical_jaccard": 0.091
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.08
+        },
+        {
+          "question_id": 7613,
+          "lexical_jaccard": 0.071
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-008",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.068
+        },
+        {
+          "question_id": 7633,
+          "lexical_jaccard": 0.061
+        },
+        {
+          "question_id": 9252,
+          "lexical_jaccard": 0.051
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-009",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.091
+        },
+        {
+          "question_id": 7607,
+          "lexical_jaccard": 0.08
+        },
+        {
+          "question_id": 7622,
+          "lexical_jaccard": 0.077
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-010",
+      "nearest": [
+        {
+          "question_id": 7628,
+          "lexical_jaccard": 0.3
+        },
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.125
+        },
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.091
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-011",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.172
+        },
+        {
+          "question_id": 7628,
+          "lexical_jaccard": 0.111
+        },
+        {
+          "question_id": 7606,
+          "lexical_jaccard": 0.094
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-012",
+      "nearest": [
+        {
+          "question_id": 7641,
+          "lexical_jaccard": 0.108
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.094
+        },
+        {
+          "question_id": 9261,
+          "lexical_jaccard": 0.074
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-013",
+      "nearest": [
+        {
+          "question_id": 9257,
+          "lexical_jaccard": 0.162
+        },
+        {
+          "question_id": 9258,
+          "lexical_jaccard": 0.139
+        },
+        {
+          "question_id": 7591,
+          "lexical_jaccard": 0.114
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-014",
+      "nearest": [
+        {
+          "question_id": 9277,
+          "lexical_jaccard": 0.275
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.075
+        },
+        {
+          "question_id": 9269,
+          "lexical_jaccard": 0.073
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-015",
+      "nearest": [
+        {
+          "question_id": 9268,
+          "lexical_jaccard": 0.188
+        },
+        {
+          "question_id": 7584,
+          "lexical_jaccard": 0.133
+        },
+        {
+          "question_id": 7608,
+          "lexical_jaccard": 0.133
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-016",
+      "nearest": [
+        {
+          "question_id": 9266,
+          "lexical_jaccard": 0.192
+        },
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.179
+        },
+        {
+          "question_id": 7581,
+          "lexical_jaccard": 0.107
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-017",
+      "nearest": [
+        {
+          "question_id": 9252,
+          "lexical_jaccard": 0.103
+        },
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.081
+        },
+        {
+          "question_id": 8069,
+          "lexical_jaccard": 0.077
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-018",
+      "nearest": [
+        {
+          "question_id": 9277,
+          "lexical_jaccard": 0.073
+        },
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.05
+        },
+        {
+          "question_id": 9263,
+          "lexical_jaccard": 0.049
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-019",
+      "nearest": [
+        {
+          "question_id": 9252,
+          "lexical_jaccard": 0.296
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.121
+        },
+        {
+          "question_id": 9264,
+          "lexical_jaccard": 0.103
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-020",
+      "nearest": [
+        {
+          "question_id": 7610,
+          "lexical_jaccard": 0.077
+        },
+        {
+          "question_id": 9257,
+          "lexical_jaccard": 0.042
+        },
+        {
+          "question_id": 7615,
+          "lexical_jaccard": 0.037
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-021",
+      "nearest": [
+        {
+          "question_id": 9253,
+          "lexical_jaccard": 0.097
+        },
+        {
+          "question_id": 9274,
+          "lexical_jaccard": 0.095
+        },
+        {
+          "question_id": 7622,
+          "lexical_jaccard": 0.079
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-022",
+      "nearest": [
+        {
+          "question_id": 9267,
+          "lexical_jaccard": 0.071
+        },
+        {
+          "question_id": 9262,
+          "lexical_jaccard": 0.067
+        },
+        {
+          "question_id": 7613,
+          "lexical_jaccard": 0.061
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-023",
+      "nearest": [
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.179
+        },
+        {
+          "question_id": 7603,
+          "lexical_jaccard": 0.125
+        },
+        {
+          "question_id": 9271,
+          "lexical_jaccard": 0.12
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-024",
+      "nearest": [
+        {
+          "question_id": 9253,
+          "lexical_jaccard": 0.083
+        },
+        {
+          "question_id": 9255,
+          "lexical_jaccard": 0.081
+        },
+        {
+          "question_id": 7622,
+          "lexical_jaccard": 0.07
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-025",
+      "nearest": [
+        {
+          "question_id": 7600,
+          "lexical_jaccard": 0.059
+        },
+        {
+          "question_id": 7607,
+          "lexical_jaccard": 0.059
+        },
+        {
+          "question_id": 9265,
+          "lexical_jaccard": 0.056
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-026",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.118
+        },
+        {
+          "question_id": 9272,
+          "lexical_jaccard": 0.091
+        },
+        {
+          "question_id": 7588,
+          "lexical_jaccard": 0.086
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-027",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.265
+        },
+        {
+          "question_id": 7606,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 9272,
+          "lexical_jaccard": 0.051
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-028",
+      "nearest": [
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.135
+        },
+        {
+          "question_id": 7628,
+          "lexical_jaccard": 0.077
+        },
+        {
+          "question_id": 7606,
+          "lexical_jaccard": 0.075
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-029",
+      "nearest": [
+        {
+          "question_id": 7628,
+          "lexical_jaccard": 0.133
+        },
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.069
+        },
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.067
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-030",
+      "nearest": [
+        {
+          "question_id": 7628,
+          "lexical_jaccard": 0.1
+        },
+        {
+          "question_id": 7606,
+          "lexical_jaccard": 0.088
+        },
+        {
+          "question_id": 9272,
+          "lexical_jaccard": 0.063
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-031",
+      "nearest": [
+        {
+          "question_id": 7995,
+          "lexical_jaccard": 0.083
+        },
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.057
+        },
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.048
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-032",
+      "nearest": [
+        {
+          "question_id": 9266,
+          "lexical_jaccard": 0.115
+        },
+        {
+          "question_id": 7643,
+          "lexical_jaccard": 0.097
+        },
+        {
+          "question_id": 9276,
+          "lexical_jaccard": 0.088
+        }
+      ],
+      "needs_manual_semantic_review": false
+    },
+    {
+      "id": "T30-A025-033",
+      "nearest": [
+        {
+          "question_id": 7646,
+          "lexical_jaccard": 0.091
+        },
+        {
+          "question_id": 7622,
+          "lexical_jaccard": 0.047
+        },
+        {
+          "question_id": 7996,
+          "lexical_jaccard": 0.043
+        }
+      ],
+      "needs_manual_semantic_review": false
+    }
+  ]
+}
