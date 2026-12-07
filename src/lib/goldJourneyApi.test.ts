@@ -164,3 +164,14 @@ describe('GL-TEMA-04 scoped journey API',()=>{
    expect(m.plan).toHaveBeenLastCalledWith('u1',20,new Set(),new Set(['5']),options);
  });
 });
+
+describe('GL-TEMA-05 map overview',()=>{
+ it('separates server review deferrals from active assignment exclusions',async()=>{
+   const p=planned();
+   const counts={total:0,unseen:0,difficulty:0,initial:0,needsConfirmation:0,variedSpaced:0,reviewDue:0,deferred:0,reviewDeferred:0,availableDifficulty:0,linkedQuestions:0,answeredQuestions:0};
+   p.gold.knowledgeMap={overall:counts,topics:[]};m.plan.mockResolvedValue(p);
+   const result=await loadGuidedGoldCoach('u1',20,{includeKnowledgeMap:true,topicNumber:11});
+   expect(result.knowledgeMap).toEqual(p.gold.knowledgeMap);
+   expect(m.plan).toHaveBeenCalledWith('u1',20,new Set(),new Set(['5','3','2']),{topicNumber:11,mapDeferredFocusIds:new Set(['5'])});
+ });
+});

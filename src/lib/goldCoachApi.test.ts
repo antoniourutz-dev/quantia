@@ -424,3 +424,22 @@ describe('GL-TEMA-04 published epigraphs and knowledge',()=>{
    expect(p.gold.sectionChoices?.flatMap(s=>s.knowledge).some(k=>k.anchor==='T30-E01-R002')).toBe(false);
  });
 });
+
+describe('GL-TEMA-05 shared map',()=>{
+ it('keeps global family counts and evidence stable when planning an individual rule, with no extra manual fetches',async()=>{
+   mocks.catalog.mockResolvedValue([{...topicCatalog(1),title:'Constitución'},{...topicCatalog(30),title:'Acto administrativo'},topicCatalog(29)]);
+   const second=topicRow(31,30);second.audit_metadata.gold_families_v1.rule_id='T30-E01-R002';
+   mocks.range.mockResolvedValue({data:[topicRow(1,1),topicRow(30,30),second],error:null,count:3});
+   mocks.body.mockImplementation(async(version:string)=>version==='manual-30'?'## 1. Concepto (E01)\n### Definición <a id="T30-E01-R001"></a>\n### Rasgos <a id="T30-E01-R002"></a>':'### Constitución <a id="T01-E01-R001"></a>');
+   mocks.activity.mockResolvedValue([answer('1',3,false,'s1'),answer('30',3,true,'s2')]);
+   const options={mapDeferredFocusIds:new Set<string>()};
+   const integral=await loadGoldSequentialCoach(user,20,new Set(),new Set(),options);
+   const detail=await loadGoldSequentialCoach(user,20,new Set(),new Set(),{...options,topicNumber:30,epigraph:'E01',anchor:'T30-E01-R002'});
+   const g=integral.gold.knowledgeMap!,d=detail.gold.knowledgeMap!;
+   expect(g.overall).toMatchObject({total:3,unseen:1,difficulty:1,initial:1,reviewDue:2});
+   expect(d.overall).toEqual(g.overall);expect(d.topics).toEqual(g.topics);
+   expect(d.topics.find(t=>t.topicNumber===29)?.counts.total).toBe(0);
+   expect(d.detail?.sections[0].rules.map(r=>[r.anchor,r.counts.total,r.counts.answeredQuestions])).toEqual([['T30-E01-R001',1,1],['T30-E01-R002',1,0]]);
+   expect(detail.gold.eligible).toBe(1);expect(mocks.range).toHaveBeenCalledTimes(1);expect(mocks.body).toHaveBeenCalledTimes(2);
+ });
+});

@@ -11,6 +11,7 @@ import {isGoldTopicNumber} from './goldCurriculum';
 import {GOLD_CURRICULUM,goldEligibleRow,hasGoldManualAnchor,goldManualHeading,buildGoldCoachPlan,type GoldManual,type GoldEligible,type GoldCoachPlan,type GoldPlanItem,type GoldPlanningItem,type GoldRow} from './goldCoachPlan';
 import {createGoldGuidedRoutePlanner} from './goldGuidedRoute';
 import {buildGoldSectionChoices,isGoldStudySelection} from './goldStudyScope';
+import {buildGoldKnowledgeMap} from './goldKnowledgeMap';
 import type {GoldSectionChoice} from './goldCoachPlan';
 
 export async function checkGoldPilotAccess(userId:string):Promise<boolean>{
@@ -83,13 +84,13 @@ async function readBankRows(origins:string[],compact:boolean):Promise<GoldRow[]>
  if(rows.length!==expected)throw Error('Lectura incompleta del banco experimental.');
  return rows;
 }
-export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean;topicNumber?:number;epigraph?:string;anchor?:string}={})=>
- loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true,options.topicNumber,options.epigraph,options.anchor);
+export const loadGoldSequentialCoach=(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),options:{freshIndex?:boolean;topicNumber?:number;epigraph?:string;anchor?:string;mapDeferredFocusIds?:ReadonlySet<string>}={})=>
+ loadGoldCoach<GoldPlanningItem>(userId,minutes,deferred,deferredFocusIds,true,true,row=>({id:String(row.id),planningOnly:true}),options.freshIndex===true,options.topicNumber,options.epigraph,options.anchor,options.mapDeferredFocusIds);
 // Preserve the full-object contract of the existing non-guided adapter.
 export function loadGoldPersonalCoach(userId:string,minutes:number,deferred:ReadonlySet<string>=new Set(),deferredFocusIds:ReadonlySet<string>=new Set(),sequential=false):Promise<GoldCoachPlan>{
  return loadGoldCoach<Question>(userId,minutes,deferred,deferredFocusIds,sequential,false,mapQuestion);
 }
-async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false,topicNumber?:number,epigraph?:string,anchor?:string):Promise<GoldCoachPlan<Q>>{
+async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:number,deferred:ReadonlySet<string>,deferredFocusIds:ReadonlySet<string>,sequential:boolean,compact:boolean,mapPlanRow:(row:GoldRow)=>Q|null,freshIndex=false,topicNumber?:number,epigraph?:string,anchor?:string,mapDeferredFocusIds?:ReadonlySet<string>):Promise<GoldCoachPlan<Q>>{
  if(topicNumber!==undefined&&!isGoldTopicNumber(topicNumber))throw Error('Tema GOLD no válido.');
  if(!isGoldStudySelection({topicNumber:topicNumber??null,epigraph,anchor}))throw Error('Ámbito de estudio GOLD no válido.');
  await assertGoldPilotAccess(userId);
@@ -107,6 +108,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
  }
  let questions:Q[]=[],metadata:GoldEligible[]=[];
  const availableTopicIds=new Set<string>();
+ const fullMapPool:GoldEligible[]=[];
  const origins=allowedQuestionOrigins(origin.preference);
  const indexKey=JSON.stringify([userId,origin.preference,[...origins].sort(),
    [...manuals.values()].map(m=>[m.topicId,m.topicNumber,m.versionId]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
@@ -126,6 +128,7 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
      const question=mapPlanRow(row);
      if(!item||!question||question.id!==item.id||('correctAnswer' in question&&question.correctAnswer===null))continue;
      availableTopicIds.add(manual.topicId);
+     if(mapDeferredFocusIds!==undefined)fullMapPool.push(item);
      if(topicNumber!==undefined&&manual.topicNumber!==topicNumber)continue;
      metadata.push(item);questions.push(question);
    }
@@ -199,6 +202,10 @@ async function loadGoldCoach<Q extends GoldPlanItem>(userId:string,minutes:numbe
   .map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()]
   .sort((a,b)=>a.topicNumber-b.topicNumber);
  if(sectionChoices!==undefined)plan.gold.sectionChoices=sectionChoices;
+ if(mapDeferredFocusIds!==undefined){
+   const published=[...new Map(catalog.filter(t=>manuals.has(t.id)).map(t=>[t.topicNumber,{topicNumber:t.topicNumber,title:t.title?.trim()||'Tema '+t.topicNumber}] as const)).values()];
+   plan.gold.knowledgeMap=buildGoldKnowledgeMap(fullMapPool,activity,planningNow,mapDeferredFocusIds,published,topicNumber,sectionChoices);
+ }
  if(topicNumber!==undefined&&plan.gold.planner)plan.gold.planner={...plan.gold.planner,topics:plan.gold.planner.topics.filter(t=>t.topicNumber===topicNumber)};
  return plan;
 }

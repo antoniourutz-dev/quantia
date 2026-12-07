@@ -1,5 +1,6 @@
 // GL-04: pure adapter for the existing C1 coach. No persistence or user identifiers.
 import type {Question} from '../types';
+import type {GoldKnowledgeMap} from './goldKnowledgeMap';
 import type {ScoredActivity} from './c1CaseProgress';
 import type {CoachTodayPlan} from './c1PersonalCoach';
 import {buildGoldKnowledgeProfile,summarizeGoldKnowledge,type GoldKnowledgeSummary} from './goldKnowledgeProfile';
@@ -21,7 +22,7 @@ export type GoldLearningRoute={stage:'learning'|'review'|'waiting'|'complete'|'u
 // Planning-only items cannot be passed to a test as full Question objects.
 export type GoldPlanningItem={id:string;planningOnly:true};
 export type GoldPlanItem=Question|GoldPlanningItem;
-export type GoldCoachPlan<Q extends GoldPlanItem=Question>=Omit<CoachTodayPlan,'theory'> & {theory:Q[];gold:{topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[];eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
+export type GoldCoachPlan<Q extends GoldPlanItem=Question>=Omit<CoachTodayPlan,'theory'> & {theory:Q[];gold:{topicChoices?:GoldTopicChoice[];sectionChoices?:GoldSectionChoice[];knowledgeMap?:GoldKnowledgeMap;eligible:number;families:number;reasons:Record<PriorityReason,number>;manual:GoldManualTarget|null;objectiveLabel?:string;route?:GoldLearningRoute;intervention?:GoldIntervention|null;knowledge?:GoldKnowledgeSummary;memory?:{due:number;selectedDue:number;scheduled:number;deferred:number;nextReviewAt:number|null};planner?:GoldDailyPlan}};
 // A local deferral is not a reading or mastery event. It only suppresses
 // the exact recommendation until a newer error or manual revision.
 export function goldInterventionKey(q:GoldEligible,lastErrorAt:number):string{
