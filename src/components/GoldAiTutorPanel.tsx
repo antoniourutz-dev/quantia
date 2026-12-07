@@ -193,8 +193,8 @@ export function GoldAiDuePanel({userId}:{userId:string}){
   };
   if(!allowed)return null;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 space-y-2">
-      <p className="font-bold">GOLD AI · Comprueba tu aprendizaje</p>
+    <div className="q-gold-due rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 space-y-2">
+      <p className="q-title">Comprueba tu aprendizaje</p>
       <p className="text-xs text-slate-600">Recupera una comprobación pendiente o un repaso de retención, sin gastar IA.</p>
       <button type="button" className="q-button q-button--secondary px-3 py-2 text-sm"
         disabled={busy} onClick={()=>void open()}>{busy?'Consultando…':'Consultar comprobaciones pendientes'}</button>

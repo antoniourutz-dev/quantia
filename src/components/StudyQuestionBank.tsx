@@ -319,17 +319,17 @@ export default function StudyQuestionBank({
   };
 
   return (
-    <div ref={bankRef} data-qt-ready-view={bankReady ? "study-bank" : undefined} className="q-content-width space-y-4 pb-8">
-      <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            <BookOpen size={21} className="text-indigo-600" aria-hidden="true" />
-            {t('Banco de preguntas', 'Galdera-bankua')}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
+    <div ref={bankRef} data-qt-ready-view={bankReady ? "study-bank" : undefined} className="q-content-width q-study-bank space-y-4 pb-8">
+      <div className="q-panel q-card-pad q-resource-intro">
+        <div className="q-resource-identity">
+          <span className="q-catalog-icon"><BookOpen size={20} aria-hidden="true" /></span>
+          <div>
+          <h2 className="q-resource-heading">{t('Banco de preguntas', 'Galdera-bankua')}</h2>
+          <p className="q-resource-description">
             {unifiedSyllabus ? t('Filtra por tema y consulta las respuestas y explicaciones.', 'Iragazi gaika eta kontsultatu erantzunak eta azalpenak.') : t('Filtra por temario o tema y consulta las respuestas y explicaciones.', 'Iragazi gai-zerrendaren edo gaiaren arabera eta kontsultatu erantzunak eta azalpenak.')}
           </p>
-          {onOpenNotesLibrary && <button type="button" onClick={onOpenNotesLibrary} className="mt-2 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-indigo-700">{t('Consultar mis notas', 'Nire oharrak kontsultatu')}</button>}
+          {onOpenNotesLibrary && <button type="button" onClick={onOpenNotesLibrary} className="q-button q-button--secondary mt-3 px-3 text-xs">{t('Consultar mis notas', 'Nire oharrak kontsultatu')}</button>}
+          </div>
         </div>
 
         {sharedStudyNavigation ? null : onNavigateStudyTab || onOpenNotesLibrary ? (
@@ -359,7 +359,7 @@ export default function StudyQuestionBank({
       {['gv-adm-c1-2026', 'gv-administrativo-c1-2026'].includes(curriculum.toLowerCase().replace(/_/g, '-')) && <ExternalQuestionPreview />}
 
       {isLawSelectionCurriculum(curriculum) && generalLaw ? (
-        <div className="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm">
+        <div className="q-panel q-card-pad">
           <GeneralLawStudySelector
             laws={[generalLaw]}
             userId={userId}
@@ -454,7 +454,7 @@ export default function StudyQuestionBank({
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
+                <div className="q-bank-grid">
                   {pageItems.map((question, index) => {
                     const isSelected = selectedId === question.id;
                     const displayNumber = getDisplayNumber(question, index);
@@ -472,17 +472,17 @@ export default function StudyQuestionBank({
                           detailRef.current?.showModal();
                         }}
                         aria-label={`${t('Pregunta', 'Galdera')} ${displayNumber}${question.auditIncident ? t(', con incidencia', ', gorabeherarekin') : ''}`}
-                        className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border py-1 shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+                        className={`q-bank-cell relative flex flex-col items-center justify-center gap-0.5 rounded-xl border py-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${
                           question.auditIncident
                             ? isSelected
                               ? 'border-amber-500 bg-amber-100 ring-2 ring-amber-400/40'
                               : 'border-amber-300 bg-amber-50 hover:border-amber-500'
                             : isSelected
-                              ? 'border-indigo-400 bg-indigo-50 shadow-indigo-200/30'
-                              : 'border-slate-200 bg-white hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-200/20'
+                              ? 'border-indigo-300 bg-indigo-50'
+                              : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40'
                         }`}
                       >
-                        <div className={`text-[11px] font-semibold tabular-nums ${question.auditIncident ? 'text-amber-800' : 'text-slate-400'}`}>
+                        <div className={`text-[11px] font-semibold tabular-nums ${question.auditIncident ? 'text-amber-800' : 'text-slate-600'}`}>
                           {displayNumber}
                         </div>
                         {question.originLabel && <span className="text-[10px] font-medium text-slate-500">{question.originLabel}</span>}

@@ -39,6 +39,17 @@ describe('FF-04 guided protected coach',()=>{
   fireEvent.click(other);expect(screen.getByText('Tests convencionales')).toBeInTheDocument();expect(other).toHaveAttribute('aria-expanded','true');
   fireEvent.click(other);expect(screen.queryByText('Tests convencionales')).toBeNull();await toggle();expect(await screen.findByText('Tests convencionales')).toBeInTheDocument();
  });
+ it('keeps the mode control inside the same daily-session surface in both modes',async()=>{
+  setup();await screen.findByText('Entrenador habitual');
+  const standard=screen.getByRole('region',{name:'Tu sesión de hoy'});
+  expect(within(standard).getByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).not.toBeChecked();
+  await toggle();
+  await screen.findByRole('button',{name:'Empezar'});
+  const guided=screen.getByRole('region',{name:'Tu sesión de hoy'});
+  expect(within(guided).getByRole('heading',{name:'Tu sesión de hoy'})).toBeInTheDocument();
+  expect(within(guided).getByRole('checkbox',{name:'Activar GOLD-LEARNING experimental'})).toBeChecked();
+  expect(guided).toHaveClass('q-daily-plan');
+ });
  it('presents the actual objective and upcoming phases without claiming it is already saved',async()=>{
   m.load.mockResolvedValue({journey:null,plan:{...studyGold,gold:{...studyGold.gold,objectiveLabel:'Derechos fundamentales'}}});setup();await toggle();
   expect(await screen.findByRole('heading',{name:'Derechos fundamentales'})).toBeInTheDocument();expect(screen.queryByRole('list',{name:'Fases de tu itinerario'})).toBeNull();

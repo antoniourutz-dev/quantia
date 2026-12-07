@@ -19,6 +19,7 @@ function OrdinaryC1PersonalCoach({
   examNear,
   onStart,
   onStudy,
+  modeControl,
 }: {
   userId: string;
   minutes: DailyDuration;
@@ -27,6 +28,7 @@ function OrdinaryC1PersonalCoach({
   examNear: boolean;
   onStart: (questions: Question[], title: string) => void;
   onStudy: (topic: number, anchor: string) => void;
+  modeControl?: ReactNode;
 }) {
   const [context, setContext] = useState<C1PersonalCoachContext | null>(null);
   const [fallbackPlan, setFallbackPlan] = useState<CoachTodayPlan | null>(null);
@@ -256,14 +258,15 @@ function OrdinaryC1PersonalCoach({
           )}
         </div>
       )}
+      {modeControl}
     </section>
   );
 }
 
 type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string)=>void;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
 
-// Preserve the production coach unchanged. The experimental mode is separate
-// and is not mounted without a fresh, server-approved individual authorization.
+// Both trainers share the daily-session presentation; the guided engine still
+// requires fresh individual authorization and explicit opt-in.
 export default function C1PersonalCoach(props:CoachProps){
  const {userId,disabled,children,continuity}=props;
  const [showConventional,setShowConventional]=useState(false);
@@ -292,17 +295,17 @@ export default function C1PersonalCoach(props:CoachProps){
    if(!value)continuity?.clear();
  };
  if(access?.userId!==userId&&(choice.userId===userId?choice.value:readGoldChoice(userId))){
-   return <section className="q-panel q-card-pad min-h-[120px] text-slate-900" role="status"><p className="font-bold">GOLD-LEARNING</p><p className="mt-2 text-sm text-slate-600">Comprobando acceso a tu itinerario…</p></section>;
+   return <section className="q-panel q-card-pad q-daily-plan text-slate-900" role="status"><h2 className="q-title flex items-center gap-2"><BookOpen size={17} aria-hidden="true"/>Tu sesión de hoy</h2><p className="mt-4 text-sm text-slate-600">Comprobando acceso a tu itinerario…</p></section>;
  }
+ const modeControl=allowed?<div className="q-coach-mode">
+   <div className="min-w-0">
+     <p className="text-xs font-semibold text-slate-700">Aprendizaje guiado · GOLD-LEARNING</p>
+     {experimental?<p className="q-resource-meta">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>:<p className="q-resource-meta">Experimental · Adapta la siguiente sesión a tu aprendizaje.</p>}
+   </div>
+   <label><input type="checkbox" checked={experimental} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental"/> Usar profesor GOLD</label>
+ </div>:undefined;
  return <>
-   {experimental?<GoldPilotCoach key={userId} {...props} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props}/>}
-   {allowed&&!experimental&&<div className="q-gold-mode">
-     <label className="flex min-h-10 items-center justify-between gap-3 text-xs font-medium"><span>GOLD-LEARNING <span className="ml-1 text-xs font-normal text-indigo-700">Experimental</span></span><input type="checkbox" checked={false} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-5 w-5 accent-indigo-500"/></label>
-   </div>}
-   {experimental&&<div className="q-gold-mode flex flex-wrap items-center justify-between gap-3">
-     <p className="text-xs">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>
-     <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={true} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental" className="h-4 w-4 accent-indigo-600"/> Usar profesor GOLD</label>
-   </div>}
+   {experimental?<GoldPilotCoach key={userId} {...props} modeControl={modeControl} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props} modeControl={modeControl}/>}
    {children&&(experimental?<section className="q-panel q-card-pad">
      <button type="button" aria-expanded={showConventional} aria-controls={conventionalId} onClick={()=>setShowConventional(v=>!v)} className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-slate-700">
        <span>Otros modos de práctica <span className="mt-1 block text-xs font-normal text-slate-500">Tests por libre, sin cambiar tu itinerario GOLD.</span></span>

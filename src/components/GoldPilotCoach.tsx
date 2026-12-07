@@ -1,5 +1,5 @@
-import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,Brain,ClipboardCheck,Loader2,Target} from 'lucide-react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {ArrowRight,BookOpen,Brain,ClipboardCheck,Loader2,Target} from 'lucide-react';
 import GoldTeachingSupport from './GoldTeachingSupport';
 import {GoldAiDuePanel} from './GoldAiTutorPanel';
 import {goldAiUiEnabled} from '../lib/goldAiTutorApi';
@@ -19,7 +19,7 @@ type Props={
  onStudy:(topic:number,anchor:string)=>void;onReturn?:()=>void;
  surface?:'coach'|'manual'|'results';manual?:GoldReaderContext;
  expectedJourneyId?:string;expectedSessionId?:string;syncFailed?:boolean;emptySubmission?:boolean;
- continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;
+ continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>;modeControl?:ReactNode;
 };
 type Model={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
 type Action='begin'|'study'|'review'|'defer'|'launch'|'advance'|'refresh'|'read';
@@ -48,7 +48,7 @@ function GoldResultPending({saving}:{saving:boolean}){
  </>;
 }
 
-export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface}:Props){
+export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,disabled,onGoldStart,onStudy,onReturn,surface='coach',manual,expectedJourneyId,expectedSessionId,syncFailed=false,emptySubmission=false,continuity,prepareSurface,modeControl}:Props){
  const [goal,setGoal]=useState<{userId:string;minutes:DailyDuration}|null>(null);
  const minutes=goal?.userId===userId?goal.minutes:readGoldPlannerGoal(userId,initialMinutes);
  const [goalStored,setGoalStored]=useState(true);
@@ -229,27 +229,26 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           </div>}
           {journey.kind==='focus'&&(focusIds?.length??journey.question_ids.length)===1&&<p className={'text-xs '+muted}>Solo hay una pregunta del conocimiento objetivo. Las complementarias refuerzan el apartado, pero no demuestran por sí solas la comprensión independiente del objetivo.</p>}
 </>:null;
- return <section aria-label={mainSurface?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className="q-panel q-gold-surface overflow-hidden text-slate-900">
+ return <section aria-label={mainSurface?'Tu sesión de hoy':'Continuación GOLD-LEARNING'} className={'q-panel q-gold-surface overflow-hidden text-slate-900'+(surface==='coach'?' q-gold-coach q-daily-plan':'')}>
    {busy&&<p role="status" className="sr-only">Preparando el siguiente paso…</p>}
    <div className="q-gold-header border-b border-slate-200 px-4 py-3 sm:px-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
      <div className="flex min-w-0 items-center gap-3">
-       <span className="q-catalog-icon"><Brain size={18} aria-hidden="true"/></span>
-       <div><h2 className="q-title">GOLD-LEARNING</h2><p className={'text-xs '+muted}>{mainSurface?'Tu profesor personal':'Tu profesor personal · Aprendizaje guiado'}</p></div>
+       {surface==='coach'?<h2 className="q-title flex items-center gap-2"><BookOpen size={17} aria-hidden="true"/>Tu sesión de hoy</h2>:<h2 className="q-title flex items-center gap-2"><Brain size={17} className="text-indigo-600" aria-hidden="true"/>Seguimiento de tu aprendizaje</h2>}
      </div>
 
     </div>
    </div>
-   <div data-testid={surface==='results'?'gold-result-layout':undefined} className={(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
+   <div data-testid={surface==='results'?'gold-result-layout':undefined} className={'q-gold-body '+(stableResult?'gold-result-layout ': 'space-y-3 ')+(surface==='results'?'min-h-[22rem] ':'')+(mainSurface?'p-4 sm:p-5':'p-4')}>
    {error&&<div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><p role="alert" className="mb-2 text-sm">No hemos podido continuar el itinerario. Tu progreso guardado se conserva.</p>{btn('Reintentar','refresh',true)}</div>}
    {waitingForResult?<GoldResultPending saving={disabled}/>:
-    !model&&!error?<div role="status" className={'flex items-center justify-center gap-2 text-sm '+(surface==='coach'?'min-h-32':'min-h-[18rem]')}><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
+    !model&&!error?<div role="status" className={'q-gold-pending flex items-center justify-center gap-2 text-sm '+(surface==='coach'?'min-h-16':'min-h-[18rem]')}><Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true"/>Preparando tu itinerario…</div>:
     surface==='results'&&!matchingResult?<div className="space-y-2"><p className="text-sm">Vuelve a tu itinerario para recuperar la recomendación actual.</p><button type="button" className={primary} onClick={onReturn}>Volver a mi aprendizaje</button></div>:
     model&&!error?<>
      {surface==='results'&&feedback&&<p role="status" className="text-xs text-slate-600">Respuestas confirmadas</p>}
      {mainSurface&&dailyPlan&&<p role="status" className="text-xs text-slate-600">{dailyPlan.estimatedCompletedMinutes>=dailyPlan.budgetMinutes?'Objetivo de hoy cumplido':'Hoy seguimos avanzando'}</p>}
      <div key={journey?.phase??plan?.gold.intervention?.key??'next'} className={'gold-flow-enter '+(mainSurface?'q-gold-next':'space-y-2')}>
-       <p className={'mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest '+(mainSurface?'text-indigo-700':'text-indigo-700')}><ClipboardCheck size={15} aria-hidden="true"/>Tu siguiente paso</p>
+       {surface!=='coach'&&<p className="mb-2 flex items-center gap-2 text-xs font-semibold text-indigo-700"><ClipboardCheck size={15} aria-hidden="true"/>Tu siguiente paso</p>}
        {journey?<div className="space-y-3">
         {journey.phase==='reading'&&<>
           <h3 className="font-bold">{surface==='manual'?'Paso 2 · Estudio dirigido':'Repasa antes de practicar'}</h3>
@@ -267,7 +266,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
           {btn(journey.kind==='focus'&&!allCorrect&&journey.round===1?(focusOutcome==='correct'?'Reforzar el apartado':'Reforzar este conocimiento'):surface==='results'?'Continuar aprendiendo':'Siguiente objetivo','advance')}
         </>}
         {['invalidated','closed'].includes(journey.phase)&&<><p className="text-sm">El material o el itinerario ha cambiado. Prepararemos el siguiente paso sin utilizar preguntas excluidas.</p>{surface==='coach'?btn('Actualizar itinerario','refresh'):<button className={primary} type="button" onClick={onReturn}>Volver a mi aprendizaje</button>}</>}
-       </div>:plan&&<div className="space-y-3">
+       </div>:plan&&<div className="q-gold-plan-content space-y-3">
         <h3 title={plan.gold.objectiveLabel??plan.title} className="q-daily-title">{plan.gold.objectiveLabel?plan.gold.objectiveLabel:plan.gold.route?plan.title:mainSurface&&['study','practice'].includes(plan.kind)?(plan.gold.planner?.additionalMode?'Sigamos aprendiendo':plan.kind==='study'?'Vamos a repasar un concepto':'Tu próxima práctica'):plan.title}</h3>
         <p className={'text-sm '+muted}>{plan.gold.route?plan.description:plan.kind==='study'?'Revisaremos el apartado que necesitas reforzar antes de practicar.':plan.kind==='practice'?(nextBlock?.kind==='repair'?'Vamos a reforzar algunos conceptos que necesitan práctica.':nextBlock?.kind==='review'?'Recordaremos conocimientos que ya toca repasar.':'Avanzaremos con conocimientos menos trabajados.'):plan.description}</p>
         {mainSurface&&['study','practice'].includes(plan.kind)&&<p className="text-xs text-slate-600">{plan.kind==='study'?'Lectura y comprobación':plan.theory.length+' preguntas'}{nextBlock?.topicNumbers.length?' · '+(nextBlock.topicNumbers.length===1?'Tema ':'Temas ')+nextBlock.topicNumbers.join(', '):target?' · Tema '+target.topicNumber:''}{nextBlock?' · '+nextBlock.estimatedMinutes+' min aprox.':''}</p>}
@@ -280,7 +279,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      </div>
 
      {surface==='coach'&&!blocked&&!journey&&goldAiUiEnabled('gv_adm_c1_2026')&&<GoldAiDuePanel key={userId} userId={userId}/>}
-     {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="rounded-xl border border-slate-200">
+     {mainSurface&&(dailyPlan||(surface==='results'&&feedback))?<details className="q-gold-details rounded-xl border border-slate-200">
        <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-semibold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">{surface==='results'?'Ver seguimiento del aprendizaje':'Ver mi progreso'}</summary>
        <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">
          {dailyPlan&&<GoldDailyPlanSummary plan={dailyPlan} active={!!journey}/>}
@@ -290,6 +289,7 @@ export default function GoldPilotCoach({userId,minutes:initialMinutes,onMinutes,
      </details>:null}
     </>:null}
    </div>
-        {mainSurface&&onMinutes&&<details className="mx-4 mb-3 text-xs sm:mx-5"><summary className="cursor-pointer py-2 text-slate-600 focus-visible:outline focus-visible:outline-2">Objetivo diario</summary><div className="space-y-1 py-2"><label className="flex items-center gap-2 text-xs text-slate-600">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="q-control px-3 py-2 text-sm">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-500">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div></details>}
+        {mainSurface&&onMinutes&&<details className="q-gold-goal mx-4 mb-3 text-xs sm:mx-5"><summary className="cursor-pointer py-2 text-slate-600 focus-visible:outline focus-visible:outline-2">Objetivo diario</summary><div className="space-y-1 py-2"><label className="flex items-center gap-2 text-xs text-slate-600">Objetivo de hoy <select aria-label="Tiempo del plan diario" value={minutes} onChange={e=>setGoal({userId,minutes:Number(e.target.value) as DailyDuration})} disabled={blocked||!!journey} className="q-control px-3 py-2 text-sm">{[10,20,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><p className="text-[10px] text-slate-500">{goalStored?'Objetivo guardado en este navegador.':'No se ha podido guardar el objetivo en este navegador.'}</p></div></details>}
+   {surface==='coach'&&modeControl}
  </section>;
 }
