@@ -40,7 +40,7 @@ describe('answer order v1', () => {
     }
   });
 
-  it.each(['Todas las anteriores','A y C son correctas','La opción B es correcta','Ninguna de las respuestas','Aurreko guztiak','A eta C zuzenak dira','La primera respuesta','Opción (C)','La respuesta correcta es la B'])('preserves positional reference: %s', text => {
+  it.each(['Todas las anteriores','A y C son correctas','La opción B es correcta','Ninguna de las respuestas','Aurreko guztiak','A eta C zuzenak dira','La primera respuesta','Opción (C)','La respuesta correcta es la B','Respuesta: C','La correcta es: B','La C es correcta','Las respuestas 1 y 2'])('preserves positional reference: %s', text => {
     const question = {...q, explanation:text};
     expect(canShuffleAnswers(question)).toBe(false);
     expect(answerOrder(question,'attempt')).toEqual(['a','b','c','d']);
