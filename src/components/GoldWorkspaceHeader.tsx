@@ -1,4 +1,4 @@
-import {Brain,Check,ArrowLeft} from 'lucide-react';
+import {Brain,ArrowLeft} from 'lucide-react';
 type Phase='next'|'reading'|'practice'|'feedback';
 const steps=[{id:'reading',label:'Estudio'},{id:'practice',label:'Práctica'},{id:'feedback',label:'Comprobación'}] as const;
 export function GoldWorkspaceHeader({phase,topic,disabled,onExit}:{phase:Phase;topic?:number;disabled:boolean;onExit:()=>void}){
@@ -9,7 +9,7 @@ export function GoldWorkspaceHeader({phase,topic,disabled,onExit}:{phase:Phase;t
     <button type="button" disabled={disabled} onClick={onExit} className="q-button q-button--secondary inline-flex shrink-0 items-center gap-1 px-3 py-2 text-xs"><ArrowLeft size={14} aria-hidden="true"/>Salir de GOLD</button>
    </div>
    <ol aria-label="Fases de tu sesión GOLD" className="mt-3 grid grid-cols-3 gap-2">
-    {steps.map((step,i)=><li key={step.id} aria-current={active===i?'step':undefined} className={'flex min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-xs font-medium '+(i===active?'bg-indigo-100 text-indigo-900':i<active?'bg-emerald-50 text-emerald-800':'bg-slate-100 text-slate-600')}>{i<active?<Check size={13} aria-hidden="true"/>:<span aria-hidden="true">{i+1}.</span>}{step.label}</li>)}
+    {steps.map((step,i)=><li key={step.id} aria-current={active===i?'step':undefined} className={'flex min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-xs font-medium '+(i===active?'bg-indigo-100 text-indigo-900':'bg-slate-100 text-slate-600')}><span aria-hidden="true">{i+1}.</span>{step.label}</li>)}
    </ol>
  </header>;
 }

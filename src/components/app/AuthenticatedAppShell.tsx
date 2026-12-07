@@ -2147,12 +2147,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 homeVariant={hasManagementAccess || testReturnTarget?.view === 'dashboard' ? 'dashboard' : 'test-selection'}
                 returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
                 goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" continuous={goldWorkspaceActive} expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
-                onOpenStats={() => {
+                onOpenStats={activeSession.goldJourneyId?undefined:() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView('stats');
                 }}
-                onOpenSettings={() => {
+                onOpenSettings={activeSession.goldJourneyId?undefined:() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView('settings');
@@ -2211,7 +2211,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
                 onGoBack={activeSession.goldJourneyId?returnToGold:handleBackFromTestResults}
-                onOpenStudyTopic={hasStudyTopics ? (topicNumber) => {
+                onOpenStudyTopic={hasStudyTopics&&!activeSession.goldJourneyId ? (topicNumber) => {
                   if (!activeSession.goldJourneyId) setTheoryReturnSessionId(activeSession.id);
                   handleOpenStudyTopic(topicNumber);
                 } : undefined}

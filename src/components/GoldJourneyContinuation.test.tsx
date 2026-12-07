@@ -52,6 +52,16 @@ describe('Ordered guided route UI',()=>{
   expect(m.review).toHaveBeenCalledWith('u1','j2',false);
   expect(p.onStudy).not.toHaveBeenCalled();expect(p.onReturn).not.toHaveBeenCalled();
  });
+ it('continues directly to a new section after a confirmed block and does not skip its reading',async()=>{
+  const p=props(),target={...manual,anchor:'T11-E01-R002'},next={...reading,id:'j2',manual_anchor:target.anchor};
+  m.get.mockResolvedValue(state({...feedback,correct_count:2,reviewed_at:'2026-12-04T10:00:00Z'}));
+  m.advance.mockResolvedValue(state(null));m.load.mockResolvedValue({journey:null,plan:guided()});
+  m.begin.mockResolvedValue(next);m.verify.mockResolvedValue(target);
+  render(<GoldPilotCoach {...p} continuous surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Continuar aprendiendo'}));
+  await waitFor(()=>expect(p.onStudy).toHaveBeenCalledWith(11,target.anchor,'v1'));
+  expect(m.review).not.toHaveBeenCalled();expect(p.onReturn).not.toHaveBeenCalled();
+ });
  it('opens the exact published reading directly for a repair, without returning to the dashboard',async()=>{
   const p=props();m.get.mockResolvedValue(state(feedback));m.advance.mockResolvedValue(state({...reading,id:'j2',round:2}));
   render(<GoldPilotCoach {...p} continuous surface="results" expectedJourneyId="j1" expectedSessionId="s1"/>);
