@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TestInterface from './TestInterface';
 import type { Question } from '../types';
+
+// Unit tests exercise question interaction without reaching the live case service.
+vi.mock('../lib/practicalCases', async()=>({...(await vi.importActual<typeof import('../lib/practicalCases')>('../lib/practicalCases')),getQuestionCase:vi.fn(async()=>null)}));
 
 const sampleQuestions: Question[] = [
   {
@@ -521,7 +524,10 @@ describe('Guided practice in the shared workspace',()=>{
     expect(screen.getByTestId('practice-session-title')).not.toHaveTextContent('GOLD-LEARNING');
     expect(view.container.querySelector('.q-practice-inline')).not.toBeNull();
     expect(screen.queryByText(/Al terminar, tu profesor/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button',{name:/Opción B1/i}));
+    const wrong=screen.getByRole('button',{name:/Opción B1/i});
+    await waitFor(()=>expect(wrong).toBeEnabled());
+    await user.click(wrong);
+    expect(screen.getByText('✗ Incorrecto')).toBeInTheDocument();
     expect(screen.queryByText(/Podrás pedir un ejemplo práctico/)).not.toBeInTheDocument();
     view.rerender(<TestInterface {...props} navigationExitRequested/>);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
