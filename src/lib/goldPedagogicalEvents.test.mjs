@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {parsePedagogicalObservationBatch as parse} from './goldPedagogicalEvents.mjs';
-const e={eventId:'20000000-0000-4000-8000-000000000001',sessionId:'session:1',surface:'test',kind:'question_exposed',questionId:'42'};
+const e={eventId:'2a000000-0000-4000-8000-000000000001',sessionId:'session:1',surface:'test',kind:'question_exposed',questionId:'42'};
 const version='30000000-0000-4000-8000-000000000001';
 const bad=event=>expect(parse([event])).toEqual({ok:false,reason:'invalid_event'});
 describe('APRENDIZAJE-02.7 client observation contract',()=>{
