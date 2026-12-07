@@ -1,6 +1,6 @@
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import type {Question} from '../types';
-const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn()}));
+const mocks=vi.hoisted(()=>({session:vi.fn(),from:vi.fn(),activity:vi.fn(),questions:vi.fn(),practical:vi.fn(),origin:vi.fn(),origins:vi.fn(),catalog:vi.fn(),body:vi.fn(),map:vi.fn(),range:vi.fn(),access:vi.fn(),select:vi.fn(),not:vi.fn(),filter:vi.fn()}));
 vi.mock('./supabaseClient',()=>({getSafeSupabaseSession:mocks.session,supabase:{from:mocks.from}}));
 vi.mock('./c1TrainingProgressApi',()=>({loadC1ConceptActivity:mocks.activity}));
 vi.mock('./quantia/questionQueries',()=>({getQuestionSnapshotFromTables:mocks.questions}));
@@ -8,7 +8,7 @@ vi.mock('./c1QuestionKind',()=>({loadC1PracticalQuestionIds:mocks.practical}));
 vi.mock('./questionOriginPreference',()=>({getQuestionOriginContext:mocks.origin,allowedQuestionOrigins:mocks.origins}));
 vi.mock('../features/studyTopics/studyTopicsApi',()=>({listStudyTopics:mocks.catalog,getStudyVersionBody:mocks.body}));
 vi.mock('./quantiaMappers',()=>({mapQuestion:mocks.map}));
-import {checkGoldPilotAccess,loadGoldPersonalCoach,loadGoldSequentialCoach} from './goldCoachApi';
+import {checkGoldPilotAccess,loadGoldPersonalCoach,loadGoldSequentialCoach,GOLD_PLANNING_COLUMNS,GOLD_PLANNING_INDEX_TTL_MS,clearGoldPlanningIndex} from './goldCoachApi';
 import {GOLD_CURRICULUM,GOLD_OPPOSITION} from './goldCoachPlan';
 const user='test-user',anchor='T11-E01-R001',versionId='manual-v1';
 const question=(id:string):Question=>({id,number:null,text:'Pregunta '+id,options:[{id:'a',text:'A'},{id:'b',text:'B'}],correctAnswer:'a',explanation:'',syllabus:'specific',category:null,questionScope:'specific'});
@@ -23,6 +23,7 @@ const topicRow=(id:number,topic:number)=>{
 };
 const answer=(questionId:string,days:number,isCorrect:boolean,sessionId:string)=>({questionId,sessionId,isCorrect,answeredAt:new Date(now-days*day).toISOString()});
 beforeEach(()=>{
+ clearGoldPlanningIndex();
  vi.resetAllMocks();
  vi.spyOn(Date,'now').mockReturnValue(now);
  mocks.session.mockResolvedValue({user:{id:user}});
@@ -34,8 +35,8 @@ beforeEach(()=>{
  mocks.catalog.mockResolvedValue([{id:'topic-11',topicNumber:11,status:'published',documents:[{kind:'manual',current:{id:versionId,status:'published'}}]}]);
  mocks.body.mockResolvedValue('### Título <a id="'+anchor+'"></a>');
  mocks.map.mockImplementation((r:{id:number})=>question(String(r.id)));
- const chain={select:vi.fn(),eq:vi.fn(),is:vi.fn(),in:vi.fn(),order:vi.fn(),range:mocks.range};
- for(const fn of [chain.select,chain.eq,chain.is,chain.in,chain.order])fn.mockReturnValue(chain);
+ const chain={select:mocks.select,eq:vi.fn(),is:vi.fn(),in:vi.fn(),order:vi.fn(),not:mocks.not,filter:mocks.filter,range:mocks.range};
+ for(const fn of [chain.select,chain.eq,chain.is,chain.in,chain.order,chain.not,chain.filter])fn.mockReturnValue(chain);
  mocks.access.mockResolvedValue({data:{enabled:true},error:null});
  mocks.from.mockImplementation((table:string)=>{
    if(table==='gold_pilot_access_v1')return {select:()=>({single:mocks.access})};
@@ -44,13 +45,115 @@ beforeEach(()=>{
  });
  mocks.range.mockResolvedValue({data:[row(1),row(2)],error:null,count:2});
 });
-afterEach(()=>{vi.restoreAllMocks();});
+afterEach(()=>{clearGoldPlanningIndex();vi.restoreAllMocks();});
 describe('GL-04 authenticated loader contract',()=>{
  it('loads the ordered guided route through the protected bank without requiring previous failures',async()=>{
   const p=await loadGoldSequentialCoach(user,20);
   expect(p.kind).toBe('study');expect(p.gold.route).toMatchObject({stage:'learning',topicNumber:11,checkedSections:0});
   expect(p.gold.objectiveLabel).toBe('Título');expect(p.theory.map(q=>q.id)).toEqual(['2','1']);
   expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
+ });
+ it('projects only protected planning metadata and checks executable content on the server',async()=>{
+  const p=await loadGoldSequentialCoach(user,20);
+  expect(mocks.select).toHaveBeenCalledWith(GOLD_PLANNING_COLUMNS,{count:'exact'});
+  expect(GOLD_PLANNING_COLUMNS.split(',')).toEqual(['id','study_topic_id','curriculum_key','opposition_id','audit_status','private_owner_user_id','question_origin','audit_metadata']);
+  expect(mocks.select).not.toHaveBeenCalledWith('*',expect.anything());
+  expect(mocks.not.mock.calls).toEqual(['pregunta','opcion_a','opcion_b','opcion_c','opcion_d'].map(column=>[column,'match','^[[:space:]]*$']));
+  expect(mocks.filter).toHaveBeenCalledWith('respuesta_correcta','imatch','^[[:space:]]*[a-d1-4][[:space:]]*$');
+  expect(mocks.map).not.toHaveBeenCalled();
+  expect(p.theory).toEqual([{id:'2',planningOnly:true},{id:'1',planningOnly:true}]);
+ });
+ it('keeps the same route, evidence and question IDs with a compact index and full question bodies',async()=>{
+  mocks.range.mockResolvedValue({data:[familyRow(1),familyRow(2),familyRow(3),familyRow(4)],error:null,count:4});
+  mocks.activity.mockResolvedValue([answer('1',0,true,'s1'),answer('2',0,false,'s2')]);
+  const full=await loadGoldPersonalCoach(user,20,new Set(),new Set(),true);
+  mocks.map.mockClear();
+  const compact=await loadGoldSequentialCoach(user,20);
+  expect(compact).toEqual({...full,theory:full.theory.map(q=>({id:q.id,planningOnly:true}))});
+  expect(mocks.map).not.toHaveBeenCalled();
+ });
+ it('fails closed if the compact projection is unavailable',async()=>{
+  mocks.range.mockResolvedValue({data:null,error:Error('projection unavailable'),count:null});
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('projection unavailable');
+  expect(mocks.select).not.toHaveBeenCalledWith('*',expect.anything());
+  expect(mocks.from).not.toHaveBeenCalledWith('preguntas');
+ });
+ it('reuses all four pages of the 1971-item compact index but recalculates from confirmed activity',async()=>{
+  mocks.catalog.mockResolvedValue(Array.from({length:34},(_,i)=>topicCatalog(i+1)));
+  const rows=Array.from({length:1971},(_,i)=>topicRow(i+1,i%34+1));
+  mocks.range.mockImplementation(async(start:number,end:number)=>({data:rows.slice(start,end+1),error:null,count:rows.length}));
+  mocks.body.mockImplementation(async(version:string)=>'### Título <a id="T'+version.replace('manual-','').padStart(2,'0')+'-E01-R001"></a>');
+  const first=await loadGoldSequentialCoach(user,20);
+  expect(first.gold.eligible).toBe(1971);
+  expect(mocks.range.mock.calls).toEqual([[0,499],[500,999],[1000,1499],[1500,1999]]);
+  mocks.activity.mockResolvedValue(first.theory.map(q=>answer(q.id,0,true,'confirmed')));
+  const next=await loadGoldSequentialCoach(user,20);
+  expect(next.gold.eligible).toBe(1971);
+  expect(next.gold.planner?.signature).not.toBe(first.gold.planner?.signature);
+  expect(next.theory.every(q=>!first.theory.some(old=>old.id===q.id))).toBe(true);
+  expect(mocks.range).toHaveBeenCalledTimes(4);
+  expect(mocks.activity).toHaveBeenCalledTimes(2);
+  expect(mocks.access).toHaveBeenCalledTimes(4);
+ });
+ it('deduplicates concurrent protected index requests without sharing authorization or plans',async()=>{
+  let finish!:(value:{data:ReturnType<typeof row>[];error:null;count:number})=>void;
+  mocks.range.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  const first=loadGoldSequentialCoach(user,20),second=loadGoldSequentialCoach(user,30);
+  await vi.waitFor(()=>expect(mocks.activity).toHaveBeenCalledTimes(2));
+  await vi.waitFor(()=>expect(mocks.range).toHaveBeenCalledTimes(1));
+  finish({data:[row(1),row(2)],error:null,count:2});
+  const [a,b]=await Promise.all([first,second]);
+  expect(a.budget).toBe(20);expect(b.budget).toBe(30);
+  expect(mocks.range).toHaveBeenCalledTimes(1);
+  expect(mocks.access).toHaveBeenCalledTimes(4);
+ });
+ it('refreshes the index at its TTL boundary and on explicit retry',async()=>{
+  await loadGoldSequentialCoach(user,20);
+  vi.mocked(Date.now).mockReturnValue(now+GOLD_PLANNING_INDEX_TTL_MS-1);
+  await loadGoldSequentialCoach(user,20);
+  expect(mocks.range).toHaveBeenCalledTimes(1);
+  vi.mocked(Date.now).mockReturnValue(now+GOLD_PLANNING_INDEX_TTL_MS);
+  await loadGoldSequentialCoach(user,20);
+  expect(mocks.range).toHaveBeenCalledTimes(2);
+  await loadGoldSequentialCoach(user,20,new Set(),new Set(),{freshIndex:true});
+  expect(mocks.range).toHaveBeenCalledTimes(3);
+ });
+ it('invalidates the index when the account or question-origin preference changes',async()=>{
+  await loadGoldSequentialCoach(user,20);
+  mocks.origin.mockResolvedValue({userId:user,preference:'external'});
+  mocks.origins.mockReturnValue(['academy','official']);
+  mocks.range.mockResolvedValue({data:[row(3,{question_origin:'academy'})],error:null,count:1});
+  expect((await loadGoldSequentialCoach(user,20)).theory.map(q=>q.id)).toEqual(['3']);
+  mocks.session.mockResolvedValue({user:{id:'another-user'}});
+  mocks.origin.mockResolvedValue({userId:'another-user',preference:'external'});
+  mocks.range.mockResolvedValue({data:[row(4,{question_origin:'academy'})],error:null,count:1});
+  expect((await loadGoldSequentialCoach('another-user',20)).theory.map(q=>q.id)).toEqual(['4']);
+  expect(mocks.range).toHaveBeenCalledTimes(3);
+ });
+ it('invalidates the index when a manual version or practical exclusion changes',async()=>{
+  await loadGoldSequentialCoach(user,20);
+  mocks.catalog.mockResolvedValue([topicCatalog(11)]);
+  mocks.range.mockResolvedValue({data:[topicRow(3,11),topicRow(4,11)],error:null,count:2});
+  expect((await loadGoldSequentialCoach(user,20)).gold.manual?.versionId).toBe('manual-11');
+  mocks.practical.mockResolvedValue(new Set(['3']));
+  const next=await loadGoldSequentialCoach(user,20);
+  expect(next.theory.map(q=>q.id)).toEqual(['4']);
+  expect(mocks.range).toHaveBeenCalledTimes(3);
+ });
+ it('denies a warm-index request after revocation and fetches again after access is restored',async()=>{
+  await loadGoldSequentialCoach(user,20);
+  mocks.access.mockResolvedValue({data:{enabled:false},error:null});
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('no autorizado');
+  expect(mocks.range).toHaveBeenCalledTimes(1);
+  mocks.access.mockResolvedValue({data:{enabled:true},error:null});
+  await loadGoldSequentialCoach(user,20);
+  expect(mocks.range).toHaveBeenCalledTimes(2);
+ });
+ it('does not retain an incomplete or failed protected snapshot',async()=>{
+  mocks.range.mockResolvedValueOnce({data:[row(1)],error:null,count:2});
+  await expect(loadGoldSequentialCoach(user,20)).rejects.toThrow('Lectura incompleta');
+  expect((await loadGoldSequentialCoach(user,20)).gold.eligible).toBe(2);
+  expect(mocks.range).toHaveBeenCalledTimes(2);
  });
  it('does not replace a missing guided manual with practice or a different topic',async()=>{
   mocks.body.mockResolvedValue('### Otro apartado');
@@ -94,6 +197,19 @@ describe('GL-04 authenticated loader contract',()=>{
    expect(p.gold.planner?.topics.every(topic=>topic.availableFamilies>=Math.floor(count/34))).toBe(true);
    expect(p.gold.planner?.topics.reduce((total,t)=>total+t.availableFamilies,0)).toBe(count);
    expect(mocks.questions).not.toHaveBeenCalled();
+ });
+ it('starts remaining protected pages concurrently and assembles the complete snapshot',async()=>{
+   const rows=Array.from({length:1501},(_,i)=>familyRow(i+1));
+   let release!:()=>void;
+   const slow=new Promise<void>(resolve=>{release=resolve;});
+   mocks.range.mockImplementation(async(start:number,end:number)=>{
+     if(start===500)await slow;
+     return {data:rows.slice(start,end+1),error:null,count:rows.length};
+   });
+   const pending=loadGoldPersonalCoach(user,20);
+   await vi.waitFor(()=>expect(mocks.range.mock.calls).toEqual([[0,499],[500,999],[1000,1499],[1500,1999]]));
+   release();
+   expect((await pending).gold.eligible).toBe(1501);
  });
  it('rejects a later page error without returning a partial plan or using the ordinary bank',async()=>{
    const first=Array.from({length:500},(_,i)=>familyRow(i+1));

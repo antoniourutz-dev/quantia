@@ -1,0 +1,38 @@
+name: GOLD Learning isolated PostgreSQL validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/sql/gold_qa02_adaptive_selection_review.sql'
+      - 'tests/gold-learning-sql/**'
+      - '.github/workflows/gold-learning-sql.yml'
+permissions:
+  contents: read
+jobs:
+  sql-journey:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: gold_learning_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gold_learning_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact candidate in isolated PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          {
+            cat tests/gold-learning-sql/fixture.sql
+            sed '/^ROLLBACK;$/d' scripts/sql/gold_qa02_adaptive_selection_review.sql
+            cat tests/gold-learning-sql/assertions.sql
+            echo 'ROLLBACK;'
+          } | docker exec -i "$PG_CONTAINER" psql -U postgres -d gold_learning_test -X -v ON_ERROR_STOP=1

@@ -1,7 +1,7 @@
 import {getSafeSupabaseSession,supabase} from './supabaseClient';
 import {getQuestionOriginContext,allowedQuestionOrigins} from './questionOriginPreference';
 import {checkGoldPilotAccess,loadGoldSequentialCoach as loadGoldPersonalCoach} from './goldCoachApi';
-import type {GoldCoachPlan,GoldManualTarget} from './goldCoachPlan';
+import type {GoldCoachPlan,GoldPlanItem,GoldManualTarget} from './goldCoachPlan';
 import type {GoldDailyPlan} from './goldDailyPlanner';
 import {getStudyVersionBody} from '../features/studyTopics/studyTopicsApi';
 import {hasGoldManualAnchor,goldManualHeading} from './goldCoachPlan';
@@ -23,7 +23,7 @@ export type GoldJourneyState={journey:GoldJourney|null;deferred_focus_ids:string
 export type GoldLaunch={journeyId:string;sessionId:string;startedAt:string;questions:Question[];title:string};
 export type GoldLaunchCallback=(launch:GoldLaunch)=>void;
 export type GoldReaderContext=GoldManualTarget&{onLocate?:()=>boolean;hasRenderedTarget?:()=>boolean};
-export type GuidedGoldCoach={journey:GoldJourney|null;plan:GoldCoachPlan|null;dailyPlan?:GoldDailyPlan};
+export type GuidedGoldCoach={journey:GoldJourney|null;plan:GoldCoachPlan<GoldPlanItem>|null;dailyPlan?:GoldDailyPlan};
 
 export function journeyManual(j:GoldJourney):GoldManualTarget|null{
  return j.kind==='focus'&&j.topic_number!==null&&j.manual_anchor&&j.manual_version_id
@@ -67,24 +67,33 @@ export async function getGoldJourney(userId:string):Promise<GoldJourneyState>{
  if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
  return label?{...state,journey:{...j,objective_label:label}}:state;
 }
-export async function loadGuidedGoldCoach(userId:string,minutes:number):Promise<GuidedGoldCoach>{
+export type GoldCoachLoadOptions={
+ onSavedJourney?:(journey:GoldJourney)=>void;
+ includeDailyPlan?:boolean;
+ freshIndex?:boolean;
+};
+export async function loadGuidedGoldCoach(userId:string,minutes:number,options:GoldCoachLoadOptions={}):Promise<GuidedGoldCoach>{
  const state=await getGoldJourney(userId);
+ const prepare=(ids:Set<string>)=>options.freshIndex?loadGoldPersonalCoach(userId,minutes,new Set(),ids,{freshIndex:true}):loadGoldPersonalCoach(userId,minutes,new Set(),ids);
  if(state.journey){
+   // The authorized saved assignment is usable before its optional overview.
+   options.onSavedJourney?.(state.journey);
+   if(options.includeDailyPlan===false)return {journey:state.journey,plan:null};
    // The daily overview is optional while resuming a server-saved objective.
    // A bank outage must not discard the assigned session or create another one.
    let dailyPlan:GoldDailyPlan|undefined;
    try{
-     dailyPlan=(await loadGoldPersonalCoach(userId,minutes,new Set(),new Set([...state.deferred_focus_ids,...state.journey.question_ids.map(String)]))).gold?.planner;
+     dailyPlan=(await prepare(new Set([...state.deferred_focus_ids,...state.journey.question_ids.map(String)]))).gold?.planner;
    }catch{
      await context(userId);
      if(!await checkGoldPilotAccess(userId))throw Error('Acceso GOLD-LEARNING no autorizado.');
    }
    return {journey:state.journey,plan:null,...(dailyPlan?{dailyPlan}:{})};
  }
- const plan=await loadGoldPersonalCoach(userId,minutes,new Set(),new Set(state.deferred_focus_ids));
+ const plan=await prepare(new Set(state.deferred_focus_ids));
  return {journey:null,plan,dailyPlan:plan.gold?.planner};
 }
-export async function beginGoldJourney(userId:string,plan:GoldCoachPlan):Promise<GoldJourney>{
+export async function beginGoldJourney(userId:string,plan:GoldCoachPlan<GoldPlanItem>):Promise<GoldJourney>{
  const intervention=plan.gold.intervention;
  if(plan.kind!=='study'&&plan.kind!=='practice')throw Error('No hay práctica pendiente.');
  const state=plan.kind==='study'&&intervention

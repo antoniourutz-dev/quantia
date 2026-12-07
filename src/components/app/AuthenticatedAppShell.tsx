@@ -59,8 +59,10 @@ import TodayPlanStrip from '../TodayPlanStrip';
 import C1PersonalCoach from '../C1PersonalCoach';
 import GoldPilotCoach from '../GoldPilotCoach';
 import {goldAiUiEnabled} from '../../lib/goldAiTutorApi';
-import {readGoldChoice,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
+import {readGoldChoice,journeyManual,type GoldLaunch,type GoldReaderContext} from '../../lib/goldJourneyApi';
 import {GoldLearningContinuity,type GoldSurface} from '../../lib/goldLearningContinuity';
+import type {GoldManualTarget} from '../../lib/goldCoachPlan';
+import {GoldWorkspaceHeader} from '../GoldWorkspaceHeader';
 import { createId } from '../../lib/id';
 import {
   buildFallbackCurriculumOptions,
@@ -127,6 +129,7 @@ const loadStatsDashboard = () => import('../StatsDashboard');
 const loadStudyQuestionBank = () => import('../StudyQuestionBank');
 const loadMyNotesAndHighlights = () => import('../MyNotesAndHighlights');
 const loadStudyTopicsLibrary = () => import('../../features/studyTopics/StudyTopicsLibrary');
+const loadGoldFocusedReader = () => import('../../features/studyTopics/GoldFocusedReader');
 const loadTelemetryDebugPanel = () => import('../TelemetryDebugPanel');
 const loadAdminQuestions = () => import('../admin/AdminQuestions');
 const loadAdminDashboard = () => import('../admin/AdminDashboard');
@@ -144,6 +147,7 @@ const StatsDashboard = lazy(loadStatsDashboard);
 const StudyQuestionBank = lazy(loadStudyQuestionBank);
 const MyNotesAndHighlights = lazy(loadMyNotesAndHighlights);
 const StudyTopicsLibrary = lazy(loadStudyTopicsLibrary);
+const GoldFocusedReader = lazy(loadGoldFocusedReader);
 const MemoryPage = lazy(() => import('../../features/memory/MemoryPage'));
 const StudyTopicNotes = lazy(() => import('../../features/studyTopics/StudyTopicNotes'));
 const TelemetryDebugPanel = lazy(loadTelemetryDebugPanel);
@@ -205,7 +209,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const goldContinuity=useMemo(()=>new GoldLearningContinuity(),[session.user.id,curriculum,questionOriginPreference]);
   const goldNavRef=useRef<View|null>(null);
   const prepareGoldSurface=useCallback((surface:GoldSurface)=>goldContinuity.prepare(surface,()=>{
-    if(surface==='manual')return Promise.all([loadStudyTopicsLibrary(),import('../../features/studyTopics/StudyTopicReader')]);
+    if(surface==='manual')return loadGoldFocusedReader();
     if(surface==='practice')return loadTestInterface();
     if(surface==='results')return loadPostTestStats();
     return loadTestSelection();
@@ -250,7 +254,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [practiceFocus, setPracticeFocus] = useState(false);
   const [pendingPracticeNavigation, setPendingPracticeNavigation] = useState<View | null>(null);
   const [theoryReturnSessionId, setTheoryReturnSessionId] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<View>(()=>isStudyHash(window.location.hash)?'study-topics':'dashboard');
+  // GOLD has its own persistent location, while reusing the existing test
+  // runner and result persistence. Internal views are implementation details.
+  const [goldWorkspace,setGoldWorkspace]=useState<{scope:GoldLearningContinuity;target:GoldManualTarget|null}|null>(()=>
+    window.location.hash==='#gold-learning'&&readGoldChoice(session.user.id)?{scope:goldContinuity,target:null}:null);
+  const goldWorkspaceActive=goldWorkspace?.scope===goldContinuity&&isC1TopicCurriculum(curriculum)&&getLocaleForCurriculum(curriculum)==='es';
+  const [currentView, setCurrentView] = useState<View>(()=>goldWorkspaceActive?'test-selection':isStudyHash(window.location.hash)?'study-topics':'dashboard');
   const [hasStudyTopics, setHasStudyTopics] = useState(false);
   const memoryAccess = useMemoryAccess(session.user.id, currentView === 'study-memory');
   const memoryAllowed = memoryAccess === 'allowed';
@@ -365,7 +374,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const preferredCurriculumId = curriculumAccessPolicy?.preferredCurriculumId ?? null;
 
   useEffect(() => {
-    if (managementPermissions === null) return;
+    if (managementPermissions === null || goldWorkspaceActive) return;
     if (!hasManagementAccess) {
       if (
         currentView === 'admin-questions' ||
@@ -400,6 +409,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     canManageUsers,
     canManageQuality,
     managementPermissions,
+    goldWorkspaceActive,
   ]);
 
   const accessibleCurriculumOptions = useMemo(() => {
@@ -1146,7 +1156,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   // the explicitly chosen Focus mode retain a distraction-free presentation.
   const inlinePractice = currentView === 'test-active' && Boolean(activeSession);
   const focusActive = inlinePractice && practiceFocus;
-  const showShellChrome = !isTesting || inlinePractice;
+  const showShellChrome = (!isTesting || inlinePractice)&&!goldWorkspaceActive;
   const practiceTitle = inlinePractice ? (activeSession?.goldJourneyId ? t('Práctica guiada', 'Praktika gidatua') : activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
   const theoryReturnActive = currentView === 'study-topics' && Boolean(theoryReturnSessionId && activeSession?.id === theoryReturnSessionId && lastTestPayload);
   const returnFromTheory = useCallback(() => {
@@ -1238,7 +1248,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
   useLayoutEffect(() => {
     const node = mainScrollRef.current;
-    const guided = goldNavRef.current === currentView || Boolean(activeSession?.goldJourneyId && ['test-active','test-results'].includes(currentView));
+    const guided = goldWorkspaceActive || goldNavRef.current === currentView || Boolean(activeSession?.goldJourneyId && ['test-active','test-results'].includes(currentView));
     goldNavRef.current = null;
     // The reader owns its anchor and its independent scroll container.
     if (currentView === 'study-topics' && isStudyHash(window.location.hash)) return;
@@ -1247,7 +1257,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     // load reset only the placeholder; the child restores once its content exists.
     if (preservesScroll(currentView) && node?.querySelector('[data-qt-ready-view="' + currentView + '"]')) return;
     if (node) node.scrollTop = 0;
-  }, [currentView, curriculum]);
+  }, [currentView, curriculum,goldWorkspaceActive,goldWorkspace?.target?.anchor]);
 
   const screenLoader = isTesting || currentView === 'study-topics' || currentView === 'test-results' ? (
     <div role="status" className="flex min-h-[40vh] items-center justify-center gap-2 py-16 text-sm text-slate-600">
@@ -1265,27 +1275,47 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   );
 
   const goldSurfaceEnabled=isC1TopicCurriculum(curriculum)&&locale==='es';
-  const goldFlowActive=Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['dashboard','test-selection','study-topics'].includes(currentView));
-  const openGoldStudy=(topicNumber:number,anchor:string)=>{
+  const goldFlowActive=goldWorkspaceActive||Boolean(activeSession?.goldJourneyId)||Boolean(goldSurfaceEnabled&&readGoldChoice(session.user.id)&&['dashboard','test-selection','study-topics'].includes(currentView));
+  const openGoldWorkspace=(target:GoldManualTarget|null=null)=>{
+    goldNavRef.current='test-selection';
+    setGoldWorkspace({scope:goldContinuity,target});
+    setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
+    setSidebarOpen(false);
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+'#gold-learning');
+    setCurrentView('test-selection');
+  };
+  const openGoldStudy=(topicNumber:number,anchor:string,versionId?:string)=>{
+    const saved=goldContinuity.snapshot(),target=saved&&journeyManual(saved);
+    const version=versionId??(target?.topicNumber===topicNumber&&target.anchor===anchor?target.versionId:undefined);
+    if(version){openGoldWorkspace({topicNumber,anchor,versionId:version});return;}
     goldNavRef.current='study-topics';
     setActiveSession(null);setLastTestPayload(null);
     openStudyRoute({topicNumber,kind:'manual',anchor,annotationId:null});setCurrentView('study-topics');
   };
   const leaveGold=(destination:View)=>{
-    goldNavRef.current=destination;
+    goldNavRef.current=destination;setGoldWorkspace(null);
     setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
     setCurrentView(destination);
   };
-  const returnToGold=()=>leaveGold(hasManagementAccess?'test-selection':'dashboard');
+  const returnToGold=()=>openGoldWorkspace();
+  const exitGoldWorkspace=()=>{
+    if(syncingSession)return;
+    const destination:View=hasManagementAccess?'test-selection':'dashboard';
+    if(currentView==='test-active'&&activeSession?.goldJourneyId){setPendingPracticeNavigation(destination);return;}
+    leaveGold(destination);
+  };
   const startGold=(launch:GoldLaunch)=>{
     goldNavRef.current='test-active';
+    const saved=goldContinuity.snapshot();
+    setGoldWorkspace({scope:goldContinuity,target:saved?journeyManual(saved):null});
     void prepareGoldSurface('results').catch(()=>{/* fallback remains available */});
     handleStartChallenge(launch.questions,launch.title,undefined,'coach',launch);
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+'#gold-learning');
   };
   const goldReaderContinuation=goldSurfaceEnabled&&readGoldChoice(session.user.id)?(manual:GoldReaderContext)=>
     <GoldPilotCoach key={session.user.id+':reader:'+manual.anchor+':'+manual.versionId} userId={session.user.id} minutes={dailyDuration??20}
-      disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="manual" manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
+      disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="manual" continuous manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>:undefined;
   const testSelectionPanel = (
   <Suspense fallback={screenLoader}>
     <TestSelection
@@ -1354,6 +1384,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       onStart={(questions, title) => handleStartChallenge(questions, title, undefined, 'coach')}
       onGoldStart={startGold}
       onGoldStudy={openGoldStudy}
+      onGoldOpen={()=>openGoldWorkspace()}
+      continuousGold
       continuity={goldContinuity}
       prepareSurface={prepareGoldSurface}
       onStudy={(topicNumber, anchor) => {
@@ -1477,7 +1509,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     <LocaleProvider locale={locale}>
       <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
-      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting} mobileNav={showMobileBottomNav}>
+      <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting&&!goldWorkspaceActive} mobileNav={showMobileBottomNav}>
       <div className="q-design-shell flex h-[100svh] overflow-hidden" data-qt-practice-focus={focusActive ? 'true' : undefined}>
         <a
           href="#main-content"
@@ -1568,8 +1600,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ref={mainScrollRef}
           data-app-scroll-container="true"
           data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
-          className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${
-            isTesting && (!inlinePractice || focusActive)
+          className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${goldWorkspaceActive?'bg-slate-50 px-3 pb-6 sm:px-6 lg:px-8':''} ${
+            goldWorkspaceActive?'pt-0':isTesting && (!inlinePractice || focusActive)
               ? 'px-3 pt-[calc(.75rem+env(safe-area-inset-top))] sm:p-4 lg:px-8 lg:py-6'
               : `px-4 sm:px-6 lg:px-8 xl:px-10 pb-10 lg:pb-12 ${
                   showMobileTopBar
@@ -1591,6 +1623,22 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           }`}
         >
           <div className="q-workspace-content">
+           {goldWorkspaceActive&&<GoldWorkspaceHeader
+             phase={currentView==='test-active'?'practice':currentView==='test-results'?'feedback':goldWorkspace?.target?'reading':'next'}
+             topic={goldWorkspace?.target?.topicNumber}
+             disabled={syncingSession}
+             onExit={exitGoldWorkspace}/>}
+           {goldWorkspaceActive&&currentView!=='test-active'&&currentView!=='test-results'&&<div className="mx-auto w-full max-w-4xl py-4 sm:py-6" data-testid="gold-workspace-content">
+             <Suspense fallback={screenLoader}>
+               {goldWorkspace?.target?<GoldFocusedReader key={goldWorkspace.target.versionId+':'+goldWorkspace.target.anchor} target={goldWorkspace.target}
+                 onReturn={returnToGold} renderContinuation={manual=><GoldPilotCoach userId={session.user.id} minutes={dailyDuration??20}
+                   disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="manual" continuous
+                   manual={manual} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}/>:
+                 <GoldPilotCoach key={session.user.id+':gold-workspace'} userId={session.user.id} minutes={dailyDuration??20}
+                   onMinutes={setDailyDuration} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface}
+                   surface="coach" continuous onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
+             </Suspense>
+           </div>}
           {showShellChrome && (
             <ShellDesktopHeader
               titleOverride={practiceTitle ?? (isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : undefined)}
@@ -1628,7 +1676,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'stats' && dataLoading && !bundle ? screenLoader : null}
 
-          {currentView === 'dashboard' ? (
+          {!goldWorkspaceActive&&currentView === 'dashboard' ? (
             <Dashboard
               curriculum={curriculum}
               dailyRecommendation={dailyRecommendation}
@@ -1745,7 +1793,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             />
           ) : null}
 
-          {currentView === 'test-selection' ? (
+          {!goldWorkspaceActive&&currentView === 'test-selection' ? (
             <div className="q-content-width space-y-4">
               {(simExam.legacy || simExam.draft || simExam.prepared || simExam.message || simExam.loading) && (
                 <section aria-label={t('Preparación del simulacro','Simulakroaren prestaketa')} className="space-y-3 rounded-2xl border bg-white p-5">
@@ -2085,8 +2133,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 questions={activeSession.questions}
                 sessionTitle={activeSession.title}
                 backLabel={testReturnTarget?.view === 'test-results' ? t('Volver al resultado anterior', 'Aurreko emaitzara itzuli') : undefined}
-                onOpenHome={() => { setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('dashboard'); }}
-                onOpenPractice={() => { if (testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; } setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('test-selection'); }}
+                onOpenHome={() => { if(activeSession.goldJourneyId){returnToGold();return;} setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('dashboard'); }}
+                onOpenPractice={() => { if(activeSession.goldJourneyId){returnToGold();return;} if (testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; } setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('test-selection'); }}
                 mode={activeSession.mode}
                 curriculum={curriculum}
                 penaltyRule={activeSession.simulacroAttempt?.penaltyRule ?? penaltyRule}
@@ -2099,13 +2147,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 dailyPractice={activeSession.dailyPractice}
                 homeVariant={hasManagementAccess || testReturnTarget?.view === 'dashboard' ? 'dashboard' : 'test-selection'}
                 returnToStudy={!activeSession.goldJourneyId&&testReturnTarget?.view === 'study-topics'}
-                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
-                onOpenStats={() => {
+                goldContinuation={activeSession.goldJourneyId&&<GoldPilotCoach key={activeSession.id} userId={session.user.id} minutes={dailyDuration??20} disabled={syncingSession} continuity={goldContinuity} prepareSurface={prepareGoldSurface} surface="results" continuous={goldWorkspaceActive} expectedJourneyId={activeSession.goldJourneyId} expectedSessionId={activeSession.id} syncFailed={Boolean(dataError)} emptySubmission={lastTestPayload.answers.length===0} onGoldStart={startGold} onStudy={openGoldStudy} onReturn={returnToGold}/>}
+                onOpenStats={activeSession.goldJourneyId?undefined:() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView('stats');
                 }}
-                onOpenSettings={() => {
+                onOpenSettings={activeSession.goldJourneyId?undefined:() => {
                   setActiveSession(null);
                   setLastTestPayload(null);
                   setCurrentView('settings');
@@ -2164,7 +2212,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   void handleStartTest(activeSession.mode, selectedSyllabus || undefined);
                 }}
                 onGoBack={activeSession.goldJourneyId?returnToGold:handleBackFromTestResults}
-                onOpenStudyTopic={hasStudyTopics ? (topicNumber) => {
+                onOpenStudyTopic={hasStudyTopics&&!activeSession.goldJourneyId ? (topicNumber) => {
                   if (!activeSession.goldJourneyId) setTheoryReturnSessionId(activeSession.id);
                   handleOpenStudyTopic(topicNumber);
                 } : undefined}

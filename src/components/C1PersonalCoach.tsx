@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Loader2 } from 'lucide-react';
 import type { Question } from '../types';
 import type { DailyDuration } from '../lib/dailyDuration';
@@ -263,7 +263,7 @@ function OrdinaryC1PersonalCoach({
   );
 }
 
-type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string)=>void;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
+type CoachProps = Parameters<typeof OrdinaryC1PersonalCoach>[0]&{onGoldStart?:GoldLaunchCallback;children?:ReactNode;onGoldStudy?:(topic:number,anchor:string,versionId?:string)=>void;onGoldOpen?:()=>void;continuousGold?:boolean;continuity?:GoldLearningContinuity;prepareSurface?:(surface:GoldSurface)=>Promise<void>};
 
 // Both trainers share the daily-session presentation; the guided engine still
 // requires fresh individual authorization and explicit opt-in.
@@ -271,6 +271,10 @@ export default function C1PersonalCoach(props:CoachProps){
  const {userId,disabled,children,continuity}=props;
  const [showConventional,setShowConventional]=useState(false);
  const conventionalId=useId();
+ const restoreModeFocus=useRef(false);
+ const modeInputRef=useCallback((node:HTMLInputElement|null)=>{
+   if(node&&restoreModeFocus.current){restoreModeFocus.current=false;node.focus({preventScroll:true});}
+ },[]);
  const [access,setAccess]=useState<{userId:string;allowed:boolean}|null>(null);
  const [choice,setChoice]=useState(()=>({userId,value:readGoldChoice(userId)}));
  const allowed=access?.userId===userId&&access.allowed;
@@ -302,10 +306,15 @@ export default function C1PersonalCoach(props:CoachProps){
      <p className="text-xs font-semibold text-slate-700">Aprendizaje guiado · GOLD-LEARNING</p>
      {experimental?<p className="q-resource-meta">Modo piloto · Temas 1–{GOLD_TOPIC_COUNT} · Material disponible.</p>:<p className="q-resource-meta">Experimental · Adapta la siguiente sesión a tu aprendizaje.</p>}
    </div>
-   <label><input type="checkbox" checked={experimental} disabled={disabled} onChange={e=>toggleMode(e.target.checked)} aria-label="Activar GOLD-LEARNING experimental"/> Usar profesor GOLD</label>
+   {experimental&&props.onGoldOpen&&<button type="button" className="q-button q-button--secondary px-3 py-2 text-xs" disabled={disabled} onClick={props.onGoldOpen}>Abrir espacio GOLD</button>}
+   <label className="q-coach-switch">
+      <span>Usar profesor GOLD</span>
+      <input ref={modeInputRef} className="sr-only q-coach-switch-input" type="checkbox" checked={experimental} disabled={disabled} onChange={e=>{restoreModeFocus.current=document.activeElement===e.currentTarget;toggleMode(e.currentTarget.checked);}} aria-label="Activar GOLD-LEARNING experimental"/>
+      <span className="q-coach-switch-track" aria-hidden="true"><span className="q-coach-switch-thumb"/></span>
+    </label>
  </div>:undefined;
  return <>
-   {experimental?<GoldPilotCoach key={userId} {...props} modeControl={modeControl} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props} modeControl={modeControl}/>}
+   {experimental?<GoldPilotCoach key={userId} {...props} continuous={props.continuousGold} modeControl={modeControl} onStudy={props.onGoldStudy??props.onStudy}/>:<OrdinaryC1PersonalCoach key={userId} {...props} modeControl={modeControl}/>}
    {children&&(experimental?<section className="q-panel q-card-pad">
      <button type="button" aria-expanded={showConventional} aria-controls={conventionalId} onClick={()=>setShowConventional(v=>!v)} className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-slate-700">
        <span>Otros modos de práctica <span className="mt-1 block text-xs font-normal text-slate-500">Tests por libre, sin cambiar tu itinerario GOLD.</span></span>

@@ -76,7 +76,6 @@ export default function Dashboard({
   weakTitle,
   weakDescription,
   weakCardCtaLabel,
-  weakAreasBadge,
   weeklyInsightData,
   weeklyInsightSummary,
   weeklyInsightDelta,
