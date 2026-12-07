@@ -12,8 +12,8 @@ export function PedagogicalObservationProvider({userId,curriculum,sink,children}
 }
 // A private preview is never a candidate for the shared observation pipeline.
 // This UI filter is not authorization; case/reserved eligibility requires server verification.
-export function isPedagogicalQuestion(q:Pick<Question,'id'|'correctAnswer'|'auditIncident'|'practiceSource'>|null|undefined):boolean{
- return Boolean(q?.correctAnswer&&!q.auditIncident&&q.practiceSource!=='official'&&!q.id.startsWith('external-preview:'));
+export function isPedagogicalQuestion(q:Pick<Question,'id'|'correctAnswer'|'auditIncident'|'practiceSource'|'originLabel'>|null|undefined):boolean{
+ return Boolean(q?.correctAnswer&&!q.auditIncident&&q.practiceSource!=='official'&&q.originLabel!=='Externo'&&!q.id.startsWith('external-preview:'));
 }
 export function usePedagogicalSink(userId:string|null|undefined,curriculum:string|null|undefined){
  const scope=useContext(Context);
@@ -50,9 +50,14 @@ export function useStudyPedagogicalCapture(userId:string|null|undefined,curricul
 export function usePedagogicalReview(userId:string|null|undefined,curriculum:string|null|undefined,sessionId:string|null|undefined,questionId:string|null,surface:PedagogicalSurface,solution:boolean){
  // Effect callers report only after the actual question/result is mounted.
  const report=usePedagogicalReporter(userId,curriculum,sessionId);
+ const previous=useRef<{report:typeof report;key:string;solution:boolean}|null>(null);
  useEffect(()=>{
-  if(!report||!questionId)return;
-  report({kind:'question_exposed',surface,questionId});
-  if(solution)report({kind:'solution_viewed',surface,questionId});
+  if(!report||!questionId){previous.current=null;return;}
+  const key=surface+':'+questionId;
+  const visit=previous.current;
+  const same=visit?.report===report&&visit.key===key;
+  if(!same)report({kind:'question_exposed',surface,questionId});
+  if(solution&&(!same||!visit?.solution))report({kind:'solution_viewed',surface,questionId});
+  previous.current={report,key,solution};
  },[report,questionId,surface,solution]);
 }
