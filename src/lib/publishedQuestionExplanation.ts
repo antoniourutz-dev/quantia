@@ -41,7 +41,9 @@ export const canLoadEnrichedExplanation = (question: Question, curriculum: strin
   Number.isSafeInteger(Number(question.id)) && Number(question.id) > 0 &&
   question.practiceSource !== 'official' && !question.officialMetadata &&
   !question.auditIncident &&
-  question.correctAnswer != null;
+  question.correctAnswer != null &&
+  question.options.length === 4 &&
+  question.options.every((option, index) => option.id === ['a', 'b', 'c', 'd'][index]);
 
 const canonicalFields = [
   'pregunta', 'opcion_a', 'opcion_b', 'opcion_c', 'opcion_d',
