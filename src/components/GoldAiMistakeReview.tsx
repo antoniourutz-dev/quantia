@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Brain} from 'lucide-react';
 import GoldAiTutorPanel from './GoldAiTutorPanel';
+import QuestionExplanation from './QuestionExplanation';
 import type {Question} from '../types';
 import { presentOptions } from '../lib/answerOrder';
 import {useGoldAiPermission} from '../hooks/useGoldAiPermission';
@@ -13,6 +14,7 @@ type Props={userId:string;sessionId:string;mistakes:GoldAiMistake[];syncing:bool
 export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing,answerOrderSeed}:Props){
   const allowed=useGoldAiPermission(userId,mistakes.length>0);
   const [choice,setChoice]=useState('');
+  const [openExplanationId,setOpenExplanationId]=useState<string|null>(null);
   const item=mistakes.find(m=>m.question.id===choice)??mistakes[0];
   if(!allowed||!item)return null;
   const q=item.question;
@@ -30,7 +32,7 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing,a
       <p className="font-semibold">{q.text}</p>
       <p className="text-rose-700">Tu respuesta: {displayedLabel(item.selected)}. {q.options.find(o=>o.id===item.selected)?.text}</p>
       <p className="text-emerald-800">Correcta: {displayedLabel(q.correctAnswer)}. {q.options.find(o=>o.id===q.correctAnswer)?.text}</p>
-      <details className="pt-1"><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary><p className="whitespace-pre-wrap pt-2">{q.explanation}</p></details>
+      <details key={q.id} className="pt-1" onToggle={event=>setOpenExplanationId(previous=>event.currentTarget.open?q.id:previous===q.id?null:previous)}><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary>{openExplanationId===q.id&&<div className="pt-2"><QuestionExplanation question={q} curriculum="gv_adm_c1_2026" readOnly/></div>}</details>
     </div>
     {syncing?<p role="status" className="text-sm text-slate-600">Guardando tus respuestas para habilitar la explicación práctica…</p>:
       <GoldAiTutorPanel key={userId+':'+sessionId+':'+q.id} userId={userId} sessionId={sessionId} questionId={q.id} showStatus/>}
