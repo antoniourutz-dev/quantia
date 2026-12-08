@@ -6,7 +6,7 @@ alter table app.question_attempt_events
   add constraint qa_answer_presentation_shape check (
     answer_presentation is null or (
       jsonb_typeof(answer_presentation) = 'object'
-      and answer_presentation->>'version' in ('1','2')
+      and answer_presentation->>'version' in ('1','2','3')
       and answer_presentation->>'provenance' = 'recorded'
       and answer_presentation->>'sourceKey' ~ '^[0-9]{1,10}:[a-f0-9]{1,8}$'
       and jsonb_typeof(answer_presentation->'order') = 'array'

@@ -1,5 +1,5 @@
 import { clamp } from './math.ts';
-import { RecentPerformanceScore } from './types.ts';
+import type { RecentPerformanceScore } from './types.ts';
 
 export const computeBaseProbability = (attempts: number, correctAttempts: number) => {
   if (attempts <= 0) return 0.25;

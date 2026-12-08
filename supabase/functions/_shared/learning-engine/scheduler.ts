@@ -1,4 +1,4 @@
-import { MasteryLevel } from './types.ts';
+import type { MasteryLevel } from './types.ts';
 
 export const computeDifficultyFactor = (globalDifficulty: number | null | undefined) => {
   if (globalDifficulty === null || globalDifficulty === undefined) return 1;

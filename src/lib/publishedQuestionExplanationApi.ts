@@ -1,36 +1,22 @@
 import type { Question } from '../types';
 import { supabase } from './supabaseClient';
-import {
-  canLoadEnrichedExplanation,
-  readPublishedQuestionExplanation,
-  type PublishedQuestionExplanation,
-} from './publishedQuestionExplanation';
+import { canLoadEnrichedExplanation, readPublishedQuestionExplanation, type PublishedQuestionExplanation } from './publishedQuestionExplanation';
 
-const SELECT = 'id,pregunta,opcion_a,opcion_b,opcion_c,opcion_d,respuesta_correcta,explicacion,explicacion_editorial,curriculum_key,audit_status,question_origin,private_owner_user_id,qa_explanation:audit_metadata->qa_aleatoriedad_004';
-
-/** Query only when an explanation is opened. Existing RLS is authoritative.
- *  Do not prefetch drafts, change question selection, or store them locally. */
-export async function loadPublishedQuestionExplanation(
-  question: Question,
-  curriculum: string | null,
-  signal: AbortSignal,
-): Promise<PublishedQuestionExplanation | null> {
-  if (!canLoadEnrichedExplanation(question, curriculum) || signal.aborted) return null;
+export async function loadPublishedQuestionExplanations(questions: readonly Question[], curriculum: string | null, signal: AbortSignal): Promise<Map<string, PublishedQuestionExplanation>> {
+  const result = new Map<string, PublishedQuestionExplanation>();
+  const eligible = questions.filter(q => canLoadEnrichedExplanation(q, curriculum));
+  if (!eligible.length || eligible.length > 100 || signal.aborted) return result;
   try {
-    const { data, error } = await supabase.from('preguntas')
-      .select(SELECT)
-      .eq('id', Number(question.id))
-      .eq('curriculum_key', curriculum!)
-      .eq('audit_status', 'approved')
-      .in('question_origin', ['own', 'academy'])
-      .is('private_owner_user_id', null)
-      .eq('audit_metadata->qa_aleatoriedad_004->>status', 'approved')
-      .abortSignal(signal)
-      .maybeSingle();
-    if (error || signal.aborted || !data) return null;
-    return readPublishedQuestionExplanation(data, question, curriculum);
-  } catch {
-    // Offline, cancelled, or unavailable: leave the original explanation intact.
-    return null;
-  }
+    const { data, error } = await supabase.rpc('qa_editorial_published', {p_ids: eligible.map(q => Number(q.id))}).abortSignal(signal);
+    if (error || signal.aborted || !Array.isArray(data)) return result;
+    for (const q of eligible) {
+      const row = data.find(r => String(r?.id) === q.id);
+      const published = readPublishedQuestionExplanation(row, q, curriculum);
+      if (published) result.set(q.id, published);
+    }
+  } catch { /* No grant, network or missing migration: fail closed. */ }
+  return result;
+}
+export async function loadPublishedQuestionExplanation(question: Question, curriculum: string | null, signal: AbortSignal): Promise<PublishedQuestionExplanation | null> {
+  return (await loadPublishedQuestionExplanations([question], curriculum, signal)).get(question.id) ?? null;
 }

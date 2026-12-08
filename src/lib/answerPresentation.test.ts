@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OptionKey, Question } from '../types';
 import { answerOrder, ANSWER_ORDER_VERSION } from './answerOrder';
-import { createAnswerPresentation, hasRecordedSource, presentSessionOptions, readAnswerPresentation, restoreAnswerPresentation } from './answerPresentation';
+import { createPilotAnswerPresentation, createAnswerPresentation, hasRecordedSource, presentSessionOptions, readAnswerPresentation, restoreAnswerPresentation } from './answerPresentation';
 
 const q: Question = {
   id: 'q1', number: 1, text: '¿Qué institución ejerce la función indicada?',
@@ -73,4 +73,23 @@ describe('recorded answer presentation', () => {
       expect(snapshot.provenance).toBe('reconstructed');
       expect(ids(presentSessionOptions(q,'session-1',snapshot))).toEqual(canonical);
     });
+});
+
+it('pilot unlocks only explanation-dependent questions and freezes the exact order',()=>{
+ const original={...q,explanation:'B es correcta'};
+ const official={...original,id:'official',practiceSource:'official' as const};
+ const dependent={...original,id:'dependent',options:[...original.options.slice(0,3),{id:'d' as const,text:'Todas las anteriores'}]};
+ const approved=new Map([original,official,dependent].map(x=>[x.id,{explanation:'El Consejo comparte la función legislativa.'}]));
+ const results=new Set<string>();
+ for(let i=0;i<1000;i++){
+   const snap=createPilotAnswerPresentation([original,official,dependent],'pilot-'+i,approved);
+   expect(snap.version).toBe(3);
+   expect(hasRecordedSource(original,snap)).toBe(true);
+   expect(snap.entries.official.order).toEqual(canonical);
+   expect(snap.entries.dependent.order).toEqual(canonical);
+   expect(presentSessionOptions(original,'different',snap).map(x=>x.option.id)).toEqual(snap.entries[original.id].order);
+   results.add(snap.entries[original.id].order.join(''));
+ }
+ expect(results.size).toBe(24);
+ expect(createPilotAnswerPresentation([original],'pilot',new Map()).entries[original.id].order).toEqual(canonical);
 });

@@ -11,14 +11,14 @@ export type ParseResult<T> =
 export type OptionKey = 'a' | 'b' | 'c' | 'd';
 
 export type RecordedPresentation = {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   provenance: 'recorded';
   order: OptionKey[];
   sourceKey: string;
 };
 
 export function parseRecordedPresentation(value: unknown): RecordedPresentation | null {
-  if (!isRecord(value) || (value.version !== 1 && value.version !== 2) ||
+  if (!isRecord(value) || (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
       value.provenance !== 'recorded' || typeof value.sourceKey !== 'string' ||
       !/^\d{1,10}:[a-f0-9]{1,8}$/.test(value.sourceKey) ||
       !Array.isArray(value.order) || value.order.length !== 4 ||

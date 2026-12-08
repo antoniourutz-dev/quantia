@@ -18,7 +18,7 @@ import {
   computeMasteryLevel,
   updateStabilityScore
 } from './stability.ts';
-import {
+import type {
   AttemptInput,
   QuestionStateTransition,
   RecentPerformanceScore,

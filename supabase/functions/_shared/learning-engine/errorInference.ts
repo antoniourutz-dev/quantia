@@ -1,4 +1,4 @@
-import { ErrorType } from './types.ts';
+import type { ErrorType } from './types.ts';
 
 const normalizeText = (value: string) =>
   value
