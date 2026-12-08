@@ -38,8 +38,8 @@ const trustedSource = (value: unknown): string | null => {
 export const canLoadEnrichedExplanation = (question: Question, curriculum: string | null): boolean =>
   curriculum === ENRICHED_CURRICULUM &&
   /^\d+$/.test(question.id) &&
-  Number.isSafeInteger(Number(question.id)) &&
-  question.practiceSource !== 'official' &&
+  Number.isSafeInteger(Number(question.id)) && Number(question.id) > 0 &&
+  question.practiceSource !== 'official' && !question.officialMetadata &&
   !question.auditIncident &&
   question.correctAnswer != null;
 
@@ -48,10 +48,24 @@ const canonicalFields = [
   'respuesta_correcta', 'explicacion', 'explicacion_editorial',
 ] as const;
 
+const editorialFields = [
+  'explanation_neutral', 'conceptual_clarification', 'practical_example',
+  'diagram', 'calculation', 'source_reference', 'source_urls', 'source_url',
+] as const;
+
+// JSONB object key order is not stable. Compare values, not serialization order.
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  const object = record(value);
+  if (object) return '{' + Object.keys(object).sort().map(key =>
+    JSON.stringify(key) + ':' + canonicalJson(object[key])).join(',') + '}';
+  return JSON.stringify(value ?? null);
+}
+
 export const explanationRequestKey = (question: Question, curriculum: string | null): string =>
   JSON.stringify([curriculum, question.id, question.text, question.correctAnswer,
     question.options.map(option => [option.id, option.text]), question.explanation,
-    question.practiceSource ?? null, Boolean(question.auditIncident)]);
+    question.practiceSource ?? null, Boolean(question.officialMetadata), Boolean(question.auditIncident)]);
 
 /**
  * Fail closed. A staged draft is never displayed. Approval must bind both the
@@ -67,6 +81,7 @@ export function readPublishedQuestionExplanation(
   if (!canLoadEnrichedExplanation(question, curriculum)) return null;
   const row = record(rowValue);
   if (!row || row.curriculum_key !== ENRICHED_CURRICULUM || row.audit_status !== 'approved' ||
+      row.private_owner_user_id !== null ||
       (row.question_origin !== 'own' && row.question_origin !== 'academy')) return null;
   const content = record(row.qa_explanation);
   if (!content || content.status !== 'approved') return null;
@@ -81,6 +96,11 @@ export function readPublishedQuestionExplanation(
   if (!Array.isArray(snapshot) || snapshot.length !== canonicalFields.length ||
       !canonicalFields.every((field, index) =>
         Object.prototype.hasOwnProperty.call(row, field) && snapshot[index] === row[field])) return null;
+
+  const editorialSnapshot = record(approval.editorial_snapshot);
+  if (!editorialSnapshot || !editorialFields.every(field =>
+        Object.prototype.hasOwnProperty.call(editorialSnapshot, field) &&
+        canonicalJson(editorialSnapshot[field]) === canonicalJson(content[field] ?? null))) return null;
 
   const canonical = mapQuestion(row);
   if (!canonical || canonical.auditIncident || canonical.id !== question.id ||
