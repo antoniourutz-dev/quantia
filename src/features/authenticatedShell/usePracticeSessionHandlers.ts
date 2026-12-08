@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
+import { restoreAnswerPresentation } from '../../lib/answerPresentation';
 import { attemptKey, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
 import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
@@ -142,7 +143,10 @@ export function usePracticeSessionHandlers(params: {
     const startedAt = Date.now();
     const ids = exam.questions.map(q => q.id);
     const legacy = !previous ? matchingLegacyDraft(session.user.id, curriculum, ids) : null;
-    const attempt: SimulacroAttempt = { id: exam.id, answerOrderSeed: legacy ? legacy.draft.answerOrderSeed ?? null : exam.id, startedAt, deadline: startedAt + ids.length * questionDurationMs,
+    const presentationSeed = legacy ? legacy.draft.answerOrderSeed ?? undefined : exam.id;
+    const attempt: SimulacroAttempt = { id: exam.id, answerOrderSeed: presentationSeed ?? null,
+      answerPresentation: restoreAnswerPresentation(exam.questions, presentationSeed, legacy?.draft.answerPresentation, Boolean(legacy)),
+      startedAt, deadline: startedAt + ids.length * questionDurationMs,
       scope, penaltyRule, ids, choices: ids.map(() => null), index: 0, flags: [] };
     if (legacy) {
       attempt.deadline = legacy.draft.deadlineMs;
