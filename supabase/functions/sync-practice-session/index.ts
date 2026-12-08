@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { fromQuestionStateRow, toQuestionStateRow } from '../_shared/learning-engine/questionStateRow.ts';
 import { updateQuestionState } from '../_shared/learning-engine/updateQuestionState.ts';
 import { scoreRecentAttempt, computeLatencyFactor } from '../_shared/learning-engine/probability.ts';
 import type { UserQuestionState, RecentPerformanceScore } from '../_shared/learning-engine/types.ts';
@@ -203,7 +204,7 @@ Deno.serve(async (req) => {
       if (events.error) throw events.error;
 
       for (const state of states.data ?? []) {
-        statesMap.set(state.question_id, state as UserQuestionState);
+        statesMap.set(state.question_id, fromQuestionStateRow(state));
       }
       for (const event of events.data ?? []) {
         const list = recentScoresMap.get(event.question_id) ?? [];
@@ -257,8 +258,12 @@ Deno.serve(async (req) => {
         examDate: examTarget?.exam_date ? new Date(examTarget.exam_date) : null,
       });
 
-      statesMap.set(rawAttempt.question_id, transition.nextState as unknown as UserQuestionState);
+      statesMap.set(rawAttempt.question_id, transition.nextState);
       statesByQuestionId.set(rawAttempt.question_id, transition.nextState);
+      recentScoresMap.set(rawAttempt.question_id, [scoreRecentAttempt({
+        isCorrect: rawAttempt.is_correct,
+        latencyFactor: computeLatencyFactor(rawAttempt.response_time_ms),
+      }), ...recentScores].slice(0, 5));
 
       attemptEvents.push({
         user_id: user.id,
@@ -290,41 +295,7 @@ Deno.serve(async (req) => {
       .schema('app')
       .from('user_question_state')
       .upsert(
-        resultStates.map((s) => ({
-          user_id: user.id,
-          curriculum,
-          question_id: s.questionId,
-          question_number: s.questionNumber,
-          statement: s.statement,
-          category: s.category,
-          explanation: s.explanation,
-          attempts: s.attempts,
-          correct_attempts: s.correctAttempts,
-          incorrect_attempts: s.incorrectAttempts,
-          consecutive_correct: s.consecutiveCorrect,
-          consecutive_incorrect: s.consecutiveIncorrect,
-          distinct_successful_days: s.distinctSuccessfulDays,
-          last_result: s.lastResult,
-          last_selected_option: s.lastSelectedOption,
-          last_seen_at: s.lastSeenAt,
-          last_correct_at: s.lastCorrectAt,
-          next_review_at: s.nextReviewAt,
-          mastery_level: s.masteryLevel,
-          stability_score: s.stabilityScore,
-          retrievability_score: s.retrievabilityScore,
-          p_correct_estimated: s.pCorrectEstimated,
-          avg_response_time_ms: s.avgResponseTimeMs,
-          median_response_time_ms: s.medianResponseTimeMs,
-          last_response_time_ms: s.lastResponseTimeMs,
-          fast_correct_count: s.fastCorrectCount,
-          slow_correct_count: s.slowCorrectCount,
-          lapse_count: s.lapseCount,
-          exam_retention_probability: s.examRetentionProbability,
-          reviews_needed_before_exam: s.reviewsNeededBeforeExam,
-          dominant_error_type: s.dominantErrorType,
-          times_explanation_opened: s.timesExplanationOpened,
-          times_changed_answer: s.timesChangedAnswer,
-        })),
+        resultStates.map(toQuestionStateRow),
         { onConflict: 'user_id,curriculum,question_id' },
       );
 

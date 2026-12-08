@@ -31,7 +31,7 @@ import {
 import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, type SimulacroAttempt } from '../lib/simulacroAttempt';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
-import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
+import {hasGoldPracticeDraft,readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
 import { createPilotAnswerPresentation, hasRecordedSource, presentSessionOptions, restoreAnswerPresentation } from '../lib/answerPresentation';
 
 import { loadPublishedQuestionExplanations } from '../lib/publishedQuestionExplanationApi';
@@ -1851,6 +1851,14 @@ export default function TestInterface(props: TestInterfaceProps) {
       .finally(() => window.clearTimeout(timeout));
     return () => { controller.abort(); window.clearTimeout(timeout); };
   }, [eligible]);
+  const goldContext = props.goldGuided ? props.activityContext : null;
+  const [unverifiableGoldDraft] = useState(() => Boolean(goldContext &&
+    hasGoldPracticeDraft(goldContext.userId,goldContext.sessionId) &&
+    !readGoldPracticeDraft(goldContext.userId,goldContext.sessionId,props.questions)));
+  if (unverifiableGoldDraft) return <div role="alert" className="p-6 space-y-3">
+    <p>No se puede verificar la versión original de las preguntas. Tus respuestas guardadas se conservan sin recalcular la nota.</p>
+    <button type="button" className="q-button q-button--primary" onClick={props.onPauseGold ?? props.onCancel}>Volver</button>
+  </div>;
   if (!ready) return <div role="status" className="p-6 text-center">Preparando el test…</div>;
   return <TestInterfaceBody {...props} initialPilotPresentation={snapshot}/>;
 }
