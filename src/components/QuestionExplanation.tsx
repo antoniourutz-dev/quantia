@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { BookOpen, Lightbulb, Briefcase, Calculator, Workflow, ExternalLink } from 'lucide-react';
-import type { Question } from '../types';
+import type { OptionKey, Question } from '../types';
 import { useAppLocale } from '../lib/locale';
 import {
   canLoadEnrichedExplanation,
@@ -13,6 +13,8 @@ import EditorialExplanation from './EditorialExplanation';
 type Props = Omit<ComponentProps<typeof EditorialExplanation>, 'text'> & {
   question: Question;
   curriculum: string | null;
+  presentationOrder?: readonly OptionKey[];
+  historicalOrder?: boolean;
 };
 
 function Detail({ title, icon: Icon, children }: {
@@ -33,6 +35,31 @@ function Detail({ title, icon: Icon, children }: {
   );
 }
 
+function OriginalExplanation({ question, presentationOrder, ...originalProps }: Omit<Props, 'curriculum'>) {
+  const eu = useAppLocale() === 'eu';
+  const moved = presentationOrder !== undefined && presentationOrder.length === question.options.length &&
+    new Set(presentationOrder).size === question.options.length && question.options.every(o=>presentationOrder.includes(o.id)) &&
+    presentationOrder.some((id,index) => id !== question.options[index]?.id);
+  return (
+    <div className="space-y-2">
+      {moved && (
+        <aside className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-950">
+          <p>{eu ? 'Jatorrizko azalpenak aukeren jatorrizko letrei egin diezaieke erreferentzia.' :
+            'La explicación original puede utilizar las letras anteriores al reordenamiento.'}</p>
+          <p className="mt-1 font-medium">
+            {eu ? 'Jatorrizkoa → pantailan: ' : 'Letra original → letra en pantalla: '}
+            {question.options.map(option => {
+              const displayed = presentationOrder!.indexOf(option.id);
+              return option.id.toUpperCase() + ' → ' + String.fromCharCode(65 + displayed);
+            }).join(' · ')}
+          </p>
+        </aside>
+      )}
+      <EditorialExplanation text={question.explanation} {...originalProps} />
+    </div>
+  );
+}
+
 function EnrichedQuestionExplanation({ question, curriculum, ...originalProps }: Props) {
   const locale = useAppLocale();
   const eu = locale === 'eu';
@@ -49,7 +76,7 @@ function EnrichedQuestionExplanation({ question, curriculum, ...originalProps }:
     return () => controller.abort();
   }, []);
 
-  if (!published) return <EditorialExplanation text={question.explanation} {...originalProps} />;
+  if (!published) return <OriginalExplanation question={question} {...originalProps} />;
 
   return (
     <div className="space-y-3" data-explanation-kind="enriched">
@@ -113,7 +140,7 @@ function EnrichedQuestionExplanation({ question, curriculum, ...originalProps }:
           {eu ? 'Jatorrizko aukeren hurrenkera erabiltzen du.' : 'La explicación original puede referirse al orden original de las opciones.'}
         </p>
         {/* Original text and highlight offsets are never rewritten. */}
-        <EditorialExplanation text={question.explanation} {...originalProps} />
+        <OriginalExplanation question={question} {...originalProps} />
       </Detail>
     </div>
   );
@@ -121,8 +148,18 @@ function EnrichedQuestionExplanation({ question, curriculum, ...originalProps }:
 
 export default function QuestionExplanation(props: Props) {
   const { question, curriculum, ...originalProps } = props;
-  if (!canLoadEnrichedExplanation(question, curriculum)) {
-    return <EditorialExplanation text={question.explanation} {...originalProps} />;
-  }
-  return <EnrichedQuestionExplanation key={explanationRequestKey(question, curriculum)} {...props} />;
+  const eu = useAppLocale() === 'eu';
+  return (
+    <div className="space-y-2">
+      {props.historicalOrder && (
+        <p role="note" className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-600">
+          {eu ? 'Saio historikoa: aukeren hurrenkera ezin da beti egiaztatu.' :
+            'Sesión histórica o fuente modificada: no se puede garantizar el orden exacto que viste originalmente.'}
+        </p>
+      )}
+      {!canLoadEnrichedExplanation(question, curriculum)
+        ? <OriginalExplanation question={question} {...originalProps} />
+        : <EnrichedQuestionExplanation key={explanationRequestKey(question, curriculum)} {...props} />}
+    </div>
+  );
 }
