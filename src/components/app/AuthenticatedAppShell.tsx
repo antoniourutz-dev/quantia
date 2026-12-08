@@ -1,7 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { createPortal } from 'react-dom';
-import StudyReaderPending from '../../features/studyTopics/StudyReaderPending';
 import { AudioProvider, AudioLibraryPage } from '../../features/audio/AudioProvider';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import Menu from 'lucide-react/dist/esm/icons/menu';
@@ -313,6 +311,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const initialManagerLandingAppliedRef = useRef(false);
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const [readerHost,setReaderHost] = useState<HTMLDivElement|null>(null);
+  const [readerActive,setReaderActive] = useState(false);
+  const readerVisible = currentView === 'study-topics' && readerActive;
   const viewMemory = useMemo(() => createViewMemory(), [session.user.id]);
   const viewMemoryContext = useMemo(() => ({ memory: viewMemory, scope: curriculum }), [viewMemory, curriculum]);
   useNavigationTiming(currentView, mainScrollRef, curriculum);
@@ -508,7 +508,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       if(hasStudyTopics&&isStudyHash(window.location.hash)){setGoldWorkspace(null);setCurrentView('study-topics');}
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
   }, [hasStudyTopics,currentView,syncingSession,goldSurfaceEnabled,goldWorkspaceActive,goldContinuity]);
 
   useEffect(() => {
@@ -1548,7 +1552,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting&&!goldWorkspaceActive} mobileNav={showMobileBottomNav}>
-      <div className="q-design-shell flex h-[100svh] overflow-hidden" data-qt-practice-focus={focusActive ? 'true' : undefined}>
+      <div className="q-design-shell flex h-[100svh] overflow-hidden" data-reader-active={readerVisible ? 'true' : 'false'} data-qt-practice-focus={focusActive ? 'true' : undefined}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-black focus:text-white focus:shadow-xl"
@@ -1638,6 +1642,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           id="main-content"
           ref={mainScrollRef}
           data-app-scroll-container="true"
+          data-reader-active={readerVisible ? 'true' : 'false'}
           data-qt-gold-flow={goldFlowActive ? 'true' : undefined}
           className={`q-main-scroll flex-1 min-w-0 overflow-y-auto relative z-10 ${
             isTesting && (!inlinePractice || focusActive)
@@ -1912,7 +1917,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           ) : null}
 
           {currentView === 'study-topics' ? (
-            <Suspense fallback={readerHost && isStudyHash(window.location.hash) ? createPortal(<StudyReaderPending embedded/>,readerHost) : screenLoader}>
+            <Suspense fallback={screenLoader}>
               <div className="q-content-width space-y-4">
                 {theoryReturnActive && <div className="q-panel q-card-pad flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-slate-700">{t('Estás consultando la teoría desde tu último test.', 'Azken testeko teoria kontsultatzen ari zara.')}</p><button type="button" className="q-button q-button--secondary px-4 py-2 text-sm" onClick={returnFromTheory}>{t('Volver a resultados', 'Emaitzetara itzuli')}</button></div>}
                 <StudyTopicsLibrary
@@ -1920,6 +1925,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   curriculum={curriculum}
                   userId={session.user.id}
                   readerHost={readerHost}
+                  onReaderActiveChange={setReaderActive}
                   onPracticeTopic={handlePracticeStudyTopic}
                   onReturnToResults={theoryReturnActive ? returnFromTheory : undefined}
                   goldContinuation={goldReaderContinuation}
@@ -2365,7 +2371,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </AppErrorBoundary>
           ) : null}
           </div>
-          <div ref={setReaderHost} className="q-reader-host" data-testid="study-reader-host"/>
+          <div ref={setReaderHost} className="q-reader-host" hidden={!readerVisible} data-testid="study-reader-host"/>
         </main>
         {showMobileBottomNav ? (
           <MobileTabBar

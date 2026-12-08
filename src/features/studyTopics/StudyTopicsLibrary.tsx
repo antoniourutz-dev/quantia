@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import StudyReaderPending from './StudyReaderPending';
+import AppErrorBoundary from '../../components/app/AppErrorBoundary';
 import type {GoldReaderContext} from '../../lib/goldJourneyApi';
 import { createPortal } from 'react-dom';
 import { AudioTopicButton } from '../audio/AudioProvider';
@@ -30,6 +31,7 @@ interface Props {
   userId: string;
   /** Optional workspace slot; omitted only for standalone reader hosts. */
   readerHost?: HTMLElement | null;
+  onReaderActiveChange?: (active: boolean) => void;
   onPracticeTopic?: (topic: StudyTopicSummary, section?:ManualPracticeSelection) => void | Promise<void>;
   onReturnToResults?: () => void;
   goldContinuation?: (manual:GoldReaderContext)=>ReactNode;
@@ -61,7 +63,7 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
 
 const daysSince = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0);
 
-export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onPracticeTopic, onReturnToResults, goldContinuation }: Props) {
+export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onReaderActiveChange, onPracticeTopic, onReturnToResults, goldContinuation }: Props) {
   const compact = isC1TopicCurriculum(curriculum);
   const [topics, setTopics] = useState<StudyTopicSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,9 +83,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
   const [progressReady, setProgressReady] = useState(false);
   const [progressUnavailable, setProgressUnavailable] = useState(false);
   const [location, setLocation] = useState<ReaderLocation | null>(null);
+  const [routeHash, setRouteHash] = useState(() => window.location.hash);
   const [last, setLast] = useState<ReaderLocation | null>(() => readLast(userId));
-  /** Si abrimos el lector añadiendo una entrada al historial (Atrás debe cerrarlo). */
-  const pushedRef = useRef(false);
   const catalogScroll = useRef<number|null>(null);
   const catalogTrigger = useRef<HTMLElement|null>(null);
   const embedded = readerHost !== undefined;
@@ -146,39 +147,49 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
     [topics],
   );
 
-  const captureCatalog = () => {
+  const captureCatalog = (next?: ReaderLocation) => {
     if (!embedded || catalogScroll.current !== null || !catalogRef.current) return;
     const container = catalogRef.current.closest<HTMLElement>('[data-app-scroll-container]');
     if (container) catalogScroll.current = container.scrollTop;
     const focused = window.document.activeElement;
     if (focused instanceof HTMLElement && catalogRef.current.contains(focused)) catalogTrigger.current = focused;
+    else if (next) {
+      // Touch Safari does not focus a button when it is tapped.
+      const number = topics?.find(topic => topic.code === next.code)?.topicNumber;
+      catalogTrigger.current = catalogRef.current.querySelector<HTMLElement>(`[data-testid="study-topic-material-${number}-${next.kind}"]`);
+    }
   };
 
   /** Abre (o cambia de documento dentro del lector) y lo refleja en la dirección. */
   const open = (next: ReaderLocation) => {
-    if (!location) captureCatalog();
+    if (!location) captureCatalog(next);
     setPracticeError(null);
     const hash = hashFor(next);
     if (hash) {
       const url = `${window.location.pathname}${window.location.search}${hash}`;
       if (location) window.history.replaceState(window.history.state, '', url);
       else {
-        window.history.pushState({ quantiaReader: true }, '', url);
-        pushedRef.current = true;
+        const state = window.history.state;
+        const nextState = { ...state, quantiaStudyReader: 'open' };
+        // Reuse our explicitly closed entry so repeated visits do not leave
+        // a stack of identical catalogue entries behind the learner.
+        if (state?.quantiaStudyReader === 'closed') window.history.replaceState(nextState, '', url);
+        else window.history.pushState(nextState, '', url);
       }
     }
     setLocation(next);
+    setRouteHash(window.location.hash);
     remember(next);
   };
 
   const close = () => {
     setPracticeError(null);
-    if (pushedRef.current) {
-      pushedRef.current = false;
-      window.history.back(); // popstate cierra el lector
-      return;
-    }
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+    // The internal close is a local navigation, including in standalone PWAs.
+    // Never wait for popstate (or risk leaving the app on a direct link).
+    const state = window.history.state;
+    const nextState = state?.quantiaStudyReader === 'open' ? { ...state, quantiaStudyReader: 'closed' } : state;
+    window.history.replaceState(nextState, '', `${window.location.pathname}${window.location.search}`);
+    setRouteHash('');
     setLocation(null);
     refreshProgress();
   };
@@ -187,17 +198,20 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
   useLayoutEffect(() => {
     if (!topics) return;
     const sync = () => {
+      setRouteHash(window.location.hash);
       const route = parseStudyHash(window.location.hash);
       const topic = route ? topics.find((t) => t.topicNumber === route.topicNumber) : null;
-      if (route && topic) {
+      if (route && topic && topic.documents.length > 0) {
         captureCatalog();
         const kind = topic.documents.some((d) => d.kind === route.kind) ? route.kind : topic.documents[0].kind;
         const next = { code: topic.code, kind, anchor: route.anchor, annotationId: route.annotationId };
         setLocation(next);
         remember(next);
       } else {
-        pushedRef.current = false;
-        if (route && !topic) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        if (route) {
+          window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+          setRouteHash('');
+        }
         setLocation((current) => {
           if (current) refreshProgress();
           return null;
@@ -244,16 +258,28 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
     });
   }, [topics, query, effectiveFilter, states, curriculum]);
 
-  const catalogReady = Boolean(topics && !error && progressReady && !location && !parseStudyHash(window.location.hash));
+  const catalogReady = Boolean(topics && !error && progressReady && !location && !parseStudyHash(routeHash));
   const catalogRef = useViewScroll('study-topics', catalogReady);
+  const activeTopic = location ? (topics?.find((t) => t.code === location.code) ?? null) : null;
+  const readerActive = Boolean(activeTopic && location && portalTarget && !error);
+  // Layout state follows the React surface, never the portal's DOM emptiness.
+  useLayoutEffect(() => {
+    onReaderActiveChange?.(readerActive);
+    return () => onReaderActiveChange?.(false);
+  }, [readerActive, onReaderActiveChange]);
   useLayoutEffect(() => {
     if (!catalogReady || !embedded || catalogScroll.current === null) return;
     const container = catalogRef.current?.closest<HTMLElement>('[data-app-scroll-container]');
-    if (container) container.scrollTop = catalogScroll.current;
-    catalogScroll.current = null;
-    const trigger = catalogTrigger.current;
-    catalogTrigger.current = null;
-    if (trigger?.isConnected && window.document.activeElement === window.document.body) trigger.focus({preventScroll:true});
+    // The parent first reveals the workspace. Restore after that commit so
+    // display:none cannot clamp its scroll position or swallow focus.
+    const frame = requestAnimationFrame(() => {
+      if (container && catalogScroll.current !== null) container.scrollTop = catalogScroll.current;
+      catalogScroll.current = null;
+      const trigger = catalogTrigger.current;
+      catalogTrigger.current = null;
+      if (trigger?.isConnected && window.document.activeElement === window.document.body) trigger.focus({preventScroll:true});
+    });
+    return () => cancelAnimationFrame(frame);
   }, [catalogReady, embedded, catalogRef]);
 
   if (error) {
@@ -267,8 +293,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
     );
   }
 
-  if (!topics || (!progressReady && !parseStudyHash(window.location.hash))) {
-    if(parseStudyHash(window.location.hash))return portalTarget ? createPortal(<StudyReaderPending embedded={embedded}/>,portalTarget) : null;
+  if (!topics || (!progressReady && !parseStudyHash(routeHash))) {
+    if(parseStudyHash(routeHash))return <div className="relative min-h-40"><StudyReaderPending embedded onClose={close}/></div>;
     return (
       <div role="status" className="q-panel q-card-pad space-y-3 min-h-40 text-sm text-slate-600">
         <div className="flex items-center gap-2"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Cargando temario…</div>
@@ -285,7 +311,6 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
     );
   }
 
-  const activeTopic = location ? (topics.find((t) => t.code === location.code) ?? null) : null;
   // «Seguir»: lo último abierto en este dispositivo; si no hay, el tema con actividad más reciente sin terminar.
   const recent = [...topics]
     .filter((t) => states[t.id]?.lastActivity && !states[t.id]?.done)
@@ -398,9 +423,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
 
       {activeTopic && location && portalTarget
         ? createPortal(
-            <Suspense
-              fallback={<StudyReaderPending embedded={embedded}/>}
-            >
+            <AppErrorBoundary key={`${activeTopic.code}:${location.kind}`} onBack={onReturnToResults ?? close}>
+            <Suspense fallback={<StudyReaderPending embedded={embedded} onClose={onReturnToResults ?? close} closeLabel={onReturnToResults ? 'Volver a resultados' : undefined}/>}>
               <StudyTopicReader
                 key={`${activeTopic.code}:${location.kind}`}
                 curriculum={curriculum}
@@ -421,7 +445,8 @@ export default function StudyTopicsLibrary({ curriculum, userId, readerHost, onP
                 practiceError={practiceError}
                 goldContinuation={goldContinuation}
               />
-            </Suspense>,
+            </Suspense>
+            </AppErrorBoundary>,
             portalTarget,
           )
         : null}

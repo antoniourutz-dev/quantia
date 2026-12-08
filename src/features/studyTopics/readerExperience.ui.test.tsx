@@ -47,6 +47,20 @@ afterEach(() => {
 });
 
 describe('reader on a wide desktop', () => {
+  it('persists the last scroll when close happens before the next animation frame', async () => {
+    const view = render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await screen.findByText('Texto del manual de prueba.');
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso al día'));
+    const container = document.querySelector<HTMLElement>('[data-study-reader-scroll]')!;
+    Object.defineProperties(container, { scrollHeight: { value: 2000 }, clientHeight: { value: 500 } });
+    container.scrollTop = 750;
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(123);
+    try {
+      fireEvent.scroll(container);
+      view.unmount();
+      await waitFor(() => expect(saveStudyProgress).toHaveBeenCalledWith('test-user', expect.objectContaining({ progress: 0.5 })));
+    } finally { frame.mockRestore(); }
+  });
   it('uses the same pending surface until the guided target text is ready',async()=>{
     let resolve!:(body:string)=>void;
     vi.mocked(getStudyVersionBody).mockImplementation(()=>new Promise(r=>{resolve=r;}));
