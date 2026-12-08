@@ -33,7 +33,7 @@ const published: PublishedQuestionExplanation = {
 };
 
 describe('QuestionExplanation', () => {
-  beforeEach(() => load.mockReset());
+  beforeEach(() => { load.mockReset(); });
   afterEach(cleanup);
 
   it('preserves the original when no approved enrichment is available', async () => {
