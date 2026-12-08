@@ -38,7 +38,7 @@ export default defineConfig({
     {
       name: 'mobile-webkit',
       testMatch: '**/mobile-reader.spec.ts',
-      use: { ...devices['iPhone 13'] },
+      use: { ...devices['iPhone 13'], launchOptions: { args: [] } },
     },
     {
       name: 'mobile-375',

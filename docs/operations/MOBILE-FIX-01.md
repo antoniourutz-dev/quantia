@@ -39,6 +39,8 @@ npm run test:e2e:gold-topic
 
 Matriz: Chromium escritorio (1280×800), Chromium móvil Pixel 7 (390×844 y 375×667) y WebKit con perfil iPhone 13. El proyecto WebKit se incorpora a CI para esta regresión.
 
+La primera ejecución de CI detectó que WebKit en Linux rechazaba los argumentos de lanzamiento de Chromium heredados de la configuración común (`--disable-dev-shm-usage`). El proyecto WebKit los sobrescribe con una lista vacía. Ese fallo de infraestructura se distingue de los recorridos que sí se ejecutaron localmente.
+
 La prueba PWA usa un origen seguro `pwa.localhost`, el bundle de producción y un service worker registrado y controlador de la página. Simula presentación standalone, recarga con el worker activo y cierra/reabre después de cortar la red y abortar también el transporte simulado. WebKit omite expresamente esa prueba de instalación; sus recorridos de navegación sí se ejecutan.
 
 ## Límites
