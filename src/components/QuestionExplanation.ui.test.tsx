@@ -101,4 +101,16 @@ describe('QuestionExplanation', () => {
     await act(async () => { await Promise.resolve(); });
     expect(screen.getByTestId('original')).toHaveTextContent(question.explanation);
   });
+  it('explains recorded letter mappings and warns when history is reconstructed', async () => {
+    load.mockResolvedValue(null);
+    const {rerender}=render(<QuestionExplanation question={question} curriculum={curriculum}
+      presentationOrder={['c','a','d','b']} historicalOrder />);
+    expect(screen.getByText(/Sesión histórica/)).toBeInTheDocument();
+    expect(screen.getByText(/A → B/)).toHaveTextContent('C → A');
+    await waitFor(()=>expect(load).toHaveBeenCalledTimes(1));
+    rerender(<QuestionExplanation question={question} curriculum={curriculum}
+      presentationOrder={['a','b','c','d']} />);
+    expect(screen.queryByText(/Sesión histórica/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/A → B/)).not.toBeInTheDocument();
+  });
 });
