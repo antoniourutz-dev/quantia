@@ -10,7 +10,7 @@ export interface SimulacroAttempt {
   id: string;
   /** Missing or null on legacy attempts: preserve the original order. */
   answerOrderSeed?: string | null;
-  answerPresentation?: AnswerPresentationSnapshot;
+  answerPresentation?: AnswerPresentationSnapshot | null;
   startedAt: number;
   deadline: number;
   scope: SyllabusType | null;
@@ -44,8 +44,8 @@ export function readAttempt(key: string, now = Date.now()): SimulacroAttempt | n
         !Number.isInteger(a.index) || a.index < 0 || a.index >= a.ids.length ||
         !Array.isArray(a.choices) || a.choices.length !== a.ids.length || !a.choices.every(validChoice) ||
         !Array.isArray(a.flags) || !a.flags.every(id => a.ids.includes(id))) return null;
-    if (a.answerPresentation != null && !readAnswerPresentation(a.answerPresentation)) return null;
-    return a;
+    // An invalid presentation must not discard the student's saved answers.
+    return a.answerPresentation !== undefined ? {...a, answerPresentation: readAnswerPresentation(a.answerPresentation)} : a;
   } catch { return null; }
 }
 
