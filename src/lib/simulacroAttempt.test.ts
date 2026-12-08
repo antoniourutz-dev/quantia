@@ -29,3 +29,11 @@ it('preserves the new presentation seed and reads old attempts without a seed',(
   expect(writeAttempt(k,{...exam,answerOrderSeed:'new-session'},'a')).toBe(true);
   expect(readAttempt(k)?.answerOrderSeed).toBe('new-session');
 });
+
+it('preserves selected answers when the optional presentation snapshot is corrupted',()=>{
+  const choices=[ 'b', null ];
+  localStorage.setItem(k,JSON.stringify({...exam,choices,answerPresentation:{version:99}}));
+  const recovered=readAttempt(k);
+  expect(recovered?.choices).toEqual(choices);
+  expect(recovered?.answerPresentation).toBeNull();
+});
