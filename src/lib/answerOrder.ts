@@ -1,6 +1,7 @@
 import type { Option, OptionKey, Question } from '../types';
 
-export const ANSWER_ORDER_VERSION = 1 as const;
+export const ANSWER_ORDER_VERSION = 2 as const;
+export type AnswerOrderVersion = 1 | 2;
 const letters: OptionKey[] = ['a', 'b', 'c', 'd'];
 export type PresentedOption = { option: Option; originalIndex: number; label: OptionKey };
 
@@ -31,10 +32,29 @@ const hasOrderDependency = (text: string | null | undefined): boolean => {
     positionalNumbers.test(normalized) || collectiveReference.test(normalized);
 };
 
+function canPresentNonCanonical(question: Question): boolean {
+  return question.practiceSource !== 'official' && !question.officialMetadata &&
+    question.correctAnswer != null && !question.auditIncident &&
+    question.options.length === letters.length &&
+    question.options.every((option, index) => option.id === letters[index]);
+}
+
+// Exact legacy eligibility rules from production version 1. Only used when
+// reconstructing pre-versioned sessions, not for fresh sessions.
+function canShuffleAnswersV1(question: Question): boolean {
+  if (!canPresentNonCanonical(question)) return false;
+  if (explicitReference.test(question.text) || explicitReference.test(question.explanation ?? '')) return false;
+  return ![question.explanation, ...question.options.map(o => o.text)].some(text =>
+    explicitReference.test(text ?? '') || optionDependent.test(text ?? '') || standaloneDependent.test((text ?? '').trim()));
+}
+
 export function canShuffleAnswers(question: Question): boolean {
-  if (question.practiceSource === 'official' || question.correctAnswer == null || question.auditIncident) return false;
-  if (question.options.length !== letters.length || !question.options.every((o, i) => o.id === letters[i])) return false;
-  return ![question.text, question.explanation, ...question.options.map(o => o.text)].some(hasOrderDependency);
+  return canPresentNonCanonical(question) &&
+    ![question.text, question.explanation, ...question.options.map(o => o.text)].some(hasOrderDependency);
+}
+
+function canShuffleForVersion(question: Question, version: AnswerOrderVersion): boolean {
+  return version === 1 ? canShuffleAnswersV1(question) : canShuffleAnswers(question);
 }
 
 function seededUint32(seed: string): () => number {
@@ -57,9 +77,9 @@ function randomIndex(next: () => number, size: number): number {
   return value % size;
 }
 
-export function answerOrder(question: Question, seed?: string): OptionKey[] {
+export function answerOrder(question: Question, seed?: string, version: AnswerOrderVersion = ANSWER_ORDER_VERSION): OptionKey[] {
   const order = question.options.map(o => o.id);
-  if (!seed || !canShuffleAnswers(question)) return order;
+  if (!seed || !canShuffleForVersion(question, version)) return order;
   const next = seededUint32('answer-order-v1:' + JSON.stringify([seed, question.id]));
   for (let i = order.length - 1; i > 0; i--) {
     const j = randomIndex(next, i + 1);
@@ -68,12 +88,29 @@ export function answerOrder(question: Question, seed?: string): OptionKey[] {
   return order;
 }
 
-export function presentOptions(question: Question, seed?: string, savedOrder?: readonly OptionKey[]): PresentedOption[] {
+const canonicalPresentation = (question: Question): PresentedOption[] =>
+  question.options.map((option, originalIndex) => ({ option, originalIndex, label: option.id }));
+
+function validOrder(question: Question, value: unknown): value is readonly OptionKey[] {
+  return Array.isArray(value) && value.length === question.options.length &&
+    new Set(value).size === question.options.length &&
+    value.every(id => question.options.some(option => option.id === id));
+}
+
+/** Only use a saved order after the caller validates its question fingerprint.
+ *  Existing protected questions always use canonical order. */
+export function presentRecordedOptions(question: Question, savedOrder: unknown): PresentedOption[] {
+  if (!canPresentNonCanonical(question) || !validOrder(question, savedOrder)) return canonicalPresentation(question);
+  return renderOrder(question, savedOrder);
+}
+
+export function presentOptions(question: Question, seed?: string, savedOrder?: readonly OptionKey[], version: AnswerOrderVersion = ANSWER_ORDER_VERSION): PresentedOption[] {
+  if (!canShuffleForVersion(question, version)) return canonicalPresentation(question);
+  return renderOrder(question, validOrder(question, savedOrder) ? savedOrder : answerOrder(question, seed, version));
+}
+
+function renderOrder(question: Question, order: readonly OptionKey[]): PresentedOption[] {
   const original = question.options;
-  if (!canShuffleAnswers(question)) return original.map((option, originalIndex) => ({ option, originalIndex, label: option.id }));
-  const validSaved = savedOrder && savedOrder.length === original.length &&
-    new Set(savedOrder).size === original.length && savedOrder.every(id => original.some(o => o.id === id));
-  const order = validSaved ? savedOrder : answerOrder(question, seed);
   const changed = order.some((id, i) => id !== original[i]?.id);
   return order.map((id, index) => {
     const originalIndex = original.findIndex(o => o.id === id);
