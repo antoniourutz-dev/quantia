@@ -1,5 +1,5 @@
 import { clamp } from './math.ts';
-import { MasteryLevel } from './types.ts';
+import type { MasteryLevel } from './types.ts';
 
 export const computeMasteryLevel = ({
   attempts,

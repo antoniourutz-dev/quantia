@@ -1,6 +1,6 @@
 import { clamp, daysBetween } from './math.ts';
 import { computeRetrievabilityScore } from './stability.ts';
-import { ReadinessSnapshot, UserQuestionState } from './types.ts';
+import type { ReadinessSnapshot, UserQuestionState } from './types.ts';
 
 export const projectExamRetentionProbability = ({
   pEstimated,

@@ -1,7 +1,7 @@
 import type { Option, OptionKey, Question } from '../types';
 
 export const ANSWER_ORDER_VERSION = 2 as const;
-export type AnswerOrderVersion = 1 | 2;
+export type AnswerOrderVersion = 1 | 2 | 3;
 const letters: OptionKey[] = ['a', 'b', 'c', 'd'];
 export type PresentedOption = { option: Option; originalIndex: number; label: OptionKey };
 
@@ -51,6 +51,11 @@ function canShuffleAnswersV1(question: Question): boolean {
 export function canShuffleAnswers(question: Question): boolean {
   return canPresentNonCanonical(question) &&
     ![question.text, question.explanation, ...question.options.map(o => o.text)].some(hasOrderDependency);
+}
+
+export function canShuffleWithApprovedExplanation(question: Question, neutral: string): boolean {
+  return canPresentNonCanonical(question) && Boolean(neutral.trim()) &&
+    ![question.text, neutral, ...question.options.map(o => o.text)].some(hasOrderDependency);
 }
 
 function canShuffleForVersion(question: Question, version: AnswerOrderVersion): boolean {

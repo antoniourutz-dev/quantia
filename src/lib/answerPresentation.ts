@@ -1,5 +1,5 @@
 import type { AnswerPresentationSnapshot, Question } from '../types';
-import { ANSWER_ORDER_VERSION, answerOrder, presentOptions, presentRecordedOptions, type AnswerOrderVersion } from './answerOrder';
+import { ANSWER_ORDER_VERSION, answerOrder, canShuffleWithApprovedExplanation, presentOptions, presentRecordedOptions, type AnswerOrderVersion } from './answerOrder';
 
 const own = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -29,7 +29,7 @@ export function createAnswerPresentation(
 }
 
 export function readAnswerPresentation(value: unknown): AnswerPresentationSnapshot | null {
-  if (!isRecord(value) || (value.version !== 1 && value.version !== 2) ||
+  if (!isRecord(value) || (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
       (value.provenance !== 'recorded' && value.provenance !== 'reconstructed') ||
       !isRecord(value.entries)) return null;
   const entries = Object.entries(value.entries);
@@ -69,4 +69,18 @@ export function presentSessionOptions(question: Question, seed?: string, snapsho
   // Never apply an order saved against different question content.
   if (!hasRecordedSource(question, snapshot)) return presentOptions(question);
   return presentRecordedOptions(question, snapshot.entries[question.id].order);
+}
+
+/** Only call before mounting a fresh session. The source fingerprint is always
+ * computed from the canonical question, not the replacement explanation. */
+export function createPilotAnswerPresentation(questions: readonly Question[], seed: string,
+  approved: ReadonlyMap<string, { explanation: string }>): AnswerPresentationSnapshot {
+  const snapshot = createAnswerPresentation(questions, seed, 3);
+  for (const q of questions) {
+    const neutral = approved.get(q.id)?.explanation;
+    if (neutral && canShuffleWithApprovedExplanation(q, neutral)) {
+      snapshot.entries[q.id].order = answerOrder({...q, explanation: neutral}, seed, 3);
+    }
+  }
+  return snapshot;
 }

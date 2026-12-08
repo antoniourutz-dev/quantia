@@ -14,7 +14,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { FinishedTestPayload, OptionKey, PracticeMode, Question, TestAnswer } from '../types';
+import { AnswerPresentationSnapshot, FinishedTestPayload, OptionKey, PracticeMode, Question, TestAnswer } from '../types';
 import { useAppLocale } from '../lib/locale';
 import type { StudyQuestionData } from '../lib/quantiaApi';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
@@ -32,7 +32,9 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
-import { hasRecordedSource, presentSessionOptions, restoreAnswerPresentation } from '../lib/answerPresentation';
+import { createPilotAnswerPresentation, hasRecordedSource, presentSessionOptions, restoreAnswerPresentation } from '../lib/answerPresentation';
+
+import { loadPublishedQuestionExplanations } from '../lib/publishedQuestionExplanationApi';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -74,6 +76,7 @@ const SimulacroTimer = memo(function SimulacroTimer({
 
 interface TestInterfaceProps {
   attempt?: SimulacroAttempt;
+  initialPilotPresentation?: AnswerPresentationSnapshot;
   /** Stable identifier of a new training session; not an answer key. */
   answerOrderSeed?: string;
   goldGuided?: boolean;
@@ -106,7 +109,7 @@ interface TestInterfaceProps {
 
 type FocusTextSize = 'compact' | 'normal' | 'large';
 
-export default function TestInterface({
+function TestInterfaceBody({
   questions,
   sessionTitle,
   integrated = false,
@@ -116,6 +119,7 @@ export default function TestInterface({
   onPauseGold,
   attempt,
   answerOrderSeed,
+  initialPilotPresentation,
   goldGuided=false,
   mode,
   reviewPriority = null,
@@ -152,7 +156,7 @@ export default function TestInterface({
     attempt ? attempt.answerOrderSeed ?? undefined :
       initialSimulacroDraft ? initialSimulacroDraft.answerOrderSeed ?? undefined :
         goldDraft ? goldDraft.answerOrderSeed ?? undefined : answerOrderSeed);
-  const [answerPresentation] = useState(() => restoreAnswerPresentation(
+  const [answerPresentation] = useState(() => initialPilotPresentation ?? restoreAnswerPresentation(
     questions, presentationSeed,
     attempt ? attempt.answerPresentation : initialSimulacroDraft ? initialSimulacroDraft.answerPresentation : goldDraft?.answerPresentation,
     Boolean(attempt || initialSimulacroDraft || goldDraft),
@@ -1823,3 +1827,30 @@ export default function TestInterface({
   );
 }
 
+
+/** Only fresh, ordinary C1 sessions up to 100 items preflight the pilot.
+ * The body mounts once; neither withdrawal nor asynchronous fetch can reorder an open test. */
+export default function TestInterface(props: TestInterfaceProps) {
+  const eligible = props.activityContext?.curriculum === 'gv_adm_c1_2026' &&
+    props.mode === 'standard' && !props.attempt && !props.goldGuided && !props.localOnly &&
+    Boolean(props.answerOrderSeed) && props.questions.length > 0 && props.questions.length <= 100;
+  const [ready, setReady] = useState(!eligible);
+  const [snapshot, setSnapshot] = useState<AnswerPresentationSnapshot>();
+  const initial = useRef(props);
+  useEffect(() => {
+    if (!eligible) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => { controller.abort(); setReady(true); }, 2000);
+    const p = initial.current;
+    void loadPublishedQuestionExplanations(p.questions, p.activityContext!.curriculum, controller.signal)
+      .then(approved => {
+        if (controller.signal.aborted) return;
+        if (approved.size) setSnapshot(createPilotAnswerPresentation(p.questions, p.answerOrderSeed!, approved));
+        setReady(true);
+      }).catch(() => { if (!controller.signal.aborted) setReady(true); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => { controller.abort(); window.clearTimeout(timeout); };
+  }, [eligible]);
+  if (!ready) return <div role="status" className="p-6 text-center">Preparando el test…</div>;
+  return <TestInterfaceBody {...props} initialPilotPresentation={snapshot}/>;
+}

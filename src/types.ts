@@ -202,7 +202,7 @@ export interface QuestionBankPage {
 
 /** Presentation metadata only: never used as an answer key. */
 export interface AnswerPresentationSnapshot {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   provenance: 'recorded' | 'reconstructed';
   entries: Record<string, { order: OptionKey[]; sourceKey: string }>;
 }
