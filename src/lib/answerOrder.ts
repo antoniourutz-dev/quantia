@@ -12,12 +12,29 @@ const explicitReference = /(?:\b(?:respuestas?|opci(?:ón|on|ones)|alternativas?
 const optionDependent = /(?:\b(?:anterior(?:es)?|posterior(?:es)?|ambas|ambos|aurreko(?:ak)?|goiko(?:ak)?|beheko(?:ak)?|ondorengo(?:ak)?|biak)\b|\b(?:todas?|todos?|ninguna?|ninguno?|guzti(?:ak|ek)?|bat ere ez)\s+(?:las\s+|los\s+|de\s+las\s+|de\s+los\s+|son\s+|es\s+)?(?:respuestas?|opci(?:ón|on|ones)|alternativas?|correctas?|incorrectas?|verdaderas?|falsas?|erantzun\w*|aukera\w*|zuzen\w*|oker\w*)\b|\b(?:las|los)\s+(?:dos|tres|cuatro)\s+(?:primeras?|primeros?|últimas?|últimos?)\b|\b(?:lehen(?:a|engo(?:a|ak)?)?|bigarren(?:a|ak)?|hirugarren(?:a|ak)?|laugarren(?:a|ak)?|azken(?:a|ak)?)\s+(?:erantzun\w*|aukera\w*)\b)/iu;
 const standaloneDependent = /^(?:todas?|todos?|ninguna?|ninguno?|guztiak|bat ere ez|biak)[.!]?\s*$/iu;
 
+// QA-ALEATORIEDAD-002: fail closed on standalone capital letters. In
+// particular "C es correcta", "A identifica..." and "Clave registrada B"
+// were missed by the original grammar. Technical symbols can also match;
+// retaining canonical order is intentional when their role is ambiguous.
+const bareCapitalReference = /(?<![\p{L}\p{N}])[A-D](?![\p{L}\p{N}])/u;
+const bareLowercasePredicate = /(?:^|[.!?;:\n]\s*|[(*«“"'\[]\s*)[a-d]\s+(?:es|son|identifica|pertenece|exige|niega|omite|admite|confunde|reproduce|resulta|tampoco|se\s+refiere|da|dira|ditu|du|dago)\b/iu;
+const parenthesizedReference = /\(\s*[a-d]\s*\)|(?:^|\s)[a-d]\s*[-–—]\s/iu;
+const positionalNumbers = /\b(?:opci[oó]n|respuesta|alternativa|afirmaci[oó]n|erantzuna?|aukera)\s*[:(]?\s*[1-4](?![\p{L}\p{N}])/iu;
+const collectiveReference = /\b(?:las\s+(?:dos|tres|cuatro)|los\s+(?:dos|tres|cuatro))\s+(?:restantes|anteriores|siguientes|son\s+correctas?|son\s+incorrectas?)\b|\b(?:aurreko|goiko|beheko|ondorengo)\s+(?:guztiak|erantzunak|aukerak)\b/iu;
+
+const hasOrderDependency = (text: string | null | undefined): boolean => {
+  // Strip common Markdown emphasis only for detection; never rewrite content.
+  const normalized = (text ?? '').normalize('NFKC').replace(/[*_`]/g, '');
+  return explicitReference.test(normalized) || optionDependent.test(normalized) ||
+    standaloneDependent.test(normalized.trim()) || bareCapitalReference.test(normalized) ||
+    bareLowercasePredicate.test(normalized) || parenthesizedReference.test(normalized) ||
+    positionalNumbers.test(normalized) || collectiveReference.test(normalized);
+};
+
 export function canShuffleAnswers(question: Question): boolean {
   if (question.practiceSource === 'official' || question.correctAnswer == null || question.auditIncident) return false;
   if (question.options.length !== letters.length || !question.options.every((o, i) => o.id === letters[i])) return false;
-  if (explicitReference.test(question.text) || explicitReference.test(question.explanation ?? '')) return false;
-  return ![question.explanation, ...question.options.map(o => o.text)].some(text =>
-    explicitReference.test(text ?? '') || optionDependent.test(text ?? '') || standaloneDependent.test((text ?? '').trim()));
+  return ![question.text, question.explanation, ...question.options.map(o => o.text)].some(hasOrderDependency);
 }
 
 function seededUint32(seed: string): () => number {
