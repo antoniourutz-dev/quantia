@@ -47,7 +47,7 @@ export function readAnswerPresentation(value: unknown): AnswerPresentationSnapsh
 export function restoreAnswerPresentation(
   questions: readonly Question[], seed: string | undefined, saved: unknown, legacy: boolean,
 ): AnswerPresentationSnapshot {
-  if (saved != null) {
+  if (saved !== undefined) {
     return readAnswerPresentation(saved) ?? createAnswerPresentation(questions, undefined, ANSWER_ORDER_VERSION, 'reconstructed');
   }
   return createAnswerPresentation(questions, seed, legacy ? 1 : ANSWER_ORDER_VERSION,
