@@ -32,7 +32,7 @@ import { attemptKey, forgetAttempt, packChoice, restoreAnswers, writeAttempt, ty
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PracticalCaseContext from './PracticalCaseContext';
 import {readGoldPracticeDraft,saveGoldPracticeDraft} from '../lib/goldPracticeDraft';
-import { presentOptions } from '../lib/answerOrder';
+import { hasRecordedSource, presentSessionOptions, restoreAnswerPresentation } from '../lib/answerPresentation';
 
 const formatCountdownTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -152,6 +152,11 @@ export default function TestInterface({
     attempt ? attempt.answerOrderSeed ?? undefined :
       initialSimulacroDraft ? initialSimulacroDraft.answerOrderSeed ?? undefined :
         goldDraft ? goldDraft.answerOrderSeed ?? undefined : answerOrderSeed);
+  const [answerPresentation] = useState(() => restoreAnswerPresentation(
+    questions, presentationSeed,
+    attempt ? attempt.answerPresentation : initialSimulacroDraft ? initialSimulacroDraft.answerPresentation : goldDraft?.answerPresentation,
+    Boolean(attempt || initialSimulacroDraft || goldDraft),
+  ));
   const simulacroDeadlineRef = useRef<number>(
     attempt?.deadline ?? initialSimulacroDraft?.deadlineMs ?? Date.now() + questions.length * 90 * 1000,
   );
@@ -204,7 +209,7 @@ export default function TestInterface({
   const activeSelectedAnswers = mistakeReview?.selectedAnswers ?? selectedAnswers;
   const activeAnswerDetails = mistakeReview?.answerDetails ?? answerDetails;
   const currentQuestion = activeQuestions[currentIndex];
-  const presentedOptions = useMemo(() => currentQuestion ? presentOptions(currentQuestion, presentationSeed) : [], [currentQuestion, presentationSeed]);
+  const presentedOptions = useMemo(() => currentQuestion ? presentSessionOptions(currentQuestion, presentationSeed, answerPresentation) : [], [currentQuestion, presentationSeed, answerPresentation]);
   const currentFriction = currentQuestion ? frictionByQuestionId?.[currentQuestion.id] ?? null : null;
   const officialMetadata = currentQuestion?.practiceSource === 'official' ? currentQuestion.officialMetadata ?? null : null;
   const selectedAnswer = activeSelectedAnswers[currentIndex];
@@ -313,12 +318,13 @@ export default function TestInterface({
     () => ({
       score: mainScore,
       ...(presentationSeed ? { answerOrderSeed: presentationSeed } : {}),
+      answerPresentation,
       answers: answerDetails.filter(
         (answer): answer is TestAnswer => Boolean(answer?.correctOption && answer?.selectedOption),
       ),
       flaggedQuestionIds: flaggedQuestionIds.length > 0 ? [...flaggedQuestionIds] : undefined,
     }),
-    [answerDetails, flaggedQuestionIds, mainScore, presentationSeed],
+    [answerDetails, flaggedQuestionIds, mainScore, presentationSeed, answerPresentation],
   );
 
   useEffect(() => {
@@ -384,27 +390,28 @@ export default function TestInterface({
     if (!hasAnyProgress) return;
     saveSimulacroDraft(simulacroDraftKey, {
       answerOrderSeed: presentationSeed ?? null,
+      answerPresentation,
       deadlineMs: simulacroDeadlineRef.current,
       currentIndex,
       selectedAnswers,
       answerDetails,
       flaggedQuestionIds,
     });
-  }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey, presentationSeed]);
+  }, [answerDetails, closingSession, currentIndex, flaggedQuestionIds, selectedAnswers, simulacroDraftKey, presentationSeed, answerPresentation]);
 
   const storageKey = attempt && activityContext ? attemptKey(activityContext.userId, activityContext.curriculum) : null;
   const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => {
     if (!attempt || !storageKey || closingSession) return;
     try {
-      setSaveFailed(!writeAttempt(storageKey, {...attempt, index: currentIndex, flags: flaggedQuestionIds,
+      setSaveFailed(!writeAttempt(storageKey, {...attempt, answerPresentation, index: currentIndex, flags: flaggedQuestionIds,
         choices: answerDetails.map(packChoice)}, attempt.id));
     } catch { setSaveFailed(true); }
-  }, [attempt, storageKey, currentIndex, flaggedQuestionIds, answerDetails, closingSession]);
+  }, [attempt, storageKey, currentIndex, flaggedQuestionIds, answerDetails, closingSession, answerPresentation]);
   useEffect(()=>{
     if(!goldGuided||!activityUserId||!activitySessionId||closingSession)return;
-    setSaveFailed(!saveGoldPracticeDraft(activityUserId,activitySessionId,{ids:questions.map(q=>q.id),answerOrderSeed:presentationSeed??null,currentIndex,answerDetails,flaggedQuestionIds}));
-  },[goldGuided,activityUserId,activitySessionId,questions,currentIndex,answerDetails,flaggedQuestionIds,closingSession,presentationSeed]);
+    setSaveFailed(!saveGoldPracticeDraft(activityUserId,activitySessionId,{ids:questions.map(q=>q.id),answerOrderSeed:presentationSeed??null,answerPresentation,currentIndex,answerDetails,flaggedQuestionIds}));
+  },[goldGuided,activityUserId,activitySessionId,questions,currentIndex,answerDetails,flaggedQuestionIds,closingSession,presentationSeed,answerPresentation]);
   const discardDraft = useCallback(() => {
     if (attempt && storageKey) forgetAttempt(storageKey, attempt.id);
     if (simulacroDraftKey) clearSimulacroDraft(simulacroDraftKey);
@@ -1482,6 +1489,8 @@ export default function TestInterface({
                     <QuestionExplanation
                       question={currentQuestion}
                       curriculum={activityCurriculum}
+                      presentationOrder={presentedOptions.map(entry => entry.option.id)}
+                      historicalOrder={answerPresentation.provenance==='reconstructed'||!hasRecordedSource(currentQuestion,answerPresentation)}
                       highlights={
                         canActiveStudyCurrent || showMarks
                           ? highlightsMap[`${currentQuestion.id}_exp`] ?? []
