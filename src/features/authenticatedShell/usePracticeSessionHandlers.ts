@@ -1181,6 +1181,7 @@ export function usePracticeSessionHandlers(params: {
         persistableAnswers,
         curriculumSnapshot,
         userIdSnapshot,
+        payload.answerPresentation,
       );
 
       setSyncingSession(true);
@@ -1209,6 +1210,7 @@ export function usePracticeSessionHandlers(params: {
               persistableAnswers,
               curriculumSnapshot,
               userIdSnapshot,
+              payload.answerPresentation,
             );
             if(sessionSnapshot.goldJourneyId){
               if(persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);
