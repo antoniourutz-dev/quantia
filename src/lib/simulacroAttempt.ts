@@ -1,11 +1,11 @@
 import type { PenaltyRuleId } from './netScore';
 import type { AnswerPresentationSnapshot, OptionKey, Question, SyllabusType, TestAnswer } from '../types';
-import { readAnswerPresentation } from './answerPresentation';
+import { hasRecordedSource, readAnswerPresentation } from './answerPresentation';
 
 export const questionDurationMs = 90_000;
 const retentionMs = 6 * 60 * 60 * 1000;
 
-type Choice = Pick<TestAnswer, 'answeredAt' | 'responseTimeMs' | 'timeToFirstSelectionMs' | 'changedAnswer' | 'changedFromCorrect'> & { selectedOption: OptionKey };
+type Choice = Pick<TestAnswer, 'answeredAt' | 'responseTimeMs' | 'timeToFirstSelectionMs' | 'changedAnswer' | 'changedFromCorrect'> & { selectedOption: OptionKey; questionId?: string; correctOption?: OptionKey | null; isCorrect?: boolean };
 export interface SimulacroAttempt {
   id: string;
   /** Missing or null on legacy attempts: preserve the original order. */
@@ -28,7 +28,10 @@ function validChoice(value: Choice | null) {
   const duration = (n: unknown) => n === null || (typeof n === 'number' && Number.isFinite(n) && n >= 0);
   return value === null || (value && ['a','b','c','d'].includes(value.selectedOption) &&
     Number.isFinite(Date.parse(value.answeredAt)) && duration(value.responseTimeMs) &&
-    duration(value.timeToFirstSelectionMs) && typeof value.changedAnswer === 'boolean');
+    duration(value.timeToFirstSelectionMs) && typeof value.changedAnswer === 'boolean' &&
+    (value.questionId === undefined || typeof value.questionId === 'string') &&
+    (value.correctOption === undefined || value.correctOption === null || ['a','b','c','d'].includes(value.correctOption)) &&
+    (value.isCorrect === undefined || typeof value.isCorrect === 'boolean'));
 }
 
 export function readAttempt(key: string, now = Date.now()): SimulacroAttempt | null {
@@ -61,13 +64,33 @@ export function forgetAttempt(key: string, id: string) {
 
 export function packChoice(detail: TestAnswer | null): Choice | null {
   if (!detail?.selectedOption) return null;
-  const {selectedOption, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect} = detail;
-  return {selectedOption, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect};
+  const {selectedOption, questionId, correctOption, isCorrect, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect} = detail;
+  return {selectedOption, questionId, correctOption, isCorrect, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect};
+}
+
+/** Never resume a scored draft against different source content. Legacy choices
+ * lacking a key can only be graded if an existing recorded fingerprint matches. */
+export function canResumeAttempt(attempt: SimulacroAttempt, questions: Question[]): boolean {
+  if (attempt.ids.length !== questions.length || !attempt.ids.every((id,i)=>questions[i]?.id===id)) return false;
+  const snapshot = attempt.answerPresentation;
+  if (snapshot && !questions.every(q=>hasRecordedSource(q,snapshot))) return false;
+  return attempt.choices.every((choice,i)=>{
+    if (!choice) return true;
+    const q=questions[i];
+    if (!snapshot || snapshot.provenance !== 'recorded' || !hasRecordedSource(q,snapshot)) return false;
+    if (choice.questionId !== undefined && choice.questionId !== q.id) return false;
+    if (!q.options.some(o=>o.id===choice.selectedOption)) return false;
+    if (choice.correctOption !== undefined && choice.correctOption !== q.correctAnswer) return false;
+    if (choice.isCorrect !== undefined && choice.isCorrect !== (choice.selectedOption===q.correctAnswer)) return false;
+    return true;
+  });
 }
 
 export function restoreAnswers(attempt: SimulacroAttempt, questions: Question[]): (TestAnswer | null)[] {
+  if (!canResumeAttempt(attempt,questions)) throw new Error('Unverified saved attempt: original answers preserved');
   return attempt.choices.map((choice, i) => choice && ({
-    ...choice, questionId: questions[i].id, correctOption: questions[i].correctAnswer,
-    isCorrect: choice.selectedOption === questions[i].correctAnswer,
+    ...choice, questionId: questions[i].id,
+    correctOption: choice.correctOption === undefined ? questions[i].correctAnswer : choice.correctOption,
+    isCorrect: choice.isCorrect === undefined ? choice.selectedOption === questions[i].correctAnswer : choice.isCorrect,
   }));
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
 import { restoreAnswerPresentation } from '../../lib/answerPresentation';
-import { attemptKey, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
+import { attemptKey, canResumeAttempt, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
 import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
@@ -154,6 +154,10 @@ export function usePracticeSessionHandlers(params: {
       attempt.index = legacy.draft.currentIndex;
       attempt.flags = legacy.draft.flaggedQuestionIds;
       attempt.choices = legacy.draft.answerDetails.map(packChoice);
+    }
+    if (!canResumeAttempt(attempt, exam.questions)) {
+      setSimMessage(t('No se puede verificar la versión original de las preguntas. Tus respuestas guardadas se conservan; puedes iniciar un nuevo simulacro.', 'Ezin da galderen jatorrizko bertsioa egiaztatu. Gordetako erantzunak mantentzen dira.'));
+      return;
     }
     try {
       if (!writeAttempt(key, attempt, previous)) {
@@ -331,6 +335,10 @@ export function usePracticeSessionHandlers(params: {
       const questions = saved.ids.flatMap(id => lookup.get(id) ?? []);
       if (questions.length !== saved.ids.length || readAttempt(key)?.id !== saved.id) {
         setSimMessage(t('No se puede recuperar el mismo bloque completo. El intento se conserva.', 'Ezin da galdera multzo osoa berreskuratu.'));
+        return;
+      }
+      if (!canResumeAttempt(saved, questions)) {
+        setSimMessage(t('La versión original de las preguntas no se puede verificar. Se conserva el intento sin recalcular la nota.', 'Ezin da galderen jatorrizko bertsioa egiaztatu. Saioa gordetzen da nota berriz kalkulatu gabe.'));
         return;
       }
       setActiveTestSupport(null);
