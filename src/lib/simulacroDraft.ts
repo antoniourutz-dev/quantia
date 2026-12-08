@@ -1,4 +1,5 @@
-import type { OptionKey, TestAnswer } from '../types';
+import type { AnswerPresentationSnapshot, OptionKey, TestAnswer } from '../types';
+import { readAnswerPresentation } from './answerPresentation';
 
 const DRAFT_STORAGE_PREFIX = 'kuantia.simulacro_draft.v1';
 const DRAFT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -6,6 +7,7 @@ const DRAFT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 export interface SimulacroDraftState {
   version: 1;
   answerOrderSeed?: string | null;
+  answerPresentation?: AnswerPresentationSnapshot;
   savedAt: number;
   deadlineMs: number;
   currentIndex: number;
@@ -73,6 +75,7 @@ export const loadSimulacroDraft = (
     return {
       version: 1,
       answerOrderSeed: typeof parsed.answerOrderSeed === 'string' ? parsed.answerOrderSeed : null,
+      ...(parsed.answerPresentation != null ? { answerPresentation: readAnswerPresentation(parsed.answerPresentation) ?? undefined } : {}),
       savedAt: parsed.savedAt,
       deadlineMs: parsed.deadlineMs,
       currentIndex,
