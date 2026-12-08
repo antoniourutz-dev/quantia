@@ -47,12 +47,29 @@ afterEach(() => {
 });
 
 describe('reader on a wide desktop', () => {
+  it('persists the last scroll when close happens before the next animation frame', async () => {
+    const view = render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor={null} userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} />);
+    await screen.findByText('Texto del manual de prueba.');
+    await waitFor(() => expect(screen.getByTestId('study-progress-sync')).toHaveTextContent('Progreso al día'));
+    const container = document.querySelector<HTMLElement>('[data-study-reader-scroll]')!;
+    Object.defineProperties(container, { scrollHeight: { value: 2000 }, clientHeight: { value: 500 } });
+    container.scrollTop = 750;
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(123);
+    try {
+      fireEvent.scroll(container);
+      view.unmount();
+      await waitFor(() => expect(saveStudyProgress).toHaveBeenCalledWith('test-user', expect.objectContaining({ progress: 0.5 })));
+    } finally { frame.mockRestore(); }
+  });
   it('uses the same pending surface until the guided target text is ready',async()=>{
     let resolve!:(body:string)=>void;
     vi.mocked(getStudyVersionBody).mockImplementation(()=>new Promise(r=>{resolve=r;}));
     const continuation=vi.fn(()=> <span>Continuación guiada</span>);
-    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor="T01-E01-R001" userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} goldContinuation={continuation}/>);
+    const close=vi.fn();
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor="T01-E01-R001" userId="test-user" onNavigate={vi.fn()} onClose={close} goldContinuation={continuation}/>);
     expect(screen.getByText('Abriendo el apartado…')).toBeInTheDocument();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','true');
+    fireEvent.click(screen.getByRole('button',{name:'Cancelar apertura'}));
+    expect(close).toHaveBeenCalledOnce();
     resolve('## Un apartado <a id="T01-E01-R001"></a>\n\nTexto del manual de prueba.');
     await screen.findByText('Texto del manual de prueba.');
     expect(screen.queryByText('Abriendo el apartado…')).toBeNull();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','false');

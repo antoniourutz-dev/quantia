@@ -535,17 +535,15 @@ export default function StudyTopicReader({
   }, [body]);
 
   // Scroll: progress bar, furthest point read, first visible block.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = scrollRef.current;
     if (!container || body === null) return;
     let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
+    const samplePosition = (paint: boolean) => {
         let changed = false;
         const max = container.scrollHeight - container.clientHeight;
         const ratio = max > 0 ? Math.min(1, container.scrollTop / max) : 1;
-        setReadRatio(ratio);
+        if (paint) setReadRatio(ratio);
         if (ratio > maxRatioRef.current + 0.005) {
           maxRatioRef.current = ratio;
           dirtyRef.current = true;
@@ -566,14 +564,22 @@ export default function StudyTopicReader({
         }
         if (changed) {
           persistDraft();
-          setProgressSync(state => state === 'saving' || state === 'error' ? state : 'pending');
+          if (paint) setProgressSync(state => state === 'saving' || state === 'error' ? state : 'pending');
         }
-        setSelection(null);
-        setOpenAnnotation((current) => (current && !current.editingNote ? null : current));
-      });
+        if (paint) {
+          setSelection(null);
+          setOpenAnnotation((current) => (current && !current.editingNote ? null : current));
+        }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { frame = 0; samplePosition(true); });
     };
     container.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      // Capture a last scroll followed immediately by close/Back, before the
+      // passive unmount effect flushes progress to the server.
+      if (frame) samplePosition(false);
       cancelAnimationFrame(frame);
       container.removeEventListener('scroll', onScroll);
     };
@@ -1635,7 +1641,7 @@ export default function StudyTopicReader({
       aria-label={readerTitle}
       aria-busy={body===null&&!loadError}
     >
-      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending embedded={embedded}/>}
+      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending embedded={embedded} onClose={onClose} closeLabel="Cancelar apertura"/>}
       {/* Barra superior */}
       <header
         className="study-reader-chrome z-20 border-b border-[color:var(--sr-border)]"

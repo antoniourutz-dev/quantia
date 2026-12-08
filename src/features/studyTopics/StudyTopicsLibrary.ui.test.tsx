@@ -96,4 +96,60 @@ describe('Original catalog presentation',()=>{
     expect(screen.getByRole('button',{name:'Sin empezar'})).toBeDisabled();
     expect(within(list).getByRole('button',{name:/Estudiar Tema 1/})).toBeEnabled();
   });
+
+  it('closes immediately even when browser history does not deliver popstate',async()=>{
+    const back=vi.spyOn(window.history,'back').mockImplementation(()=>undefined);
+    try {
+      render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+      fireEvent.click(await screen.findByTestId('study-topic-material-1-manual'));
+      fireEvent.click(await screen.findByRole('button',{name:'Cerrar lector de prueba'}));
+      expect(screen.queryByTestId('reader-content')).not.toBeInTheDocument();
+      expect(window.location.hash).toBe('');
+      expect(screen.getByRole('list',{name:'Temas y recursos'})).toBeInTheDocument();
+    } finally { back.mockRestore(); }
+  });
+
+  it('reports explicit reader visibility and releases it on unmount',async()=>{
+    const active=vi.fn();
+    const view=render(<StudyTopicsLibrary curriculum="other" userId="student" onReaderActiveChange={active}/>);
+    fireEvent.click(await screen.findByTestId('study-topic-material-2-manual'));
+    await screen.findByTestId('reader-content');
+    expect(active).toHaveBeenLastCalledWith(true);
+    view.unmount();
+    expect(active).toHaveBeenLastCalledWith(false);
+  });
+
+  it('reuses its own closed history entry across repeated internal visits',async()=>{
+    render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+    const open=await screen.findByTestId('study-topic-material-2-manual');
+    const initialLength=window.history.length;
+    for(let i=0;i<5;i++) {
+      fireEvent.click(open);
+      fireEvent.click(await screen.findByRole('button',{name:'Cerrar lector de prueba'}));
+      expect(window.history.length).toBe(initialLength+1);
+    }
+  });
+
+  it('keeps history metadata and closes a reloaded direct link without leaving the app',async()=>{
+    window.history.replaceState({app:'retained'},'','/#temario/2/manual');
+    const back=vi.spyOn(window.history,'back');
+    try {
+      render(<StudyTopicsLibrary curriculum="other" userId="student"/>);
+      fireEvent.click(await screen.findByRole('button',{name:'Cerrar lector de prueba'}));
+      expect(screen.queryByTestId('reader-content')).not.toBeInTheDocument();
+      expect(window.history.state).toEqual({app:'retained'});
+      expect(back).not.toHaveBeenCalled();
+      expect(window.location.hash).toBe('');
+    } finally {back.mockRestore();}
+  });
+
+  it('lets a slow direct-link catalog load be cancelled with a visible return',async()=>{
+    loadTopics.mockImplementation(()=>new Promise(()=>{}));
+    window.history.replaceState(null,'','/#temario/2/manual');
+    render(<StudyTopicsLibrary curriculum="other" userId="student" readerHost={null}/>);
+    fireEvent.click(await screen.findByRole('button',{name:'Volver al temario'}));
+    expect(window.location.hash).toBe('');
+    expect(screen.queryByText('Abriendo el apartado…')).not.toBeInTheDocument();
+    expect(screen.getByText('Cargando temario…')).toBeInTheDocument();
+  });
 });
