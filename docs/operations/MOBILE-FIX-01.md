@@ -17,7 +17,7 @@ El cierre interno limpia la ruta y el estado del lector de forma síncrona. No e
 
 La biblioteca comunica si existe una superficie de lector a `AuthenticatedAppShell`. Los atributos `data-reader-active` y `hidden` controlan host, workspace y navegación móvil. El desmontaje libera ese estado. La carga inicial del catálogo se muestra en el workspace; no crea un portal oculto por falta de estado.
 
-Un límite de errores dentro del portal mantiene visible la recuperación ante fallo del chunk o del render. La espera del chunk tiene botón de retorno. El catálogo conserva búsqueda y filtro, y restaura scroll y foco después de hacerse visible. La lógica existente de sesión, guardado de progreso, borrador pendiente y recuperación de lectura se conserva; el último scroll pendiente se captura antes de la descarga del lector.
+Un límite de errores dentro del portal mantiene visible la recuperación ante fallo del chunk o del render. Las esperas del catálogo, del chunk y del cuerpo guiado permiten cancelar la apertura. El catálogo conserva búsqueda y filtro, y restaura scroll y foco después de hacerse visible. La lógica existente de sesión, guardado de progreso, borrador pendiente y recuperación de lectura se conserva; el último scroll pendiente se captura antes de la descarga del lector.
 
 No hay migraciones ni cambios en permisos, autenticación, tablas, funciones de guardado o service worker.
 
@@ -50,4 +50,19 @@ La prueba PWA usa un origen seguro `pwa.localhost`, el bundle de producción y u
 
 ## Resultados de ejecución
 
-Pendiente de cerrar la ejecución completa y anotar resultados finales antes de entregar la PR.
+| Comprobación local | Resultado |
+| --- | --- |
+| `npm test` | 136 archivos, 1.022 pruebas aprobadas |
+| `npm run test:e2e:h2` | 4 archivos, 29 pruebas aprobadas |
+| `npm run lint` | Sin errores ni avisos de ESLint |
+| `npm run build` | TypeScript, Vite y generación del service worker correctos; también pasan los grupos de pruebas del prebuild |
+| `npm run test:e2e:browser` | 69 aprobadas, 7 omitidas por las condiciones de sus proyectos |
+| Regresión específica sobre la reutilización final del historial | 27 aprobadas, 1 omitida (instalación PWA en WebKit) |
+| `npm run test:e2e:gold-topic` | 15 aprobadas |
+| Regresión de componentes del lector/catálogo, incluida cancelación durante carga guiada | 32 aprobadas |
+
+No son conteos sumables: varias ejecuciones cubren las mismas pruebas. Las siete omisiones de la suite general corresponden a casos condicionados por escritorio/móvil y a la instalación PWA de WebKit; los seis recorridos de navegación del lector sí se ejecutan en los cuatro perfiles.
+
+La primera preview de la rama (`5035bcd`) terminó en `READY`. Se comprobó HTTP 200 para HTML, CSS con `data-reader-active` y manifiesto standalone. La URL y la validación del último commit se mantienen en la PR. No se inició sesión en una cuenta real ni se ejecutaron escrituras de usuario en esa preview.
+
+Hay avisos previos del entorno de pruebas sobre opciones de Vite/esbuild, datos de Browserslist antiguos y métodos de scroll no implementados en JSDOM. No impiden las comprobaciones; la geometría y la navegación se verifican además en navegadores reales de automatización.

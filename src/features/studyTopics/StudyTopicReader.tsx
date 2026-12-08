@@ -1641,7 +1641,7 @@ export default function StudyTopicReader({
       aria-label={readerTitle}
       aria-busy={body===null&&!loadError}
     >
-      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending embedded={embedded}/>}
+      {goldContinuation&&anchor&&body===null&&!loadError&&<StudyReaderPending embedded={embedded} onClose={onClose} closeLabel="Cancelar apertura"/>}
       {/* Barra superior */}
       <header
         className="study-reader-chrome z-20 border-b border-[color:var(--sr-border)]"

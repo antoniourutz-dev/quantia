@@ -65,8 +65,11 @@ describe('reader on a wide desktop', () => {
     let resolve!:(body:string)=>void;
     vi.mocked(getStudyVersionBody).mockImplementation(()=>new Promise(r=>{resolve=r;}));
     const continuation=vi.fn(()=> <span>Continuación guiada</span>);
-    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor="T01-E01-R001" userId="test-user" onNavigate={vi.fn()} onClose={vi.fn()} goldContinuation={continuation}/>);
+    const close=vi.fn();
+    render(<StudyTopicReader topic={topic} topics={[topic]} kind="manual" anchor="T01-E01-R001" userId="test-user" onNavigate={vi.fn()} onClose={close} goldContinuation={continuation}/>);
     expect(screen.getByText('Abriendo el apartado…')).toBeInTheDocument();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','true');
+    fireEvent.click(screen.getByRole('button',{name:'Cancelar apertura'}));
+    expect(close).toHaveBeenCalledOnce();
     resolve('## Un apartado <a id="T01-E01-R001"></a>\n\nTexto del manual de prueba.');
     await screen.findByText('Texto del manual de prueba.');
     expect(screen.queryByText('Abriendo el apartado…')).toBeNull();expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy','false');

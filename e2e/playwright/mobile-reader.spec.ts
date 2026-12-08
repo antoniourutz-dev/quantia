@@ -68,6 +68,8 @@ test.describe('MOBILE-FIX-01', () => {
     expect(await page.evaluate(() => localStorage.getItem('sb-playwright-mock-auth-token'))).toBe(token);
     expect(saved()?.progress).toBeGreaterThan(0);
     expect(errors).toEqual([]);
+    await catalog(page).evaluate(el => { (el as HTMLElement).style.paddingTop = ''; (el as HTMLElement).style.paddingBottom = ''; });
+    await page.locator('[data-app-scroll-container]').evaluate(el => { el.scrollTop = 0; });
     await page.screenshot({ path: info.outputPath('catalog-after-repeated-close.png') });
   });
 
