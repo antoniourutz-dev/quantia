@@ -32,7 +32,7 @@ import { buildSessionEndExperience } from '../lib/sessionEndExperience';
 import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
-import EditorialExplanation from './EditorialExplanation';
+import QuestionExplanation from './QuestionExplanation';
 import GoldAiMistakeReview from './GoldAiMistakeReview';
 import { isGoldAiBankQuestion } from '../lib/goldAiTutorApi';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
@@ -353,6 +353,7 @@ export default function PostTestStats({
         correct,
         options: presentOptions(q, payload.answerOrderSeed),
         explanation: q.explanation,
+        question: q,
         isCorrect,
         isUnanswered,
         isFlagged,
@@ -1314,8 +1315,9 @@ export default function PostTestStats({
                             {isBasque ? 'Itxi' : 'Cerrar'}
                           </button>
                         </div>
-                        <EditorialExplanation
-                          text={item.explanation}
+                        <QuestionExplanation
+                          question={item.question}
+                          curriculum={curriculum}
                           highlights={highlightsMap[`${item.id}_exp`] ?? []}
                           onAddHighlight={(hl) =>
                             void addHighlight(item.id, hl, {

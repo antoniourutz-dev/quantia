@@ -17,7 +17,7 @@ const standaloneDependent = /^(?:todas?|todos?|ninguna?|ninguno?|guztiak|bat ere
 // were missed by the original grammar. Technical symbols can also match;
 // retaining canonical order is intentional when their role is ambiguous.
 const bareCapitalReference = /(?<![\p{L}\p{N}])[A-D](?![\p{L}\p{N}])/u;
-const bareLowercasePredicate = /(?:^|[.!?;:\n]\s*|[(*«“"'\[]\s*)[a-d]\s+(?:es|son|identifica|pertenece|exige|niega|omite|admite|confunde|reproduce|resulta|tampoco|se\s+refiere|da|dira|ditu|du|dago)\b/iu;
+const bareLowercasePredicate = /(?:^|[.!?;:\n]\s*|[(*«“"'[]\s*)[a-d]\s+(?:es|son|identifica|pertenece|exige|niega|omite|admite|confunde|reproduce|resulta|tampoco|se\s+refiere|da|dira|ditu|du|dago)\b/iu;
 const parenthesizedReference = /\(\s*[a-d]\s*\)|(?:^|\s)[a-d]\s*[-–—]\s/iu;
 const positionalNumbers = /\b(?:opci[oó]n|respuesta|alternativa|afirmaci[oó]n|erantzuna?|aukera)\s*[:(]?\s*[1-4](?![\p{L}\p{N}])/iu;
 const collectiveReference = /\b(?:las\s+(?:dos|tres|cuatro)|los\s+(?:dos|tres|cuatro))\s+(?:restantes|anteriores|siguientes|son\s+correctas?|son\s+incorrectas?)\b|\b(?:aurreko|goiko|beheko|ondorengo)\s+(?:guztiak|erantzunak|aukerak)\b/iu;

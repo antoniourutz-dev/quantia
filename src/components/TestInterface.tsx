@@ -18,7 +18,7 @@ import { FinishedTestPayload, OptionKey, PracticeMode, Question, TestAnswer } fr
 import { useAppLocale } from '../lib/locale';
 import type { StudyQuestionData } from '../lib/quantiaApi';
 import HighlightableText, { type TextHighlight } from './HighlightableText';
-import EditorialExplanation from './EditorialExplanation';
+import QuestionExplanation from './QuestionExplanation';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
 import { recordQuestionAnswer, recordQuestionView } from '../lib/questionActivity';
 import { scrollAppToTop } from '../lib/scroll';
@@ -1479,8 +1479,9 @@ export default function TestInterface({
                 <div id={explanationId} hidden={!manualExplanationOpen}>
                 {manualExplanationOpen ? (
                   <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800 sm:p-5">
-                    <EditorialExplanation
-                      text={currentQuestion.explanation}
+                    <QuestionExplanation
+                      question={currentQuestion}
+                      curriculum={activityCurriculum}
                       highlights={
                         canActiveStudyCurrent || showMarks
                           ? highlightsMap[`${currentQuestion.id}_exp`] ?? []
