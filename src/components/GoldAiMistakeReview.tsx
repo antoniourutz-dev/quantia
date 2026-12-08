@@ -32,7 +32,7 @@ export default function GoldAiMistakeReview({userId,sessionId,mistakes,syncing,a
       <p className="font-semibold">{q.text}</p>
       <p className="text-rose-700">Tu respuesta: {displayedLabel(item.selected)}. {q.options.find(o=>o.id===item.selected)?.text}</p>
       <p className="text-emerald-800">Correcta: {displayedLabel(q.correctAnswer)}. {q.options.find(o=>o.id===q.correctAnswer)?.text}</p>
-      <details key={q.id} className="pt-1" onToggle={event=>setOpenExplanationId(previous=>event.currentTarget.open?q.id:previous===q.id?null:previous)}><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary>{openExplanationId===q.id&&<div className="pt-2"><QuestionExplanation question={q} curriculum="gv_adm_c1_2026" readOnly/></div>}</details>
+      <details key={q.id} className="pt-1" onToggle={event=>{const open=event.currentTarget.open;setOpenExplanationId(previous=>open?q.id:previous===q.id?null:previous);}}><summary className="cursor-pointer font-semibold text-slate-700">Ver explicación auditada</summary>{openExplanationId===q.id&&<div className="pt-2"><QuestionExplanation question={q} curriculum="gv_adm_c1_2026" readOnly/></div>}</details>
     </div>
     {syncing?<p role="status" className="text-sm text-slate-600">Guardando tus respuestas para habilitar la explicación práctica…</p>:
       <GoldAiTutorPanel key={userId+':'+sessionId+':'+q.id} userId={userId} sessionId={sessionId} questionId={q.id} showStatus/>}
