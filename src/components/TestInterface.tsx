@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21782)
-Total output lines: 1856
-
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -850,7 +847,409 @@ function TestInterfaceBody({
   if (!currentQuestion) {
     return (
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-800">
-        {isBas…5782 tokens truncated…a ez da ebaluatuko eta ez da estatistiketan zenbatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluará ni contará en las estadísticas.'}
+        {isBasque ? 'Ez dago galderarik kargatuta saio honetarako.' : 'No hay preguntas cargadas para esta sesión.'}
+      </div>
+    );
+  }
+
+  return (
+    <div data-compact-gold-practice={onPauseGold ? 'true' : undefined} className={`${integrated && !isFocusMode ? 'q-content-width q-practice-inline' : 'q-practice-width'} ${goldGuided?'gold-flow-enter gold-practice-surface':''} ${isFocusMode ? 'space-y-2 pb-24 sm:pb-8' : 'space-y-3 pb-28 sm:pb-8'}`}>
+      {goldGuided&&saveFailed&&<p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">No se ha podido guardar el borrador en este dispositivo. Finaliza la sesión para guardar tus respuestas.</p>}
+      <div
+        aria-hidden={isFocusMode || undefined}
+        className={isFocusMode ? 'hidden' : ''}
+      >
+        <div className="q-panel q-practice-toolbar p-3 sm:p-4">
+          {sessionTitle && <p className="q-practice-session-title mb-2.5 min-w-0 break-words text-xs font-semibold text-slate-700 sm:text-sm" data-testid="practice-session-title">{goldGuided?sessionTitle.replace(/^GOLD-LEARNING\s*[·:–-]\s*/i,''):sessionTitle}</p>}
+          <div className="q-practice-toolbar-row flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {onPauseGold && <h1 className="text-sm font-bold text-indigo-700 lg:hidden">GOLD<span className="sr-only">-LEARNING</span></h1>}
+            <div className="q-practice-score flex items-center gap-3">
+              {isSimulacro ? (
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500">
+                  <Timer size={14} className="text-indigo-600" />
+                  {saveFailed && <span role="alert">No se ha guardado el progreso en este dispositivo.</span>}
+                  <SimulacroTimer
+                    deadline={simulacroDeadlineRef.current}
+                    paused={closingSession}
+                    onExpire={requestFinish}
+                  />
+                </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                    <Trophy size={14} className="text-emerald-600" aria-hidden="true" />
+                    <span>{isBasque ? `${score} zuzen` : `${score} ${score === 1 ? 'acierto' : 'aciertos'}`}</span>
+                    {isMistakeReview ? (
+                      <span className="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-700">
+                        {mistakeReview?.kind === 'all'
+                          ? isBasque ? 'Akats guztiak' : 'Todos los fallos'
+                          : isBasque ? 'Akatsak' : 'Fallos pendientes'}
+                      </span>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+              <div className="q-practice-toolbar-actions flex items-center gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setIsFocusMode(true); onFocusChange?.(true); }}
+                  disabled={closingSession}
+                  className={`hidden ${onPauseGold ? 'lg:flex' : 'sm:flex'} items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold transition-all ${
+                    closingSession
+                      ? 'cursor-not-allowed bg-slate-50 text-slate-300'
+                      : 'bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                  }`}
+                >
+                  <Zap size={12} />
+                  Focus
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAnalysisMode((prev) => !prev)}
+                  disabled={closingSession}
+                  aria-pressed={isAnalysisMode}
+                  title={
+                    isBasque
+                      ? 'Analisi modua: azpimarratu aukerak zirriborro gisa eta sakatu A, B, C edo D erantzuteko'
+                      : 'Modo Análisis: subraya también las opciones en borrador y pulsa A, B, C o D para responder'
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all ${
+                    closingSession
+                      ? 'cursor-not-allowed border-transparent bg-slate-50 text-slate-300'
+                      : isAnalysisMode
+                        ? 'border-amber-300 bg-amber-50 text-amber-800 shadow-2xs'
+                        : 'border-transparent bg-slate-50 text-slate-600 hover:bg-amber-50 hover:text-amber-800'
+                  }`}
+                >
+                  <Highlighter size={12} />
+                  {isBasque ? 'Analisia' : 'Análisis'}
+                </button>
+                {isMistakeReview ? (
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    {currentIndex + 1} / {activeQuestions.length}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsGridOpen((prev) => !prev)}
+                    disabled={closingSession}
+                    aria-expanded={isGridOpen}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${
+                      isGridOpen
+                        ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    <LayoutGrid size={13} aria-hidden="true" />
+                    <span className="sr-only">{isBasque ? 'Galderen mapa' : 'Mapa de preguntas'} </span>
+                    <span>{currentIndex + 1} / {activeQuestions.length}</span>
+                    {flaggedCount > 0 ? (
+                      <span className="q-practice-map-flag-count ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                        <Flag size={10} className="fill-amber-500 text-amber-600" aria-hidden="true" />
+                        {flaggedCount}
+                      </span>
+                    ) : null}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (answeredCount > 0 && !isMistakeReview) {
+                      setExitConfirmOpen(true);
+                    } else {
+                      discardDraft();
+                      onCancel();
+                    }
+                  }}
+                  disabled={closingSession}
+                  className={`${onPauseGold ? 'hidden lg:inline-flex' : ''} text-xs mx-1 font-bold transition-colors ${
+                    closingSession ? 'cursor-not-allowed text-rose-200' : 'text-rose-600 hover:text-rose-700'
+                  }`}
+                >
+                  {isBasque ? 'Irten' : 'Salir'}
+                </button>
+                {onPauseGold && (
+                  <button
+                    type="button"
+                    onClick={onPauseGold}
+                    disabled={closingSession}
+                    aria-label="Pausar sesión"
+                    className="q-button q-button--secondary px-2 text-xs lg:hidden"
+                  >
+                    Pausar
+                  </button>
+                )}
+              </div>
+            </div>
+            <output
+              aria-label={isBasque ? 'Erantzundako galderak' : 'Preguntas respondidas'}
+              className="q-practice-answer-count mt-1.5 block text-xs font-medium tabular-nums text-slate-600"
+            >
+              {isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
+            </output>
+            {canStartMistakeReview || canStartFullMistakeReview ? (
+              <div className="mt-3 flex flex-wrap justify-end gap-2">
+                {canStartMistakeReview ? (
+                  <button
+                    type="button"
+                    onClick={startMistakeReview}
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800 transition-all hover:bg-amber-100 sm:px-4"
+                  >
+                    <RotateCcw size={14} />
+                    {isBasque
+                      ? `${accumulatedMistakeQuestions.length} akats pendiente berrikusi`
+                      : `Repasar ${accumulatedMistakeQuestions.length} fallos pendientes`}
+                  </button>
+                ) : null}
+                {canStartFullMistakeReview ? (
+                  <button
+                    type="button"
+                    onClick={startFullMistakeReview}
+                    className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-black text-indigo-800 transition-all hover:bg-indigo-100 sm:px-4"
+                  >
+                    <RotateCcw size={14} />
+                    {isBasque
+                      ? `${allAccumulatedMistakeQuestions.length} akats guztiak berriro`
+                      : `Repasar siempre ${allAccumulatedMistakeQuestions.length} fallos`}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+      {isGridOpen && !isMistakeReview && !closingSession ? (
+        <div className="q-panel q-practice-map q-card-pad">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
+                {isBasque ? `Erantzunda: ${answeredCount}` : `Contestadas: ${answeredCount}`}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full border border-slate-300 bg-slate-100" />
+                {isBasque ? `Erantzun gabe: ${blankCount}` : `Sin responder: ${blankCount}`}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                {isBasque ? `Zalantzan: ${flaggedCount}` : `Con duda: ${flaggedCount}`}
+              </span>
+            </div>
+          </div>
+          <div className="q-question-map grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
+            {activeQuestions.map((question, idx) => {
+              const isCurrent = idx === currentIndex;
+              const isAnswered = activeSelectedAnswers[idx] !== null;
+              const isFlagged = flaggedQuestionIdSet.has(question.id);
+              const detail = activeAnswerDetails[idx];
+
+              let cellStyle = 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100';
+              if (isFlagged) {
+                cellStyle = 'border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100';
+              } else if (isAnswered) {
+                if (isSimulacro || question.correctAnswer == null) {
+                  cellStyle = 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100';
+                } else if (detail?.isCorrect) {
+                  cellStyle = 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100';
+                } else {
+                  cellStyle = 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100';
+                }
+              }
+
+              return (
+                <button
+                  key={question.id}
+                  type="button"
+                  onClick={() => goToQuestion(idx)}
+                  aria-label={`${isBasque ? 'Galdera' : 'Pregunta'} ${idx + 1}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`relative flex min-h-11 items-center justify-center rounded-xl border text-xs font-semibold transition-colors ${cellStyle} ${
+                    isCurrent ? 'ring-2 ring-indigo-600 ring-offset-1' : ''
+                  }`}
+                >
+                  {idx + 1}
+                  {isFlagged ? (
+                    <Flag size={10} className="absolute right-1 top-1 fill-amber-500 text-amber-600" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      <div className={`q-panel q-practice-card flex min-w-0 flex-col overflow-x-clip ${isFocusMode ? 'gap-3 p-3.5 sm:p-5' : 'gap-3 p-3.5 sm:gap-4 sm:p-6'}`}>
+        {closingSession ? null : (
+          <>
+            {needsCaseContext && <PracticalCaseContext questionId={currentQuestion.id} onStatusChange={onCaseStatus} />}
+            <div className="q-practice-question-copy min-w-0 space-y-2 pb-2">
+              <div className="q-practice-question-details flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                <div className="q-practice-question-context min-w-0">
+                  <span className="block text-xs font-semibold tabular-nums text-slate-700">
+                    {isBasque ? 'Galdera' : 'Pregunta'} {currentIndex + 1} / {activeQuestions.length}
+                  </span>
+                  <span className="mt-1 block max-w-full break-words text-xs text-slate-500">{currentQuestion.category || (isBasque ? 'Praktika' : 'Práctica')}</span>
+                  {officialMetadata ? (
+                    <span className="mt-1 block truncate text-xs font-bold text-slate-500">
+                      {[officialMetadata.lawShortTitle, officialMetadata.articleLabels?.join(', ')].filter(Boolean).join(' · ')}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {reviewPriority === 'most_problematic' && frictionBadgeLabel ? (
+                    <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-amber-700">
+                      {frictionBadgeLabel}
+                    </span>
+                  ) : null}
+                  {selectedAnswer !== null && !isSimulacro && (
+                    <span role="status" className={`shrink-0 text-xs font-bold ${currentQuestion.correctAnswer == null ? 'text-slate-600' : selectedAnswer === currentQuestion.correctAnswer ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      {currentQuestion.correctAnswer == null
+                        ? (isBasque ? 'Ebaluatu gabe' : 'Sin evaluar')
+                        : selectedAnswer === currentQuestion.correctAnswer
+                          ? isBasque ? '✓ Zuzena' : '✓ Correcto'
+                          : isBasque ? '✗ Okerra' : '✗ Incorrecto'}
+                    </span>
+                  )}
+                  {isSimulacro && selectedAnswer !== null && !isMistakeReview ? (
+                    <button
+                      type="button"
+                      onClick={clearCurrentAnswer}
+                      disabled={closingSession}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 transition-all hover:bg-slate-50 hover:text-slate-700"
+                    >
+                      <RotateCcw size={12} />
+                      <span>{isBasque ? 'Erantzuna ezabatu' : 'Borrar respuesta'}</span>
+                    </button>
+                  ) : null}
+                  {!isMistakeReview ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleDoubtFlag()}
+                      disabled={closingSession}
+                      aria-pressed={isCurrentQuestionFlagged}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-black uppercase tracking-wider transition-all ${
+                        isCurrentQuestionFlagged
+                          ? 'border-amber-300 bg-amber-50 text-amber-800 shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                      }`}
+                    >
+                      <Flag size={13} className={isCurrentQuestionFlagged ? 'fill-amber-500 text-amber-600' : ''} />
+                      <span>{isCurrentQuestionFlagged ? (isBasque ? 'Zalantzan' : 'En duda') : (isBasque ? 'Zalantza' : 'Duda')}</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <h2 className={`${questionTextSizeClass} flex min-w-0 items-start gap-1.5 break-words font-semibold leading-[1.55] text-slate-900`}>
+                {currentQuestion.auditIncident && <span role="img" aria-label={isBasque ? 'Gorabehera duen galdera' : 'Pregunta con incidencia'} className="shrink-0 font-black text-amber-600">*</span>}
+                <div className="min-w-0 flex-1">
+                {canActiveStudyCurrent ? (
+                  <HighlightableText
+                    text={currentQuestion.text}
+                    highlights={highlightsMap[currentQuestion.id] ?? []}
+                    onAddHighlight={(hl) =>
+                      void addHighlight(currentQuestion.id, hl, {
+                        contentType: 'question',
+                        category: currentQuestion.category ?? null,
+                      })
+                    }
+                    onRemoveHighlight={(id) =>
+                      void removeHighlight(currentQuestion.id, id, {
+                        contentType: 'question',
+                        category: currentQuestion.category ?? null,
+                      })
+                    }
+                    readOnly={false}
+                    maxSelectionChars={120}
+                  />
+                ) : selectedAnswer === null && !isMistakeReview ? (
+                  <HighlightableText
+                    text={currentQuestion.text}
+                    highlights={
+                      showMarks
+                        ? [...(highlightsMap[currentQuestion.id] ?? []), ...ephemeralHighlights]
+                        : ephemeralHighlights
+                    }
+                    onAddHighlight={(hl) =>
+                      setEphemeralHighlights((prev) => [
+                        ...prev,
+                        {
+                          ...hl,
+                          id: `ephemeral-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        },
+                      ])
+                    }
+                    onRemoveHighlight={(id) =>
+                      setEphemeralHighlights((prev) => prev.filter((item) => item.id !== id))
+                    }
+                    ephemeral={true}
+                    maxSelectionChars={120}
+                  />
+                ) : showMarks ? (
+                  <HighlightableText
+                    text={currentQuestion.text}
+                    highlights={highlightsMap[currentQuestion.id] ?? []}
+                    onAddHighlight={() => {}}
+                    onRemoveHighlight={() => {}}
+                    readOnly={true}
+                    maxSelectionChars={120}
+                  />
+                ) : (
+                  currentQuestion.text
+                )}
+                </div>
+              </h2>
+              {selectedAnswer === null && !isMistakeReview && ephemeralHighlights.length > 0 ? (
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+                  <span>
+                    {isBasque
+                      ? 'Zirriborro-azpimarrak · erantzutean ezabatuko dira'
+                      : 'Subrayado borrador · se borrará al responder'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEphemeralHighlights([])}
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-black text-slate-600 hover:bg-slate-50"
+                  >
+                    {isBasque ? 'Garbitu' : 'Limpiar'}
+                  </button>
+                </div>
+              ) : null}
+              {currentQuestion.auditIncident && <p className="mt-2 text-sm font-medium text-amber-800">{currentQuestion.auditSeverity === 'warning' ? (isBasque ? 'Erantzun balioztatua araudi-oharrarekin. Ikusi azalpena.' : 'Respuesta validada con advertencia normativa. Consulta la explicación.') : currentQuestion.auditSeverity === 'pending' ? (isBasque ? 'Dokumentazioaren zain: gordetako erantzuna ez dago balioztatuta. Ikusi azalpena.' : 'Pendiente de documentación: la letra registrada es orientativa y no está validada. Consulta la explicación.') : (isBasque ? 'Galdera gatazkatsua: bankuko erantzuna ez da zalantzarik gabekoa.' : 'Pregunta conflictiva: la clave registrada es operativa y puede no ser jurídicamente inequívoca. Consulta la explicación.')}</p>}
+              {showNotes && !canActiveStudyCurrent ? (
+                <div className="mt-3">
+                  {(() => {
+                    const note = notesMap[currentQuestion.id] ?? '';
+                    const trimmed = String(note).trim();
+                    if (!trimmed) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setNoteOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:bg-slate-50"
+                      >
+                        <Info size={14} className="text-indigo-600" />
+                        {noteOpen
+                          ? isBasque
+                            ? 'Oharra ezkutatu'
+                            : 'Ocultar nota'
+                          : isBasque
+                            ? 'Oharra ikusi'
+                            : 'Ver nota'}
+                      </button>
+                    );
+                  })()}
+                </div>
+              ) : null}
+              {showNotes && !canActiveStudyCurrent && noteOpen ? (
+                <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700">
+                  {notesMap[currentQuestion.id]}
+                </div>
+              ) : null}
+            </div>
+
+            {currentQuestion.correctAnswer == null ? (
+              <div className="mx-4 mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 sm:mx-0">
+                {isBasque ? 'Galdera honek ez du erantzun esleiturik. Erantzun dezakezu, baina ez da ebaluatuko eta ez da estatistiketan zenbatuko.' : 'Esta pregunta no tiene respuesta asignada. Puedes responderla, pero no se evaluará ni contará en las estadísticas.'}
               </div>
             ) : null}
 
