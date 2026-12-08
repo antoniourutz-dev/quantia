@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { BookOpen, Lightbulb, BriefcaseBusiness, Calculator, Workflow, ExternalLink } from 'lucide-react';
+import { BookOpen, Lightbulb, Briefcase, Calculator, Workflow, ExternalLink } from 'lucide-react';
 import type { Question } from '../types';
 import { useAppLocale } from '../lib/locale';
 import {
@@ -68,7 +68,7 @@ function EnrichedQuestionExplanation({ question, curriculum, ...originalProps }:
         </Detail>
       )}
       {published.example && (
-        <Detail icon={BriefcaseBusiness} title={eu ? 'Praktikan' : 'En la práctica'}>
+        <Detail icon={Briefcase} title={eu ? 'Praktikan' : 'En la práctica'}>
           <p className="whitespace-pre-wrap">{published.example}</p>
           <p className="text-xs text-slate-500">
             {eu ? 'Adibide didaktiko hipotetikoa.' : 'Ejemplo didáctico hipotético.'}
