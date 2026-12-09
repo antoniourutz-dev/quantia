@@ -20,7 +20,15 @@ revoke all on app.qa_c1_reconciliation_backup from public,anon,authenticated;
 create function app.qa_c1_reconciliation_candidates()
 returns table(user_id uuid,question_id text,attempts integer,old_correct integer,old_incorrect integer,new_correct integer,new_incorrect integer,source_hash text,eligible boolean)
 language sql stable security definer set search_path='' as $$
-  with e as (
+  with session_events as (
+    select session_id,count(*) n,count(*) filter(where is_correct) c
+    from app.question_attempt_events where curriculum='gv_adm_c1_2026' group by 1
+  ), suspect_sessions as (
+    select e.session_id from session_events e
+    left join app.practice_sessions p using(session_id)
+    where p.session_id is null or p.curriculum is distinct from 'gv_adm_c1_2026'
+      or p.total is distinct from e.n or p.score is distinct from e.c
+  ), e as (
     select a.user_id,a.question_id,count(*)::integer n,
       count(*) filter(where a.is_correct)::integer c,
       count(*) filter(where not a.is_correct)::integer i,
@@ -29,7 +37,10 @@ language sql stable security definer set search_path='' as $$
     from app.question_attempt_events a where a.curriculum='gv_adm_c1_2026' group by 1,2
   )
   select s.user_id,s.question_id,s.attempts,s.correct_attempts,s.incorrect_attempts,e.c,e.i,e.source_hash,
-    s.attempts=e.n and e.consistent
+    s.attempts=e.n and e.consistent and not exists (
+      select 1 from app.question_attempt_events a join suspect_sessions x using(session_id)
+      where a.curriculum=s.curriculum and a.user_id=s.user_id and a.question_id=s.question_id
+    )
   from app.user_question_state s join e using(user_id,question_id)
   where s.curriculum='gv_adm_c1_2026'
     and (s.attempts<>e.n or s.correct_attempts<>e.c or s.incorrect_attempts<>e.i)
@@ -53,7 +64,7 @@ declare p record; n integer;
 begin
   if p_run is null or p_expected is null or p_expected<=0 or p_fingerprint is null then raise exception 'explicit preview required'; end if;
   -- Maintenance window: exclude concurrent writers until commit.
-  lock table app.user_question_state, app.question_attempt_events in share row exclusive mode;
+  lock table app.user_question_state, app.question_attempt_events, app.practice_sessions in share row exclusive mode;
   select * into p from app.qa_c1_reconciliation_preview();
   if p.candidates<>p_expected or p.eligible<>p_expected or p.fingerprint<>p_fingerprint then
     raise exception 'stale or ineligible preview';
