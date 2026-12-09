@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from '../_shared/cors.ts';
+import { buildCorsHeaders, corsPreflightResponse } from '../_shared/cors.ts';
 import { fromQuestionStateRow, toQuestionStateRow } from '../_shared/learning-engine/questionStateRow.ts';
 import { updateQuestionState } from '../_shared/learning-engine/updateQuestionState.ts';
 import { scoreRecentAttempt, computeLatencyFactor } from '../_shared/learning-engine/probability.ts';
@@ -23,9 +23,9 @@ const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
 Deno.serve(async (req) => {
   const log = createEdgeLogger('sync-practice-session', req);
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  const preflight = corsPreflightResponse(req);
+  if (preflight) return preflight;
+  const corsHeaders = buildCorsHeaders(req);
 
   if (req.method !== 'POST') {
     log.warn('request.method_not_allowed', { method: req.method }, 'METHOD_NOT_ALLOWED', 405);

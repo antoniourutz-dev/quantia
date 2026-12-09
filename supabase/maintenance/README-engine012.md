@@ -15,3 +15,21 @@ and practical example after finalizing the simulation, with mocked transport.
 
 No production data or pilot grants are changed by this candidate. An actual
 authenticated staging user and a complete green CI remain mandatory gates.
+
+## Authenticated Edge acceptance on isolated branch
+
+A temporary password on the pre-existing synthetic fixture enabled actual
+Supabase Auth and JWT-based requests without enabling anonymous sign-in.
+The first request caught a boot failure: the old corsHeaders export no longer
+exists. The Edge candidate now uses buildCorsHeaders and corsPreflightResponse.
+The second attempt found missing staging-only service-role SELECT grants.
+The four required tables already have these grants in production; only the
+isolated fixture schema was aligned.
+
+After correction: two concurrent authenticated requests gave one HTTP 200
+and one rejected write (HTTP 500); the exact retry returned 200 duplicate_only.
+A forged key returned 500 and created no session. Database evidence: one valid
+session, one event, and changed_from_correct preserved. Logout returned 204;
+temporary fixture credentials were removed. All data was synthetic.
+The concurrent rejection and canonical rejection are still generic HTTP 500
+responses; they must not be interpreted as a second successful write.
