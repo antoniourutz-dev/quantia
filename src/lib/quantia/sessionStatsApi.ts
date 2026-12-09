@@ -1,3 +1,4 @@
+import { resolvePracticeSyncEndpoint } from '../practiceSyncEndpoint';
 import { hasRecordedSource } from '../answerPresentation';
 import type { AnswerPresentationSnapshot } from '../../types';
 import { getSafeSupabaseSession, supabase } from '../supabaseClient';
@@ -930,7 +931,8 @@ const invokePracticeSessionSync = async (payload: PracticeSessionSyncPayload) =>
   if (payload.attempts.length === 0) return { success: true, sync: { attemptsProcessed: 0 } };
 
   const accessToken = await getAccessTokenForFunctionsInvoke();
-  const { data, error } = await supabase.functions.invoke('sync-practice-session', {
+  const endpoint = await resolvePracticeSyncEndpoint(payload.curriculum, () => supabase.rpc('qa_editorial_pilot_enabled'));
+  const { data, error } = await supabase.functions.invoke(endpoint, {
     body: payload,
     headers: {
       Authorization: `Bearer ${accessToken}`,

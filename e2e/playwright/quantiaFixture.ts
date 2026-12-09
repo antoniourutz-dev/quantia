@@ -293,6 +293,10 @@ export const setupMockQuantia = async (page: Page, atlasMode = false, curriculum
       return json({ success: true, sync: { attemptsProcessed: 2 } });
     }
 
+    if (pathname.includes('/rpc/qa_editorial_pilot_enabled')) {
+      return json(false);
+    }
+
     if (pathname.includes('/rpc/student_access_scope')) {
       return json({ manager: false, keys: [curriculumKey] });
     }

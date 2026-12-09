@@ -114,3 +114,16 @@ begin
 end $$;
 revoke all on function public.qa_editorial_review_list(bigint),public.qa_editorial_review_decide(bigint,text,text) from public,anon,authenticated;
 grant execute on function public.qa_editorial_review_list(bigint),public.qa_editorial_review_decide(bigint,text,text) to authenticated;
+
+-- Both the client and the isolated sync endpoint use this same authenticated gate.
+-- No question data or user identities are returned.
+create function public.qa_editorial_pilot_enabled() returns boolean
+language sql stable security definer set search_path='' as $$
+ select auth.uid() is not null
+ and exists(select 1 from app.qa_editorial_pilot_users p where p.user_id=auth.uid())
+ and exists(select 1 from public.preguntas q
+   where q.curriculum_key='gv_adm_c1_2026'
+   and q.opposition_id in (select public.student_allowed_opposition_ids()))
+$$;
+revoke all on function public.qa_editorial_pilot_enabled() from public,anon,authenticated;
+grant execute on function public.qa_editorial_pilot_enabled() to authenticated;

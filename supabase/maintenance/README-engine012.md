@@ -33,3 +33,16 @@ session, one event, and changed_from_correct preserved. Logout returned 204;
 temporary fixture credentials were removed. All data was synthetic.
 The concurrent rejection and canonical rejection are still generic HTTP 500
 responses; they must not be interpreted as a second successful write.
+
+## Scoped rollout
+
+A production read-only compatibility audit found legacy/shared or unresolved
+question IDs in other curricula; do not replace the global deployed sync
+function. A dedicated sync-practice-session-c1 entrypoint uses the same
+verified handler with an explicit C1-only and authenticated allowlist gate.
+The frontend queries the same boolean RPC only for C1, routes other curricula
+and unlisted C1 users to the existing endpoint and retains the queued payload
+if gate verification fails. Deploy the database RPC before the frontend; keep
+the allowlist empty until the scoped function and browser checks pass.
+The production pilot is to contain exactly one verified C1 account selected
+by the owner; never put the actual email or user ID into this public repo.
