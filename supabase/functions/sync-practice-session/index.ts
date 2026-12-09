@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
       const { data: existingEventRows, error } = await adminClient
         .schema('app')
         .from('question_attempt_events')
-        .select('question_id, answered_at, selected_option, correct_option, is_correct, answer_presentation')
+        .select('question_id, answered_at, selected_option, correct_option, is_correct, answer_presentation, changed_answer, changed_from_correct')
         .eq('session_id', session.id)
         .eq('user_id', user.id)
         .order('question_id')
@@ -270,6 +270,7 @@ Deno.serve(async (req) => {
         response_time_ms: rawAttempt.response_time_ms,
         time_to_first_selection_ms: rawAttempt.time_to_first_selection_ms ?? null,
         changed_answer: rawAttempt.changed_answer,
+        changed_from_correct: rawAttempt.changed_from_correct,
         error_type_inferred: rawAttempt.error_type_inferred,
         mastery_before: prevState?.masteryLevel ?? 0,
         mastery_after: transition.nextState.masteryLevel,

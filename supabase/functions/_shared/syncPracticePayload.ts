@@ -52,6 +52,7 @@ export type SyncPracticeSessionPayload = {
     correct_option: OptionKey;
     is_correct: boolean;
     changed_answer: boolean;
+    changed_from_correct: boolean | null;
     error_type_inferred: unknown;
   }>;
 };
@@ -131,8 +132,13 @@ const parseAttempt = (value: unknown) => {
   const is_correct = parseBoolean(value.is_correct);
   if (is_correct === null) return null;
 
-  const correct_option = parseOptionKey(value.correct_option) ?? 'a';
+  const correct_option = parseOptionKey(value.correct_option);
   const selected_option = parseOptionKey(value.selected_option);
+  if (!correct_option || (value.selected_option != null && !selected_option)) return null;
+  const changed_answer = value.changed_answer == null ? false : parseBoolean(value.changed_answer);
+  const changed_from_correct = value.changed_from_correct == null ? null : parseBoolean(value.changed_from_correct);
+  if (changed_answer === null || (value.changed_from_correct != null && changed_from_correct === null) ||
+      (changed_from_correct === true && !changed_answer)) return null;
 
   return {
     question_id,
@@ -148,7 +154,8 @@ const parseAttempt = (value: unknown) => {
     selected_option,
     correct_option,
     is_correct,
-    changed_answer: Boolean(value.changed_answer),
+    changed_answer,
+    changed_from_correct,
     error_type_inferred: value.error_type_inferred,
   };
 };

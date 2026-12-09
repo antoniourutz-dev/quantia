@@ -61,6 +61,8 @@ type ReplayAttempt = {
   correct_option: string;
   is_correct: boolean;
   answer_presentation?: unknown;
+  changed_answer?: boolean | null;
+  changed_from_correct?: boolean | null;
 };
 
 function presentationKey(value: unknown): string {
@@ -87,7 +89,9 @@ export function isExactRecordedReplay(
     const b = byKey.get(key);
     if (!b || seen.has(key) || a.selected_option !== b.selected_option ||
         a.correct_option !== b.correct_option || a.is_correct !== b.is_correct ||
-        presentationKey(a.answer_presentation) !== presentationKey(b.answer_presentation)) return false;
+        presentationKey(a.answer_presentation) !== presentationKey(b.answer_presentation) ||
+        (b.changed_answer != null && a.changed_answer !== b.changed_answer) ||
+        (b.changed_from_correct != null && a.changed_from_correct !== b.changed_from_correct)) return false;
     seen.add(key);
   }
   return seen.size === byKey.size;
