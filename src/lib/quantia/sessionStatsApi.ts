@@ -1,3 +1,5 @@
+import { hasRecordedSource } from '../answerPresentation';
+import type { AnswerPresentationSnapshot } from '../../types';
 import { getSafeSupabaseSession, supabase } from '../supabaseClient';
 import { createId } from '../id';
 import { toOptionKey } from '../questionContracts';
@@ -877,6 +879,7 @@ export const buildPracticeSessionSyncPayload = (
   session: ActivePracticeSession,
   answers: TestAnswer[],
   curriculum = DEFAULT_CURRICULUM,
+  presentation?: AnswerPresentationSnapshot,
 ): PracticeSessionSyncPayload => {
   const questionsById = new Map(session.questions.map((question) => [question.id, question]));
   const attempts = answers
@@ -886,6 +889,9 @@ export const buildPracticeSessionSyncPayload = (
 
       return {
         question_id: question.id,
+        ...(presentation?.provenance === 'recorded' && hasRecordedSource(question, presentation)
+          ? { answer_presentation: { version: presentation.version, provenance: 'recorded',
+              ...presentation.entries[question.id] } } : {}),
         question_number: question.number,
         statement: question.text,
         category: question.category,
@@ -942,9 +948,10 @@ export const enqueuePracticeSessionForSync = (
   answers: TestAnswer[],
   curriculum = DEFAULT_CURRICULUM,
   userId?: string | null,
+  presentation?: AnswerPresentationSnapshot,
 ) => {
   if (!userId) return false;
-  const payload = buildPracticeSessionSyncPayload(session, answers, curriculum);
+  const payload = buildPracticeSessionSyncPayload(session, answers, curriculum, presentation);
   return enqueuePracticeSessionSync(userId, payload);
 };
 
@@ -953,8 +960,9 @@ export const recordPracticeSessionInCloud = async (
   answers: TestAnswer[],
   curriculum = DEFAULT_CURRICULUM,
   userId?: string | null,
+  presentation?: AnswerPresentationSnapshot,
 ) => {
-  const payload = buildPracticeSessionSyncPayload(session, answers, curriculum);
+  const payload = buildPracticeSessionSyncPayload(session, answers, curriculum, presentation);
   const queued = userId ? enqueuePracticeSessionSync(userId, payload) : false;
 
   if (inFlightSyncSessionIds.has(session.id)) {

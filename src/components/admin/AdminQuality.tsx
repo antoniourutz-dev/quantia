@@ -1,3 +1,4 @@
+import EditorialReviewPanel from './EditorialReviewPanel';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -26,7 +27,7 @@ import type { Question } from '../../types';
 const AUDIT_STATES = ['PENDIENTE', 'CONFLICTIVA', 'DEVUELTA', 'APROBADA_FASE04', 'RECUPERADA_FASE05'];
 const PAGE_SIZE = 20;
 
-type QualityTab = 'errata' | 'audit';
+type QualityTab = 'errata' | 'audit' | 'editorial';
 type ErrataStatusFilter = 'pending' | 'reviewed' | 'resolved' | 'dismissed' | 'all';
 
 type AuditRow = {
@@ -166,7 +167,7 @@ export default function AdminQuality({
   useEffect(() => {
     if (activeTab === 'errata') {
       void refreshErrata();
-    } else {
+    } else if (activeTab === 'audit') {
       void refreshAudit();
     }
   }, [activeTab, refreshAudit, refreshErrata, revision]);
@@ -287,9 +288,10 @@ export default function AdminQuality({
           <ClipboardCheck size={15} />
           <span>Auditoría de dictámenes</span>
         </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'editorial'} onClick={()=>setActiveTab('editorial')} className="rounded-xl px-4 py-2 text-sm font-bold">Revisión editorial</button>
       </div>
 
-      {activeTab === 'errata' ? (
+      {activeTab === 'editorial' ? <EditorialReviewPanel/> : activeTab === 'errata' ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div

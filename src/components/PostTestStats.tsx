@@ -25,14 +25,14 @@ import type {
 } from '../types';
 import { buildReviewSurfaceCopy } from '../lib/coachCopyV2';
 import { useAppLocale } from '../lib/locale';
-import { presentOptions } from '../lib/answerOrder';
+import { hasRecordedSource, presentSessionOptions } from '../lib/answerPresentation';
 import { storeSessionCloseSummary } from '../lib/continuity';
 import { trackDecision, trackEffect } from '../lib/telemetry';
 import { buildSessionEndExperience } from '../lib/sessionEndExperience';
 import { summarizeDailyPractice } from '../lib/dailyPracticeSummary';
 import { getCurriculumCategoryGroupLabel } from '../lib/quantiaApi';
 import HighlightableText from './HighlightableText';
-import EditorialExplanation from './EditorialExplanation';
+import QuestionExplanation from './QuestionExplanation';
 import GoldAiMistakeReview from './GoldAiMistakeReview';
 import { isGoldAiBankQuestion } from '../lib/goldAiTutorApi';
 import { useStudyAnnotations } from '../hooks/useStudyAnnotations';
@@ -351,14 +351,16 @@ export default function PostTestStats({
         text: q.text,
         selected,
         correct,
-        options: presentOptions(q, payload.answerOrderSeed),
+        options: presentSessionOptions(q, payload.answerOrderSeed, payload.answerPresentation),
+        historicalOrder: payload.answerPresentation?.provenance !== 'recorded' || !hasRecordedSource(q,payload.answerPresentation),
         explanation: q.explanation,
+        question: q,
         isCorrect,
         isUnanswered,
         isFlagged,
       };
     });
-  }, [answerMap, curriculum, flaggedSet, isBasque, scorableQuestions, payload.answerOrderSeed]);
+  }, [answerMap, curriculum, flaggedSet, isBasque, scorableQuestions, payload.answerOrderSeed, payload.answerPresentation]);
 
   const reviewableCount = useMemo(
     () => reviewItems.filter((item) => !item.isCorrect || item.isUnanswered || item.isFlagged).length,
@@ -1070,7 +1072,7 @@ export default function PostTestStats({
   return (
     <div className="q-content-width space-y-4 pb-10 sm:space-y-5">
       {goldAiEnabled && curriculum==='gv_adm_c1_2026' && !isBasque && !localOnly && mode!=='simulacro' && userId && goldAiSessionId && goldAiMistakes.length>0 &&
-        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession} answerOrderSeed={payload.answerOrderSeed}/>}
+        <GoldAiMistakeReview key={userId+':'+goldAiSessionId} userId={userId} sessionId={goldAiSessionId} mistakes={goldAiMistakes} syncing={syncingSession} answerOrderSeed={payload.answerOrderSeed} answerPresentation={payload.answerPresentation}/>}
       {goldContinuation ? <>
         {goldContinuation}
         <nav aria-label="Opciones del bloque de aprendizaje" className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
@@ -1314,8 +1316,11 @@ export default function PostTestStats({
                             {isBasque ? 'Itxi' : 'Cerrar'}
                           </button>
                         </div>
-                        <EditorialExplanation
-                          text={item.explanation}
+                        <QuestionExplanation
+                          question={item.question}
+                          curriculum={curriculum}
+                          presentationOrder={item.options.map(entry=>entry.option.id)}
+                          historicalOrder={item.historicalOrder}
                           highlights={highlightsMap[`${item.id}_exp`] ?? []}
                           onAddHighlight={(hl) =>
                             void addHighlight(item.id, hl, {

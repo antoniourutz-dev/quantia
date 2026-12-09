@@ -200,6 +200,13 @@ export interface QuestionBankPage {
   hasNextPage: boolean;
 }
 
+/** Presentation metadata only: never used as an answer key. */
+export interface AnswerPresentationSnapshot {
+  version: 1 | 2 | 3;
+  provenance: 'recorded' | 'reconstructed';
+  entries: Record<string, { order: OptionKey[]; sourceKey: string }>;
+}
+
 export interface TestAnswer {
   questionId: string;
   selectedOption: OptionKey | null;
@@ -215,6 +222,7 @@ export interface TestAnswer {
 export interface FinishedTestPayload {
   /** Presentation only: answer identities remain canonical. */
   answerOrderSeed?: string;
+  answerPresentation?: AnswerPresentationSnapshot;
   score: number;
   answers: TestAnswer[];
   flaggedQuestionIds?: string[];
