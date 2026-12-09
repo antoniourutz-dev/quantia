@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
 import { restoreAnswerPresentation } from '../../lib/answerPresentation';
-import { attemptKey, canResumeAttempt, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
+import { attemptKey, canResumeAttempt, packLegacyChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
 import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
@@ -153,7 +153,7 @@ export function usePracticeSessionHandlers(params: {
       attempt.startedAt = attempt.deadline - ids.length * questionDurationMs;
       attempt.index = legacy.draft.currentIndex;
       attempt.flags = legacy.draft.flaggedQuestionIds;
-      attempt.choices = legacy.draft.answerDetails.map(packChoice);
+      attempt.choices = legacy.draft.answerDetails.map(packLegacyChoice);
     }
     if (!canResumeAttempt(attempt, exam.questions)) {
       setSimMessage(t('No se puede verificar la versión original de las preguntas. Tus respuestas guardadas se conservan; puedes iniciar un nuevo simulacro.', 'Ezin da galderen jatorrizko bertsioa egiaztatu. Gordetako erantzunak mantentzen dira.'));

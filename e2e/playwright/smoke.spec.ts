@@ -157,7 +157,7 @@ async function openTestSelection(page: Page) {
   await nav.getByRole('button', { name: /^(Test|Realizar test)$/ }).click();
   await expect(page.getByRole('button', { name: 'Simulacro', exact: true })).toBeVisible();
 }
-async function examFixture(page: Page, size: number, user = USER_ID) {
+async function examFixture(page: Page, size: number, user = USER_ID, editorialPilot = false) {
   await page.context().route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await setupMockQuantia(page, false, examCurriculum, user);
   const rows = Array.from({length: size}, (_, i) => ({
@@ -174,6 +174,28 @@ async function examFixture(page: Page, size: number, user = USER_ID) {
     });
     return r.fulfill({ json: rows, headers });
   });
+  if (editorialPilot) {
+    await page.route('**/rest/v1/rpc/qa_editorial_published', r => {
+      if (r.request().method() === 'OPTIONS') return r.fallback();
+      const ids = r.request().postDataJSON()?.p_ids ?? [];
+      const revision = '1234567890abcdef1234567890abcdef';
+      const editorial = {
+        explanation_neutral: 'Justificación neutra de prueba QA.',
+        conceptual_clarification: 'Aclaración de prueba QA.',
+        practical_example: 'Ejemplo práctico de prueba QA.',
+        diagram: null, calculation: null, source_reference: 'Fixture editorial QA',
+        source_urls: [], source_url: null,
+      };
+      return r.fulfill({headers: {'access-control-allow-origin': '*'}, json: rows.filter(q=>ids.includes(Number(q.id))).map(q=>({
+        ...q, explicacion_editorial: null, private_owner_user_id: null,
+        qa_explanation: {...editorial,status:'approved',canonical_revision_md5:revision,approval:{
+          approved_by:'editorial',approved_at:'2026-12-08T12:00:00Z',canonical_revision_md5:revision,
+          canonical_snapshot:[q.pregunta,q.opcion_a,q.opcion_b,q.opcion_c,q.opcion_d,q.respuesta_correcta,q.explicacion,null],
+          editorial_snapshot:editorial,
+        }},
+      }))});
+    });
+  }
   await page.goto('/');
   await openTestSelection(page);
 }
@@ -184,7 +206,7 @@ async function prepareExam(page: Page) {
 const draftOf = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'), examDraftKey);
 
 test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async({page,context})=>{
-  await examFixture(page,4);
+  await examFixture(page,4,USER_ID,true);
   await prepareExam(page);
   await expect(page.getByText('4 / 50 preguntas solicitadas · 6 min.')).toBeVisible();
   expect(await draftOf(page)).toBeNull();
@@ -205,7 +227,7 @@ test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async(
   expect(JSON.stringify(saved)).not.toMatch(/correctOption|correctAnswer|isCorrect|Pregunta ficticia/);
   await page.close();
   const reopened=await context.newPage();
-  await examFixture(reopened,4);
+  await examFixture(reopened,4,USER_ID,true);
   await reopened.getByRole('button',{name:'Continuar simulacro'}).click();
   const map = reopened.getByRole('button',{name:/Mapa de preguntas/});
   await expect(map).toHaveAccessibleName(/Mapa de preguntas.*3 \/ 4/);
@@ -227,6 +249,10 @@ test('Simulacro C1 conserva el formato, el intento y el plazo al reabrir',async(
   await expect(reopened.getByText(/2 en blanco sin penalización/)).toBeVisible();
   await reopened.getByRole('button',{name:'Revisar errores'}).click();
   await expect(reopened.getByText('Tu respuesta',{exact:true})).toBeVisible();
+  await reopened.getByRole('button',{name:'Ver explicación',exact:true}).click();
+  await expect(reopened.getByText('Justificación neutra de prueba QA.',{exact:true})).toBeVisible();
+  await reopened.getByText('En la práctica',{exact:true}).click();
+  await expect(reopened.getByText('Ejemplo práctico de prueba QA.',{exact:true})).toBeVisible();
   expect(await draftOf(reopened)).toBeNull();
 });
 

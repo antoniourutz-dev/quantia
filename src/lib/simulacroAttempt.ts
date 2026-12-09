@@ -54,7 +54,7 @@ export function readAttempt(key: string, now = Date.now()): SimulacroAttempt | n
 
 export function writeAttempt(key: string, attempt: SimulacroAttempt, expected: string | null) {
   if ((readAttempt(key)?.id ?? null) !== expected) return false;
-  localStorage.setItem(key, JSON.stringify(attempt));
+  localStorage.setItem(key, JSON.stringify({...attempt, choices: attempt.choices.map(stripStoredGrade)}));
   return true;
 }
 
@@ -62,10 +62,23 @@ export function forgetAttempt(key: string, id: string) {
   if (readAttempt(key)?.id === id) localStorage.removeItem(key);
 }
 
+// Keep only the selected canonical identity and timing evidence in an active
+// exam draft. Correctness is restored only after the recorded source matches.
+function stripStoredGrade(choice: Choice | null): Choice | null {
+  if (!choice) return null;
+  const {selectedOption, questionId, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect} = choice;
+  return {selectedOption, questionId, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect};
+}
+
 export function packChoice(detail: TestAnswer | null): Choice | null {
-  if (!detail?.selectedOption) return null;
-  const {selectedOption, questionId, correctOption, isCorrect, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect} = detail;
-  return {selectedOption, questionId, correctOption, isCorrect, answeredAt, responseTimeMs, timeToFirstSelectionMs, changedAnswer, changedFromCorrect};
+  return detail?.selectedOption ? stripStoredGrade({...detail, selectedOption: detail.selectedOption}) : null;
+}
+
+/** Preserve old grade fields only in memory until a legacy draft is checked.
+ * writeAttempt never serializes them into a new active attempt. */
+export function packLegacyChoice(detail: TestAnswer | null): Choice | null {
+  const choice = packChoice(detail);
+  return choice && detail ? {...choice, correctOption: detail.correctOption, isCorrect: detail.isCorrect} : null;
 }
 
 /** Never resume a scored draft against different source content. Legacy choices

@@ -66,8 +66,7 @@ describe('recorded answer presentation', () => {
 
   it.each([null, {}, {version:99,provenance:'recorded',entries:{}},
     {version:2,provenance:'recorded',entries:{q1:{order:['a','a','c','d'],sourceKey:'1:a'}}},
-    {version:2,provenance:'recorded',entries:{q1:{order:['x'],sourceKey:'1:a'}}}])
-    ('rejects malformed snapshots and retains canonical order: %j', bad => {
+    {version:2,provenance:'recorded',entries:{q1:{order:['x'],sourceKey:'1:a'}}}])('rejects malformed snapshots and retains canonical order: %j', bad => {
       expect(readAnswerPresentation(bad)).toBeNull();
       const snapshot=restoreAnswerPresentation([q],'session-1',bad,true);
       expect(snapshot.provenance).toBe('reconstructed');
