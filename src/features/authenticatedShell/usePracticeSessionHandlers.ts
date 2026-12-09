@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { hasLegacyDraft, matchingLegacyDraft, clearSimulacroDraft } from '../../lib/simulacroDraft';
-import { attemptKey, packChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
+import { restoreAnswerPresentation } from '../../lib/answerPresentation';
+import { attemptKey, canResumeAttempt, packLegacyChoice, questionDurationMs, readAttempt, writeAttempt, type SimulacroAttempt } from '../../lib/simulacroAttempt';
 import { getQuestionSnapshotFromTables, type ExamQuestionPageCache } from '../../lib/quantia/questionQueries';
 import { resolveFollowUpSession } from '../../lib/followUpSession';
 import type { Session } from '@supabase/supabase-js';
@@ -142,14 +143,21 @@ export function usePracticeSessionHandlers(params: {
     const startedAt = Date.now();
     const ids = exam.questions.map(q => q.id);
     const legacy = !previous ? matchingLegacyDraft(session.user.id, curriculum, ids) : null;
-    const attempt: SimulacroAttempt = { id: exam.id, answerOrderSeed: legacy ? legacy.draft.answerOrderSeed ?? null : exam.id, startedAt, deadline: startedAt + ids.length * questionDurationMs,
+    const presentationSeed = legacy ? legacy.draft.answerOrderSeed ?? undefined : exam.id;
+    const attempt: SimulacroAttempt = { id: exam.id, answerOrderSeed: presentationSeed ?? null,
+      answerPresentation: restoreAnswerPresentation(exam.questions, presentationSeed, legacy?.draft.answerPresentation, Boolean(legacy)),
+      startedAt, deadline: startedAt + ids.length * questionDurationMs,
       scope, penaltyRule, ids, choices: ids.map(() => null), index: 0, flags: [] };
     if (legacy) {
       attempt.deadline = legacy.draft.deadlineMs;
       attempt.startedAt = attempt.deadline - ids.length * questionDurationMs;
       attempt.index = legacy.draft.currentIndex;
       attempt.flags = legacy.draft.flaggedQuestionIds;
-      attempt.choices = legacy.draft.answerDetails.map(packChoice);
+      attempt.choices = legacy.draft.answerDetails.map(packLegacyChoice);
+    }
+    if (!canResumeAttempt(attempt, exam.questions)) {
+      setSimMessage(t('No se puede verificar la versión original de las preguntas. Tus respuestas guardadas se conservan; puedes iniciar un nuevo simulacro.', 'Ezin da galderen jatorrizko bertsioa egiaztatu. Gordetako erantzunak mantentzen dira.'));
+      return;
     }
     try {
       if (!writeAttempt(key, attempt, previous)) {
@@ -327,6 +335,10 @@ export function usePracticeSessionHandlers(params: {
       const questions = saved.ids.flatMap(id => lookup.get(id) ?? []);
       if (questions.length !== saved.ids.length || readAttempt(key)?.id !== saved.id) {
         setSimMessage(t('No se puede recuperar el mismo bloque completo. El intento se conserva.', 'Ezin da galdera multzo osoa berreskuratu.'));
+        return;
+      }
+      if (!canResumeAttempt(saved, questions)) {
+        setSimMessage(t('La versión original de las preguntas no se puede verificar. Se conserva el intento sin recalcular la nota.', 'Ezin da galderen jatorrizko bertsioa egiaztatu. Saioa gordetzen da nota berriz kalkulatu gabe.'));
         return;
       }
       setActiveTestSupport(null);
@@ -1177,6 +1189,7 @@ export function usePracticeSessionHandlers(params: {
         persistableAnswers,
         curriculumSnapshot,
         userIdSnapshot,
+        payload.answerPresentation,
       );
 
       setSyncingSession(true);
@@ -1205,6 +1218,7 @@ export function usePracticeSessionHandlers(params: {
               persistableAnswers,
               curriculumSnapshot,
               userIdSnapshot,
+              payload.answerPresentation,
             );
             if(sessionSnapshot.goldJourneyId){
               if(persistableAnswers.length)clearGoldPracticeDraft(userIdSnapshot,sessionSnapshot.id);

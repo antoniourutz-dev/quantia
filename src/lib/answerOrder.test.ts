@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Question } from '../types';
+import type { OptionKey, Question } from '../types';
 import { answerOrder, canShuffleAnswers, presentOptions } from './answerOrder';
 
 const q: Question = {
@@ -65,5 +65,57 @@ describe('answer order v1', () => {
   it('restores a valid stored presentation and rejects a malformed order', () => {
     expect(presentOptions(q,undefined,['c','a','d','b']).map(x=>x.option.id)).toEqual(['c','a','d','b']);
     expect(presentOptions(q,undefined,['c','c','d','b']).map(x=>x.option.id)).toEqual(['a','b','c','d']);
+  });
+});
+
+describe('QA-ALEATORIEDAD-002 regression protection', () => {
+  const permutations = (values: readonly OptionKey[]): OptionKey[][] =>
+    values.length === 0 ? [[]] : values.flatMap((value, index) =>
+      permutations(values.filter((_, i) => i !== index)).map(rest => [value, ...rest]));
+  const orders = permutations(['a', 'b', 'c', 'd']);
+  const original = ['a','b','c','d'];
+
+  it.each([
+    ['5650', 'A es incorrecta: la prohibición de discriminación por sexo vincula también al legislador.'],
+    ['5699', 'C es correcta porque la coordinación permite armonizar actuaciones.'],
+    ['4154', 'C es correcta según el art. 1.3 CE. A atribuye una oficialidad.'],
+    ['4163', 'B es correcta. A identifica al Pueblo Vasco.'],
+    ['5776', 'A es la Cámara de representación territorial. B pertenece al Poder Judicial.'],
+    ['audit', 'Clave registrada B. La protección se exige para actividad privada.'],
+    ['markdown', '**C** es correcta.'],
+    ['lowercase', 'b es incorrecta.'],
+    ['parentheses', 'La alternativa procedente (c) coincide con el texto.'],
+    ['dash', 'c — explicación.'],
+    ['numeric', 'Respuesta 3.'],
+    ['basque', 'B zuzena da.'],
+    ['basque-lowercase', 'c da zuzena.'],
+    ['collective', 'Las dos restantes son falsas.'],
+  ])('preserves all permutations for positional explanation %s', (id, explanation) => {
+    const question: Question = {...q, id, explanation};
+    expect(canShuffleAnswers(question)).toBe(false);
+    for (const order of orders) {
+      expect(presentOptions(question, 'session', order).map(x=>x.option.id)).toEqual(original);
+    }
+  });
+
+  it.each(['Las dos restantes', 'Respuesta 2', 'C es correcta', 'Aurreko guztiak'])(
+    'checks question statements as well as options: %s', text => {
+      expect(canShuffleAnswers({...q, text})).toBe(false);
+      expect(canShuffleAnswers({...q, options: q.options.map((o,i)=>i===3?{...o,text}:o)})).toBe(false);
+    });
+
+  it('retains all 24 permutations, canonical scoring and source for an independent question', () => {
+    const snapshot = JSON.stringify(q);
+    expect(orders).toHaveLength(24);
+    for (const order of orders) {
+      const presented = presentOptions(q, 'session', order);
+      expect(presented.map(x=>x.option.id)).toEqual(order);
+      expect(presented.map(x=>x.label)).toEqual(original);
+      for (const entry of presented) {
+        expect(entry.option).toBe(q.options[entry.originalIndex]);
+        expect(entry.option.id === q.correctAnswer).toBe(entry.originalIndex === 1);
+      }
+    }
+    expect(JSON.stringify(q)).toBe(snapshot);
   });
 });
