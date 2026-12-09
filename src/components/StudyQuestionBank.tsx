@@ -14,7 +14,7 @@ import {
 } from '../types';
 import { isLawSelectionCurriculum, isUnifiedSyllabusCurriculum, useAppLocale } from '../lib/locale';
 import { getCurriculumCategoryGroupLabel, getQuestionBankPage, getQuestionBankQuestionDetail, getQuestionBankTopicOptions, type CurriculumTopicOption } from '../lib/quantiaApi';
-import EditorialExplanation from './EditorialExplanation';
+import QuestionExplanation from './QuestionExplanation';
 import GeneralLawStudySelector from './general-laws/GeneralLawStudySelector';
 import ExternalQuestionPreview from './ExternalQuestionPreview';
 import StudySubNav, { type StudySubView } from './StudySubNav';
@@ -631,8 +631,9 @@ export default function StudyQuestionBank({
                           {t('Cerrar', 'Itxi')}
                         </button>
                       </div>
-                      <EditorialExplanation
-                        text={selectedQuestion.explanation}
+                      <QuestionExplanation
+                        question={selectedQuestion}
+                        curriculum={curriculum}
                         emptyLabel={t('Sin explicación disponible.', 'Ez dago azalpenik.')}
                       />
                     </div>
