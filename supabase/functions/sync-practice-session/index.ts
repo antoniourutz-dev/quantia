@@ -20,22 +20,6 @@ const EXISTING_EVENTS_PAGE_SIZE = 500;
 const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
-/** `get_my_practice_profile` lee `practice_profiles`, no `practice_sessions`. Sin esto el índice no avanza tras sync. */
-const applyStandardNextBatchToProfile = async (
-  adminClient: ReturnType<typeof createClient>,
-  args: { userId: string; curriculum: string; sessionMode: string; nextStandardBatchStartIndex: number | null },
-) => {
-  if (args.sessionMode !== 'standard') return;
-  const idx = Math.max(0, args.nextStandardBatchStartIndex ?? 0);
-  const { error } = await adminClient
-    .schema('app')
-    .from('practice_profiles')
-    .update({ next_standard_batch_start_index: idx })
-    .eq('user_id', args.userId)
-    .eq('curriculum', args.curriculum);
-  if (error) throw error;
-};
-
 Deno.serve(async (req) => {
   const log = createEdgeLogger('sync-practice-session', req);
   if (req.method === 'OPTIONS') {
@@ -99,14 +83,16 @@ Deno.serve(async (req) => {
       next_standard_batch_start_index: session.nextStandardBatchStartIndex,
     };
 
-    const { error: sessionFirstError } = await adminClient
-      .schema('app')
-      .from('practice_sessions')
-      .upsert(sessionRow, { onConflict: 'session_id' });
-
-    if (sessionFirstError) {
-      log.error('db.record_session_failed', sessionFirstError, undefined, 'SYNC_FAILED', 500);
-      throw sessionFirstError;
+    // Existing sessions are immutable on retry. Never transfer ownership or
+    // overwrite a recorded score using a replayed client payload.
+    const { data: recordedSession, error: sessionLookupError } = await adminClient
+      .schema('app').from('practice_sessions')
+      .select('user_id,curriculum,score,total')
+      .eq('session_id', session.id).maybeSingle();
+    if (sessionLookupError) throw sessionLookupError;
+    if (recordedSession && (recordedSession.user_id !== user.id ||
+        recordedSession.curriculum !== curriculum)) {
+      return new Response(JSON.stringify({ code: 'SESSION_CONFLICT' }), { status: 409, headers: corsHeaders });
     }
 
     const existingKeys = new Set<string>();
@@ -138,14 +124,7 @@ Deno.serve(async (req) => {
           : 'full';
 
     if (pending.length === 0) {
-      await adminClient.schema('app').rpc('ensure_practice_profile', { p_user_id: user.id, p_curriculum: curriculum });
-      await applyStandardNextBatchToProfile(adminClient, {
-        userId: user.id,
-        curriculum,
-        sessionMode: session.mode,
-        nextStandardBatchStartIndex: session.nextStandardBatchStartIndex,
-      });
-
+      // Duplicate-only requests must not rewind the learning profile.
       const { data: newDashboard } = await adminClient
         .schema('app')
         .rpc('get_readiness_dashboard', {
@@ -178,8 +157,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Mixed replays cannot safely update previously recorded history until the
+    // transaction-based synchronizer is implemented. Fail closed.
+    if (recordedSession) {
+      return new Response(JSON.stringify({ code: 'SESSION_RECONCILIATION_REQUIRED' }), { status: 409, headers: corsHeaders });
+    }
     const questionIds = [...new Set(pending.map((a) => a.question_id))];
 
+    const expectedVersions: Record<string, string | null> = Object.fromEntries(questionIds.map(id => [id, null]));
     const statesMap = new Map<string, UserQuestionState | null>();
     const recentScoresMap = new Map<string, RecentPerformanceScore[]>();
 
@@ -205,6 +190,7 @@ Deno.serve(async (req) => {
 
       for (const state of states.data ?? []) {
         statesMap.set(state.question_id, fromQuestionStateRow(state));
+        expectedVersions[state.question_id] = state.updated_at;
       }
       for (const event of events.data ?? []) {
         const list = recentScoresMap.get(event.question_id) ?? [];
@@ -276,6 +262,7 @@ Deno.serve(async (req) => {
         correct_option: rawAttempt.correct_option,
         is_correct: rawAttempt.is_correct,
         response_time_ms: rawAttempt.response_time_ms,
+        time_to_first_selection_ms: rawAttempt.time_to_first_selection_ms ?? null,
         changed_answer: rawAttempt.changed_answer,
         error_type_inferred: rawAttempt.error_type_inferred,
         mastery_before: prevState?.masteryLevel ?? 0,
@@ -291,55 +278,13 @@ Deno.serve(async (req) => {
 
     const resultStates = [...statesByQuestionId.values()];
 
-    const { error: upsertError } = await adminClient
-      .schema('app')
-      .from('user_question_state')
-      .upsert(
-        resultStates.map(toQuestionStateRow),
-        { onConflict: 'user_id,curriculum,question_id' },
-      );
-
-    if (upsertError) {
-      log.error('db.upsert_question_state_failed', upsertError, undefined, 'SYNC_FAILED', 500);
-      throw upsertError;
-    }
-
-    const { error: sessionFinalError } = await adminClient
-      .schema('app')
-      .from('practice_sessions')
-      .upsert(
-        {
-          ...sessionRow,
-          finished_at: new Date().toISOString(),
-        },
-        { onConflict: 'session_id' },
-      );
-
-    if (sessionFinalError) {
-      log.error('db.record_session_failed', sessionFinalError, undefined, 'SYNC_FAILED', 500);
-      throw sessionFinalError;
-    }
-
-    const { error: eventsError } = await adminClient
-      .schema('app')
-      .from('question_attempt_events')
-      .upsert(attemptEvents, {
-        onConflict: 'session_id,question_id,answered_at',
-        ignoreDuplicates: true,
-      });
-
-    if (eventsError) {
-      log.error('db.record_attempt_events_failed', eventsError, undefined, 'SYNC_FAILED', 500);
-      throw eventsError;
-    }
-
-    await adminClient.schema('app').rpc('ensure_practice_profile', { p_user_id: user.id, p_curriculum: curriculum });
-    await applyStandardNextBatchToProfile(adminClient, {
-      userId: user.id,
-      curriculum,
-      sessionMode: session.mode,
-      nextStandardBatchStartIndex: session.nextStandardBatchStartIndex,
+    const { error: commitError } = await adminClient.schema('app').rpc('qa_commit_practice_session', {
+      p_session: sessionRow,
+      p_states: resultStates.map(toQuestionStateRow),
+      p_expected: expectedVersions,
+      p_events: attemptEvents,
     });
+    if (commitError) throw commitError;
 
     const { data: newDashboard, error: dashboardError } = await adminClient
       .schema('app')
