@@ -23,9 +23,10 @@ const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
 export const createPracticeSyncHandler = (pilotOnly = false) => async (req: Request) => {
   const log = createEdgeLogger('sync-practice-session', req);
-  const preflight = corsPreflightResponse(req);
+  const requiredOrigins = pilotOnly ? ['https://kuantia.vercel.app'] : [];
+  const preflight = corsPreflightResponse(req, requiredOrigins);
   if (preflight) return preflight;
-  const corsHeaders = buildCorsHeaders(req);
+  const corsHeaders = buildCorsHeaders(req, requiredOrigins);
 
   if (req.method !== 'POST') {
     log.warn('request.method_not_allowed', { method: req.method }, 'METHOD_NOT_ALLOWED', 405);
