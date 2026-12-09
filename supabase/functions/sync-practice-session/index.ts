@@ -10,6 +10,7 @@ import {
   attemptDedupKey,
   dedupeAttemptsStable,
   partitionAttemptsByExistingKeys,
+  isExactRecordedReplay,
 } from '../_shared/syncAttemptDeduplication.ts';
 import { createEdgeLogger, safeUserId } from '../_shared/observability.ts';
 
@@ -96,11 +97,12 @@ Deno.serve(async (req) => {
     }
 
     const existingKeys = new Set<string>();
+    const recordedAttempts: Parameters<typeof isExactRecordedReplay>[1][number][] = [];
     for (let offset = 0; ; offset += EXISTING_EVENTS_PAGE_SIZE) {
       const { data: existingEventRows, error } = await adminClient
         .schema('app')
         .from('question_attempt_events')
-        .select('question_id, answered_at')
+        .select('question_id, answered_at, selected_option, correct_option, is_correct, answer_presentation')
         .eq('session_id', session.id)
         .eq('user_id', user.id)
         .order('question_id')
@@ -108,6 +110,7 @@ Deno.serve(async (req) => {
         .range(offset, offset + EXISTING_EVENTS_PAGE_SIZE - 1);
       if (error) throw error;
       for (const row of existingEventRows ?? []) {
+        recordedAttempts.push(row);
         existingKeys.add(attemptDedupKey(String(row.question_id), String(row.answered_at)));
       }
       if ((existingEventRows?.length ?? 0) < EXISTING_EVENTS_PAGE_SIZE) break;
@@ -124,6 +127,9 @@ Deno.serve(async (req) => {
           : 'full';
 
     if (pending.length === 0) {
+      if (!recordedSession || !isExactRecordedReplay(rawAttempts, recordedAttempts, recordedSession)) {
+        return new Response(JSON.stringify({ code: 'SESSION_RECONCILIATION_REQUIRED' }), { status: 409, headers: corsHeaders });
+      }
       // Duplicate-only requests must not rewind the learning profile.
       const { data: newDashboard } = await adminClient
         .schema('app')
