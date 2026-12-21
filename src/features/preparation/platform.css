@@ -99,8 +99,7 @@
 .kp-days i{width:72%;display:block;height:4px;border-radius:3px;background:#dae6ec}
 .kp-days i i{width:auto;background:#159887}
 .kp-days button small{font-size:12px;line-height:1.4;margin:0}
-.kp-days button small::after{content:' min';font-weight:500}
-.kp-days [data-rest=true] small::after{content:none}
+.kp-days small .kp-min{font:inherit;text-transform:none;color:inherit;font-weight:500}
 .kp-days [data-rest=true]{border-style:dashed;background:white}
 .kp-days [data-today=true]:not([aria-pressed=true]),.kp-days button:hover:not([aria-pressed=true]){background:var(--kp-soft);border-color:#77c7b9;color:var(--kp-teal)}
 .kp-days button[aria-pressed=true]{background:#102d4b;color:white;border:1px solid #102d4b}
@@ -122,7 +121,7 @@
 .kp-date{margin:12px 0}
 .kp-date label{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @container week (max-width:490px){
-  .kp-days button small:after{content:none}
+  .kp-days .kp-min{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .kp-days button{border-radius:10px}
   .kp-days span,.kp-days button small{font-size:11px}
   .kp-days b{font-size:16px}

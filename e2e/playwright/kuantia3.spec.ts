@@ -115,11 +115,13 @@ test('La oposición general comparte navegación, preferencias y acceso a la fec
   await setupMockQuantia(page);
   await page.goto('/');
   const week=page.locator('.kp-week');
+  await expect(page.getByTestId('today-plan-strip')).toHaveAttribute('data-hydrated','true');
   await expect(page.locator('.kp-route button').first()).toHaveAttribute('aria-current','page');
   await expect(week.locator('.kp-days button')).toHaveCount(7);
   await week.getByText('Organizar',{exact:true}).click();
   await expect(week.locator('option[value="aptitude"], option[value="case"]')).toHaveCount(0);
-  await week.getByText('Cerrar',{exact:true}).click();
+  await week.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await expect(week.locator('.kp-days')).toBeVisible();
   await week.locator('.kp-days button').first().click();
   await week.getByRole('button',{name:'Fecha de examen'}).click();
   await expect(page.locator('#settings-exam-date')).toBeFocused();
@@ -130,7 +132,7 @@ test('Asteko ordutegia eta praktika mistoa euskaraz',async({page})=>{
   await page.goto('/');
   const week=page.getByRole('region',{name:'Nire astea'});
   await expect(week.locator('.kp-days button')).toHaveCount(7);
-  for(const name of await week.locator('.kp-days button span').allTextContents())expect(['Gaur','Al','Ar','Az','Og','Or','Lr','Ig']).toContain(name);
+  for(const name of await week.locator('.kp-days button>span:first-child').allTextContents())expect(['Gaur','Al','Ar','Az','Og','Or','Lr','Ig']).toContain(name);
   await week.getByRole('button',{name:'Antolatu'}).click();
   const day=week.locator('.kp-fields').first();
   await day.locator('select').first().selectOption('30');

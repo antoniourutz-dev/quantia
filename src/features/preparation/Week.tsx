@@ -105,9 +105,16 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
     if(!draft)return;
     setDraft(safeCalendar(draft.map((d,k)=>k===i?{...d,...patch}:d),facts));
   };
+  function organize(){
+    if(draft){close();return;}
+    setDraft(safeCalendar(personal.calendar,facts));
+    requestAnimationFrame(()=>{
+      if(box.current&&box.current.getBoundingClientRect().bottom>window.innerHeight-80)box.current.scrollIntoView?.({block:'start'});
+    });
+  }
   function close(){
     setDraft(null);
-    requestAnimationFrame(()=>edit.current?.focus());
+    requestAnimationFrame(()=>edit.current?.focus({preventScroll:true}));
   }
   return <section className="kp-week kp-panel" ref={box} tabIndex={-1} aria-label={t('Mi semana','Nire astea')}>
     <header className="kp-head">
@@ -116,7 +123,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
         <span>{personal.customized?t('Próximos 7 días','Hurrengo 7 egunak'):t('Propuesta de 7 días','7 eguneko proposamena')} · {fmt(minutes)}</span>
       </div>
       <button type="button" className="kp-link" ref={edit}
-        onClick={()=>draft?close():setDraft(safeCalendar(personal.calendar,facts))} aria-expanded={!!draft}>
+        onClick={organize} aria-expanded={!!draft}>
         {draft?<X size={16}/>:<Settings2 size={16}/>}{draft?t('Cerrar','Itxi'):t('Organizar','Antolatu')}
       </button>
     </header>
@@ -148,12 +155,13 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
     </form>:<>
       <div className="kp-days">
         {slots.map((s,i)=><button type="button" key={localKey(s.day)} aria-pressed={pick===i} data-today={!i} data-rest={!s.minutes}
-          title={dic[s.goal]} aria-label={date(s.day,{weekday:'long',day:'numeric'})+' · '+dic[s.goal]+' · '+s.minutes+' min'}
+          title={dic[s.goal]}
           onClick={()=>setPick(pick===i?null:i)}>
           <span>{i?date(s.day,{weekday:'short'}):t('Hoy','Gaur')}</span>
           <b>{s.day.getDate()}</b>
           <i><i style={{width:Math.min(100,s.minutes/60*100)+'%'}}/></i>
-          <small>{s.minutes||'—'}</small>
+          <small>{s.minutes||'—'}{!!s.minutes&&<span className="kp-min"> min</span>}</small>
+          <span className="sr-only"> · {date(s.day,{weekday:'long'})} · {dic[s.goal]}</span>
         </button>)}
       </div>
       <button type="button" className="kp-summary" onClick={()=>setPick(active?null:0)} aria-expanded={!!active}>

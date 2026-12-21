@@ -115,7 +115,7 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
     <div className="k3-count"><b>{context?covered:'—'}</b><span> / {topics.length} temas practicados</span></div>
     <div className="k3-grid">{topics.map(t=><button key={t.number} className={'k3-'+t.status}
       title={t.title+' · '+labels[t.status]} aria-label={'Tema '+t.number+' · '+t.title+' · '+labels[t.status]}
-      onClick={()=>navigate('Estudiar',t.number)}>{num(t.number)}</button>)}</div>
+      onClick={()=>navigate('Estudiar',t.number)}>{t.number}</button>)}</div>
     <div className="k3-legend">{(['secure','active','repair','review','new','empty'] as const).filter(s=>topics.some(t=>t.status===s)).map(s=>
       <span key={s}><i className={'k3-'+s}/>{labels[s]}</span>)}</div>
   </section>;
