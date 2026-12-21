@@ -60,3 +60,61 @@ test('Kuantia 3 · desde la sesión diaria hasta el expediente con preguntas hid
   await page.getByRole('button',{name:/Ver mi expediente/}).click();
   await expect(root.getByRole('heading',{name:'Mi expediente'})).toBeVisible();
 });
+
+test('Mi semana C1 · respeta descanso, fecha y simulacro sin arrancar el reloj',async({page})=>{
+  const {root}=await open(page);
+  const week=root.locator('.kp-week');
+  await expect(week.locator('.kp-days button')).toHaveCount(7);
+  const edit=week.getByRole('button',{name:'Organizar'});
+  const save=week.getByRole('button',{name:'Guardar semana'});
+  const row=week.locator('.kp-fields').first();
+  await edit.click();
+  await row.locator('select').first().selectOption('0');
+  await expect(row.locator('select').last()).toBeDisabled();
+  await save.click();
+  await expect(root.locator('.kp-scheduled h1')).toHaveText('Descanso');
+  await page.reload();
+  await expect(root.locator('.kp-scheduled h1')).toHaveText('Descanso');
+  await root.getByRole('button',{name:'Practicar por mi cuenta'}).click();
+  await expect(root.getByRole('button',{name:'Volver a mi plan semanal'})).toBeVisible();
+  await edit.click();
+  await row.locator('select').first().selectOption('150');
+  await row.locator('select').last().selectOption('exam');
+  await save.click();
+  await expect(root.locator('.kp-scheduled h1')).toHaveText('Simulacro');
+  await root.locator('.kp-scheduled').getByRole('button',{name:'Preparar simulacro'}).click();
+  await expect(page.getByText(/Tiempo límite: 150 min/)).toBeVisible();
+  await expect(page.getByText('Aceptar e iniciar')).toHaveCount(0);
+});
+
+test('Del fallo a la semana · ofrece una técnica, permite borrarla y conserva datos mínimos',async({page})=>{
+  const {root}=await open(page);
+  await root.getByRole('button',{name:'Empezar sesión'}).click();
+  await page.getByText(/La solidaridad, la legalidad y la seguridad/).first().click();
+  await page.getByRole('button',{name:/^Finalizar( test)?$/}).first().click();
+  await page.locator('.kp-picks button').first().click();
+  const reason=page.locator('.kp-reason');
+  await reason.getByText('Confundí dos opciones').click();
+  await expect(reason.getByRole('status')).toContainText('Compara las dos opciones');
+  const data=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('kuantia.plan.v1.')).map(k=>JSON.parse(localStorage[k])));
+  expect(data).toHaveLength(1);
+  expect(Object.keys(data[0].entries[0]).sort()).toEqual(['day','question','reason','session']);
+  await page.getByRole('button',{name:'Ajustar mi semana'}).click();
+  await expect(root.locator('.kp-tip')).toContainText('Confundí dos opciones');
+  await root.getByText('Borrar mis motivos guardados').click();
+  await expect(root.locator('.kp-tip')).toHaveCount(0);
+});
+
+test('La oposición general comparte navegación, preferencias y acceso a la fecha',async({page})=>{
+  await setupMockQuantia(page);
+  await page.goto('/');
+  const week=page.locator('.kp-week');
+  await expect(page.locator('.kp-route button').first()).toHaveAttribute('aria-current','page');
+  await expect(week.locator('.kp-days button')).toHaveCount(7);
+  await week.getByText('Organizar',{exact:true}).click();
+  await expect(week.locator('option[value="aptitude"], option[value="case"]')).toHaveCount(0);
+  await week.getByText('Cerrar',{exact:true}).click();
+  await week.locator('.kp-days button').first().click();
+  await week.getByRole('button',{name:'Fecha de examen'}).click();
+  await expect(page.locator('#settings-exam-date')).toBeFocused();
+});

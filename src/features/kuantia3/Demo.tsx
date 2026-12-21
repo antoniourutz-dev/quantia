@@ -22,7 +22,7 @@ import '../preparation/platform.css';
 
 type Exercise=Item & {id:string; topic?:string; family?:Family};
 function asExercise(q:Question):Exercise{
-  return {id:q.id,topic:q.category,text:q.text,options:q.options.map(o=>o.text),key:q.options.findIndex(o=>o.id===q.correctAnswer),reason:q.explanation};
+  return {id:q.id,topic:q.category??undefined,text:q.text,options:q.options.map(o=>o.text),key:q.options.findIndex(o=>o.id===q.correctAnswer),reason:q.explanation};
 }
 type Block={name:string;items:Exercise[];exam?:boolean};
 function Session({block,finish,leave,personal,week}:{block:Block;personal:PersonalPlan;week:()=>void;finish:(a:ScoredActivity[],b:Attempt[],s:PracticeSessionSummary)=>void;leave:(review:boolean)=>void}){
