@@ -1,0 +1,14 @@
+body{background:#f4f8fa;margin:0}
+.k3-demo{max-width:1160px;margin:auto;padding:20px clamp(14px,3vw,32px) 42px}
+.k3-brand,.k3-brand>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.k3-brand>div{font:800 27px var(--display);letter-spacing:-.055em}
+.k3-brand svg{color:#08786c}
+.k3-brand b{font:700 12px var(--display);letter-spacing:0;color:#00665f;padding:4px 8px;border-radius:8px;background:#d7f3eb}
+.k3-caption{font-size:13px;color:var(--muted);margin:7px 0 18px}
+.k3-session {margin:30px auto;max-width:740px}
+.k3-session h1{margin:8px 0 20px}
+.k3-session p{margin:14px 0;line-height:1.75;color:#435b71}
+.k3-session details{margin-top:16px;border-top:1px solid #dfe7ed;padding-top:16px}
+.k3-session summary{font-weight:600;cursor:pointer}
+.k3-session .k3-actions{margin-top:20px}
+@media(max-width:480px){.k3-brand>div{font-size:22px;gap:6px}.k3-brand .k3-link{font-size:12px}.k3-caption{font-size:12px}.k3-session{margin:16px auto}}

@@ -38,14 +38,14 @@ export function getRecord(ctx:Context, now:number) {
     history.set(a.questionId,rows);
   }
   const grouped=new Map<number,Question[]>();
-  const titles=new Map<number,string>();
+  const titles=new Map<number,string>(ctx.topicTitles?.map(t=>[t.number,t.title]));
   const byConcept=new Map<string,number>();
   for(const c of ctx.concepts) for(const q of c.questions) byConcept.set(q.id,c.topicNumber);
   for(const q of pool){
     const match=q.category?.match(/^Tema\s+(\d+)\b[.\s·:–-]*(.*)/i);
     const n=match?Number(match[1]):byConcept.get(q.id);
     if (!n || !GOLD_TOPIC_NUMBERS.includes(n)) continue;
-    if(match?.[2]) titles.set(n,match[2]);
+    if(match?.[2]&&!titles.has(n)) titles.set(n,match[2]);
     const existing=grouped.get(n)??[];
     existing.push(q);
     grouped.set(n,existing);
