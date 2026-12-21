@@ -48,7 +48,8 @@ export function Today({route:r,time,begin,busy}:{route:Route;time:ReactNode;begi
         <summary>¿Por qué estas preguntas?</summary>
         <p>{r.sample?'El ritmo se ajusta con la mediana de hasta 40 respuestas recientes y 15 segundos para corregir.':
           'Partimos de un minuto por pregunta hasta reunir cinco tiempos válidos.'} {r.lastDay?'En la víspera solo repasas.':
-          'Reservamos hasta un '+Math.round(r.ratio*100)+' % para repasar antes de completar la sesión con el resto del banco.'}</p>
+          'El objetivo de repaso es del '+Math.round(r.ratio*100)+' %. La selección final depende de lo que ya esté disponible.'}</p>
+        {count>1&&n>count&&<p>Intercalamos otros temas para que una explicación reciente no te dé la respuesta a la siguiente pregunta.</p>}
         <ol>{r.plan.map((row,i)=><li key={row.q.id}><span>{i+1}. Tema {row.number}</span><b>{labels[row.kind]}</b></li>)}</ol>
       </details>
     </section>}

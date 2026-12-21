@@ -28,6 +28,7 @@ type Props={
   pilot?:{
     hero:(time:ReactNode)=>ReactNode; insights:ReactNode; today:ReactNode;
     planned:Question[]; review:Question[]; nextReview:number;
+    topics:{number:number;consolidated:number;ready:number;issues:number}[];
     adaptive?:{goal:'mixed'|'repair'|'recall'|'rest';reason:string;minutes:DailyDuration|0};
   };
   context:Context|null; attempts:Attempt[]; minutes:DailyDuration; setMinutes:(m:DailyDuration)=>void;
@@ -64,7 +65,15 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
   };
   const ctx=context??empty;
   const report=useMemo(()=>getRecord(ctx,now),[ctx,now]);
-  const {topics,stats,days:week,repair,errors,seen,covered}=report;
+  const {stats,days:week,repair,errors,seen,covered}=report;
+  const topics=pilot?report.topics.map(topic=>{
+    const current=pilot.topics.find(t=>t.number===topic.number);
+    if(!current)return topic;
+    const status:Status=topic.stats.reinforce?'repair':current.ready?'review':
+      current.consolidated===topic.stats.total?'secure':current.issues||topic.seen?'active':topic.status;
+    return {...topic,status,stats:{...topic.stats,mastered:current.consolidated}};
+  }):report.topics;
+  const mastered=pilot?pilot.topics.reduce((v,t)=>v+t.consolidated,0):stats.mastered;
   const due=pilot?.review??report.due;
   const nextReview=pilot?.nextReview??report.nextReview;
   const skills=useMemo(()=>aptitudeRecord(attempts),[attempts]);
@@ -155,9 +164,9 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
     </div>
   </section>;
   const meters=context&&<div className="k3-metrics">
-    <Metric label="Cobertura" value={percentage(seen,stats.total)} detail={seen+' de '+stats.total+' preguntas'}/>
+    <Metric label="Cobertura" value={pilot&&seen>0&&seen*200<stats.total?'< 1 %':pilot&&seen<stats.total&&seen*200>=stats.total*199?'> 99 %':percentage(seen,stats.total)} detail={seen+' de '+stats.total+' preguntas'}/>
     <Metric label="Precisión" value={percentage(report.right,seen)} detail="Último intento por pregunta"/>
-    <Metric label="Consolidadas" value={String(stats.mastered)} detail="Aciertos separados por 24 h"/>
+    <Metric label="Consolidadas" value={String(mastered)} detail={pilot?'Sin dudas y con 24 h de separación':'Aciertos separados por 24 h'}/>
     <Metric label="Casos completos" value={ctx.practicalUnavailable||!ctx.cases.length?'—':report.cases.length+' / '+ctx.cases.length}
       detail={ctx.practicalUnavailable?'Carga pendiente':ctx.cases.length?'Resueltos en una sesión':'Sin casos disponibles'}/>
   </div>;
@@ -276,7 +285,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
       <div className="k3-columns"><div className="k3-stack">{context&&chart}{results}</div>
         <div className="k3-stack">{map}<section className="k3-panel"><h2>Próximo paso</h2>{errorRow}{goldRow}
           <LinkRow icon={BookOpen} label="Temas sin empezar" info="Busca contenido nuevo" go={()=>navigate('Estudiar',null,'new')}/>
-          <p>Las cifras de teoría se calculan sobre tu banco disponible. Consolidar exige acertar en sesiones distintas con 24 h de separación, sin errores intermedios.</p>
+          <p>Las cifras de teoría se calculan sobre tu banco disponible. {pilot?'Para consolidar una pregunta necesitas dos aciertos sin duda, separados al menos 24 horas. Un fallo, una duda o una respuesta en blanco reinician la comprobación.':'Consolidar exige acertar en sesiones distintas con 24 h de separación, sin errores intermedios.'}</p>
         </section></div></div>
     </>}
     {!demo&&!pilot&&<footer><button className="k3-link" onClick={()=>go({kind:'classic'})}>Ir al inicio clásico</button></footer>}

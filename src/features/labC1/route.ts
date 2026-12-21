@@ -31,8 +31,21 @@ const incremental=(events:Evidence[],seconds:number)=>{
     last.doubt?'doubt':(last.timeMs??0)>Math.max(90000,seconds*1500)?'slow':'recall';
   const due=kind==='recall'?Math.max(last.stamp+wait,anchor+intervals[Math.min(streak-1,4)]*day):
     last.stamp+(kind==='slow'?day:wait);
-  return {kind,due,reason:last.reason};
+  return {kind,due,reason:last.reason,consolidated:streak>=2&&kind==='recall'};
 };
+
+// Keep the first priority and the allocated set. Leave two unrelated tasks
+// before returning to the same topic, then relax the gap for a narrow pool.
+function interleave(source:Picked[]):Picked[]{
+  const pending=[...source],out:Picked[]=[];
+  while(pending.length){
+    const last=out[out.length-1]?.number,previous=out[out.length-2]?.number;
+    let index=pending.findIndex(x=>x.number!==last&&x.number!==previous);
+    if(index<0)index=pending.findIndex(x=>x.number!==last);
+    out.push(...pending.splice(Math.max(0,index),1));
+  }
+  return out;
+}
 
 function history(ctx:Context,trials:Trial[],entries:Entry[],now:number){
   const valid=new Set(ctx.questions.map(q=>q.id));
@@ -128,7 +141,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   const rng=random(Number(localKey(start).replace(/-/g,''))+rows.size);
   const fresh:Picked[]=[],review:Picked[]=[],pending:Picked[]=[],transfer:Picked[]=[];
   const topics=[...byTopic].map(([number,questions])=>{
-    let seen=0,right=0,issues=0,ready=0,repeat=0;
+    let seen=0,right=0,issues=0,ready=0,repeat=0,consolidated=0;
     const newItems:Question[]=[];
     const wanted=new Map<string,Picked>();
     for(const q of questions){
@@ -140,6 +153,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
       if(last.isCorrect&&!last.blank)right++;
       if(next.kind!=='recall')issues++;
       if(next.kind==='repeat')repeat++;
+      if(next.consolidated)consolidated++;
       const item={...next,q,number,weight:rank[next.kind]+Math.min(35,(now-next.due)/day*2)+(next.reason?6:0)};
       if(next.due<=now){review.push(item);ready++;}
       else pending.push(item);
@@ -161,7 +175,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
         fresh.push({q,number,kind:'fresh',due:now,weight:need+bonus-offset++*50+rng(10)});
       }
     }
-    return {number,title:catalogue.get(number)||'Tema '+number,seen,right,issues,ready,repeat,total:questions.length,need};
+    return {number,title:catalogue.get(number)||'Tema '+number,seen,right,issues,ready,repeat,consolidated,total:questions.length,need};
   });
   const sort=(a:Picked,b:Picked)=>b.weight-a.weight;
   const priorities=topics.filter(t=>t.issues||t.ready).sort((a,b)=>b.need-a.need||b.ready-a.ready);
@@ -190,7 +204,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   const impact=lastBlock(trials,rows,now);
   const freshCount=fresh.length+transfer.length;
   const capacity=Math.floor(totalMinutes*60/seconds);
-  const plan=pool.slice(0,max);
+  const plan=interleave(pool.slice(0,max));
   const title=stopped?days===0?'Hoy es el examen':'Actualiza tu fecha':!duration?'Día de descanso':
     !plan.length?'Descansa y consolida':first?'Sitúa tu punto de partida':
     lastDay?'Repaso de víspera':finalWeek?'Afina la recta final':

@@ -36,6 +36,33 @@ describe('C1 · itinerario',()=>{
     const short=itinerary({...base,trials,ctx:{...ctx,questions:questions.slice(0,34)}});
     expect(short.transfer).toHaveLength(0);
   });
+  it('spaces questions on the same topic without changing the highest priority or dropping items',()=>{
+    const r=itinerary({...base,minutes:10,trials:[event(0,day,false)]});
+    const numbers=r.plan.map(p=>p.number);
+    expect(r.plan[0].kind).toBe('repair');
+    expect(r.plan).toHaveLength(10);
+    expect(numbers.filter(n=>n===1).length).toBeGreaterThan(1);
+    expect(numbers.every((n,i)=>n!==numbers[i-1]&&n!==numbers[i-2])).toBe(true);
+    const single=itinerary({...base,ctx:{...ctx,questions:questions.filter(q=>q.category===questions[0].category)}});
+    expect(single.plan).toHaveLength(10);
+    expect(new Set(single.plan.map(p=>p.q.id)).size).toBe(10);
+  });
+  it('requires confident retrieval after 24 h and renews long-term checks even after consolidation',()=>{
+    const trials=[event(0,0,true)];
+    let at=now;
+    for(const interval of [1,3,7,14,30,30]){
+      const due=at+interval*day;
+      const before=itinerary({...base,trials,now:due-1});
+      expect(before.pending[0].due).toBe(due);
+      expect(before.topics[0].consolidated).toBe(trials.length>1?1:0);
+      expect(itinerary({...base,trials,now:due}).review[0].kind).toBe('recall');
+      at=due;trials.push(event(0,now-at,true));
+    }
+    for(const patch of [{blank:true},{doubt:true},{isCorrect:false}]){
+      const r=itinerary({...base,trials:[...trials,event(0,now-at-day,true,patch)],now:at+day});
+      expect(r.topics[0].consolidated).toBe(0);
+    }
+  });
   it('distinguishes confidence, blanks, slow answers and repeated mistakes',()=>{
     const trials=[event(2,day,false),event(2,3600000,false),event(0,3600000,true,{doubt:true}),
       event(1,3600000,false,{blank:true}),event(3,day,true,{timeMs:117000})];

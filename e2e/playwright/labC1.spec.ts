@@ -167,3 +167,42 @@ test('C1 piloto · lectura, supuesto, psicotécnico y simulacro de 100 sin escri
   expect(result.unexpected).toEqual([]);
   expect(result.crashes).toEqual([]);
 });
+
+test('C1 piloto · al volver distingue fallo repetido, duda y omisión, y después reactiva el repaso',async({page})=>{
+  const start=Date.now();
+  const advance=async(minutes:number)=>{
+    await page.clock.setFixedTime(new Date(start+minutes*60000));
+    await result.signIn();
+    await expect(page.locator('.lab-reasons')).toBeVisible();
+  };
+  await page.clock.setFixedTime(new Date(start));
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  const run=async(first:boolean)=>{
+    await click('10 minutos');await click('Empezar sesión');
+    for(let i=0;i<10;i++){
+      if(first&&i===1)await click('Marcar duda');
+      if(first&&i===2){await click('Dejar en blanco');continue;}
+      await page.locator('.qa-options button').nth(first&&i===0?1:0).click();
+      await click(i===9?'Finalizar':'Siguiente');
+    }
+    if(first)await click('Confirmar entrega');
+    await click('Ver mi nuevo plan');
+  };
+  await run(true);
+  const choices=page.locator('.lab-reasons li');
+  await advance(9);
+  await expect(choices.first()).toContainText('Otra del mismo apartado');
+  await advance(10);
+  await expect(choices.nth(0)).toContainText('Fallo repetido');
+  await expect(choices.nth(1)).toContainText('En blanco');
+  await expect(choices.nth(2)).toContainText('Acierto con duda');
+  await run(false);
+  await expect(page.locator('.lab-impact')).toContainText('recuperado 3 preguntas');
+  await advance(24*60+11);
+  await expect(choices.first()).toContainText('Repaso espaciado');
+  await click('Mi progreso');
+  await expect(page.locator('.lab-outlook')).toBeVisible();
+  expect(result.unexpected).toEqual([]);
+  expect(result.crashes).toEqual([]);
+});

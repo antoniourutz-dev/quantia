@@ -158,7 +158,7 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
       pilot={{
         hero:time=><Today route={route} time={time} busy={busy} begin={begin}/>,
         today:extras,insights:outlook,
-        planned:ready,review:route.review.filter(q=>['recall','slow','doubt','blank'].includes(q.kind)).map(m=>m.q),
+        topics:route.topics,planned:ready,review:route.review.filter(q=>['recall','slow','doubt','blank'].includes(q.kind)).map(m=>m.q),
         nextReview:route.pending.find(q=>q.kind!=='repair'&&q.kind!=='repeat')?.due??Infinity,
         adaptive:auto&&!route.stopped?{goal:!ready.length?'rest':route.plan.every(q=>q.kind==='repeat'||q.kind==='repair')?'repair':'mixed',
           minutes:!ready.length?0:route.lastDay?10:minutes,reason:route.title+'. '+(ready.length?ready.length+' preguntas elegidas según tu actividad.':'Sin tareas pendientes.')}:undefined,
