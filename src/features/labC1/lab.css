@@ -1,0 +1,119 @@
+.lab-entry{max-width:1070px;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.lab-door{display:grid;grid-template-columns:1.13fr 1fr;border:1px solid #d6e5ec;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 20px 70px #112c460e}
+.lab-door .k3-hero{border-radius:0;align-items:flex-start;padding:clamp(24px,4vw,48px)}
+.lab-door .k3-hero:after{background:linear-gradient(180deg,#0e2d4d 4%,#0e2d4ddd 35%,transparent 75%)}
+.lab-door .k3-hero h1{font-size:clamp(36px,4vw,48px);font-weight:770;letter-spacing:-.05em;max-width:96%;margin:24px 0 16px}
+.lab-door .k3-hero p{max-width:92%;line-height:1.7;font-size:15px}
+.lab-door .k3-art{height:74%;width:122%}
+.lab-form{display:grid;gap:18px;align-content:center;min-width:0}
+.lab-door .lab-form{padding:clamp(28px,4vw,55px)}
+.lab-form h2,.lab-form h1,.lab-settings h2,.lab .k3-session h1{font-size:clamp(21px,2.1vw,28px);font-weight:800;letter-spacing:-.04em;line-height:1.21;margin:0}
+.lab-form p,.lab-settings p{font-size:14px;color:var(--muted);margin:0}
+.lab-form label{display:grid;gap:7px;min-width:0;color:var(--ink);font-weight:700;font-size:13px}
+.lab-form :is(input,select){width:100%;min-width:0;font:500 16px var(--display);border:1px solid #b6cbd6;padding:12px 14px;border-radius:11px;background:#fcfdfe;color:var(--ink)}
+.lab-form :is(input,select):focus{outline:2px solid #007467;outline-offset:1px}
+.lab-pw{position:relative}
+.lab-pw input{padding-right:46px}
+.lab-pw button{display:grid;place-items:center;position:absolute;inset:0 0 0 auto;width:46px;color:var(--muted)}
+.lab-trust,.lab-foot,.lab-between,.lab .k3-brand nav,.lab-settings header,.lab-topic,.lab-next,.lab .k3-panel h2{display:flex;align-items:center;gap:10px}
+.lab-form .k3-link{justify-self:start}
+.lab-trust,.lab-foot{font-size:14px;color:var(--muted);line-height:1.55}
+.lab-trust svg,.lab-foot svg,.lab .k3-panel h2 svg{color:var(--accent);flex-shrink:0}
+.lab-foot,.lab-between,.lab-settings header{flex-wrap:wrap}
+.lab-foot{font-size:12px;border-top:1px solid var(--edge);padding-top:10px}
+.lab-foot button{margin-left:auto}
+.lab .lab-error,.lab-form .lab-error,.lab-loading{color:#953b24;padding:12px 15px;background:#fff2eb;border:1px solid #f6d5bd;border-radius:12px;font-size:14px;margin-bottom:12px}
+.lab-loading{background:#e8faf6;color:#006359;border-color:#96d6c6;position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:40;width:max-content;max-width:92%;box-shadow:0 4px 12px #112c461c}
+.lab-between,.lab-settings header{justify-content:space-between}
+.lab-settings{display:grid;gap:14px;margin-bottom:18px}
+.lab-settings label{font-size:14px;font-weight:650;display:flex;align-items:center;gap:9px}
+.lab-settings input{width:18px;height:18px;accent-color:#006d65;flex-shrink:0}
+.lab-reasons small,.lab-outlook small,.lab-reader small{color:var(--muted);font-size:12px}
+.lab-band{display:flex;height:8px;overflow:hidden;border-radius:9px;margin:17px 0 11px}
+.lab-band i{background:#edb353}
+.lab-band i:nth-child(2){background:#5b84b7}
+.lab-band i:nth-child(3){background:#079182}
+.lab-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
+.lab-key span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;background:#edb353;margin-right:6px}
+.lab-key span:nth-child(2):before{background:#5b84b7}
+.lab-key span:nth-child(3):before{background:#079182}
+.lab-reasons details,.lab-outlook details{border-top:1px solid var(--edge);margin-top:16px;padding-top:10px}
+.lab-reasons summary,.lab-outlook summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;padding:4px 0}
+.lab .lab-impact{background:#edf6f6;border-radius:12px;padding:12px;line-height:1.55;margin-top:12px}
+.lab-table{overflow:auto}
+.lab-table table{font-size:13px;width:100%;text-align:right}
+.lab-table :is(td,th){border-bottom:1px solid var(--edge);padding:9px 5px}
+.lab-table th:first-child{text-align:left}
+.lab-reasons li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--edge);font-size:13px}
+.lab-reasons li b{text-align:right;font-size:12px}
+.lab .lab-outlook h3{margin:22px 0 9px;font-size:15px}
+.lab-forecast,.lab-week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.lab-forecast>div{background:#eff7f8;border-radius:13px;padding:14px;display:grid;align-content:start}
+.lab-forecast b{font-size:clamp(20px,2.8vw,30px);letter-spacing:-.05em}
+.lab-week{grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:7px}
+.lab-week>div>div{display:flex;align-items:end;background:#ecf4f6;border-radius:6px;max-width:55px;height:65px;margin:5px auto}
+.lab-week i{background:#168a7d;border-radius:6px;width:100%}
+.lab-week [data-off=true] i{background:#9badbe}
+.lab-week [data-off=true] div{background:#e3e7ec}
+.lab-week b{font-size:13px}
+.lab .lab-reader{max-width:900px;margin:0 auto}
+.lab-reader .lab-between{margin:8px 0 18px}
+.lab-topic{font-size:14px;font-weight:700;margin:16px 0}
+.lab-topic svg{flex-shrink:0}
+.lab-resources{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}
+.lab-resources button{font-size:13px;padding:10px 14px;background:#eff4f7;border-radius:10px;color:#21445e;font-weight:700}
+.lab-resources [aria-pressed=true]{color:white;background:#096f65}
+.lab-text{font-size:15px;line-height:1.7;color:#233f55;overflow-wrap:anywhere;white-space:normal;min-width:0}
+.lab-reader .lab-text{font-size:clamp(16px,1.3vw,18px);max-width:74ch;margin:28px auto 38px}
+.lab-text :is(h1,h2,h3,h4){line-height:1.28;margin:1.4em 0 .65em;font-weight:750;color:#123551;letter-spacing:-.03em}
+.lab-text h1{font-size:1.6em}
+.lab .lab-text h2{display:block;font-size:1.38em}
+.lab-text h3{font-size:1.18em}
+.lab-text p,.lab .lab-text p{margin:.75em 0;color:inherit;font-size:inherit;line-height:inherit}
+.lab-text :is(ul,ol){padding-left:1.55em;list-style:revert}
+.lab-text li{margin:.5em 0}
+.lab-text blockquote{margin:1em 0;border-left:3px solid #188c79;background:#f1f8f6;padding:8px 18px}
+.lab-text .study-table-wrap,.lab-text pre{overflow:auto;max-width:100%}
+.lab-text table{width:100%;font-size:.92em;line-height:1.45;border-collapse:collapse}
+.lab-text :is(th,td){min-width:100px;border:1px solid #d6e3eb;padding:10px;vertical-align:top}
+.lab-text th{background:#eef6f6;text-align:left}
+.lab-text a{color:#006d65;text-decoration:underline}
+.lab .lab-case{padding:6px 15px;border:1px solid var(--edge);background:#f8fafc;border-radius:12px}
+.lab-jump>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:5px}
+.lab-jump button{border:1px solid #c1d3df;border-radius:8px}
+.lab-jump button[data-filled=true]{background:#e1f4ef;color:#036458}
+.lab-jump button[aria-current=step]{outline:2px solid #1b7c75}
+.lab .qa-options.qa-long button{text-align:left;justify-content:flex-start;line-height:1.55;white-space:pre-line}
+.lab .qa-studio h2{white-space:pre-line}
+.lab .k3-session.k3-panel{padding:clamp(16px,3vw,28px)}
+.lab .k3-session input,.lab .k3-session select{min-width:0}
+.lab .k3-session details>summary{line-height:1.55}
+@media(max-width:760px){
+  .lab-entry{justify-content:start;padding-top:16px;gap:14px;max-width:565px}
+  .lab-door{grid-template-columns:minmax(0,1fr);border-radius:19px}
+  .lab-door .k3-hero{padding:22px;min-height:194px}
+  .lab-door .k3-hero:after{background:linear-gradient(90deg,#102d4b 5%,#102d4bc9 52%,transparent 100%)}
+  .lab-door .k3-art{height:100%;width:95%}
+  .lab-door .k3-hero h1{font-size:28px;max-width:78%;margin:13px 0 9px}
+  .lab-door .k3-hero p{max-width:82%;font-size:13px;margin:0}
+  .lab-door .lab-form{padding:22px;gap:14px}
+  .lab .k3-brand{flex-wrap:wrap;gap:4px}
+  .lab .k3-brand nav{margin-left:auto}
+  .lab .k3-brand .k3-link{gap:4px}
+  .lab .k3-brand b{font-size:10px;padding:4px}
+  .lab .lab-forecast{gap:6px}
+  .lab-forecast>div{padding:10px 8px}
+  .lab-forecast small{font-size:11px}
+  .lab .k3-panel h2{gap:6px}
+  .lab-foot button{margin-left:0}
+  .lab .qa-studio .qa-between{flex-wrap:wrap}
+}
+@media(max-width:395px){
+  .lab .k3-brand b{display:none}
+  .lab .k3-brand>div{font-size:20px}
+  .lab .k3-brand nav{gap:7px}
+  .lab .k3-brand .k3-link{font-size:12px}
+  .lab .k3-caption{font-size:11px}
+  .lab .k3-session .k3-actions{flex-direction:column}
+  .lab-forecast b{font-size:18px}
+}

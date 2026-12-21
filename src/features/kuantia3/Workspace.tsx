@@ -25,6 +25,11 @@ export type Position={tab:Section; topic:number|null; query:string; filter:Statu
 export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
 type Props={
   agenda:WeekInput;
+  pilot?:{
+    hero:(time:ReactNode)=>ReactNode; insights:ReactNode; today:ReactNode;
+    planned:Question[]; review:Question[]; nextReview:number;
+    adaptive?:{goal:'mixed'|'repair'|'recall'|'rest';reason:string;minutes:DailyDuration|0};
+  };
   context:Context|null; attempts:Attempt[]; minutes:DailyDuration; setMinutes:(m:DailyDuration)=>void;
   days:number|null; gold?:GoldState; blocked?:boolean; canStudy:boolean; canExam:boolean;
   onAction:(a:Action)=>void; notice?:ReactNode; offline?:boolean; demo?:boolean;
@@ -44,7 +49,7 @@ function Tag({status}:{status:Status}){
 const empty:Context={userId:'',concepts:[],questions:[],activity:[],cases:[],practicalUnavailable:false};
 const fill=(part:number,total:number)=>total?(100*part/total)+'%':'0%';
 const num=(n:number)=>String(n).padStart(2,'0');
-export default function Workspace({agenda,context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
+export default function Workspace({agenda,pilot,context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
   const [now,tick]=useState(Date.now);
   useEffect(()=>{
     const timer=setInterval(()=>tick(Date.now()),60_000);
@@ -59,7 +64,9 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
   };
   const ctx=context??empty;
   const report=useMemo(()=>getRecord(ctx,now),[ctx,now]);
-  const {topics,stats,days:week,repair,due,errors,seen,covered}=report;
+  const {topics,stats,days:week,repair,errors,seen,covered}=report;
+  const due=pilot?.review??report.due;
+  const nextReview=pilot?.nextReview??report.nextReview;
   const skills=useMemo(()=>aptitudeRecord(attempts),[attempts]);
   const near=days!==null && days>=0 && days<=7;
   const plan=useMemo(()=>buildC1TodayPlan({...ctx,minutes,now,examNear:near}),[ctx,minutes,now,near]);
@@ -84,6 +91,7 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
   const continuation=gold?.resume;
   const weakest=topics.filter(row=>row.stats.reinforce>0).sort((a,b)=>b.stats.reinforce-a.stats.reinforce)[0];
   const runSlot=(slot:Slot)=>{
+    if(pilot&&!slot.minutes){navigate('Entrenar');return;}
     const limit=asDuration(slot.minutes);
     setMinutes(limit);
     if(slot.goal==='exam'&&slot.examCount&&canExam){go({kind:'exam',count:slot.examCount});return;}
@@ -100,11 +108,11 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
       if(next){go({kind:'practice',title:next.case.title,theory:[],practical:next});return;}
       navigate('Entrenar');return;
     }
-    const qs=slot.goal==='repair'?repair:slot.goal==='recall'&&due.length?due:selectC1ConceptMission(ctx.questions,ctx.activity,limit,Date.now());
+    const qs=pilot&&slot.offset===0&&pilot.adaptive?pilot.planned:slot.goal==='repair'?repair:slot.goal==='recall'&&due.length?due:selectC1ConceptMission(ctx.questions,ctx.activity,limit,Date.now());
     if(!qs.length){navigate('Entrenar');return;}
     go({kind:'practice',title:slot.goal==='repair'?'Laboratorio de fallos':slot.goal==='recall'?'Repaso de la semana':'Práctica mixta',theory:qs.slice(0,limit)});
   };
-  const schedule={...agenda,demo,locale:'es' as const,run:runSlot,days,busy:blocked,
+  const schedule={...agenda,demo,adaptive:pilot?.adaptive,lab:!!pilot,locale:'es' as const,run:runSlot,days,busy:blocked,
     evidence:{errors:repair.length,pending:due.length,area:weakest?.title,canExam,canCase:!!ctx.cases.length,canAptitude:true}};
   const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
@@ -172,8 +180,8 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
         <div className="k3-stack">
           {continuation&&<div className="k3-resume">{goldRow}</div>}
           <ScheduledToday {...schedule}>
-          {hero}
-          {actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
+          {pilot?pilot.hero(time):hero}
+          {!pilot&&actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
             {selectedTopic&&<p>Empiezas por el tema {selectedTopic.number} · {selectedTopic.title}.</p>}
             {reading?<p>Lee el apartado y después comprueba lo aprendido con sus preguntas.</p>:<>
               {!!reviewCount&&<p>Recuperas {reviewCount===1?'una pregunta pendiente':reviewCount+' preguntas pendientes'} de corrección o de confirmación en una segunda sesión.</p>}
@@ -183,6 +191,7 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
             {privateItems&&<p>Las preguntas externas de vista previa se corrigen en la sesión y no se guardan en el historial.</p>}
           </details>}
           </ScheduledToday>
+          {pilot?.today}
           <Week {...schedule}/>
           <section className="k3-panel"><header><h2>Por dónde seguir</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ver todo <ArrowRight size={15}/></button></header>
             {!continuation&&goldRow}{errorRow}{aptitudeRow}
@@ -192,7 +201,7 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
       </div>
     </>}
     {tab==='Estudiar'&&<>
-      <header><h1>Tu temario</h1>{!demo&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
+      <header><h1>Tu temario</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
       {selected?<section className="k3-panel k3-stack">
         <header><button className="k3-link" onClick={()=>move({...position,topic:null})}>← Todos los temas</button><Tag status={selected.status}/></header>
         <h2>Tema {selected.number} · {selected.title===('Tema '+selected.number)?'Ficha de estudio':selected.title}</h2>
@@ -230,8 +239,8 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
           {topics.filter(t=>t.stats.reinforce>0).sort((a,b)=>b.stats.reinforce-a.stats.reinforce).map(t=>
             <LinkRow key={t.number} label={t.title} icon={BookOpen} info={t.stats.reinforce+' por corregir · Ver tema '+t.number} go={()=>navigate('Estudiar',t.number)}/>)}
         </section>
-        <section className="k3-panel"><h2>Repaso espaciado</h2><p>{due.length?due.length+' preguntas para confirmar lo aprendido en otra sesión.':'Cuando hayan pasado 24 horas desde el primer acierto, podrás volver a comprobarlo.'}</p>
-          {Number.isFinite(report.nextReview)&&<p>Siguiente repaso · {when(report.nextReview)}.</p>}
+        <section className="k3-panel"><h2>Repaso espaciado</h2><p>{due.length?due.length+' preguntas para confirmar lo aprendido en otra sesión.':pilot?'Los aciertos seguros vuelven tras 1, 3, 7, 14 y 30 días. Las dudas vuelven antes.':'Cuando hayan pasado 24 horas desde el primer acierto, podrás volver a comprobarlo.'}</p>
+          {Number.isFinite(nextReview)&&<p>Siguiente repaso · {when(nextReview)}.</p>}
           {due.length>0&&<button className="k3-secondary" disabled={blocked} onClick={()=>practice(due,'Repaso espaciado')}>Repasar {Math.min(minutes,due.length)} <Check size={17}/></button>}</section>
         <section className="k3-panel"><h2>Casos prácticos</h2>
           {!ctx.cases.length&&<p>{ctx.practicalUnavailable?'Los casos no se han podido cargar.':'No hay casos disponibles ahora.'}</p>}
@@ -240,7 +249,7 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
             go={()=>practice([],c.case.title,c)}/>)}
         </section>
       </div><div className="k3-stack"><section className="k3-panel"><h2>Otras modalidades</h2>{goldRow}{aptitudeRow}
-        {!demo&&<LinkRow icon={Target} label="Test a tu medida" info="Elige origen, bloque y cantidad" go={()=>go({kind:'tests'})}/>}</section>{results}</div></div>
+        {!demo&&!pilot&&<LinkRow icon={Target} label="Test a tu medida" info="Elige origen, bloque y cantidad" go={()=>go({kind:'tests'})}/>}</section>{results}</div></div>
     </>}
     {tab==='Examinarme'&&<>
       <h1>Ensayo de examen</h1>
@@ -252,8 +261,9 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
         {aptitudeRow}<LinkRow icon={Trophy} label="Consultar mi progreso" info="Cobertura, aciertos y constancia" go={()=>navigate('Mi progreso')}/></section></div>
     </>}
     {tab==='Mi progreso'&&<>
-      <header><h1>Mi expediente</h1>{!demo&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
+      <header><h1>Mi expediente</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
       {meters}
+      {pilot?.insights}
       {context&&<section className="k3-panel">
         <header><h2>Cómo evolucionan tus fallos</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ir al laboratorio <ArrowRight size={15}/></button></header>
         <div className="k3-recovery">
@@ -269,6 +279,6 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
           <p>Las cifras de teoría se calculan sobre tu banco disponible. Consolidar exige acertar en sesiones distintas con 24 h de separación, sin errores intermedios.</p>
         </section></div></div>
     </>}
-    {!demo&&<footer><button className="k3-link" onClick={()=>go({kind:'classic'})}>Ir al inicio clásico</button></footer>}
+    {!demo&&!pilot&&<footer><button className="k3-link" onClick={()=>go({kind:'classic'})}>Ir al inicio clásico</button></footer>}
   </div>;
 }

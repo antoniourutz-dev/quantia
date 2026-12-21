@@ -14,6 +14,8 @@ export type WeekProps={
   days:number|null;
   evidence:Evidence;
   busy?:boolean;
+  lab?:boolean;
+  adaptive?:Pick<Slot,'goal'|'minutes'|'reason'>;
   demo?:boolean;
   request?:number;
   onSeen?:()=>void;
@@ -32,7 +34,7 @@ export function ScheduledToday(props:WeekProps & {children:ReactNode}){
     ...evidence,signal:causeOfWeek(personal.entries,now),lastExam:historySummary(sessions,now).lastExam,
   },t)[0];
   const rest=!slot.minutes;
-  const show=personal.customized||days===0||days===1;
+  const show=!props.adaptive&&(personal.customized||days===0||days===1||(props.lab&&days!==null&&days<0));
   useEffect(()=>setAlternative(false),[personal.calendar,days]);
   if(!show)return <>{children}</>;
   if(alternative)return <>
@@ -49,13 +51,13 @@ export function ScheduledToday(props:WeekProps & {children:ReactNode}){
       {!rest?<button type="button" disabled={busy} className="kp-cta" onClick={()=>run(slot)}>
         {slot.goal==='exam'?t('Preparar simulacro','Simulakroa prestatu'):t('Empezar sesión','Saioa hasi')}<ArrowRight size={16}/>
       </button>:onDate&&slot.goal==='past'&&<button type="button" className="kp-cta" onClick={onDate}>{t('Actualizar fecha','Data eguneratu')}</button>}
-      <button type="button" className="kp-link" onClick={()=>setAlternative(true)}>
+      <button type="button" className="kp-link" onClick={()=>props.lab&&rest?run(slot):setAlternative(true)}>
         {rest?t('Practicar por mi cuenta','Neure kabuz praktikatu'):t('Cambiar solo hoy','Gaur bakarrik aldatu')}
       </button>
     </div>
   </section>;
 }
-export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,request,onSeen,demo}:WeekProps){
+export function Week({adaptive,personal,locale,days,evidence,sessions,busy,run,onDate,request,onSeen,demo}:WeekProps){
   const [stamp,setStamp]=useState(Date.now);
   const [pick,setPick]=useState<number|null>(null);
   const [draft,setDraft]=useState<Calendar|null>(null);
@@ -77,6 +79,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
   const signal=causeOfWeek(personal.entries,now);
   const facts={...evidence,signal,lastExam:past.lastExam};
   const slots=planWeek(now,personal.calendar,days,facts,t);
+  if(adaptive)slots[0]={...slots[0],...adaptive,examCount:undefined};
   const minutes=slots.reduce((sum,d)=>sum+d.minutes,0);
   const active=pick===null?null:slots[pick];
   const fmt=(m:number)=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
