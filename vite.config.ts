@@ -69,6 +69,8 @@ export default defineConfig({
         // Keep initial PWA precache lean: heavy on-demand & admin chunks are cached on first use via runtimeCaching.
         globIgnores: [
           'assets/Admin*.js',
+          'assets/AptitudeStudio*.js',
+          'assets/AptitudeStudio*.css',
           'assets/audioSanitizer*.js',
           'assets/ffmpeg-core*.js',
           'assets/TelemetryDebugPanel*.js',

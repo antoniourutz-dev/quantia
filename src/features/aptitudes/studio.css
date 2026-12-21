@@ -1,0 +1,116 @@
+.qa-studio {
+  --ink:#192742; --soft:#53647d; --edge:#dce4f0; --indigo:#4338ca;
+  max-width:1080px; margin:auto; color:var(--ink); font-size:.94rem; line-height:1.55;
+  padding-bottom:2rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+.qa-studio:focus { outline:none }
+.qa-stack { display:flex; flex-direction:column; gap:1rem; min-width:0 }
+.qa-studio * {min-width:0}
+.qa-studio h2,.qa-studio h3 { font-weight:750; line-height:1.3; letter-spacing:-.02em; text-wrap:pretty }
+.qa-studio h2 {font-size:clamp(1.05rem,2.1vw,1.38rem)}
+.qa-studio h3 {font-size:1.1rem}
+.qa-studio p { color:var(--soft); font-size:.91rem }
+.qa-studio small,.qa-studio .qa-fine {color:var(--soft);font-size:.8rem}
+.qa-studio button { display:inline-flex; align-items:center; justify-content:center; gap:.48rem; min-height:44px; font-size:.9rem; font-weight:650; border-radius:12px; transition:background .15s, border-color .15s }
+.qa-studio button:disabled {opacity:.58;cursor:default}
+.qa-studio button svg:not([viewBox="0 0 100 100"]) {flex-shrink:0}
+.qa-between,.qa-line { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem }
+.qa-between {justify-content:space-between}
+.qa-studio>.qa-between:first-child {margin-bottom:-.6rem}
+.qa-panel { background:white; padding:clamp(.85rem,2.5vw,1.55rem); border:1px solid var(--edge); border-radius:20px; box-shadow:0 3px 14px #25305b05 }
+.qa-panel.qa-stack {gap:.9rem}
+.qa-studio .qa-back,.qa-studio .qa-link {color:var(--indigo);align-self:flex-start;text-align:left}
+.qa-studio .qa-link {font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.qa-studio .qa-secondary,.qa-studio .qa-primary,.qa-feature button {padding:.72rem 1rem}
+.qa-studio .qa-primary {background:var(--indigo);color:white}
+.qa-studio .qa-primary:not(:disabled):hover {background:#312e81}
+.qa-studio .qa-secondary {background:white;border:1px solid var(--edge)}
+.qa-feature {background:linear-gradient(115deg,#182753,#3730a3);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:clamp(1.1rem,3vw,2rem);border-radius:20px;color:white}
+.qa-feature h2 {font-size:clamp(1.28rem,2.6vw,1.66rem);margin:.24rem 0}
+.qa-feature small {color:#b8f5e7;font-weight:650}
+.qa-feature p {color:#e0e7ff}
+.qa-feature button {color:#312e81;background:white;min-width:8rem}
+.qa-layout {display:grid;grid-template-columns: minmax(0,1.6fr) minmax(310px,1fr); align-items:start;gap:1.15rem}
+.qa-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.65rem}
+.qa-cards button {background:white;justify-content:space-between;gap:.75rem;text-align:left;border:1px solid var(--edge);padding:.94rem .85rem}
+.qa-cards button:first-child:last-child,.qa-cards button:first-child:nth-last-child(odd) {grid-column:1/-1}
+.qa-cards button span {flex:1}
+.qa-cards small {display:block;font-weight:450;line-height:1.35;margin-top:.18rem}
+.qa-cards button>svg {color:var(--indigo)}
+.qa-studio legend {font-size:.82rem;font-weight:700;margin-bottom:.3rem}
+.qa-picks,.qa-tabs {display:flex;gap:.2rem;padding:.23rem;border-radius:13px;background:#edf1f8}
+.qa-picks button,.qa-tabs button {flex:1; padding:.25rem;font-size:.81rem;line-height:1.3;color:#465776}
+.qa-tabs button {font-size:.9rem}
+.qa-picks button[aria-pressed=true],.qa-tabs button[aria-pressed=true] {background:white;box-shadow:0 1px 5px #1d234522;color:var(--indigo)}
+.qa-notice {border-color:#e4b85d;background:#fffaf0}
+.qa-studio .qa-note {border-left:3px solid #0d9488;background:#ecfdf5;padding:.85rem 1rem;border-radius:0 12px 12px 0;color:#115e59;font-size:.92rem}
+.qa-studio progress {display:block;width:100%;height:.42rem;border:none;border-radius:9px;overflow:hidden;background:#e2e8f0;accent-color:var(--indigo)}
+.qa-studio progress::-webkit-progress-bar {background:#e2e8f0}
+.qa-studio progress::-webkit-progress-value {background:var(--indigo);border-radius:9px}
+.qa-time {display:flex;gap:.4rem;align-items:center}
+.qa-options {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.qa-options.qa-visual {grid-template-columns:repeat(4,1fr)}
+.qa-options.qa-long {grid-template-columns:1fr}
+.qa-options button {border:1.5px solid var(--edge);padding:.75rem;min-height:56px;justify-content:flex-start;text-align:left;line-height:1.45}
+.qa-options button b {border-radius:8px;display:grid;place-items:center;background:#edf1f8;font-size:.82rem;flex:0 0 28px;height:28px}
+.qa-options button:disabled {opacity:1}
+.qa-options.qa-visual button {flex-direction:column;position:relative;padding:.45rem}
+.qa-visual button>svg:last-child:not(:only-of-type) {position:absolute;right:.25rem;top:.25rem}
+.qa-visual svg[viewBox="0 0 100 100"] {width:min(100%,92px)}
+.qa-sequence {display:grid;gap:.5rem;max-width:740px;width:100%;align-items:center;margin:auto;background:#f6f8fc;padding:1rem;border-radius:16px}
+.qa-sequence svg {width:100%}
+.qa-hole {display:grid;place-items:center;aspect-ratio:1;border:2px dashed #99a8d1;font-size:1.4rem;border-radius:15%;color:var(--indigo);font-weight:bold}
+.qa-studio .qa-cards button:hover,.qa-options button:not(:disabled):hover {border-color:#818cf8}
+.qa-cards button[aria-pressed=true],.qa-options button[aria-pressed=true] {background:#eef2ff;border-color:#4f46e5;color:#3730a3;box-shadow:inset 0 0 0 1px #4f46e5}
+.qa-options button.qa-right {background:#ecfdf5;border-color:#047857;color:#065f46;box-shadow:none}
+.qa-options button.qa-wrong {background:#fff1f2;border-color:#be123c;color:#9f1239;box-shadow:none}
+.qa-clues {padding:1rem 1rem 1rem 2rem;list-style:disc;background:#f6f8fc;border-radius:14px}
+.qa-clues li+li {margin-top:.4rem}
+.qa-symbols {display:grid;grid-template-columns: .85fr 1.15fr;gap:.8rem}
+.qa-symbols>div {display:grid;gap:.65rem;align-items:center;background:#f5f7fb;text-align:center;padding:1rem .25rem;border-radius:12px}
+.qa-symbols b,.qa-symbol {font-family:'Segoe UI Symbol','DejaVu Sans',sans-serif;letter-spacing:.1em;color:var(--indigo);font-size:clamp(.95rem,2vw,1.25rem)}
+.qa-symbol {font-size:1.5rem;flex:1;text-align:center}
+.qa-grid {text-align:right;width:100%;font-size:clamp(.79rem,2vw,.96rem)}
+.qa-grid caption {font-size:.8rem;margin-bottom:.55rem;color:var(--soft)}
+.qa-grid th,.qa-grid td {padding:.65rem .32rem;border-bottom:1px solid var(--edge);text-align:center}
+.qa-grid th:first-child {text-align:left}
+.qa-grid tr:first-child,.qa-grid tr:last-child,.qa-grid td:last-child {font-weight:700;background:#f5f7fb}
+.qa-target {color:var(--indigo);background:#dbeafe;font-weight:bold}
+.qa-chart {display:grid;gap:.78rem}
+.qa-chart>div {display:grid;grid-template-columns:4.5rem 1fr 3ch;gap:.75rem;align-items:center}
+.qa-chart>div>div {background:#eff3fa;border-radius:6px}
+.qa-chart i {display:block;background:linear-gradient(90deg,#4338ca,#6366f1);border-radius:6px;height:1.35rem}
+.qa-studio details+details {border-top:1px solid var(--edge)}
+.qa-studio summary {padding:.68rem .1rem;font-weight:650;cursor:pointer}
+.qa-map {display:flex;flex-wrap:wrap;gap:.5rem}
+.qa-map button {width:44px;border:1px solid var(--edge)}
+.qa-filled {background:#e0e7ff}
+.qa-map button[aria-current] {border:2px solid var(--indigo)}
+.qa-metrics {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.qa-metrics span {background:#f3f6fb;padding:.9rem;border-radius:14px;font-size:.8rem}
+.qa-metrics b {display:block;font-size:clamp(1rem,2vw,1.4rem);color:#3730a3}
+.qa-studio .qa-score {display:flex;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--edge);padding:.8rem}
+.qa-solution svg {width:72px}
+@media(max-width:860px) {
+  .qa-layout {grid-template-columns:1fr}
+  .qa-cards {grid-template-columns:1fr 1fr}
+  .qa-cards button {padding:.72rem;gap:.5rem}
+  .qa-cards button svg:last-child {display:none}
+}
+@media(max-width:540px){
+  .qa-studio {gap:.75rem}
+  .qa-tabs button {font-size:clamp(.67rem,3vw,.83rem);padding:.12rem;flex:auto}
+  .qa-cards button {align-items:start;flex-direction:column}
+  .qa-cards small {font-size:.77rem}
+  .qa-options {gap:.4rem}
+  .qa-options button {padding:.55rem;gap:.35rem}
+  .qa-options.qa-visual button {padding:.45rem .12rem}
+  .qa-sequence {gap:3px;padding:.55rem 0}
+  .qa-metrics span {padding:.6rem .4rem;font-size:.73rem}
+  .qa-symbols {gap:.4rem}
+  .qa-symbols b {letter-spacing:.02em}
+}
+@media(max-width:390px){
+  .qa-options:not(.qa-visual) {grid-template-columns:1fr}
+  .qa-picks button {font-size:.73rem}
+}

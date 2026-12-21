@@ -39,6 +39,7 @@ import {
   usePracticeSessionHandlers,
   type ActiveTestSupportState,
 } from '../../features/authenticatedShell/usePracticeSessionHandlers';
+import QuickNavigation from '../../features/authenticatedShell/QuickNavigation';
 import ShellSidebar from './ShellSidebar';
 import ShellDesktopHeader from './ShellDesktopHeader';
 import PracticeEmptyStateBanner from './PracticeEmptyStateBanner';
@@ -123,6 +124,7 @@ const loadStudyInterface = () => import('../StudyInterface');
 const loadPostTestStats = () => import('../PostTestStats');
 const loadStudyExplorer = () => import('../StudyExplorer');
 const loadSettingsPanel = () => import('../SettingsPanel');
+const AptitudeStudio = lazy(() => import('../../features/aptitudes/AptitudeStudio'));
 const loadStatsDashboard = () => import('../StatsDashboard');
 const loadStudyQuestionBank = () => import('../StudyQuestionBank');
 const loadMyNotesAndHighlights = () => import('../MyNotesAndHighlights');
@@ -263,6 +265,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [currentView, setCurrentView] = useState<View>(()=>goldWorkspace?'gold-learning':isStudyHash(window.location.hash)?'study-topics':'dashboard');
   const goldWorkspaceActive=goldSurfaceEnabled&&goldWorkspace?.scope===goldContinuity&&
     (currentView==='gold-learning'||currentView==='test-active'||currentView==='test-results');
+  const aptitudeReturn = useRef<View>('test-selection');
+  const aptitudeAllowed = isC1TopicCurriculum(curriculum);
+  useEffect(() => {
+    if(currentView==='aptitudes'&&!aptitudeAllowed)setCurrentView('test-selection');
+  },[currentView,aptitudeAllowed]);
   const navigationView:View=goldWorkspaceActive?'gold-learning':currentView;
   useEffect(()=>{
     if(!goldSurfaceEnabled)return;
@@ -537,17 +544,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     // Keep the initial authenticated data request ahead of speculative modules.
     const timer = window.setTimeout(() => {
       first = requestIdle(() => {
-        if (cancelled) return;
+        if (cancelled || document.hidden || !navigator.onLine) return;
         warmStudentView(hasStudyTopics ? 'study-topics' : 'study-bank');
-        warmStudentView('stats');
         if (currentView !== 'test-selection') warmStudentView('test-selection');
         second = requestIdle(() => {
-          if (cancelled) return;
-          warmStudentView('settings');
-          if (hasStudyTopics) warmStudentView('study-bank');
-          // These existing practice chunks are warmed only after primary navigation.
-          warmStudentView('test-active');
-          warmStudentView('test-results');
+          if (cancelled || document.hidden || !navigator.onLine) return;
+          // Stats, settings and results already load on navigation intent.
+          if (currentView === 'test-selection') warmStudentView('test-active');
         }, 4500);
       }, 2000);
     }, 1400);
@@ -1193,7 +1196,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const compactGoldPractice = inlinePractice && Boolean(activeSession?.goldJourneyId);
   const focusActive = inlinePractice && practiceFocus;
   const showShellChrome = !isTesting || inlinePractice;
-  const practiceTitle = goldWorkspaceActive?'GOLD-LEARNING':inlinePractice ? (activeSession?.goldJourneyId ? t('Práctica guiada', 'Praktika gidatua') : activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
+  const practiceTitle = currentView==='aptitudes'?'Psicotécnicos y competencias':goldWorkspaceActive?'GOLD-LEARNING':inlinePractice ? (activeSession?.goldJourneyId ? t('Práctica guiada', 'Praktika gidatua') : activeSession?.source === 'coach' ? t('Sesión guiada de hoy', 'Gaurko saio gidatua') : t('Realizar test', 'Testa egin')) : undefined;
   const theoryReturnActive = currentView === 'study-topics' && Boolean(theoryReturnSessionId && activeSession?.id === theoryReturnSessionId && lastTestPayload);
   const returnFromTheory = useCallback(() => {
     if (!theoryReturnSessionId || activeSession?.id !== theoryReturnSessionId || !lastTestPayload) return;
@@ -1202,6 +1205,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setCurrentView('test-results');
   }, [theoryReturnSessionId, activeSession?.id, lastTestPayload]);
   const selectShellView = (next: View) => {
+    if(next==='aptitudes') {
+      if(!aptitudeAllowed||currentView==='aptitudes')return;
+      aptitudeReturn.current=['dashboard','stats'].includes(currentView)?currentView:'test-selection';
+    }
     if(next==='gold-learning'&&(!goldMenuAllowed||goldWorkspaceActive))return;
     if(goldWorkspaceActive&&syncingSession)return;
     if (currentView === 'test-active') {
@@ -1238,7 +1245,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const mobileHeaderPadding = isStudyView ? 'pt-[calc(4.5rem+env(safe-area-inset-top))]' : 'pt-[calc(5.15rem+env(safe-area-inset-top))]';
   const activeMobileTab = (() => {
     if(goldWorkspaceActive)return 'gold-learning';
-    if (currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active') return 'test-selection';
+    if (currentView === 'aptitudes'||currentView === 'test-selection' || currentView === 'test-results' || currentView === 'test-active') return 'test-selection';
     if (currentView === 'stats') return 'stats';
     if (isStudyView) return 'study';
     if (currentView === 'settings') return 'settings';
@@ -1545,6 +1552,15 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 );
               };
   const dailyRecommendation = currentView==='dashboard' ? renderDailyRecommendation() : null;
+  const quickNav = !isTesting&&!syncingSession&&!isAdminView&&!goldWorkspaceActive&&!readerVisible&&currentView!=='aptitudes'&&currentView!=='telemetry' ?
+    <QuickNavigation key={curriculum} onSelect={selectShellView} topics={hasStudyTopics} aptitude={aptitudeAllowed} gold={goldMenuAllowed} memory={memoryAllowed} manager={hasManagementAccess}/>:undefined;
+  const aptitudeLink = aptitudeAllowed ? <button type="button" className="q-panel my-3 flex w-full items-center gap-3 p-4 text-left hover:border-indigo-400" onClick={()=>selectShellView('aptitudes')}>
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="27" height="27" stroke="currentColor" strokeWidth="2" fill="none"><path d="M16 3 23 14H9Z"/><circle cx="9" cy="23" r="5"/><rect x="19" y="18" width="10" height="10" rx="2"/></svg>
+    </span>
+    <span className="min-w-0 flex-1"><strong className="block text-sm text-slate-900">Psicotécnicos y competencias</strong><span className="block text-xs text-slate-600">Aptitudes, criterio profesional y estilo de trabajo</span></span>
+    <span aria-hidden="true" className="text-xl text-indigo-700">→</span>
+  </button>:null;
   const statsRecommendation = goldSurfaceEnabled ? (hasManagementAccess ? renderC1Recommendation() : <section className="q-panel q-card-pad space-y-2"><h2 className="q-title">Tu sesión de hoy</h2><p className="text-sm text-slate-600">Consulta tu recomendación personalizada y continúa tu itinerario desde Inicio.</p><button type="button" className="q-button q-button--secondary px-3 text-sm" onClick={()=>setCurrentView('dashboard')}>Ver mi sesión</button></section>) : undefined;
 
   return (
@@ -1583,6 +1599,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             canManageQuestions={canManageQuestions}
             currentView={navigationView}
             goldAllowed={goldMenuAllowed}
+            aptitudeAllowed={aptitudeAllowed}
             isStudyView={isStudyView}
             memoryAllowed={memoryAllowed}
             studyHomeView={studyHomeView}
@@ -1596,6 +1613,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
         {showMobileTopBar ? (
           <MobileTopBar
+            quickNav={quickNav}
             practiceLocked={inlinePractice||Boolean(goldWorkspaceActive&&syncingSession)}
             title={mobileTitle}
             subtitle={mobileSubtitle}
@@ -1671,6 +1689,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           <div className="q-workspace-content">
           {showShellChrome && (
             <ShellDesktopHeader
+              quickNav={quickNav}
               titleOverride={practiceTitle ?? (isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : undefined)}
               currentView={navigationView}
               isTestSelectionView={isTestSelectionView || inlinePractice || goldWorkspaceActive}
@@ -1725,7 +1744,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {!goldWorkspaceActive&&currentView === 'dashboard' ? (
             <Dashboard
               curriculum={curriculum}
-              dailyRecommendation={dailyRecommendation}
+              dailyRecommendation={aptitudeAllowed?<>{dailyRecommendation}{aptitudeLink}</>:dailyRecommendation}
               secondaryHydrated={Boolean(bundle) && !dashboardSecondaryHydrating}
               actionsDisabled={!bundle}
               coachLabel={
@@ -1828,7 +1847,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 setSelectedLawFilter(null);
                 setCurrentView('test-selection');
               }}
-              priorityAreas={(bundle?.weakCategories ?? []).slice(0, 4).map((area) => ({
+              priorityAreas={(bundle?.weakCategories ?? []).filter(a=>a.attempts>0 && a.incorrectAttempts>0).slice(0, 4).map((area) => ({
                 label: getCurriculumCategoryGroupLabel(curriculum, area.category) ?? area.category,
                 attempts: area.attempts,
                 incorrectAttempts: area.incorrectAttempts,
@@ -1861,10 +1880,18 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                   {simExam.loading && <p role="status">{t('Cargando preguntas del simulacro…','Simulakroko galderak kargatzen…')}</p>}
                 </section>
               )}
+              {aptitudeLink}
               {hasManagementAccess ? (goldSurfaceEnabled ? renderC1Recommendation(testSelectionPanel) : <>{renderDailyRecommendation()}{testSelectionPanel}</>) : <>{testSelectionPanel}</>}
             </div>
           ) : null}
 
+          {currentView==='aptitudes'&&aptitudeAllowed&&(
+            <AppErrorBoundary onBack={()=>setCurrentView('test-selection')}>
+              <Suspense fallback={screenLoader}>
+                <AptitudeStudio key={session.user.id+':'+curriculum} user={session.user.id} onBack={()=>setCurrentView(aptitudeReturn.current)}/>
+              </Suspense>
+            </AppErrorBoundary>
+          )}
           {currentView === 'study' ? (
             <Suspense fallback={screenLoader}>
               <StudyExplorer
@@ -2286,7 +2313,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             >
             <Suspense fallback={screenLoader}>
               <StatsDashboard
-                recommendation={statsRecommendation}
+                recommendation={aptitudeAllowed?<>{statsRecommendation}{aptitudeLink}</>:statsRecommendation}
                 key={session.user.id + ':' + curriculum}
                 results={statsResults}
                 bundle={bundle}

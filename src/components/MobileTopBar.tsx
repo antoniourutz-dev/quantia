@@ -11,6 +11,7 @@ import type { CurriculumOption } from '../lib/quantiaApi';
 
 export default function MobileTopBar({
   title,
+  quickNav,
   subtitle,
   statusLabel,
   dotClass,
@@ -24,6 +25,7 @@ export default function MobileTopBar({
   onLogout,
 }: {
   title: string;
+  quickNav?: React.ReactNode;
   subtitle: string;
   statusLabel?: string | null;
   dotClass: string;
@@ -89,6 +91,7 @@ export default function MobileTopBar({
             </div>
 
             <div className="flex items-center gap-2">
+              {quickNav}
               <button
                 type="button"
                 disabled={practiceLocked}
@@ -104,7 +107,8 @@ export default function MobileTopBar({
                   compact ? 'h-11 max-w-[8.5rem] text-xs' : 'h-11 max-w-[9.75rem] text-xs'
                 }`}
               >
-                <span className="min-w-0 truncate">{t('Oposición', 'Oposizioa')}</span>
+                <span className={quickNav?'hidden min-w-0 truncate sm:inline':'min-w-0 truncate'}>{t('Oposición', 'Oposizioa')}</span>
+                {quickNav&&<span className="sm:hidden" aria-hidden="true"><svg width="16" height="16" stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></span>}
                 <ChevronDown size={14} className="shrink-0" aria-hidden="true" />
               </button>
 
