@@ -149,8 +149,9 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
   const meters=context&&<div className="k3-metrics">
     <Metric label="Cobertura" value={percentage(seen,stats.total)} detail={seen+' de '+stats.total+' preguntas'}/>
     <Metric label="Precisión" value={percentage(report.right,seen)} detail="Último intento por pregunta"/>
-    <Metric label="Consolidadas" value={String(stats.mastered)} detail="Aciertos separados por 24 h"/>
-    <Metric label="Casos completos" value={ctx.practicalUnavailable?'—':report.cases.length+' / '+ctx.cases.length} detail="Resueltos en una sesión"/>
+    <Metric label="Consolidadas" value={String(stats.mastered)} detail="Aciertos separados por 24 h"/>
+    <Metric label="Casos completos" value={ctx.practicalUnavailable||!ctx.cases.length?'—':report.cases.length+' / '+ctx.cases.length}
+      detail={ctx.practicalUnavailable?'Carga pendiente':ctx.cases.length?'Resueltos en una sesión':'Sin casos disponibles'}/>
   </div>;
   const results=<section className="k3-panel k3-skills">
     <header><h2>Perfil de aptitudes</h2><span className="k3-muted">{skills.covered} / 8 practicadas</span></header>

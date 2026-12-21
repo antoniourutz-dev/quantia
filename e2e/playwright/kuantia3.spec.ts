@@ -124,3 +124,19 @@ test('La oposición general comparte navegación, preferencias y acceso a la fec
   await week.getByRole('button',{name:'Fecha de examen'}).click();
   await expect(page.locator('#settings-exam-date')).toBeFocused();
 });
+
+test('Asteko ordutegia eta praktika mistoa euskaraz',async({page})=>{
+  await setupMockQuantia(page,false,'goi_teknikaria');
+  await page.goto('/');
+  const week=page.getByRole('region',{name:'Nire astea'});
+  await expect(week.locator('.kp-days button')).toHaveCount(7);
+  for(const name of await week.locator('.kp-days button span').allTextContents())expect(['Gaur','Al','Ar','Az','Og','Or','Lr','Ig']).toContain(name);
+  await week.getByRole('button',{name:'Antolatu'}).click();
+  const day=week.locator('.kp-fields').first();
+  await day.locator('select').first().selectOption('30');
+  await day.locator('select').last().selectOption('mixed');
+  await week.getByRole('button',{name:'Astea gorde'}).click();
+  await expect(page.locator('.kp-scheduled h1')).toHaveText('Praktika mistoa');
+  await page.locator('.kp-scheduled .kp-cta').click();
+  await expect(page.locator('.q-practice-answer-count').first()).toContainText('erantzunda');
+});

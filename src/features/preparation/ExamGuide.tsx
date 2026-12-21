@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {Timer} from 'lucide-react';
 import type {PracticeSessionSummary} from '../../types';
 import type {AppLocale} from '../../lib/locale';
-import {translate} from './plan';
+import {localKey,translate} from './plan';
 import {examPace} from './analysis';
 
 function duration(seconds:number){
@@ -34,7 +34,7 @@ export function ExamGuide({count,sessions,locale}:{count:number;sessions:Practic
     {logs.length>0&&<div className="kp-previous">
       <strong>{t('Últimos simulacros de esta longitud','Luzera honetako azken simulakroak')}</strong>
       {logs.map(s=><div key={s.id}>
-        <time dateTime={s.finishedAt}>{new Date(s.finishedAt).toLocaleDateString(locale==='eu'?'eu-ES':'es-ES',{day:'numeric',month:'short',year:'numeric'})}</time>
+        <time dateTime={s.finishedAt}>{locale==='eu'?localKey(new Date(s.finishedAt)):new Date(s.finishedAt).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</time>
         <span>{s.score} / {s.total} {t('aciertos','zuzen')}</span>
       </div>)}
       <small>{t('Aciertos sin penalización. El temario y la dificultad pueden variar.','Asmatutakoak, zigorrik gabe. Gaiak eta zailtasuna alda daitezke.')}</small>

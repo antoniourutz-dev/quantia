@@ -4,7 +4,7 @@ import {ArrowRight,CalendarDays,Check,ChevronDown,ChevronUp,Clock3,Settings2,X} 
 import {availableTargets,causes,defaults,historySummary,localKey,names,planWeek,strategies,translate,windows,type Calendar,type Evidence,type Minutes,type Slot,type Target} from './plan';
 import {causeOfWeek,type PersonalPlan} from './usePreparation';
 import type {PracticeSessionSummary} from '../../types';
-import type {AppLocale} from '../../lib/locale';
+import {getWeekdayLabels,type AppLocale} from '../../lib/locale';
 
 export type WeekInput=Pick<WeekProps,'personal'|'sessions'|'request'|'onSeen'|'onDate'>;
 export type WeekProps={
@@ -64,8 +64,15 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
   const now=new Date(stamp);
   const t=translate(locale);
   const dic=names(t);
-  const intl=locale==='eu'?'eu-ES':'es-ES';
-  const date=(day:Date,format:Intl.DateTimeFormatOptions)=>day.toLocaleDateString(intl,format);
+  const date=(day:Date,format:Intl.DateTimeFormatOptions)=>{
+    // Some mobile browsers have no eu-ES locale data and silently substitute English.
+    if(locale==='eu'){
+      const long=['igandea','astelehena','asteartea','asteazkena','osteguna','ostirala','larunbata'];
+      if(format.weekday==='short')return getWeekdayLabels(locale)[day.getDay()];
+      return long[day.getDay()]+(format.day?' · '+day.getDate():'');
+    }
+    return day.toLocaleDateString('es-ES',format);
+  };
   const past=historySummary(sessions,now);
   const signal=causeOfWeek(personal.entries,now);
   const facts={...evidence,signal,lastExam:past.lastExam};
@@ -130,7 +137,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
         </div>;
       })}
       <small>{evidence.canExam&&t('El simulacro de 50 preguntas requiere 75 min. ','50 galderako simulakroak 75 min behar ditu. ')}
-        {demo?t('La demo se reinicia al recargar.','Demoak berriz kargatzean hasten dira.'):t('Este horario se guarda en este dispositivo para tu oposición.','Ordutegia gailu honetan gordeko da oposizio honetarako.')}</small>
+        {demo?t('La demo se reinicia al recargar.','Demoan, orria berriz kargatzean hutsetik hasiko zara.'):t('Este horario se guarda en este dispositivo para tu oposición.','Ordutegia gailu honetan gordeko da oposizio honetarako.')}</small>
       <div className="kp-controls">
         <button type="submit" className="kp-cta"><Check size={16}/>{t('Guardar semana','Astea gorde')}</button>
         <button type="button" className="kp-link" onClick={()=>setDraft(defaults())}>{t('Restablecer','Leheneratu')}</button>

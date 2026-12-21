@@ -1870,7 +1870,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             </div>
           )}
           {!goldWorkspaceActive && currentView==='dashboard' && goldSurfaceEnabled && classic &&
-            <button type="button" className="q-button q-button--secondary mb-3 px-4 py-2" onClick={()=>setClassic(false)}>Volver a Kuantia 3.0</button>}
+            <button type="button" className="q-button q-button--secondary mb-3 px-4 py-2" onClick={()=>setClassic(false)}>Volver a Kuantia 3.1</button>}
           {!goldWorkspaceActive&&currentView === 'dashboard' && (!goldSurfaceEnabled || classic) ? (
             <Dashboard
               route={!classic&&<RouteNav locale={locale} active="Hoy" canExam={enabled('simulacro')} go={step=>{
