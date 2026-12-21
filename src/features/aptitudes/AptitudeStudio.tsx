@@ -57,10 +57,10 @@ function Solution({itemRef,i,status,pick,time}:{itemRef:Ref;i:number;status:stri
     </div>}</details>;
 }
 
-export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>void}){
+export default function AptitudeStudio({user,onBack,initialFamily}:{user:string;onBack:()=>void;initialFamily?:Family}){
   const {book,save,record,sync,status,warning}=useProgress(user);
   const [section,setSection]=useState(0);
-  const [family,setFamily]=useState<Family|'mixed'>('mixed');
+  const [family,setFamily]=useState<Family|'mixed'>(initialFamily??'mixed');
   const [level,setLevel]=useState<Level>(1);
   const [amount,setAmount]=useState(0);
   const [timed,setTimed]=useState(false);
@@ -74,7 +74,7 @@ export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>voi
   const personal=run?.mode==='private';
   const position=run?.position??0;
   const pending=mistakes(book.history);
-  const recommendedFamily=recommended(book.history);
+  const recommendedFamily=initialFamily??recommended(book.history);
   const choice=family==='mixed'?null:families[family];
   const counts=family==='mixed'?[8,16,40,160]:family==='reflection'?[16,40,80,160]:family==='reading' || family==='situation'?[5,10,capacities[family]]:[5,10,16];
   const count=counts[amount]??counts[0];

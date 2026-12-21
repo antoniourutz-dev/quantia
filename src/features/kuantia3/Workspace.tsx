@@ -1,0 +1,216 @@
+import { useMemo, useState, useRef, useEffect, type ReactNode } from 'react';
+import { ArrowRight, BookOpen, CalendarDays, BarChart3, Check, ChevronRight, Clock3, Compass, FileCheck2, Flag, Layers, ListChecks, RotateCcw, Search, Shapes, Sparkles, Target, Timer, Trophy, type LucideIcon } from 'lucide-react';
+import type { Question } from '../../types';
+import type { CoachCase } from '../../lib/c1PersonalCoach';
+import { buildC1TodayPlan } from '../../lib/c1PersonalCoach';
+import { selectC1ConceptMission } from '../../lib/c1ConceptMastery';
+import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../../lib/dailyDuration';
+import { families, type Family } from '../aptitudes/model';
+import { aptitudeRecord, clean, getRecord, labels, percentage, type Attempt, type Context, type Status } from './record';
+import Summit from './Summit';
+import './workspace.css';
+
+const sections = ['Hoy','Estudiar','Entrenar','Examinarme','Mi progreso'] as const;
+type Section = typeof sections[number];
+const icons = [Compass,BookOpen,Target,FileCheck2,BarChart3];
+export type Action =
+ | { kind:'practice'; title:string; theory:Question[]; practical?:CoachCase }
+ | { kind:'study'; topic:number; anchor?:string }
+ | { kind:'exam'; count:50|100 }
+ | { kind:'aptitudes'; family?:Family }
+ | { kind:'gold'|'bank'|'tests'|'stats'|'settings'|'classic' };
+export type GoldState={title:string; detail:string};
+export type Position={tab:Section; topic:number|null; query:string; filter:Status|'all'};
+export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
+type Props={
+  context:Context|null; attempts:Attempt[]; minutes:DailyDuration; setMinutes:(m:DailyDuration)=>void;
+  days:number|null; gold?:GoldState; blocked?:boolean; canStudy:boolean; canExam:boolean;
+  onAction:(a:Action)=>void; notice?:ReactNode; offline?:boolean; demo?:boolean;
+  position:Position; move:(p:Position)=>void;
+};
+function LinkRow({icon:Icon,label,info,go,tone='',disabled=false}:{icon:LucideIcon;label:string;info:string;go:()=>void;tone?:string;disabled?:boolean}){
+  return <button className="k3-row" onClick={go} disabled={disabled}>
+    <span className={'k3-icon '+tone}><Icon size={20}/></span><span><strong>{label}</strong><small>{info}</small></span><ChevronRight size={17}/>
+  </button>;
+}
+function Metric({value,label,detail}:{value:string;label:string;detail:string}){
+  return <div className="k3-metric"><small>{label}</small><b>{value}</b><small>{detail}</small></div>;
+}
+function Tag({status}:{status:Status}){
+  return <span className={'k3-tag k3-'+status}>{labels[status]}</span>;
+}
+const empty:Context={userId:'',concepts:[],questions:[],activity:[],cases:[],practicalUnavailable:false};
+const num=(n:number)=>String(n).padStart(2,'0');
+export default function Workspace({context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
+  const [now,tick]=useState(Date.now);
+  useEffect(()=>{
+    const timer=setInterval(()=>tick(Date.now()),60_000);
+    return ()=>clearInterval(timer);
+  },[]);
+  const root=useRef<HTMLDivElement>(null);
+  const {tab,topic,query,filter}=position;
+  const navigate=(tab:Section,topic:number|null=null,filter:Position['filter']='all')=>{
+    move({...home,tab,topic,filter});
+    if((root.current?.getBoundingClientRect().top??0)<0) root.current?.scrollIntoView({block:'start'});
+    root.current?.querySelector<HTMLButtonElement>('[data-tab="'+tab+'"]')?.focus({preventScroll:true});
+  };
+  const ctx=context??empty;
+  const report=useMemo(()=>getRecord(ctx,now),[ctx,now]);
+  const {topics,stats,days:week,repair,due,errors,seen,covered}=report;
+  const skills=useMemo(()=>aptitudeRecord(attempts),[attempts]);
+  const near=days!==null && days>=0 && days<=7;
+  const plan=useMemo(()=>buildC1TodayPlan({...ctx,minutes,now,examNear:near}),[ctx,minutes,now,near]);
+  const practical=ctx.cases.find(c=>c.case.id===plan.case?.id);
+  const selected=topics.find(t=>t.number===topic);
+  const read=(n:number,anchor?:string)=>go({kind:'study',topic:n,anchor});
+  const practice=(theory:Question[],title:string,practical?:CoachCase)=>go({kind:'practice',theory:theory.slice(0,minutes),title,practical});
+  const train=(questions:Question[],title:string)=>{
+    const picked=selectC1ConceptMission(questions,ctx.activity,minutes,Date.now());
+    practice(picked.length?picked:questions,title);
+  };
+  const reading=plan.kind==='study' && plan.study && canStudy ? plan.study : null;
+  const actionable=Boolean(reading||plan.theory.length||practical);
+  const planIds=new Set(plan.theory.map(q=>q.id));
+  const reviewCount=[...repair,...due].filter(q=>planIds.has(q.id)).length;
+  const activityMax=Math.max(1,...week.map(d=>d.total));
+  const priority=skills.priority?.family;
+  const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
+    clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
+  const nav=<nav aria-label="Preparación C1" className="k3-tabs">{sections.map((s,i)=>{
+    const Icon=icons[i];
+    return <button key={s} data-tab={s} aria-current={tab===s?'page':undefined} onClick={()=>navigate(s)}>
+      <Icon size={17}/>{s}
+    </button>;
+  })}</nav>;
+  const map=<section className="k3-panel k3-map">
+    <header><h2>Mapa del temario</h2><button className="k3-link" onClick={()=>navigate('Estudiar')}>Explorar <ArrowRight size={15}/></button></header>
+    <div className="k3-count"><b>{context?covered:'—'}</b><span> / {topics.length} temas practicados</span></div>
+    <div className="k3-grid">{topics.map(t=><button key={t.number} className={'k3-'+t.status}
+      title={t.title+' · '+labels[t.status]} aria-label={'Tema '+t.number+' · '+t.title+' · '+labels[t.status]}
+      onClick={()=>navigate('Estudiar',t.number)}>{num(t.number)}</button>)}</div>
+    <div className="k3-legend">{(['secure','active','repair','review','new','empty'] as const).filter(s=>topics.some(t=>t.status===s)).map(s=>
+      <span key={s}><i className={'k3-'+s}/>{labels[s]}</span>)}</div>
+  </section>;
+  const time=<div className="k3-time" role="group" aria-label="Tiempo disponible">
+    <span><Clock3 size={16}/> Tengo</span>
+    {DAILY_DURATION_OPTIONS.map(m=><button key={m} aria-label={m+' minutos'} aria-pressed={minutes===m} onClick={()=>setMinutes(m)}>{m}<span> min</span></button>)}
+  </div>;
+  const goldRow=gold&&<LinkRow icon={Sparkles} tone="k3-amber" label={gold.title} info={gold.detail} go={()=>go({kind:'gold'})}/>;
+  const aptitudeRow=<LinkRow icon={Shapes} tone="k3-blue" label="Psicotécnicos y competencias" info={priority?'Refuerza '+families[priority][0].toLowerCase():'Ocho aptitudes y situaciones de oficina'} go={()=>go({kind:'aptitudes',family:priority})}/>;
+  const errorRow=<LinkRow icon={RotateCcw} tone="k3-rose" label="Laboratorio de fallos" info={!context?'Consulta tus repasos':errors.length?errors.length+' por corregir · '+repair.length+' disponibles ahora':'Sin fallos pendientes en teoría'} go={()=>navigate('Entrenar')}/>;
+  const chart=<section className="k3-panel">
+    <header><h2>Últimos 7 días</h2><span className="k3-muted">{report.practiced} de 7 con práctica</span></header>
+    <div className="k3-week">{week.map(({day,total,right},i)=><div key={i} aria-label={day.toLocaleDateString('es-ES')+', '+right+' aciertos de '+total}>
+      <strong>{total}</strong><div><i style={{height:Math.max(3,100*total/activityMax)+'%'}}><span style={{height:percentage(right,total||1)}}/></i></div>
+      <small>{i===6?'Hoy':day.toLocaleDateString('es-ES',{weekday:'short'})}</small></div>)}</div>
+    <small>Respuestas de teoría y casos. La parte verde indica los aciertos.</small>
+  </section>;
+  const hero=<section className="k3-hero">
+    <Summit/>
+    <div className="k3-hero-copy">
+      <div className="k3-kicker"><span/> {near?'Recta final':'Tu sesión de hoy'}</div>
+      <h1>{!context?'Prepara tu sesión':reading?'Estudia y practica':practical?plan.theory.length?'Del repaso al caso práctico':'Resuelve un caso práctico':reviewCount?'Afianza lo aprendido':plan.title.startsWith('Tema')?'Avanza en el temario':plan.title}</h1>
+      <p aria-live="polite">{!context?'Tienes el temario y los entrenamientos a tu alcance.':reading?plan.description:
+        actionable?[plan.theory.length?plan.theory.length+' preguntas de teoría':'',practical?'un caso de '+plan.caseQuestionCount+' preguntas':''].filter(Boolean).join(' y ')+'. ' +
+        (reviewCount?reviewCount+' de teoría para reforzar o confirmar.':practical?'Practica con el caso completo.':plan.title.startsWith('Tema')?plan.title+'.':plan.description.split('. ').slice(1).join(' ')):plan.description}</p>
+      {time}
+      <button className="k3-primary" disabled={blocked} onClick={()=>reading?read(reading.topicNumber,reading.anchor):actionable?practice(plan.theory,plan.title,practical):go({kind:'tests'})}>
+        {reading?'Abrir lectura':actionable?'Empezar sesión':'Elegir entrenamiento'}<ArrowRight size={18}/></button>
+    </div>
+  </section>;
+  const meters=context&&<div className="k3-metrics">
+    <Metric label="Cobertura" value={percentage(seen,stats.total)} detail={seen+' de '+stats.total+' preguntas'}/>
+    <Metric label="Precisión" value={percentage(report.right,seen)} detail="Último intento por pregunta"/>
+    <Metric label="Consolidadas" value={String(stats.mastered)} detail="Aciertos separados por 24 h"/>
+    <Metric label="Casos completos" value={ctx.practicalUnavailable?'—':report.cases.length+' / '+ctx.cases.length} detail="Resueltos en una sesión"/>
+  </div>;
+  const results=<section className="k3-panel k3-skills">
+    <header><h2>Perfil de aptitudes</h2><span className="k3-muted">{skills.covered} / 8 practicadas</span></header>
+    <p>Hasta 20 ejercicios recientes por aptitud. El estilo de trabajo es privado y queda fuera de las notas.</p>
+    {offline&&<small>Solo se muestran los datos de este dispositivo.</small>}
+    {skills.breakdown.map(b=><button key={b.family} className="k3-skill" onClick={()=>go({kind:'aptitudes',family:b.family})}>
+      <strong>{families[b.family][0]}</strong><span className="k3-track"><i style={{width:percentage(b.right,b.total||1)}}/></span>
+      <small>{b.total?b.right+'/'+b.total+' · '+b.time+' s de media':'Empezar'}</small><ChevronRight size={16}/>
+    </button>)}
+  </section>;
+  return <div className="k3" ref={root}>
+    {nav}
+    {notice}
+    {tab==='Hoy'&&<>
+      <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</span>
+        {demo?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
+      <div className="k3-columns">
+        <div className="k3-stack">{hero}
+          <section className="k3-panel"><header><h2>Por dónde seguir</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ver todo <ArrowRight size={15}/></button></header>
+            {goldRow}{errorRow}{aptitudeRow}
+          </section>
+        </div>
+        <div className="k3-stack">{map}{context&&chart}</div>
+      </div>
+    </>}
+    {tab==='Estudiar'&&<>
+      <header><h1>Tu temario</h1>{!demo&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
+      {selected?<section className="k3-panel k3-stack">
+        <header><button className="k3-link" onClick={()=>move({...position,topic:null})}>← Todos los temas</button><Tag status={selected.status}/></header>
+        <h2>Tema {selected.number} · {selected.title===('Tema '+selected.number)?'Ficha de estudio':selected.title}</h2>
+        <p>{selected.seen} de {selected.stats.total} preguntas practicadas · {selected.stats.mastered} consolidadas · {selected.stats.reinforce} fallos</p>
+        <div className="k3-actions">{canStudy&&<button className="k3-secondary" onClick={()=>read(selected.number)}><BookOpen size={17}/> Leer tema</button>}
+          {!!selected.questions.length&&<button className="k3-primary" disabled={blocked} onClick={()=>train(selected.questions,'Tema '+selected.number)}>Practicar tema <ArrowRight size={17}/></button>}</div>
+        {!selected.stats.total&&<p>No hay preguntas disponibles aquí con tu selección actual.</p>}
+        {selected.concepts.map(c=>{
+          const allowed=new Set(selected.questions.map(q=>q.id));
+          const qs=c.questions.filter(q=>allowed.has(q.id));
+          if(!qs.length)return null;
+          return <LinkRow key={c.id} icon={Layers} label={c.title} info={qs.length+' preguntas · Practicar apartado'} disabled={blocked} go={()=>train(qs,c.title)}/>;
+        })}
+      </section>:<section className="k3-panel">
+        <div className="k3-search"><label><Search size={18}/><input aria-label="Buscar tema o apartado" placeholder="Buscar tema o apartado" value={query} onChange={e=>move({...position,query:e.target.value})}/></label>
+          <select aria-label="Filtrar por estado" value={filter} onChange={e=>move({...position,filter:e.target.value as Position['filter']})}>
+            <option value="all">Todos los estados</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
+        {!details.length&&<p>No hay coincidencias. <button className="k3-link" onClick={()=>navigate('Estudiar')}>Quitar filtros</button></p>}
+        {details.map(t=><button key={t.number} className="k3-topic" onClick={()=>move({...position,topic:t.number})}>
+          <b>{num(t.number)}</b><span><strong>{t.title}</strong><small>{t.seen} de {t.stats.total} practicadas</small></span><Tag status={t.status}/><ChevronRight size={16}/>
+        </button>)}
+      </section>}
+    </>}
+    {tab==='Entrenar'&&<>
+      <header><h1>Elige tu entrenamiento</h1>{time}</header>
+      <div className="k3-columns"><div className="k3-stack">
+        <section className="k3-panel"><h2>Laboratorio de fallos</h2>
+          <p>{!context?'Esperando el historial.':errors.length?errors.length+' preguntas con el último intento incorrecto. Damos prioridad a los errores repetidos.':'Sin fallos de teoría pendientes. Puedes comprobar lo aprendido o abrir otro tema.'}</p>
+          {!!repair.length&&<button className="k3-primary" disabled={blocked} onClick={()=>practice(repair,'Laboratorio de fallos')}>Corregir {Math.min(minutes,repair.length)} <RotateCcw size={16}/></button>}
+          {errors.length>repair.length&&<small>Tras un fallo dejamos pasar 10 minutos antes de volver a preguntarlo.</small>}
+          {topics.filter(t=>t.stats.reinforce>0).sort((a,b)=>b.stats.reinforce-a.stats.reinforce).map(t=>
+            <LinkRow key={t.number} label={t.title} icon={BookOpen} info={t.stats.reinforce+' por corregir · Ver tema '+t.number} go={()=>navigate('Estudiar',t.number)}/>)}
+        </section>
+        <section className="k3-panel"><h2>Repaso espaciado</h2><p>{due.length?due.length+' preguntas para confirmar lo aprendido en otra sesión.':'Cuando hayan pasado 24 horas desde el primer acierto, podrás volver a comprobarlo.'}</p>
+          {due.length>0&&<button className="k3-secondary" disabled={blocked} onClick={()=>practice(due,'Repaso espaciado')}>Repasar {Math.min(minutes,due.length)} <Check size={17}/></button>}</section>
+        <section className="k3-panel"><h2>Casos prácticos</h2>
+          {!ctx.cases.length&&<p>{ctx.practicalUnavailable?'Los casos no se han podido cargar.':'No hay casos disponibles ahora.'}</p>}
+          {ctx.cases.map(c=><LinkRow key={c.case.id} icon={ListChecks} label={c.case.title} disabled={blocked}
+            info={c.questionIds.length+' preguntas · '+(c.progress.latestCompleteScore===null?'Sin completar':'Último caso completo '+percentage(c.progress.latestCompleteScore,1))}
+            go={()=>practice([],c.case.title,c)}/>)}
+        </section>
+      </div><div className="k3-stack"><section className="k3-panel"><h2>Otras modalidades</h2>{goldRow}{aptitudeRow}
+        {!demo&&<LinkRow icon={Target} label="Test a tu medida" info="Elige origen, bloque y cantidad" go={()=>go({kind:'tests'})}/>}</section>{results}</div></div>
+    </>}
+    {tab==='Examinarme'&&<>
+      <h1>Ensayo de examen</h1>
+      <div className="k3-columns"><section className="k3-panel"><h2>Simulacro cronometrado</h2>
+        <p>{demo?'Prueba reducida con preguntas de ejemplo y corrección al finalizar.':'Elige la longitud y confirma la configuración antes de empezar. Tendrás 90 segundos de media por pregunta y verás la corrección al final.'}</p>
+        {canExam?(demo?[50] as const:[50,100] as const).map(n=><LinkRow key={n} icon={Timer} label={demo?'Iniciar prueba de 6 preguntas':n+' preguntas'} info={(demo?9:n*1.5)+' min · '+(demo?'Sin registro':'Configurar simulacro')} go={()=>go({kind:'exam',count:n})}/>):<LinkRow icon={Flag} label="Activar Simulacro" info="Ajustes de modalidades" go={()=>go({kind:'settings'})}/>}
+      </section><section className="k3-panel"><h2>Antes de empezar</h2><p>Reserva el tiempo completo y deja las dudas para la segunda vuelta. Revisa las preguntas en blanco antes de entregar.</p>
+        {aptitudeRow}<LinkRow icon={Trophy} label="Consultar mi progreso" info="Cobertura, aciertos y constancia" go={()=>navigate('Mi progreso')}/></section></div>
+    </>}
+    {tab==='Mi progreso'&&<>
+      <header><h1>Mi expediente</h1>{!demo&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
+      {meters}
+      <div className="k3-columns"><div className="k3-stack">{context&&chart}{results}</div>
+        <div className="k3-stack">{map}<section className="k3-panel"><h2>Próximo paso</h2>{errorRow}{goldRow}
+          <LinkRow icon={BookOpen} label="Temas sin empezar" info="Busca contenido nuevo" go={()=>navigate('Estudiar',null,'new')}/>
+          <p>Las cifras de teoría se calculan sobre tu banco disponible. Consolidar exige acertar en sesiones distintas con 24 h de separación, sin errores intermedios.</p>
+        </section></div></div>
+    </>}
+    {!demo&&<footer><button className="k3-link" onClick={()=>go({kind:'classic'})}>Ir al inicio clásico</button></footer>}
+  </div>;
+}

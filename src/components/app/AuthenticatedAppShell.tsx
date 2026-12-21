@@ -124,6 +124,10 @@ const loadStudyInterface = () => import('../StudyInterface');
 const loadPostTestStats = () => import('../PostTestStats');
 const loadStudyExplorer = () => import('../StudyExplorer');
 const loadSettingsPanel = () => import('../SettingsPanel');
+import type { Position } from '../../features/kuantia3/Workspace';
+import type { Family } from '../../features/aptitudes/model';
+const C1Home = lazy(() => import('../../features/kuantia3/C1Home'));
+const initialC1:Position = {tab:'Hoy',topic:null,query:'',filter:'all'};
 const AptitudeStudio = lazy(() => import('../../features/aptitudes/AptitudeStudio'));
 const loadStatsDashboard = () => import('../StatsDashboard');
 const loadStudyQuestionBank = () => import('../StudyQuestionBank');
@@ -265,6 +269,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [currentView, setCurrentView] = useState<View>(()=>goldWorkspace?'gold-learning':isStudyHash(window.location.hash)?'study-topics':'dashboard');
   const goldWorkspaceActive=goldSurfaceEnabled&&goldWorkspace?.scope===goldContinuity&&
     (currentView==='gold-learning'||currentView==='test-active'||currentView==='test-results');
+  const [classic,setClassic]=useState(false);
+  const [position,setPosition]=useState<Position>(initialC1);
+  const examPreset=useRef<50|100>();
+  const aptPreset=useRef<Family>();
+  useEffect(()=>{setPosition(initialC1);setClassic(false);aptPreset.current=undefined;examPreset.current=undefined;},[session.user.id,curriculum]);
   const aptitudeReturn = useRef<View>('test-selection');
   const aptitudeAllowed = isC1TopicCurriculum(curriculum);
   useEffect(() => {
@@ -295,6 +304,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const memoryAllowed = memoryAccess === 'allowed';
   const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
   const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {
+    examPreset.current=undefined;
     testSelectionStateRef.current = next;
   }, []);
   const [testReturnTarget, setTestReturnTarget] = useState<TestReturnTarget | null>(null);
@@ -425,7 +435,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       if (currentView === 'dashboard' || currentView === 'test-selection') {
         setCurrentView('admin-dashboard');
       }
-    } else if (currentView === 'dashboard') {
+    } else if (currentView === 'dashboard' && !goldSurfaceEnabled) {
       setCurrentView('admin-dashboard');
     }
     if (hasManagementAccess && currentView === 'admin-content' && !canManageQuestions && !canManageCatalogs) setCurrentView('admin-dashboard');
@@ -442,6 +452,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     canManageQuality,
     managementPermissions,
     goldWorkspaceActive,
+    goldSurfaceEnabled,
   ]);
 
   const accessibleCurriculumOptions = useMemo(() => {
@@ -1205,6 +1216,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setCurrentView('test-results');
   }, [theoryReturnSessionId, activeSession?.id, lastTestPayload]);
   const selectShellView = (next: View) => {
+    if(next==='dashboard')setPosition(initialC1);
+    if(next!=='aptitudes')aptPreset.current=undefined;
     if(next==='aptitudes') {
       if(!aptitudeAllowed||currentView==='aptitudes')return;
       aptitudeReturn.current=['dashboard','stats'].includes(currentView)?currentView:'test-selection';
@@ -1373,6 +1386,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
       initialLaw={selectedLawFilter}
       initialState={testSelectionStateRef.current}
+      initialExamCount={goldSurfaceEnabled?examPreset.current:undefined}
       visiblePracticeModeIds={visiblePracticeModeIds}
       customSupportMode={customPracticeSupport}
       penaltyRule={penaltyRule}
@@ -1741,7 +1755,42 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'stats' && dataLoading && !bundle ? screenLoader : null}
 
-          {!goldWorkspaceActive&&currentView === 'dashboard' ? (
+          {!goldWorkspaceActive && currentView==='dashboard' && goldSurfaceEnabled && !classic && (
+            <div className="q-content-width py-2">
+              <AppErrorBoundary onBack={()=>setClassic(true)}>
+                <Suspense fallback={screenLoader}>
+                  <C1Home key={session.user.id+':'+curriculum+':'+questionOriginPreference} user={session.user.id}
+                    minutes={dailyDuration??20} setMinutes={setDailyDuration} days={examStrategy.daysRemaining}
+                    position={position} move={setPosition} canStudy={hasStudyTopics}
+                    canExam={!visiblePracticeModeIds.length||visiblePracticeModeIds.includes('simulacro')}
+                    goldAllowed={goldMenuAllowed} disabled={syncingSession||launchPending}
+                    launch={(qs,title)=>handleStartChallenge(qs,title,undefined,'coach')}
+                    open={action=>{
+                      switch(action.kind){
+                        case 'study':
+                          if(!hasStudyTopics)return;
+                          if(!action.anchor){handleOpenStudyTopic(action.topic);return;}
+                          openStudyRoute({topicNumber:action.topic,kind:'manual',anchor:action.anchor,annotationId:null});
+                          setCurrentView('study-topics');return;
+                        case 'gold':selectShellView('gold-learning');return;
+                        case 'aptitudes':aptPreset.current=action.family;selectShellView('aptitudes');return;
+                        case 'exam':
+                          testSelectionStateRef.current=null;
+                          examPreset.current=action.count;
+                          selectShellView('test-selection');return;
+                        case 'tests':testSelectionStateRef.current=null;selectShellView('test-selection');return;
+                        case 'bank':selectShellView('study-bank');return;
+                        case 'classic':setClassic(true);return;
+                        default:selectShellView(action.kind);
+                      }
+                    }}/>
+                </Suspense>
+              </AppErrorBoundary>
+            </div>
+          )}
+          {!goldWorkspaceActive && currentView==='dashboard' && goldSurfaceEnabled && classic &&
+            <button type="button" className="q-button q-button--secondary mb-3 px-4 py-2" onClick={()=>setClassic(false)}>Volver a Kuantia 3.0</button>}
+          {!goldWorkspaceActive&&currentView === 'dashboard' && (!goldSurfaceEnabled || classic) ? (
             <Dashboard
               curriculum={curriculum}
               dailyRecommendation={aptitudeAllowed?<>{dailyRecommendation}{aptitudeLink}</>:dailyRecommendation}
@@ -1888,7 +1937,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView==='aptitudes'&&aptitudeAllowed&&(
             <AppErrorBoundary onBack={()=>setCurrentView('test-selection')}>
               <Suspense fallback={screenLoader}>
-                <AptitudeStudio key={session.user.id+':'+curriculum} user={session.user.id} onBack={()=>setCurrentView(aptitudeReturn.current)}/>
+                <AptitudeStudio key={session.user.id+':'+curriculum} user={session.user.id} initialFamily={aptPreset.current} onBack={()=>{aptPreset.current=undefined;setCurrentView(aptitudeReturn.current);}}/>
               </Suspense>
             </AppErrorBoundary>
           )}
@@ -2209,6 +2258,10 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 questions={activeSession.questions}
                 sessionTitle={activeSession.title}
                 backLabel={testReturnTarget?.view === 'test-results' ? t('Volver al resultado anterior', 'Aurreko emaitzara itzuli') : undefined}
+                onRecord={goldSurfaceEnabled&&!classic&&!activeSession.goldJourneyId?()=>{
+                  setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
+                  setPosition({...initialC1,tab:'Mi progreso'});setCurrentView('dashboard');
+                }:undefined}
                 onOpenHome={() => { if(activeSession.goldJourneyId){returnToGold();return;} setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('dashboard'); }}
                 onOpenPractice={() => { if(activeSession.goldJourneyId){returnToGold();return;} if (testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; } setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('test-selection'); }}
                 mode={activeSession.mode}

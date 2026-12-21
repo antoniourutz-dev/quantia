@@ -64,6 +64,7 @@ interface PostTestStatsProps {
   goldContinuation?: ReactNode;
   questions: Question[];
   sessionTitle?: string;
+  onRecord?: () => void;
   onOpenHome?: () => void;
   onOpenPractice?: () => void;
   onStartMistakes?: (questions: Question[]) => void;
@@ -100,6 +101,7 @@ export default function PostTestStats({
   goldContinuation,
   questions,
   sessionTitle,
+  onRecord,
   onOpenHome,
   onOpenPractice,
   onStartMistakes,
@@ -731,6 +733,10 @@ export default function PostTestStats({
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
+          {onRecord&&!localOnly&&<button type="button" disabled={syncingSession} onClick={onRecord} className="q-panel w-full p-4 text-left text-sm text-slate-700 hover:border-teal-500">
+            <strong className="block text-teal-800">Ver mi expediente →</strong>
+            {failed?'Revisa los fallos de este bloque y comprueba qué temas necesitan refuerzo.':unansweredCount?'Revisa las preguntas en blanco antes de cambiar de tema.':'Consulta tu avance y los próximos repasos.'}
+          </button>}
           {topicReview}
           {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="q-button q-button--primary flex w-full items-center justify-center gap-2 py-3 text-sm">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =

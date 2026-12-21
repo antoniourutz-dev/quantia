@@ -99,6 +99,7 @@ interface TestSelectionProps {
   onStartCustomPractice: (config: CustomPracticeConfig) => void;
   initialSyllabus: SyllabusType | null;
   initialState?: TestSelectionStateSnapshot | null;
+  initialExamCount?: 50|100;
   onStateChange?: (state: TestSelectionStateSnapshot) => void;
   visiblePracticeModeIds?: PracticeModeVisibilityId[];
   customSupportMode?: CustomPracticeSupportMode;
@@ -149,6 +150,7 @@ export default function TestSelection({
   onStartCustomPractice,
   initialSyllabus,
   initialState = null,
+  initialExamCount,
   onStateChange,
   visiblePracticeModeIds = [...PRACTICE_MODE_IDS],
   customSupportMode = { showMarks: false, showNotes: false },
@@ -208,7 +210,7 @@ export default function TestSelection({
     if (initialState?.selectionMode === 'quick') {
       return 'standard';
     }
-    return initialState?.selectionMode ?? 'standard';
+    return initialState?.selectionMode ?? (initialExamCount ? 'simulacro' : 'standard');
   });
   const [challengeScope, setChallengeScope] = useState<ChallengeScope>(
     initialState?.challengeScope === 'topics' ? 'common' : initialState?.challengeScope ?? 'common',
@@ -227,7 +229,7 @@ export default function TestSelection({
   const [simulacroScope, setSimulacroScope] = useState<'mixed' | SyllabusType>(
     initialState?.simulacroScope ?? 'mixed',
   );
-  const [simulacroCount, setSimulacroCount] = useState<number>(initialState?.simulacroCount ?? 50);
+  const [simulacroCount, setSimulacroCount] = useState<number>(initialState?.simulacroCount ?? initialExamCount ?? 50);
   const [customFrom, setCustomFrom] = useState<string>(initialState?.customFrom ?? '');
   const [customTo, setCustomTo] = useState<string>(initialState?.customTo ?? '');
   const [customOrder, setCustomOrder] = useState<'sequence' | 'random'>(initialState?.customOrder ?? 'sequence');

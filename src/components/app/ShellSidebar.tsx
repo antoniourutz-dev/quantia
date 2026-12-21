@@ -450,6 +450,7 @@ export default function ShellSidebar({
                 {t('Gestión', 'Kudeaketa')}
               </div>
               <div className="space-y-1">
+                {aptitudeAllowed&&<SidebarNavButton active={currentView==='dashboard'} label="Kuantia 3.0" Icon={LayoutDashboard} onClick={()=>navigate('dashboard')}/>}
                 <SidebarNavButton
                   active={currentView === 'admin-dashboard'}
                   label={t('Admin', 'Admin')}
