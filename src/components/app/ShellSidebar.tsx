@@ -20,6 +20,7 @@ import X from 'lucide-react/dist/esm/icons/x';
 import PanelLeftClose from 'lucide-react/dist/esm/icons/panel-left-close';
 import PanelLeftOpen from 'lucide-react/dist/esm/icons/panel-left-open';
 import type { CurriculumOption } from '../../lib/quantiaApi';
+import Shapes from 'lucide-react/dist/esm/icons/shapes';
 import type { ShellView as View } from '../../features/authenticatedShell/shellTypes';
 import { curriculumHasActivity } from '../../features/authenticatedShell/shellMetrics';
 
@@ -41,6 +42,7 @@ type ShellSidebarProps = {
   canManageQuestions: boolean;
   currentView: View;
   goldAllowed?: boolean;
+  aptitudeAllowed?: boolean;
   isStudyView: boolean;
   memoryAllowed?: boolean;
   studyHomeView: View;
@@ -117,6 +119,7 @@ export default function ShellSidebar({
   canManageQuestions,
   currentView,
   goldAllowed = false,
+  aptitudeAllowed = false,
   isStudyView,
   memoryAllowed = false,
   studyHomeView,
@@ -496,6 +499,7 @@ export default function ShellSidebar({
                     previewView="test-selection"
                     onClick={() => navigate('test-selection')}
                   />
+                  {aptitudeAllowed && <SidebarNavButton active={currentView==='aptitudes'} label="Psicotécnicos" Icon={Shapes} onClick={()=>navigate('aptitudes')}/>}
                 </div>
               </div>
 
@@ -524,6 +528,7 @@ export default function ShellSidebar({
               <SidebarNavButton active={currentView==='stats'} label={t('Estadísticas','Estatistikak')} Icon={TrendingUp} previewView="stats" onClick={()=>navigate('stats')}/>
             </div>
           </div>}
+          {hasManagementAccess&&aptitudeAllowed&&<SidebarNavButton active={currentView==='aptitudes'} label="Psicotécnicos" Icon={Shapes} onClick={()=>navigate('aptitudes')}/>}
           {memoryAllowed && <div className="space-y-1"><SidebarNavButton active={currentView === 'study-memory'} label="Memoria" Icon={Brain} onClick={() => navigate('study-memory')} /></div>}
         </nav>
 

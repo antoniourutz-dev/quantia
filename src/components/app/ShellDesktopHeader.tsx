@@ -5,6 +5,7 @@ import type { ShellView as View } from '../../features/authenticatedShell/shellT
 type ShellDesktopHeaderProps = {
   currentView: View;
   titleOverride?: string;
+  quickNav?: React.ReactNode;
   isTestSelectionView: boolean;
   isStudyView: boolean;
   userEmail: string | undefined;
@@ -24,6 +25,7 @@ type ShellDesktopHeaderProps = {
 export default function ShellDesktopHeader({
   currentView,
   titleOverride,
+  quickNav,
   isTestSelectionView,
   isStudyView,
   userEmail,
@@ -114,7 +116,8 @@ export default function ShellDesktopHeader({
       </div>
 
       <div className="flex items-center justify-end gap-2 min-w-0 max-w-[50%]">
-        <div className="flex flex-col items-end">
+        {quickNav}
+        <div className="flex min-w-0 flex-col items-end">
           <span className="sr-only">
             {t('Estado', 'Egoera')}
           </span>

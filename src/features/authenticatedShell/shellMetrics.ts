@@ -229,9 +229,9 @@ export const computeDashboardMetrics = (params: {
   const pressureOk = Boolean(pressureV2?.sampleOk) && (pressureV2?.learningQuestionN ?? 0) >= 15;
 
   const accuracyRate =
-    observedOk && learningV2
-      ? Math.round((learningV2.observedAccuracyRate ?? 0) * 100)
-      : pressureOk && pressureV2?.learningAccuracy != null
+    observedOk && learningV2?.observedAccuracyRate != null && Number.isFinite(learningV2.observedAccuracyRate)
+      ? Math.round(learningV2.observedAccuracyRate * 100)
+      : pressureOk && pressureV2?.learningAccuracy != null && Number.isFinite(pressureV2.learningAccuracy)
         ? Math.round(pressureV2.learningAccuracy * 100)
         : null;
 
