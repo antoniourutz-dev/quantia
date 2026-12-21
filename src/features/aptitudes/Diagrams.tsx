@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { timeLabel, type Diagram, type Family } from './model';
 
 const ink = '#243653';
@@ -45,9 +46,10 @@ export function Glyph({family,value}:{family:Family;value:string}){
   return <span className={family==='symbols'?'qa-symbol':''}>{value}</span>;
 }
 export function DiagramView({diagram:d,family}:{diagram:Diagram;family:Family}){
+  const [big,setBig]=useState(false);
   switch(d.kind){
-    case 'series':return <div className="qa-sequence" style={{gridTemplateColumns:'repeat('+(d.values.length+1)+', minmax(0,1fr))'}}>
-      {d.values.map((v,i)=><Glyph key={i} family={family} value={v}/>)}<div className="qa-hole">?</div></div>;
+    case 'series':return <div><div className="qa-sequence" style={{gridTemplateColumns:'repeat('+(big?3:d.values.length+1)+', minmax(0,1fr))'}}>
+      {d.values.map((v,i)=><Glyph key={i} family={family} value={v}/>)}<div className="qa-hole">?</div></div><button type="button" className="qa-zoom" aria-pressed={big} onClick={()=>setBig(!big)}>{big?'Reducir serie':'Ampliar serie'}</button></div>;
     case 'clues':return <ul className="qa-clues">{d.lines.map(line=><li key={line}>{line}</li>)}</ul>;
     case 'symbols':return <div className="qa-symbols">
       <div><small>Palabras</small>{d.words.map(w=><b key={w}>{w}</b>)}</div>

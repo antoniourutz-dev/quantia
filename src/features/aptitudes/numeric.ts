@@ -1,7 +1,8 @@
 import { question, shuffle, type Ref, type Rng } from './model';
 
-function numbers(value: number, step = 1, unit = '') {
-  return [value, value-step, value+step, value+2*step].map(x => String(x) + unit);
+function numbers(rng: Rng, value: number, step = 1, unit = '') {
+  const alternatives = shuffle(rng,[-3,-2,-1,1,2,3].map(n=>value+step*n).filter(n=>n>0));
+  return [value, ...alternatives.slice(0,3)].map(x => String(x) + unit);
 }
 export function tables({ level, seed }: Ref, rng: Rng) {
   const subject = ['Expedientes revisados', 'Consultas resueltas', 'Citas asignadas', 'Solicitudes registradas'][seed%4];
@@ -23,7 +24,7 @@ export function tables({ level, seed }: Ref, rng: Rng) {
   const next = level > 1 ? teams[x] + ' en ' + months[j] + ' = ' + columns[j] + ' − ' + a[y][j] + ' − ' + a[z][j] + ' = ' + a[x][j] + '. ' : '';
   return question(rng,subject + '. ¿Qué valor ocupa la casilla de ' + teams[x] + ' en ' + months[i] + '?',
     base + next + 'Fila ' + teams[x] + ' = ' + totals[x] + ' − ' + a[x][j] + ' − ' + a[x][k] + ' = ' + a[x][i] + '.',
-    numbers(a[x][i], 1+rng(5)), {kind:'grid',rows:[labels,...rows,['Total',...columns.map(String),String(sum(totals))]]},
+    numbers(rng,a[x][i], 1+rng(5)), {kind:'grid',rows:[labels,...rows,['Total',...columns.map(String),String(sum(totals))]]},
     'Los puntos también son datos ocultos. Empieza por ' + (level === 3 ? 'la fila ' + teams[z] : level === 2 ? 'la columna ' + months[j] : 'la fila ' + teams[x]) + '.');
 }
 
@@ -36,20 +37,20 @@ export function charts({level,seed}:Ref,rng:Rng) {
   if(level===1){
     const sum = values[a] + values[b];
     return question(rng, subject + '¿Cuánto suman los datos de ' + labels[a].toLowerCase() + ' y ' + labels[b].toLowerCase() + '?',
-      values[a] + ' + ' + values[b] + ' = ' + sum + '.', numbers(sum,10), diagram);
+      values[a] + ' + ' + values[b] + ' = ' + sum + '.', numbers(rng,sum,10), diagram);
   }
   if(level===2){
     const total = values.reduce((x,y)=>x+y);
     return question(rng,subject + '¿Cuál es la media mensual del periodo?',
       '(' + values.join(' + ') + ') ÷ 4 = ' + (total/4).toLocaleString('es-ES') + '.',
-      numbers(total/4,5).map(x=>x.replace('.',',')), diagram);
+      numbers(rng,total/4,5).map(x=>x.replace('.',',')), diagram);
   }
   const growth = (2+rng(9))*5;
   values[a]=(3+rng(8))*20;
   values[b]=values[a]*(100+growth)/100;
   return question(rng,subject + '¿Qué incremento porcentual hubo de ' + labels[a].toLowerCase() + ' a ' + labels[b].toLowerCase() + '?',
     '(' + values[b] + ' − ' + values[a] + ') ÷ ' + values[a] + ' × 100 = ' + growth + ' %.',
-    numbers(growth,5,' %'), diagram);
+    numbers(rng,growth,5,' %'), diagram);
 }
 
 export function logic({ level }: Ref,rng:Rng) {

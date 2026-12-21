@@ -58,9 +58,10 @@ export function series({ family, level }: Ref, rng: Rng) {
     const times = range.map(i => mod(start + step * i + change * i * (i - 1) / 2, 720));
     const answer = times[last];
     const jumps = range.slice(0, last).map(i => signed(step + i * change));
+    const alternatives = shuffle(rng,[-60,-30,-15,-10,-5,5,10,15,30,60]).slice(0,3);
     return question(rng, '¿Qué hora marcará el siguiente reloj?',
       'Los saltos en minutos son ' + jumps.join(', ') + '. Desde las ' + timeLabel(times[last - 1]) + ' aplica ' + jumps[last - 1] + ' minutos para llegar a las ' + timeLabel(answer) + '.',
-      [0, -5, 10, 60].map(n => String(mod(answer + n, 720))), diagram(times.slice(0, last).map(String)),
+      [0, ...alternatives].map(n => String(mod(answer + n, 720))), diagram(times.slice(0, last).map(String)),
       change ? 'Calcula la diferencia entre dos saltos consecutivos.' : 'Encuentra el salto constante, también al pasar por las doce.');
   }
   const pair = (x: number, y: number) => x + '/' + y;
@@ -74,9 +75,11 @@ export function series({ family, level }: Ref, rng: Rng) {
     if (back) analog.reverse();
     const digital = range.map(i => b + (level === 1 ? 0 : (b - 1) * i) + (level === 3 ? i * (i - 1) / 2 : 0));
     const x = analog[last], y = digital[last];
+    const otherX=x+(x>=20 && rng(2) ? -10 : 10);
+    const otherY=y+(rng(2)?-1:1);
     return question(rng, '¿Qué esfera completa las dos series?',
       'Agujas en pasos de 10. ' + analog.join(' → ') + '. Pantallas digitales. ' + digital.join(' → ') + '. Se necesitan ' + x + ' y ' + y + ' a la vez.',
-      [pair(x,y),pair(x+10,y),pair(x,y+1),pair(x+10,y+1)], diagram(range.slice(0,last).map(i => pair(analog[i],digital[i]))),
+      [pair(x,y),pair(otherX,y),pair(x,otherY),pair(otherX,otherY)], diagram(range.slice(0,last).map(i => pair(analog[i],digital[i]))),
       level === 3 ? 'En la aguja alternan saltos de ' + step * 10 + ' y ' + alt * 10 + '. En la pantalla, el salto crece una unidad.' : undefined);
   }
   if (family === 'figures') {
@@ -96,8 +99,9 @@ export function series({ family, level }: Ref, rng: Rng) {
   const top = (i: number) => mod(a + dx * i + (level === 3 ? i*(i-1)/2 : 0), 7);
   const bottom = (i: number) => mod(b + dy * i, 7);
   const x = top(last), y = bottom(last);
+  const dxAlt = rng(2)?1:6, dyAlt = rng(2)?1:6;
   return question(rng, '¿Qué ficha viene a continuación?',
     'Arriba aplica ' + range.slice(0,last).map(i => signed(dx + (level === 3 ? i : 0))).join(', ') +
     '. Abajo ' + (dy ? 'resta ' + -dy : 'mantén el valor') + '. En el ciclo de 0 a 6 resulta ' + x + ' arriba y ' + y + ' abajo.',
-    [pair(x,y), pair((x+1)%7,y),pair(x,(y+1)%7),pair((x+6)%7,(y+6)%7)], diagram(range.slice(0,last).map(i=>pair(top(i),bottom(i)))));
+    [pair(x,y), pair((x+dxAlt)%7,y),pair(x,(y+dyAlt)%7),pair((x+dxAlt)%7,(y+dyAlt)%7)], diagram(range.slice(0,last).map(i=>pair(top(i),bottom(i)))));
 }

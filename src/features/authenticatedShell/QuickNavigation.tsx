@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useAudioNavigation } from '../audio/AudioProvider';
 import { useAppLocale } from '../../lib/locale';
 import type { ShellView } from './shellTypes';
 
@@ -10,6 +11,7 @@ type Props={
   onSelect:(view:ShellView)=>void;
 };
 export default function QuickNavigation({topics,aptitude,gold,memory,manager,onSelect}:Props){
+  const audio=useAudioNavigation();
   const eu=useAppLocale()==='eu';
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
@@ -35,8 +37,8 @@ export default function QuickNavigation({topics,aptitude,gold,memory,manager,onS
     ['aptitudes','Psicotécnicos y competencias','aptitudes lógica personalidad estilo tablas relojes figuras dominós jeroglíficos',aptitude],
     ['study-topics',eu?'Gai-zerrenda':'Temario','temas manual leer lectura ikasi',topics],
     ['study-bank',eu?'Galdera-bankua':'Banco de preguntas','preguntas buscar estudio ikasketa'],
-    ['study-notes',eu?'Oharrak eta azpimarrak':'Notas y subrayados','guardados apuntes marcadores'],
-    ['study-audio','Kuantia Audio','escuchar audios entzun'],
+    ['study-notes',eu?'Oharrak eta azpimarrak':'Notas y subrayados','guardados apuntes marcadores',!audio],
+    ['study-audio','Kuantia Audio','escuchar audios entzun',audio],
     ['study-memory','Memoria','repaso',memory],
     ['gold-learning','GOLD-LEARNING','guiado',gold],
     ['stats',eu?'Estatistikak':'Estadísticas','progreso evolución resultados aciertos nota'],

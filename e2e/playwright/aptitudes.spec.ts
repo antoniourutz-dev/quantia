@@ -72,3 +72,27 @@ test('Otras oposiciones · búsqueda de secciones y aislamiento de C1',async({pa
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('original-home')).toHaveCount(0);
 });
+
+test('C1 · el reloj vence aunque el bloque esté cerrado y se pueden recuperar omisiones',async({page})=>{
+  await open(page);
+  const el=page.locator('.qa-studio');
+  await el.getByText('Relojes',{exact:true}).click();
+  await el.getByText('A contrarreloj',{exact:true}).click();
+  await el.getByText('Iniciar bloque').click();
+  await expect(el.getByRole('timer')).toBeVisible();
+  await el.locator('.qa-options button').first().click();
+  await expect(el.locator('.qa-note')).toHaveCount(0);
+  await el.getByText('Guardar y salir').click();
+  await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.startsWith('kuantia.c1.aptitudes.'))!;
+    const book=JSON.parse(localStorage.getItem(key)!);
+    book.draft.deadline=Date.now()-4000;
+    localStorage.setItem(key,JSON.stringify(book));
+  });
+  await page.reload();
+  await page.getByRole('button',{name:/Psicotécnicos y competencias/}).first().click();
+  await el.getByText('Ver resultado').click();
+  await expect(el.getByText(/4 sin responder/)).toBeVisible();
+  await el.getByText(/Repetir pendientes/).click();
+  await expect(el.getByText('Ver pista')).toBeVisible();
+});

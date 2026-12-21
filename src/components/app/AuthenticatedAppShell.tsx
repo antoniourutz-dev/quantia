@@ -1253,7 +1253,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     return hasManagementAccess ? 'dashboard' : 'test-selection';
   })();
 
-  const mobileTitle = practiceTitle ?? (currentView === 'dashboard'
+  const mobileTitle = currentView==='aptitudes' ? 'Aptitudes C1' : practiceTitle ?? (currentView === 'dashboard'
     ? `${t('Hola', 'Kaixo')}, ${(bundle?.identity.current_username ?? session.user.email?.split('@')[0] ?? t('Opositor', 'Oposiziogilea')).trim() || t('Opositor', 'Oposiziogilea')}`
     : isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : getMobileViewTitle(currentView, isStudyView, isAdminView, t));
   const mobileSubtitle = useMemo(

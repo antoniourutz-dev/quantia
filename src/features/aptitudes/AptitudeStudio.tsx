@@ -79,7 +79,7 @@ export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>voi
   const counts=family==='mixed'?[8,16,40,160]:family==='reflection'?[16,40,80,160]:family==='reading' || family==='situation'?[5,10,capacities[family]]:[5,10,16];
   const count=counts[amount]??counts[0];
   const focus=()=>{anchor.current?.focus({preventScroll:true});const main=anchor.current?.closest('main');if(main)main.scrollTop=0;};
-  useEffect(()=>{focus();},[run?.id,run?.done,position,section]);
+  useEffect(()=>{focus();},[run?.id,run?.done,position,section,confirm]);
   const change=(name:Family|'mixed')=>{setFamily(name);setAmount(0);setSection(name==='mixed'||aptitudes.includes(name)?0:1);};
   function begin(refs:Ref[],timer=false){
     const ts=Date.now();
@@ -140,7 +140,7 @@ export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>voi
     const locked=run.mode==='guided'&&answer>=0;
     const last=position===run.refs.length-1;
     const missing=run.picks.indexOf(-1);
-    const next=()=>last?(missing>=0?update({position:missing}):update({},true)):update({position:position+1});
+    const next=()=>last?(missing===position?setConfirm('end'):missing>=0?update({position:missing}):update({},true)):update({position:position+1});
     const pick=(n:number)=>{
       if(locked)return;
       const picks=run.picks.slice();picks[position]=n;
@@ -152,7 +152,7 @@ export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>voi
           <b>{position+1} / {run.refs.length}</b></div>
         <progress value={run.picks.filter(n=>n>=0).length} max={run.refs.length} aria-label="Respondidas"/>
         <h2 aria-live="polite">{item.text}</h2>
-        {item.diagram&&<DiagramView diagram={item.diagram} family={ref.family}/>}
+        {item.diagram&&<DiagramView key={position} diagram={item.diagram} family={ref.family}/>}
         {run.mode==='guided'&&!locked&&<><button className="qa-link" aria-expanded={hint} onClick={()=>setHint(!hint)}>{hint?'Ocultar pista':'Ver pista'}</button>
           {hint&&<p className="qa-note">{item.hint??families[ref.family][2]}</p>}</>}
         <div className={'qa-options '+(visual.includes(ref.family)?'qa-visual':personal||ref.family==='situation'?'qa-long':'')}>
@@ -165,7 +165,7 @@ export default function AptitudeStudio({user,onBack}:{user:string;onBack:()=>voi
         {locked&&<div className="qa-note" role="status"><b>{answer===item.key?'Correcto':'La respuesta es '+ 'ABCD'[item.key!]+'.'}</b> {item.reason}</div>}
         <div className="qa-between">
           <button className="qa-back" onClick={()=>update({position:position-1})} disabled={!position}>Anterior</button>
-          <button className="qa-primary" disabled={personal&&answer<0} onClick={next}>{last?(missing>=0?'Ir a pendiente':'Finalizar'):answer<0&&!personal?'Omitir':'Siguiente'} <ArrowRight size={17}/></button>
+          <button className="qa-primary" disabled={personal&&answer<0} onClick={next}>{last?(missing===position?'Entregar':missing>=0?'Ir a pendiente':'Finalizar'):answer<0&&!personal?'Omitir':'Siguiente'} <ArrowRight size={17}/></button>
         </div>
         {!personal&&<div className="qa-between">
           <button className="qa-link" onClick={()=>{setConfirm('end');focus();}}>Entregar ahora</button>
