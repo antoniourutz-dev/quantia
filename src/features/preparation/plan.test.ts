@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {asDuration,availableTargets,defaults,historySummary,localKey,normalizeCalendar,planWeek,shift,translate,type Evidence} from './plan';
-import {analyze,scenario,type AnswerEvidence} from './analysis';
+import {analyze,examPace,markedDecisions,scenario,type AnswerEvidence} from './analysis';
 import {causeOfWeek, type Entry} from './usePreparation';
 
 const today=new Date(2026,11,21,17);
@@ -83,6 +83,21 @@ describe('Corrección formativa',()=>{
     expect(d.median).toBe(7);
     expect(analyze(answers.slice(0,2)).median).toBeNull();
     expect(analyze([answers[4]]).priority).toEqual([]);
+  });
+  it('mide el coste de dejar en blanco las dudas contestadas, sin contar dos veces las que ya eran blancas',()=>{
+    const marked=answers.map(a=>({...a,flagged:a.number<=4}));
+    const result=markedDecisions(marked,'quarter');
+    expect(result).toMatchObject({right:1,wrong:2,original:{scoreBase10:3},skipped:{scoreBase10:2,unanswered:4}});
+    expect(markedDecisions([marked[3]],'none')).toBeNull();
+    expect(markedDecisions([{...answers[0],flagged:true},answers[4]],'quarter')?.skipped.scoreBase10).toBe(5);
+  });
+  it('calcula el reloj restante, incluido el margen de revisión, sin cambiar el límite',()=>{
+    const pace=examPace(50,10);
+    expect(pace).toMatchObject({seconds:4500,reserve:450,average:81});
+    expect(pace.milestones[1]).toEqual({number:25,left:2475});
+    expect(pace.milestones[3]).toEqual({number:50,left:450});
+    expect(examPace(100,0).average).toBe(90);
+    expect(examPace(6,25).milestones[3].left).toBe(135);
   });
   it('aplica la penalización real y limita los cambios hipotéticos sin mutar el intento',()=>{
     const before=JSON.stringify(answers);

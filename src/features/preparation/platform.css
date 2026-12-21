@@ -102,7 +102,7 @@
 .kp-days button small::after{content:' min';font-weight:500}
 .kp-days [data-rest=true] small::after{content:none}
 .kp-days [data-rest=true]{border-style:dashed;background:white}
-.kp-days [data-today=true],.kp-days button:hover{background:var(--kp-soft);border-color:#77c7b9;color:var(--kp-teal)}
+.kp-days [data-today=true]:not([aria-pressed=true]),.kp-days button:hover:not([aria-pressed=true]){background:var(--kp-soft);border-color:#77c7b9;color:var(--kp-teal)}
 .kp-days button[aria-pressed=true]{background:#102d4b;color:white;border:1px solid #102d4b}
 .kp-days [aria-pressed=true] :is(span,small){color:#e0fff8}
 .kp-days [aria-pressed=true] i{background:#466479}
@@ -209,4 +209,34 @@
 @container daily (max-width:350px){
   .kp-duration{display:grid;grid-template-columns:1.55fr repeat(4,minmax(0,1fr));gap:4px}
   .kp-duration button{font-size:clamp(10px,3.7cqw,12px);padding-inline:1px}
+}
+
+.q-home-overview [data-testid=home-progress]{container:home-progress / inline-size}
+@container home-progress (max-width:620px){
+  [data-testid=home-progress]>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-testid=home-progress]>.grid>.col-span-2{grid-column:span 2}
+  [data-testid=home-progress] .q-card-pad{padding:14px}
+  [data-testid=home-progress] .q-card-pad p{overflow-wrap:anywhere}
+}
+.kp-exam-guide,.kp-decisions{font:500 14px/1.5 var(--qt-font-display);color:var(--kp-navy);letter-spacing:normal;background:#eff8f6;padding:14px;border:1px solid #c9e6df;border-radius:14px;text-align:left;overflow-wrap:anywhere;min-width:0}
+.kp-exam-guide{container:exam / inline-size}
+.kp-exam-guide summary{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--kp-teal);cursor:pointer;min-height:28px;list-style:none}
+.kp-exam-guide summary:after{content:'+';font-size:18px;margin-left:auto}
+.kp-exam-guide[open] summary:after{content:'−'}
+.kp-exam-guide summary::-webkit-details-marker{display:none}
+.kp-exam-guide label{font-size:13px;font-weight:700}
+.kp-exam-guide input{display:block;width:100%;height:34px;accent-color:#00766c}
+.kp-exam-guide p,.kp-decisions p{font-size:13px;color:#39566a;line-height:1.55;margin:9px 0}
+.kp-exam-guide ol,.kp-decisions>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.kp-exam-guide li,.kp-decisions>div span{background:white;border-radius:9px;color:#405c6e;padding:9px 3px;text-align:center;font-size:12px}
+.kp-exam-guide b,.kp-decisions b{display:block;color:#0d354a;font-size:14px;font-variant-numeric:tabular-nums}
+.kp-exam-guide small,.kp-decisions small{display:block;color:#496175;margin-top:8px;font-size:12px}
+.kp-previous{margin-top:12px;padding-top:12px;border-top:1px solid #c1e3dc}
+.kp-previous>div{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;gap:5px;margin-top:6px}
+.kp-decisions{margin-top:13px}
+.kp-decisions>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kp-decisions b{font-size:18px}
+@container exam (max-width:305px){
+  .kp-exam-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kp-exam-guide summary{font-size:13px}
 }

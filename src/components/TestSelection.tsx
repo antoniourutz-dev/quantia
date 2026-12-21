@@ -1,3 +1,4 @@
+import { ExamGuide } from '../features/preparation/ExamGuide';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -76,6 +77,7 @@ export type TestSelectionStateSnapshot = {
 };
 
 interface TestSelectionProps {
+  examHistory?:import('../types').PracticeSessionSummary[];
   curriculum: string;
   lawOptions: string[];
   lawOptionsLoading?: boolean;
@@ -150,6 +152,7 @@ export default function TestSelection({
   onStartCustomPractice,
   initialSyllabus,
   initialState = null,
+  examHistory=[],
   initialExamCount,
   onStateChange,
   visiblePracticeModeIds = [...PRACTICE_MODE_IDS],
@@ -1092,6 +1095,7 @@ export default function TestSelection({
             ? `Denbora-muga: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} galdera). Hautatutako aukera berriro sakatuta zuri uzten da. Emaitzak amaieran ikusiko dituzu.`
             : `Tiempo límite: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} preguntas). Pulsa de nuevo la opción elegida para dejarla en blanco. Resultados al finalizar.`}
         </div>
+        <ExamGuide count={simulacroCount} sessions={examHistory} locale={locale}/>
       </div>
     </div>
   );

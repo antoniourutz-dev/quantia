@@ -84,6 +84,12 @@ test('Mi semana C1 · respeta descanso, fecha y simulacro sin arrancar el reloj'
   await expect(root.locator('.kp-scheduled h1')).toHaveText('Simulacro');
   await root.locator('.kp-scheduled').getByRole('button',{name:'Preparar simulacro'}).click();
   await expect(page.getByText(/Tiempo límite: 150 min/)).toBeVisible();
+  const pace=page.locator('.kp-exam-guide');
+  await pace.locator('summary').click();
+  await expect(pace.locator('li').last()).toContainText('15:00');
+  await pace.getByRole('slider').press('Home');
+  await expect(pace.locator('li').last()).toContainText('00:00');
+  await expect(page.getByText(/Tiempo límite: 150 min/)).toBeVisible();
   await expect(page.getByText('Aceptar e iniciar')).toHaveCount(0);
 });
 

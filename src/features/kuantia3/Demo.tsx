@@ -41,6 +41,7 @@ function Session({block,finish,leave,personal,week}:{block:Block;personal:Person
   const choice=answers[index];
   const locked=choice!==-1&&!exam;
   const correct=items.filter((x,i)=>answers[i]===x.key).length;
+  const wrong=answers.filter(x=>x>=0).length-correct;
   const complete=()=>{
     if(once.current)return;
     once.current=true;
@@ -67,8 +68,8 @@ function Session({block,finish,leave,personal,week}:{block:Block;personal:Person
   useEffect(()=>{if(done)window.scrollTo(0,0);},[done]);
   if(done)return <section className="k3-session k3-panel">
     <small>Resultados · {name}</small>
-    <h1>{correct} de {items.length} aciertos</h1>
-    <p>{answers.filter(x=>x<0).length} en blanco · {answers.filter(x=>x>=0).length-correct} fallos. El expediente de ejemplo se ha actualizado.</p>
+    <h1>{correct} de {items.length} {correct===1?'acierto':'aciertos'}</h1>
+    <p>{answers.filter(x=>x<0).length} en blanco · {wrong} {wrong===1?'fallo':'fallos'}. El expediente de ejemplo se ha actualizado.</p>
     <Debrief locale="es" exam={!!exam} penalty="quarter" schedule={week}
       rows={items.map((q,i)=>({number:i+1,topic:q.family?families[q.family][0]:q.topic||name,
         outcome:answers[i]===q.key?'right':answers[i]===-1?'blank':'wrong',flagged:flags[i],changedFromCorrect:onceRight.current[i],time:times.current[i]}))}

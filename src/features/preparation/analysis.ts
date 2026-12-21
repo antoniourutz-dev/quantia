@@ -41,3 +41,27 @@ export function scenario(rows:AnswerEvidence[],penaltyRule:PenaltyRuleId,repair:
   const a=limit(repair,incorrect),b=limit(resolve,unanswered);
   return calculateNetScore({correct:count('right')+a+b,incorrect:incorrect-a,unanswered:unanswered-b,total:rows.length,penaltyRule});
 }
+
+// Replay the marked, answered subset as blanks while preserving the original denominator.
+export function markedDecisions(rows:AnswerEvidence[],penalty:PenaltyRuleId){
+  const answered=rows.filter(a=>a.flagged&&a.outcome!=='blank');
+  if(!answered.length)return null;
+  const right=answered.filter(a=>a.outcome==='right').length;
+  const wrong=answered.length-right;
+  const before=scenario(rows,penalty,0,0);
+  const skipped=calculateNetScore({total:rows.length,correct:before.correct-right,incorrect:before.incorrect-wrong,
+    unanswered:before.unanswered+answered.length,penaltyRule:penalty});
+  return {right,wrong,skipped,original:before};
+}
+
+// A pacing guide only. The session owns the deadline, including restored attempts.
+export function examPace(count:number,reviewPercent:number){
+  const n=Math.max(1,Math.trunc(count));
+  const seconds=n*90;
+  const reserve=Math.round(seconds*Math.max(0,Math.min(25,reviewPercent))/100);
+  const work=seconds-reserve;
+  const milestones=[...new Set([.25,.5,.75,1].map(f=>Math.ceil(n*f)))].map(number=>({
+    number,left:seconds-Math.round(work*number/n),
+  }));
+  return {reserve,seconds,average:Math.floor(work/n),milestones};
+}

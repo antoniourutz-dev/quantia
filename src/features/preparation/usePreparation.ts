@@ -31,7 +31,7 @@ export function causeOfWeek(rows:Entry[],now=new Date()):Signal|undefined{
   for(const entry of recent(rows,now).reverse())counts.set(entry.reason,(counts.get(entry.reason)??0)+1);
   return [...counts].sort((a,b)=>b[1]-a[1])[0]?.[0];
 }
-// No question content, selected answers or free text. Preview always passes a null scope.
+// No question content, selected answers or free text. The standalone demo passes a null scope.
 export function usePreparation(scope:string|null):PersonalPlan{
   const key=scope?'kuantia.plan.v1.'+scope:null;
   const [snapshot,setSnapshot]=useState(()=>({key,data:get(key),warning:false}));
@@ -44,10 +44,25 @@ export function usePreparation(scope:string|null):PersonalPlan{
     setSnapshot({key,data,warning});
   };
   useEffect(()=>{
+    setSnapshot(old=>old.key===key?old:{key,data:get(key),warning:false});
     if(!key)return;
+    const prune=()=>{
+      try{
+        const raw=localStorage.getItem(key);
+        if(!raw)return;
+        const old=JSON.parse(raw);
+        if(!Array.isArray(old?.entries))return;
+        const data=get(key);
+        if(old.entries.length===data.entries.length)return;
+        localStorage.setItem(key,JSON.stringify(data));
+        setSnapshot({key,data,warning:false});
+      }catch{ /* The in-memory plan stays usable if storage is unavailable. */ }
+    };
+    prune();
     const sync=(e:StorageEvent)=>{if(e.key===key||!e.key)setSnapshot({key,data:get(key),warning:false});};
     window.addEventListener('storage',sync);
-    return ()=>window.removeEventListener('storage',sync);
+    window.addEventListener('focus',prune);
+    return ()=>{window.removeEventListener('storage',sync);window.removeEventListener('focus',prune);};
   },[key]);
   const schedule=useMemo(()=>calendar??defaults(),[calendar]);
   return {

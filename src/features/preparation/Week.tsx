@@ -76,7 +76,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
   const buttons={
     learn:t('Abrir estudio','Ikasketara joan'),repair:t('Abrir repaso de fallos','Akatsen errepasora joan'),
     recall:t('Preparar repaso','Errepasoa prestatu'),mixed:t('Practicar','Praktikatu'),
-    exam:t('Preparar simulacro','Simulakroa prestatu'),case:t('Elegir caso','Kasua aukeratu'),aptitude:t('Entrenar aptitudes','Gaitasunak landu'),
+    exam:t('Preparar simulacro','Simulakroa prestatu'),case:t('Trabajar un caso','Kasu bat landu'),aptitude:t('Entrenar aptitudes','Gaitasunak landu'),
     rest:'',examDay:'',past:'',
   };
   useEffect(()=>{
@@ -106,7 +106,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
     <header className="kp-head">
       <div>
         <h2><CalendarDays size={18}/>{t('Mi semana','Nire astea')}</h2>
-        <span>{t('Próximos 7 días','Hurrengo 7 egunak')} · {fmt(minutes)}</span>
+        <span>{personal.customized?t('Próximos 7 días','Hurrengo 7 egunak'):t('Propuesta de 7 días','7 eguneko proposamena')} · {fmt(minutes)}</span>
       </div>
       <button type="button" className="kp-link" ref={edit}
         onClick={()=>draft?close():setDraft(safeCalendar(personal.calendar,facts))} aria-expanded={!!draft}>
@@ -114,7 +114,7 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
       </button>
     </header>
     {draft?<form className="kp-edit" onSubmit={ev=>{ev.preventDefault();personal.save(draft);setPick(0);close();}}>
-      <p>{t('Elige tus días y el tiempo disponible. El modo automático ajusta el objetivo al volver a entrar.','Aukeratu egunak eta denbora. Modu automatikoak helburua egokituko du berriz sartzean.')}</p>
+      <p>{t('Este horario se repite cada semana. El modo automático ajusta el objetivo al volver a entrar.','Ordutegia astero errepikatuko da. Modu automatikoak helburua egokituko du berriz sartzean.')}</p>
       {slots.map(({day})=>{
         const i=day.getDay();
         const {target,minutes:m}=draft[i];
@@ -134,6 +134,9 @@ export function Week({personal,locale,days,evidence,sessions,busy,run,onDate,req
       <div className="kp-controls">
         <button type="submit" className="kp-cta"><Check size={16}/>{t('Guardar semana','Astea gorde')}</button>
         <button type="button" className="kp-link" onClick={()=>setDraft(defaults())}>{t('Restablecer','Leheneratu')}</button>
+        {personal.customized&&<button type="button" className="kp-link" onClick={()=>{personal.save(null);setPick(null);close();}}>
+          {t('Quitar mi horario','Kendu nire ordutegia')}
+        </button>}
       </div>
     </form>:<>
       <div className="kp-days">

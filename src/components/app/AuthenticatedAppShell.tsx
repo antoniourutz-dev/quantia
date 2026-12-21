@@ -1401,6 +1401,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       initialLaw={selectedLawFilter}
       initialState={testSelectionStateRef.current}
       initialExamCount={examPreset.current}
+      examHistory={bundle?.practiceState.recentSessions}
       visiblePracticeModeIds={visiblePracticeModeIds}
       customSupportMode={customPracticeSupport}
       penaltyRule={penaltyRule}
@@ -1985,6 +1986,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 setSelectedLawFilter(null);
                 setCurrentView('test-selection');
               }}
+              focusTopic={priorities[0]}
               priorityAreas={(bundle?.weakCategories ?? []).filter(a=>a.attempts>0 && a.incorrectAttempts>0).slice(0, 4).map((area) => ({
                 label: getCurriculumCategoryGroupLabel(curriculum, area.category) ?? area.category,
                 attempts: area.attempts,

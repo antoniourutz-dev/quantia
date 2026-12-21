@@ -8,6 +8,7 @@ import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../../lib/dailyDurat
 import { families, type Family } from '../aptitudes/model';
 import { aptitudeRecord, clean, getRecord, labels, percentage, type Attempt, type Context, type Status } from './record';
 import Summit from './Summit';
+import { ExamGuide } from '../preparation/ExamGuide';
 import { Week,ScheduledToday,type WeekInput } from '../preparation/Week';
 import { asDuration,type Slot } from '../preparation/plan';
 import './workspace.css';
@@ -93,7 +94,9 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
       navigate('Estudiar',topic?.number);return;
     }
     if(slot.goal==='case'){
-      const next=ctx.cases.find(c=>c.questionIds.length*2<=limit);
+      const next=ctx.cases.filter(c=>c.questionIds.length>0&&c.questionIds.length*2<=limit)
+        .sort((a,b)=>a.progress.completeAttempts-b.progress.completeAttempts||
+          (a.progress.latestCompleteScore??0)-(b.progress.latestCompleteScore??0))[0];
       if(next){go({kind:'practice',title:next.case.title,theory:[],practical:next});return;}
       navigate('Entrenar');return;
     }
@@ -241,7 +244,8 @@ export default function Workspace({agenda,context,attempts,minutes,setMinutes,da
     {tab==='Examinarme'&&<>
       <h1>Ensayo de examen</h1>
       <div className="k3-columns"><section className="k3-panel"><h2>Simulacro cronometrado</h2>
-        <p>{demo?'Prueba reducida con preguntas de ejemplo y corrección al finalizar.':'Elige la longitud y confirma la configuración antes de empezar. Tendrás 90 segundos de media por pregunta y verás la corrección al final.'}</p>
+        <p>{demo?'Prueba reducida con preguntas de ejemplo. Cada fallo resta 0,25 en este ensayo. Verás la corrección al finalizar.':'Elige la longitud y confirma la configuración antes de empezar. Tendrás 90 segundos de media por pregunta y verás la corrección al final.'}</p>
+        {demo&&<ExamGuide count={6} sessions={agenda.sessions} locale="es"/>}
         {canExam?(demo?[50] as const:[50,100] as const).map(n=><LinkRow key={n} icon={Timer} label={demo?'Iniciar prueba de 6 preguntas':n+' preguntas'} info={(demo?9:n*1.5)+' min · '+(demo?'Sin registro':'Configurar simulacro')} go={()=>go({kind:'exam',count:n})}/>):<LinkRow icon={Flag} label="Activar Simulacro" info="Ajustes de modalidades" go={()=>go({kind:'settings'})}/>}
       </section><section className="k3-panel"><h2>Antes de empezar</h2><p>Reserva el tiempo completo y deja las dudas para la segunda vuelta. Revisa las preguntas en blanco antes de entregar.</p>
         {aptitudeRow}<LinkRow icon={Trophy} label="Consultar mi progreso" info="Cobertura, aciertos y constancia" go={()=>navigate('Mi progreso')}/></section></div>

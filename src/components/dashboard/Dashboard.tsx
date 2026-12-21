@@ -53,6 +53,7 @@ interface DashboardProps {
   sessionMeta?: string | null;
   examStrategy?: DailyExamStrategy | null;
   onEditExamDate?: () => void;
+  focusTopic?: {label:string;coveragePct:number;unseenCount:number;fragileCount:number};
   priorityAreas?: Array<{ label: string; attempts: number; incorrectAttempts: number }>;
 }
 
@@ -95,6 +96,7 @@ export default function Dashboard({
   sessionMeta,
   examStrategy,
   onEditExamDate,
+  focusTopic,
   priorityAreas = [],
 }: DashboardProps) {
   const locale = useAppLocale();
@@ -128,7 +130,7 @@ export default function Dashboard({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 id="home-priority-title" className="q-title">{t('Temas a reforzar', 'Sendotu beharreko gaiak')}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">{t('Según tus errores e intentos registrados.', 'Erregistratutako akatsen eta saiakeren arabera.')}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">{areas.length?t('Según tus errores e intentos registrados.', 'Erregistratutako akatsen eta saiakeren arabera.'):t('Según la cobertura del temario y la práctica reciente.','Landutako gaien eta azken praktikaren arabera.')}</p>
             </div>
           </div>
           {!secondaryHydrated ? (
@@ -158,6 +160,18 @@ export default function Dashboard({
                 <AlertCircle size={17} aria-hidden="true"/>{t('Repasar mis fallos', 'Nire akatsak errepasatu')}
               </button>
             </>
+          ) : focusTopic ? (
+            <div className="mt-4 rounded-xl bg-slate-50 p-4">
+              <p className="text-sm font-bold text-slate-900">{focusTopic.label}</p>
+              <p className="mt-2 text-sm text-slate-600">
+                {t('Cobertura','Landutakoa')} · {Math.round(focusTopic.coveragePct)}%
+                {focusTopic.unseenCount>0&&' · '+t('Sin practicar','Landu gabe')+' '+focusTopic.unseenCount}
+              </p>
+              <p className="mt-2 text-sm text-slate-600">{focusTopic.fragileCount>0
+                ? t('Intenta justificar la respuesta sin consultar la explicación.','Saiatu erantzuna arrazoitzen azalpena begiratu gabe.')
+                : t('Elige un apartado pendiente y comprueba lo que recuerdas con preguntas nuevas.','Aukeratu landu gabeko atal bat eta egiaztatu zer gogoratzen duzun galdera berriekin.')}</p>
+              {onOpenStudy&&<button type="button" className="kp-link" onClick={onOpenStudy}><BookOpen size={16}/>{studyLabel??t('Estudiar','Ikasi')}</button>}
+            </div>
           ) : (
             <div className="mt-4 rounded-xl bg-slate-50 p-4">
               <p className="text-sm font-semibold text-slate-900">{t('Construye tu diagnóstico', 'Eraiki zure diagnostikoa')}</p>
