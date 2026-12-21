@@ -75,6 +75,11 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   const reviewCount=[...repair,...due].filter(q=>planIds.has(q.id)).length;
   const activityMax=Math.max(1,...week.map(d=>d.total));
   const priority=skills.priority?.family;
+  const when=(ts:number)=>new Date(Math.ceil(ts/60000)*60000).toLocaleString('es-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+  const selectedTopic=topics.find(t=>t.questions.some(q=>planIds.has(q.id)));
+  const privateItems=ctx.questions.some(q=>q.id.startsWith('external-preview:'));
+  const rehearsal=report.alternatives.slice(0,Math.min(minutes,5));
+  const continuation=gold?.title.startsWith('Continuar');
   const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
     clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
@@ -99,7 +104,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   </div>;
   const goldRow=gold&&<LinkRow icon={Sparkles} tone="k3-amber" label={gold.title} info={gold.detail} go={()=>go({kind:'gold'})}/>;
   const aptitudeRow=<LinkRow icon={Shapes} tone="k3-blue" label="Psicotécnicos y competencias" info={priority?'Refuerza '+families[priority][0].toLowerCase():'Ocho aptitudes y situaciones de oficina'} go={()=>go({kind:'aptitudes',family:priority})}/>;
-  const errorRow=<LinkRow icon={RotateCcw} tone="k3-rose" label="Laboratorio de fallos" info={!context?'Consulta tus repasos':errors.length?errors.length+' por corregir · '+repair.length+' disponibles ahora':'Sin fallos pendientes en teoría'} go={()=>navigate('Entrenar')}/>;
+  const errorRow=<LinkRow icon={RotateCcw} tone="k3-rose" label="Laboratorio de fallos" info={!context?'Consulta tus repasos':errors.length?errors.length+' por corregir · '+(repair.length===1?'1 disponible':repair.length+' disponibles'):'Sin fallos pendientes en teoría'} go={()=>navigate('Entrenar')}/>;
   const chart=<section className="k3-panel">
     <header><h2>Últimos 7 días</h2><span className="k3-muted">{report.practiced} de 7 con práctica</span></header>
     <div className="k3-week">{week.map(({day,total,right},i)=><div key={i} aria-label={day.toLocaleDateString('es-ES')+', '+right+' aciertos de '+total}>
@@ -114,7 +119,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
       <h1>{!context?'Prepara tu sesión':reading?'Estudia y practica':practical?plan.theory.length?'Del repaso al caso práctico':'Resuelve un caso práctico':reviewCount?'Afianza lo aprendido':plan.title.startsWith('Tema')?'Avanza en el temario':plan.title}</h1>
       <p aria-live="polite">{!context?'Tienes el temario y los entrenamientos a tu alcance.':reading?plan.description:
         actionable?[plan.theory.length?plan.theory.length+(plan.theory.length===1?' pregunta de teoría':' preguntas de teoría'):'',practical?'un caso de '+plan.caseQuestionCount+' preguntas':''].filter(Boolean).join(' y ')+'. ' +
-        (reviewCount?(reviewCount===1?'Una es':reviewCount+' son')+' de repaso.':practical?'Practica con el caso completo.':plan.title.startsWith('Tema')?plan.title+'.':plan.description.split('. ').slice(1).join(' ')):plan.description}</p>
+        (reviewCount?(reviewCount===plan.theory.length?(reviewCount===1?'Repaso pendiente.':'Todas son de repaso.'):(reviewCount===1?'Una es':reviewCount+' son')+' de repaso.'):practical?'Practica con el caso completo.':plan.title.startsWith('Tema')?plan.title+'.':plan.description.split('. ').slice(1).join(' ')):plan.description}</p>
       {time}
       <button className="k3-primary" disabled={blocked} onClick={()=>reading?read(reading.topicNumber,reading.anchor):actionable?practice(plan.theory,plan.title,practical):go({kind:'tests'})}>
         {reading?'Abrir lectura':actionable?'Empezar sesión':'Elegir entrenamiento'}<ArrowRight size={18}/></button>
@@ -142,9 +147,20 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
       <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
         {demo?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
       <div className="k3-columns">
-        <div className="k3-stack">{hero}
+        <div className="k3-stack">
+          {continuation&&<div className="k3-resume">{goldRow}</div>}
+          {hero}
+          {actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
+            {selectedTopic&&<p>Empiezas por el tema {selectedTopic.number} · {selectedTopic.title}.</p>}
+            {reading?<p>Lee el apartado y después comprueba lo aprendido con sus preguntas.</p>:<>
+              {!!reviewCount&&<p>Recuperas {reviewCount===1?'una pregunta pendiente':reviewCount+' preguntas pendientes'} de corrección o de confirmación en una segunda sesión.</p>}
+              {practical&&<p>El caso «{practical.case.title}» se incluye entero. Se reservan {plan.caseQuestionCount*2} minutos para resolverlo.</p>}
+              <p>{plan.theory.length?'Calculamos un minuto por pregunta de teoría. ':''}Duración estimada de la práctica · {plan.estimatedMinutes} min.</p>
+            </>}
+            {privateItems&&<p>Las preguntas externas de vista previa se corrigen en la sesión y no se guardan en el historial.</p>}
+          </details>}
           <section className="k3-panel"><header><h2>Por dónde seguir</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ver todo <ArrowRight size={15}/></button></header>
-            {goldRow}{errorRow}{aptitudeRow}
+            {!continuation&&goldRow}{errorRow}{aptitudeRow}
           </section>
         </div>
         <div className="k3-stack">{map}{context&&chart}</div>
@@ -180,11 +196,17 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
         <section className="k3-panel"><h2>Laboratorio de fallos</h2>
           <p>{!context?'Esperando el historial.':errors.length?errors.length+' preguntas con el último intento incorrecto. Damos prioridad a los errores repetidos.':'Sin fallos de teoría pendientes. Puedes comprobar lo aprendido o abrir otro tema.'}</p>
           {!!repair.length&&<button className="k3-primary" disabled={blocked} onClick={()=>practice(repair,'Laboratorio de fallos')}>Corregir {Math.min(minutes,repair.length)} <RotateCcw size={16}/></button>}
-          {errors.length>repair.length&&<small>Tras un fallo dejamos pasar 10 minutos antes de volver a preguntarlo.</small>}
+          {errors.length>repair.length&&<small>Dejamos pasar 10 minutos tras cada fallo. Próxima corrección disponible · {when(report.nextRepair)}.</small>}
+          {rehearsal.length>0&&<div className="k3-transfer">
+            <h3>Comprueba si has entendido la idea</h3>
+            <p>{rehearsal.length===1?'Prueba una pregunta nueva del mismo apartado que fallaste.':'Prueba '+rehearsal.length+' preguntas nuevas de los apartados en los que has fallado.'} Los fallos originales seguirán pendientes de repaso.</p>
+            <button className="k3-secondary" disabled={blocked} onClick={()=>practice(rehearsal,'Aplicar lo aprendido')}>Probar con otras preguntas <ArrowRight size={16}/></button>
+          </div>}
           {topics.filter(t=>t.stats.reinforce>0).sort((a,b)=>b.stats.reinforce-a.stats.reinforce).map(t=>
             <LinkRow key={t.number} label={t.title} icon={BookOpen} info={t.stats.reinforce+' por corregir · Ver tema '+t.number} go={()=>navigate('Estudiar',t.number)}/>)}
         </section>
         <section className="k3-panel"><h2>Repaso espaciado</h2><p>{due.length?due.length+' preguntas para confirmar lo aprendido en otra sesión.':'Cuando hayan pasado 24 horas desde el primer acierto, podrás volver a comprobarlo.'}</p>
+          {Number.isFinite(report.nextReview)&&<p>Siguiente repaso · {when(report.nextReview)}.</p>}
           {due.length>0&&<button className="k3-secondary" disabled={blocked} onClick={()=>practice(due,'Repaso espaciado')}>Repasar {Math.min(minutes,due.length)} <Check size={17}/></button>}</section>
         <section className="k3-panel"><h2>Casos prácticos</h2>
           {!ctx.cases.length&&<p>{ctx.practicalUnavailable?'Los casos no se han podido cargar.':'No hay casos disponibles ahora.'}</p>}
@@ -206,6 +228,15 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
     {tab==='Mi progreso'&&<>
       <header><h1>Mi expediente</h1>{!demo&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
       {meters}
+      {context&&<section className="k3-panel">
+        <header><h2>Cómo evolucionan tus fallos</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ir al laboratorio <ArrowRight size={15}/></button></header>
+        <div className="k3-recovery">
+          <Metric label="Corregidos" value={String(report.recovered)} detail="Último intento correcto tras un fallo"/>
+          <Metric label="Recurrentes" value={String(report.recurring)} detail="Dos o más fallos y aún pendientes"/>
+          <Metric label="Para confirmar" value={String(due.length)} detail="Aciertos que toca volver a comprobar"/>
+        </div>
+        {privateItems&&<small>Las preguntas externas de vista previa no guardan intentos y quedan fuera de tu historial.</small>}
+      </section>}
       <div className="k3-columns"><div className="k3-stack">{context&&chart}{results}</div>
         <div className="k3-stack">{map}<section className="k3-panel"><h2>Próximo paso</h2>{errorRow}{goldRow}
           <LinkRow icon={BookOpen} label="Temas sin empezar" info="Busca contenido nuevo" go={()=>navigate('Estudiar',null,'new')}/>

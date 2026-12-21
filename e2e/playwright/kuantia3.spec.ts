@@ -1,5 +1,5 @@
 import { expect,test, type Page } from '@playwright/test';
-import { setupMockQuantia } from './quantiaFixture';
+import { MOCK_QUESTIONS, setupMockQuantia } from './quantiaFixture';
 
 async function open(page:Page){
   await setupMockQuantia(page,false,'gv_adm_c1_2026');
@@ -12,6 +12,7 @@ async function open(page:Page){
       cases:[],activity:[{eventId:'first',sessionId:'s1',questionId:'101',answeredAt:new Date(Date.now()-3600000).toISOString(),isCorrect:false}],
     }});
   });
+  await page.route('**/rest/v1/preguntas?**',route=>route.request().method()==='GET'?route.fulfill({headers:{'access-control-allow-origin':'*'},json:[{...MOCK_QUESTIONS[0],pregunta:'Contenido de ensayo para C1',curriculum:'gv_adm_c1_2026',curriculum_key:'gv_adm_c1_2026',audit_status:'approved',question_origin:'own'}]}):route.fallback());
   await page.goto('/');
   const root=page.locator('.k3');
   await expect(root.getByRole('button',{name:/Tema 1 · Constitución de prueba · Reforzar/})).toBeVisible();
@@ -47,4 +48,15 @@ test('Kuantia 3 · el simulacro elegido abre la configuración sin arrancar el r
   await root.getByRole('button',{name:/100 preguntas/}).click();
   await expect(page.getByText(/Tiempo límite: 150 min/)).toBeVisible();
   await expect(page.getByText('Aceptar e iniciar')).toHaveCount(0);
+});
+
+test('Kuantia 3 · desde la sesión diaria hasta el expediente con preguntas hidratadas',async({page})=>{
+  const {root}=await open(page);
+  await root.getByRole('button',{name:'Empezar sesión'}).click();
+  await expect(page.getByText('Contenido de ensayo para C1',{exact:true}).first()).toBeVisible();
+  await page.getByText(/La libertad, la justicia, la igualdad y el pluralismo/).first().click();
+  await page.getByRole('button',{name:'Finalizar',exact:true}).first().click();
+  await expect(page.getByText('Bloque completado',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:/Ver mi expediente/}).click();
+  await expect(root.getByRole('heading',{name:'Mi expediente'})).toBeVisible();
 });

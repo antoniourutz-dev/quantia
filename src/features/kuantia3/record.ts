@@ -66,6 +66,56 @@ export function getRecord(ctx:Context, now:number) {
   const errors=pool.filter(q=>last(q)?.isCorrect===false).sort((a,b)=>
     (history.get(b.id)?.filter(x=>!x.isCorrect).length??0)-(history.get(a.id)?.filter(x=>!x.isCorrect).length??0));
   const due=stats.batch.filter(q=>last(q)?.isCorrect);
+  // A new question in the same documented section is a check, never proof of mastery.
+  // Avoid falling back to an arbitrary question in the topic when the section is unknown.
+  const available=new Map(pool.filter(q=>!history.has(q.id)&&!q.id.startsWith('external-preview:')).map(q=>[q.id,q]));
+  const alternatives:Question[]=[];
+  const selected=new Set<string>();
+  const failed=new Set(errors.map(q=>q.id));
+  const neighbors=new Map<string,Question[]>();
+  const sections=new Map<string,Question[]>();
+  for(const t of topics){
+    for(const q of t.questions){
+      if(!q.studySectionKey?.trim())continue;
+      const k=t.number+'#'+q.studySectionKey;
+      const group=sections.get(k)??[];
+      group.push(q);
+      sections.set(k,group);
+    }
+  }
+  for(const group of [...ctx.concepts.map(c=>c.questions),...sections.values()]){
+    const candidates=group.flatMap(q=>available.get(q.id)??[]);
+    if(!candidates.length)continue;
+    for(const q of group)if(failed.has(q.id))neighbors.set(q.id,candidates);
+  }
+  for(const failedQuestion of errors){
+    const other=neighbors.get(failedQuestion.id)?.find(q=>!selected.has(q.id));
+    if(other){selected.add(other.id);alternatives.push(other);}
+  }
+
+  // First retrieval window for each waiting item, using a rolling 24 hours across DST.
+  let nextReview=Infinity;
+  let nextRepair=Infinity;
+  let recurring=0;
+  let recovered=0;
+  for(const q of pool){
+    const rows=history.get(q.id);
+    if(!rows)continue;
+    let first=0,misses=0;
+    for(const a of rows){
+      if(!a.isCorrect){misses++;first=0;}
+      else if(!first)first=Date.parse(a.answeredAt);
+    }
+    const lastRow=rows[rows.length-1];
+    if(lastRow.isCorrect){
+      if(misses)recovered++;
+      if(first+86400000>now)nextReview=Math.min(nextReview,first+86400000);
+    }else{
+      if(misses>1)recurring++;
+      const retry=Date.parse(lastRow.answeredAt)+600000;
+      if(retry>now)nextRepair=Math.min(nextRepair,retry);
+    }
+  }
   const days=Array.from({length:7},(_,i)=>{
     const day=new Date(now);
     day.setHours(0,0,0,0);
@@ -77,7 +127,7 @@ export function getRecord(ctx:Context, now:number) {
   });
   const covered=topics.filter(t=>t.seen>0).length;
   const cases=ctx.cases.filter(c=>c.progress.completeAttempts>0);
-  return {topics,stats,errors,repair:errors.filter(q=>ready.has(q.id)),due,covered,days,cases,
+  return {topics,stats,errors,alternatives,recurring,recovered,nextReview,nextRepair,repair:errors.filter(q=>ready.has(q.id)),due,covered,days,cases,
     seen:stats.total-stats.fresh, right:pool.filter(q=>last(q)?.isCorrect).length,
     practiced:days.filter(d=>d.total>0).length};
 }

@@ -37,6 +37,20 @@ describe('C1 record',()=>{
     expect(getRecord(ctx,now+600000).repair).toEqual([q]);
     expect(getRecord(sampleContext([event('a',48),event('a',23)]),now).stats.mastered).toBe(0);
   });
+  it('finds unseen questions in the same section without repeating, inventing or leaking private material',()=>{
+    const ctx=sampleContext([event('a',24,false),event('b',1,false),event('c',1,true,'companion')]);
+    const other={...q,id:'other'};
+    const pool=[q,{...q,id:'companion'},{...q,id:'external-preview:abc'},other];
+    const c={...ctx,concepts:[{...ctx.concepts[0],questions:pool}],questions:[...pool,{...q,id:'unlinked'}]};
+    const r=getRecord(c,now);
+    expect(r.alternatives).toEqual([other]);
+    expect(r.recurring).toBe(1);
+    expect(r.recovered).toBe(0);
+    expect(r.nextReview).toBe(now+23*hour);
+    const fixed=getRecord({...c,activity:[...ctx.activity,event('d',0)]},now);
+    expect(fixed.recovered).toBe(1);
+    expect(fixed.alternatives).toEqual([]);
+  });
   it('keeps reflection private and separate from objective performance',()=>{
     const row:Attempt={family:'clock',outcome:'wrong',duration_ms:23000,finished_at:new Date(now).toISOString()};
     const result=aptitudeRecord([row,row,row,{...row,family:'reflection'},{...row,family:'situation'}]);

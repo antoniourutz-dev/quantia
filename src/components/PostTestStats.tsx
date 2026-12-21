@@ -228,12 +228,15 @@ export default function PostTestStats({
     ? isBasque
       ? `Testa osatu gabe (${answeredCount}/${total} erantzunda)`
       : `Test parcial (${answeredCount} de ${total} contestadas)`
-    : sessionEnd.headline;
+    : onRecord ? (failed ? 'Tienes respuestas para revisar' : unansweredCount ? 'Revisa las preguntas en blanco' : 'Bloque completado') : sessionEnd.headline;
   const displaySummary = mostlyBlank
     ? isBasque
       ? `Zuri utzitako ${unansweredCount} galderak ez dira huts gisa gordetzen. Orain berrikus ditzakezu hutsuneak antzemateko.`
       : `Las ${unansweredCount} preguntas en blanco no cuentan como fallo en tus estadísticas. Puedes revisarlas ahora para detectar lagunas.`
-    : sessionEnd.summary;
+    : onRecord ? (failed ? 'Revisa la explicación de cada fallo y fíjate en qué detalle cambia la respuesta.'
+      : unansweredCount ? 'Comprueba si te faltó tiempo o si había algún concepto que repasar.'
+      : 'Has acertado todas las preguntas de este bloque. En otra sesión podrás comprobar qué recuerdas.')
+      : sessionEnd.summary;
 
   const reviewCopy = buildReviewSurfaceCopy({
     locale,
@@ -610,7 +613,7 @@ export default function PostTestStats({
               </>
             )}
           </div>
-          {!goldContinuation&&sessionEnd.continuityLine ? (
+          {!onRecord&&!goldContinuation&&sessionEnd.continuityLine ? (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-bold text-indigo-700">
               {sessionEnd.continuityLine}
             </div>
@@ -643,7 +646,7 @@ export default function PostTestStats({
               {mostlyBlank ? <p className="text-xs text-slate-600">{displaySummary}</p> : null}
             </div>
           ) : !goldContinuation&&<p className="text-sm font-medium leading-relaxed text-slate-600">{displaySummary}</p>}
-          {!goldContinuation&&dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
+          {!onRecord&&!goldContinuation&&dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
             <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5">
               <Zap size={16} className="mt-0.5 shrink-0 text-emerald-600" />
               <div className="text-xs leading-snug">
@@ -1386,7 +1389,7 @@ export default function PostTestStats({
       ) : null}
 
       {!goldContinuation&&<nav aria-label={isBasque ? 'Saioaren ondorengo nabigazioa' : 'Continuar después del test'} className="grid grid-cols-1 gap-2.5 pt-1 pb-6 sm:grid-cols-2">
-        {homeVariant === 'dashboard' || returnToStudy || backLabel ? (
+        {(homeVariant === 'dashboard' && !onRecord) || returnToStudy || backLabel ? (
           <button
             type="button"
             onClick={() => {
@@ -1399,7 +1402,7 @@ export default function PostTestStats({
             {backLabel ?? (returnToStudy ? (isBasque ? 'Gaira itzuli' : 'Volver al tema') : (isBasque ? 'Itzuli' : 'Volver'))}
           </button>
         ) : null}
-        {onOpenStats ? (
+        {onOpenStats && (!onRecord||localOnly) ? (
           <button
             type="button"
             onClick={() => {
