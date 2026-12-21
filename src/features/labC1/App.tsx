@@ -166,7 +166,7 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
     }
     {view.kind==='reader'&&focus&&<Reader topic={focus} back={back} busy={busy} practice={()=>{
       const all=ctx.questions.filter(q=>q.category?.startsWith('Tema '+focus.number+'.'));
-      const prior=route.review.concat(route.transfer).filter(x=>x.number===focus.number).map(x=>x.q);
+      const prior=[...route.review,...route.transfer].filter(x=>x.number===focus.number).map(x=>x.q);
       const seen=new Set([...ctx.activity,...data.trials].map(e=>e.questionId));
       const ordered=new Map([...prior,...all.filter(q=>!seen.has(q.id)),...all].map(q=>[q.id,q]));
       act({kind:'practice',title:'Tema '+focus.number,theory:[...ordered.values()].slice(0,Math.min(10,minutes))});
