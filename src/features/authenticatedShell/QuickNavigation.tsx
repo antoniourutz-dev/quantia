@@ -48,10 +48,10 @@ export default function QuickNavigation({topics,aptitude,gold,memory,manager,onS
   const go=(view:ShellView)=>{setOpen(false);onSelect(view);};
   const label=eu?'Joan atal batera':'Ir a una sección';
   return <>
-    <button type="button" ref={trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={show}
+    <button type="button" ref={trigger} aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Control+k Meta+k" onClick={show}
       className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:border-indigo-400">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <span className="hidden xl:inline">{eu?'Bilatu':'Buscar'}</span><kbd className="hidden text-xs text-slate-500 xl:inline">Ctrl K</kbd>
+      <span className="sr-only xl:not-sr-only">{eu?'Bilatu':'Buscar'}</span>{' '}<kbd className="hidden text-xs text-slate-500 xl:inline">Ctrl K</kbd>
     </button>
     {open&&createPortal(<div className="fixed inset-0 z-[120] flex items-start justify-center bg-slate-950/45 px-3 pt-[10dvh]" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
       <div role="dialog" aria-modal="true" aria-label={label} ref={ref} className="w-full max-w-lg rounded-2xl bg-white p-3 text-left shadow-2xl">
