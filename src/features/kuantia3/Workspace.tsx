@@ -40,6 +40,7 @@ function Tag({status}:{status:Status}){
   return <span className={'k3-tag k3-'+status}>{labels[status]}</span>;
 }
 const empty:Context={userId:'',concepts:[],questions:[],activity:[],cases:[],practicalUnavailable:false};
+const fill=(part:number,total:number)=>total?(100*part/total)+'%':'0%';
 const num=(n:number)=>String(n).padStart(2,'0');
 export default function Workspace({context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
   const [now,tick]=useState(Date.now);
@@ -74,6 +75,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   const reviewCount=[...repair,...due].filter(q=>planIds.has(q.id)).length;
   const activityMax=Math.max(1,...week.map(d=>d.total));
   const priority=skills.priority?.family;
+  const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
     clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
   const nav=<nav aria-label="Preparación C1" className="k3-tabs">{sections.map((s,i)=>{
@@ -101,7 +103,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   const chart=<section className="k3-panel">
     <header><h2>Últimos 7 días</h2><span className="k3-muted">{report.practiced} de 7 con práctica</span></header>
     <div className="k3-week">{week.map(({day,total,right},i)=><div key={i} aria-label={day.toLocaleDateString('es-ES')+', '+right+' aciertos de '+total}>
-      <strong>{total}</strong><div><i style={{height:Math.max(3,100*total/activityMax)+'%'}}><span style={{height:percentage(right,total||1)}}/></i></div>
+      <strong>{total}</strong><div><i style={{height:Math.max(3,100*total/activityMax)+'%'}}><span style={{height:fill(right,total)}}/></i></div>
       <small>{i===6?'Hoy':day.toLocaleDateString('es-ES',{weekday:'short'})}</small></div>)}</div>
     <small>Respuestas de teoría y casos. La parte verde indica los aciertos.</small>
   </section>;
@@ -111,8 +113,8 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
       <div className="k3-kicker"><span/> {near?'Recta final':'Tu sesión de hoy'}</div>
       <h1>{!context?'Prepara tu sesión':reading?'Estudia y practica':practical?plan.theory.length?'Del repaso al caso práctico':'Resuelve un caso práctico':reviewCount?'Afianza lo aprendido':plan.title.startsWith('Tema')?'Avanza en el temario':plan.title}</h1>
       <p aria-live="polite">{!context?'Tienes el temario y los entrenamientos a tu alcance.':reading?plan.description:
-        actionable?[plan.theory.length?plan.theory.length+' preguntas de teoría':'',practical?'un caso de '+plan.caseQuestionCount+' preguntas':''].filter(Boolean).join(' y ')+'. ' +
-        (reviewCount?reviewCount+' de teoría para reforzar o confirmar.':practical?'Practica con el caso completo.':plan.title.startsWith('Tema')?plan.title+'.':plan.description.split('. ').slice(1).join(' ')):plan.description}</p>
+        actionable?[plan.theory.length?plan.theory.length+(plan.theory.length===1?' pregunta de teoría':' preguntas de teoría'):'',practical?'un caso de '+plan.caseQuestionCount+' preguntas':''].filter(Boolean).join(' y ')+'. ' +
+        (reviewCount?(reviewCount===1?'Una es':reviewCount+' son')+' de repaso.':practical?'Practica con el caso completo.':plan.title.startsWith('Tema')?plan.title+'.':plan.description.split('. ').slice(1).join(' ')):plan.description}</p>
       {time}
       <button className="k3-primary" disabled={blocked} onClick={()=>reading?read(reading.topicNumber,reading.anchor):actionable?practice(plan.theory,plan.title,practical):go({kind:'tests'})}>
         {reading?'Abrir lectura':actionable?'Empezar sesión':'Elegir entrenamiento'}<ArrowRight size={18}/></button>
@@ -129,7 +131,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
     <p>Hasta 20 ejercicios recientes por aptitud. El estilo de trabajo es privado y queda fuera de las notas.</p>
     {offline&&<small>Solo se muestran los datos de este dispositivo.</small>}
     {skills.breakdown.map(b=><button key={b.family} className="k3-skill" onClick={()=>go({kind:'aptitudes',family:b.family})}>
-      <strong>{families[b.family][0]}</strong><span className="k3-track"><i style={{width:percentage(b.right,b.total||1)}}/></span>
+      <strong>{families[b.family][0]}</strong><span className="k3-track"><i style={{width:fill(b.right,b.total)}}/></span>
       <small>{b.total?b.right+'/'+b.total+' · '+b.time+' s de media':'Empezar'}</small><ChevronRight size={16}/>
     </button>)}
   </section>;
@@ -137,7 +139,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
     {nav}
     {notice}
     {tab==='Hoy'&&<>
-      <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</span>
+      <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
         {demo?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
       <div className="k3-columns">
         <div className="k3-stack">{hero}
@@ -158,8 +160,7 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
           {!!selected.questions.length&&<button className="k3-primary" disabled={blocked} onClick={()=>train(selected.questions,'Tema '+selected.number)}>Practicar tema <ArrowRight size={17}/></button>}</div>
         {!selected.stats.total&&<p>No hay preguntas disponibles aquí con tu selección actual.</p>}
         {selected.concepts.map(c=>{
-          const allowed=new Set(selected.questions.map(q=>q.id));
-          const qs=c.questions.filter(q=>allowed.has(q.id));
+          const qs=c.questions.filter(q=>selectedIds.has(q.id));
           if(!qs.length)return null;
           return <LinkRow key={c.id} icon={Layers} label={c.title} info={qs.length+' preguntas · Practicar apartado'} disabled={blocked} go={()=>train(qs,c.title)}/>;
         })}

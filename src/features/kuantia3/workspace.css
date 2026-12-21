@@ -1,7 +1,7 @@
 .k3, .k3-demo {
   --ink:#112c46;--muted:#526980;--accent:#006d65;--edge:#dce6ec;
   --display:'Plus Jakarta Sans',Inter,system-ui,sans-serif;
-  color:var(--ink);font: 15px/1.5 Inter, system-ui, sans-serif;
+  color:var(--ink);font: 15px/1.5 var(--display);
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
 .k3 {container:kuantia / inline-size;scroll-margin-top:100px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:24px}
@@ -26,7 +26,7 @@
 .k3-link:hover{text-decoration:underline;text-underline-offset:3px}
 .k3-line{margin:-5px 2px -6px;color:var(--muted)}
 .k3-line span{font-size:13px;font-weight:550}
-.k3-line span:first-child{text-transform:capitalize}
+.k3-line span:first-child{letter-spacing:-.01em}
 .k3-columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(330px,1fr);gap:20px;align-items:start}
 .k3-stack{display:flex;flex-direction:column;gap:18px;min-width:0}
 .k3-panel,.k3-hero,.k3-metrics{border-radius:21px;padding:clamp(17px,2.1cqw,26px);background:white;min-width:0;box-shadow:0 4px 14px #143c5405,0 1px 2px #143c5405;border:1px solid var(--edge)}
@@ -95,7 +95,7 @@
  .k3-hero h1{max-width:60%}
 }
 @container kuantia (max-width:540px){
- .k3-tabs{gap:0;padding:3px;border-radius:13px}
+ .k3-tabs{gap:0;padding:3px;border-radius:13px;grid-template-columns:.7fr .98fr 1fr 1.16fr 1.22fr}
  .k3-tabs button{font-size:clamp(10px,2.95cqw,12px);letter-spacing:-.025em;line-height:1.2}
  .k3-hero{padding:21px 18px;min-height:308px}
  .k3-hero h1{font-size:26px;max-width:66%;margin-top:16px}
@@ -123,6 +123,8 @@
  .k3-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .k3-hero h1{max-width:90%;font-size:23px}
  .k3-art{right:-23%}
- .k3-hero p{max-width:100%}
+ .k3-hero p{max-width:90%;font-size:12px}
+ .k3-hero:after{background:linear-gradient(90deg,#102d4b 0%,#102d4bea 25%,#102d4b99 65%,transparent 99%)}
+ .k3-line span:first-child svg{display:none}
  .k3-metric small:first-child{font-size:12px}
 }

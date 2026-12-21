@@ -102,7 +102,7 @@ function Demo(){
   const [reading,read]=useState<number|null>(null);
   const [block,start]=useState<Block|null>(null);
   const act=(a:Action)=>{
-    if(a.kind==='study'||a.kind==='gold'){read(a.kind==='gold'?3:a.topic);return;}
+    if(a.kind==='study'||a.kind==='gold'){read(a.kind==='study'?a.topic:3);return;}
     if(a.kind==='aptitudes'){
       const refs=generate(a.family??'mixed',a.family?5:8,1,Date.now());
       start({name:a.family?families[a.family][0]:'Aptitudes',items:refs.map((ref,i)=>({...build(ref),id:'apt'+i,family:ref.family}))});
@@ -117,7 +117,7 @@ function Demo(){
       <div><Mountain size={26} strokeWidth={2.2}/>kuantia <b>3.0</b></div>
       <button className="k3-link" onClick={()=>{start(null);read(null);move(home);setData(sample(Date.now()));setMinutes(20);}}><RotateCcw size={15}/> Reiniciar demo</button>
     </div>
-    <div className="k3-caption">Entorno de prueba · Temas, ejercicios e historial de ejemplo. Los cambios se borran al recargar.</div>
+    <div className="k3-caption">Demo con datos ficticios · Al recargar se reinicia tu progreso.</div>
     {block?<Session block={block} leave={review=>{start(null);move({...home,tab:review?'Mi progreso':'Hoy'});}}
       finish={(a,b)=>setData(prev=>({activity:[...prev.activity,...a],attempts:[...prev.attempts,...b]}))}/>:
       reading?<section className="k3-session k3-panel">
