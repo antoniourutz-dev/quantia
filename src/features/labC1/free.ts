@@ -100,4 +100,3 @@ export function choose(pool:Item[],settings:Settings,route:Route,seed:number):Qu
   }
   return picks;
 }
-

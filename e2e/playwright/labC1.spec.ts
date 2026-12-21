@@ -319,9 +319,16 @@ test('C1 libre · usa el ancho disponible en portátil, escritorio y pantalla ul
       cols:getComputedStyle(el).gridTemplateColumns.split(' ').length}));
     expect(sizes.fraction).toBeGreaterThan(.89);expect(sizes.cols).toBeGreaterThanOrEqual(min);
   };
-  for(const w of [320,390,768,820,1024,1280,1440,1920,2048,2560,3440]){
+  for(const w of [320,390,768,814,820,1024,1280,1440,1920,2048,2560,3440]){
     await page.setViewportSize({width:w,height:930});
     await check('.ft-home',w>=2560?4:w>=1280?3:w>=820?2:1);
+    // 814 CSS px leaves 765.16 px after 3% gutters on each side.
+    if(w===814||w===820){
+      const responsive=await page.locator('.ft-home').evaluate(el=>({
+        width:el.getBoundingClientRect().width,columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      }));
+      expect(responsive.columns).toBe(responsive.width>765?2:1);
+    }
   }
   await page.locator('.ft-shortcuts [data-mode=custom]').click();
   for(const w of [320,820,1024,1280,1440,2048,3440]){
