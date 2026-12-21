@@ -139,11 +139,12 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
     list.push(q);byTopic.set(n,list);
   }
   const rng=random(Number(localKey(start).replace(/-/g,''))+rows.size);
-  const fresh:Picked[]=[],review:Picked[]=[],pending:Picked[]=[],transfer:Picked[]=[];
+  const fresh:Picked[]=[],review:(Picked&{round:number})[]=[],pending:Picked[]=[],transfer:Picked[]=[];
   const topics=[...byTopic].map(([number,questions])=>{
     let seen=0,right=0,issues=0,ready=0,repeat=0,consolidated=0;
     const newItems:Question[]=[];
     const wanted=new Map<string,Picked>();
+    const roundByWeight=new Map<number,number>();
     for(const q of questions){
       const events=rows.get(q.id)??[];
       const next=incremental(events,seconds);
@@ -155,7 +156,13 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
       if(next.kind==='repeat')repeat++;
       if(next.consolidated)consolidated++;
       const item={...next,q,number,weight:rank[next.kind]+Math.min(35,(now-next.due)/day*2)+(next.reason?6:0)};
-      if(next.due<=now){review.push(item);ready++;}
+      if(next.due<=now){
+        // Simultaneous answers share a due time. Take one per topic at each
+        // priority before taking a second, so bank order cannot decide the plan.
+        const round=roundByWeight.get(item.weight)??0;
+        roundByWeight.set(item.weight,round+1);
+        review.push({...item,round});ready++;
+      }
       else pending.push(item);
       const group=groups.get(q.id);
       if(group&&['repair','repeat','blank','doubt'].includes(next.kind))wanted.set(group,item);
@@ -179,10 +186,10 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   });
   const sort=(a:Picked,b:Picked)=>b.weight-a.weight;
   const priorities=topics.filter(t=>t.issues||t.ready).sort((a,b)=>b.need-a.need||b.ready-a.ready);
-  review.sort(sort);pending.sort((a,b)=>a.due-b.due);fresh.sort(sort);transfer.sort(sort);
+  review.sort((a,b)=>sort(a,b)||a.round-b.round);pending.sort((a,b)=>a.due-b.due);fresh.sort(sort);transfer.sort(sort);
   const first=!rows.size;
   const ratio=lastDay?1:finalWeek?.85:days!==null&&days<=21?.7:priorities.length>4?.6:.45;
-  const pool=review.slice(0,Math.ceil(max*ratio));
+  const pool:Picked[]=review.slice(0,Math.ceil(max*ratio));
   if(!lastDay){
     const limit=Math.min(Math.ceil(max*.25),max-pool.length);
     pool.push(...transfer.slice(0,limit));

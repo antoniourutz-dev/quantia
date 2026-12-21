@@ -47,6 +47,15 @@ describe('C1 · itinerario',()=>{
     expect(single.plan).toHaveLength(10);
     expect(new Set(single.plan.map(p=>p.q.id)).size).toBe(10);
   });
+  it('spreads an equally overdue backlog across topics before adding a second item from any topic',()=>{
+    const trials=questions.map((_,i)=>event(i,day,false));
+    const r=itinerary({...base,trials,minutes:20});
+    expect(r.plan).toHaveLength(20);
+    expect(new Set(r.plan.map(p=>p.number)).size).toBe(20);
+    expect(r.plan.every(p=>p.kind==='repair')).toBe(true);
+    const priority=itinerary({...base,trials:[...trials,event(82,2*day,false)]});
+    expect(priority.plan[0].q.id).toBe('82');
+  });
   it('requires confident retrieval after 24 h and renews long-term checks even after consolidation',()=>{
     const trials=[event(0,0,true)];
     let at=now;
