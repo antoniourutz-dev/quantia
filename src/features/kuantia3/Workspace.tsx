@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, CalendarDays, BarChart3, Check, ChevronRight, Clock3, Compass, FileCheck2, Flag, Layers, ListChecks, RotateCcw, Search, Shapes, Sparkles, Target, Timer, Trophy, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flag, Layers, ListChecks, RotateCcw, Search, Shapes, Sparkles, Target, Timer, Trophy, type LucideIcon } from 'lucide-react';
 import type { Question } from '../../types';
 import type { CoachCase } from '../../lib/c1PersonalCoach';
 import { buildC1TodayPlan } from '../../lib/c1PersonalCoach';
@@ -8,11 +8,11 @@ import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../../lib/dailyDurat
 import { families, type Family } from '../aptitudes/model';
 import { aptitudeRecord, clean, getRecord, labels, percentage, type Attempt, type Context, type Status } from './record';
 import Summit from './Summit';
+import { Week,ScheduledToday,type WeekInput } from '../preparation/Week';
+import { asDuration,type Slot } from '../preparation/plan';
 import './workspace.css';
 
-const sections = ['Hoy','Estudiar','Entrenar','Examinarme','Mi progreso'] as const;
-type Section = typeof sections[number];
-const icons = [Compass,BookOpen,Target,FileCheck2,BarChart3];
+import { RouteNav,type Section } from '../preparation/RouteNav';
 export type Action =
  | { kind:'practice'; title:string; theory:Question[]; practical?:CoachCase }
  | { kind:'study'; topic:number; anchor?:string }
@@ -23,6 +23,7 @@ export type GoldState={title:string; detail:string; resume?:boolean};
 export type Position={tab:Section; topic:number|null; query:string; filter:Status|'all'};
 export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
 type Props={
+  agenda:WeekInput;
   context:Context|null; attempts:Attempt[]; minutes:DailyDuration; setMinutes:(m:DailyDuration)=>void;
   days:number|null; gold?:GoldState; blocked?:boolean; canStudy:boolean; canExam:boolean;
   onAction:(a:Action)=>void; notice?:ReactNode; offline?:boolean; demo?:boolean;
@@ -42,7 +43,7 @@ function Tag({status}:{status:Status}){
 const empty:Context={userId:'',concepts:[],questions:[],activity:[],cases:[],practicalUnavailable:false};
 const fill=(part:number,total:number)=>total?(100*part/total)+'%':'0%';
 const num=(n:number)=>String(n).padStart(2,'0');
-export default function Workspace({context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
+export default function Workspace({agenda,context,attempts,minutes,setMinutes,days,gold,canStudy,canExam,blocked,onAction:go,notice,offline,demo,position,move}:Props){
   const [now,tick]=useState(Date.now);
   useEffect(()=>{
     const timer=setInterval(()=>tick(Date.now()),60_000);
@@ -80,15 +81,32 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   const privateItems=ctx.questions.some(q=>q.id.startsWith('external-preview:'));
   const rehearsal=report.alternatives.slice(0,Math.min(minutes,5));
   const continuation=gold?.resume;
+  const weakest=topics.filter(row=>row.stats.reinforce>0).sort((a,b)=>b.stats.reinforce-a.stats.reinforce)[0];
+  const runSlot=(slot:Slot)=>{
+    const limit=asDuration(slot.minutes);
+    setMinutes(limit);
+    if(slot.goal==='exam'&&slot.examCount&&canExam){go({kind:'exam',count:slot.examCount});return;}
+    if(slot.goal==='aptitude'){go({kind:'aptitudes',family:priority});return;}
+    if(slot.goal==='learn'){
+      const topic=topics.find(t=>t.status==='new')??weakest??selectedTopic;
+      if(topic&&canStudy){read(topic.number);return;}
+      navigate('Estudiar',topic?.number);return;
+    }
+    if(slot.goal==='case'){
+      const next=ctx.cases.find(c=>c.questionIds.length*2<=limit);
+      if(next){go({kind:'practice',title:next.case.title,theory:[],practical:next});return;}
+      navigate('Entrenar');return;
+    }
+    const qs=slot.goal==='repair'?repair:slot.goal==='recall'&&due.length?due:selectC1ConceptMission(ctx.questions,ctx.activity,limit,Date.now());
+    if(!qs.length){navigate('Entrenar');return;}
+    go({kind:'practice',title:slot.goal==='repair'?'Laboratorio de fallos':slot.goal==='recall'?'Repaso de la semana':'Práctica mixta',theory:qs.slice(0,limit)});
+  };
+  const schedule={...agenda,demo,locale:'es' as const,run:runSlot,days,busy:blocked,
+    evidence:{errors:repair.length,pending:due.length,area:weakest?.title,canExam,canCase:!!ctx.cases.length,canAptitude:true}};
   const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
     clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
-  const nav=<nav aria-label="Preparación C1" className="k3-tabs">{sections.map((s,i)=>{
-    const Icon=icons[i];
-    return <button key={s} data-tab={s} aria-current={tab===s?'page':undefined} onClick={()=>navigate(s)}>
-      <Icon size={17}/>{s}
-    </button>;
-  })}</nav>;
+  const nav=<RouteNav locale="es" active={tab} go={navigate} canExam={canExam}/>;
   const map=<section className="k3-panel k3-map">
     <header><h2>Mapa del temario</h2><button className="k3-link" onClick={()=>navigate('Estudiar')}>Explorar <ArrowRight size={15}/></button></header>
     <div className="k3-count"><b>{context?covered:'—'}</b><span> / {topics.length} temas practicados</span></div>
@@ -145,10 +163,11 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
     {notice}
     {tab==='Hoy'&&<>
       <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
-        {demo?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
+        {demo&&!agenda.onDate?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>agenda.onDate?agenda.onDate():go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
       <div className="k3-columns">
         <div className="k3-stack">
           {continuation&&<div className="k3-resume">{goldRow}</div>}
+          <ScheduledToday {...schedule}>
           {hero}
           {actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
             {selectedTopic&&<p>Empiezas por el tema {selectedTopic.number} · {selectedTopic.title}.</p>}
@@ -159,6 +178,8 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
             </>}
             {privateItems&&<p>Las preguntas externas de vista previa se corrigen en la sesión y no se guardan en el historial.</p>}
           </details>}
+          </ScheduledToday>
+          <Week {...schedule}/>
           <section className="k3-panel"><header><h2>Por dónde seguir</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ver todo <ArrowRight size={15}/></button></header>
             {!continuation&&goldRow}{errorRow}{aptitudeRow}
           </section>

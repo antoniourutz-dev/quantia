@@ -271,12 +271,12 @@ export default function StatsEvolutionCard({
               if (payload?.iso) setPinnedEvolutionDate(payload.iso);
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dce6ec" />
             <XAxis
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#475569', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#445e74', fontSize: 11, fontWeight: 500 }}
               minTickGap={18}
             />
             <YAxis
@@ -285,7 +285,7 @@ export default function StatsEvolutionCard({
               unit="%"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#475569', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#445e74', fontSize: 11, fontWeight: 500 }}
               width={44}
             />
             <YAxis yAxisId="vol" orientation="right" hide domain={[0, 'dataMax * 2']} />
@@ -295,7 +295,7 @@ export default function StatsEvolutionCard({
               yAxisId="vol"
               dataKey="questions"
               isAnimationActive={false}
-              fill="#4f46e5"
+              fill="#00766c"
               fillOpacity={0.14}
               radius={[6, 6, 0, 0]}
               maxBarSize={evolutionWindow === 30 ? 8 : evolutionWindow === 14 ? 14 : 22}
@@ -317,10 +317,10 @@ export default function StatsEvolutionCard({
               dataKey="accuracy"
               isAnimationActive={false}
               connectNulls={false}
-              stroke="#4f46e5"
+              stroke="#00766c"
               strokeWidth={3}
-              dot={{ r: 4, fill: '#ffffff', stroke: '#4f46e5', strokeWidth: 2.5 }}
-              activeDot={{ r: 6, fill: '#4f46e5', stroke: '#ffffff', strokeWidth: 2 }}
+              dot={{ r: 4, fill: '#ffffff', stroke: '#00766c', strokeWidth: 2.5 }}
+              activeDot={{ r: 6, fill: '#00766c', stroke: '#ffffff', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>

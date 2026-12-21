@@ -8,9 +8,10 @@ import type { ShellView } from './shellTypes';
 const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 type Props={
   topics:boolean; aptitude:boolean; gold:boolean; memory:boolean; manager:boolean;
+  onPlan?:()=>void;
   onSelect:(view:ShellView)=>void;
 };
-export default function QuickNavigation({topics,aptitude,gold,memory,manager,onSelect}:Props){
+export default function QuickNavigation({onPlan,topics,aptitude,gold,memory,manager,onSelect}:Props){
   const audio=useAudioNavigation();
   const eu=useAppLocale()==='eu';
   const [open,setOpen]=useState(false);
@@ -31,8 +32,9 @@ export default function QuickNavigation({topics,aptitude,gold,memory,manager,onS
     window.addEventListener('keydown',handle);
     return ()=>window.removeEventListener('keydown',handle);
   },[open]);
-  const items:Array<[ShellView,string,string,boolean?]>=[
+  const items:Array<[ShellView|'week',string,string,boolean?]>=[
     ['dashboard',eu?'Hasiera':'Inicio','hoy sesión plan gaur',!manager],
+    ['week',eu?'Nire astea':'Mi semana','horario agenda organizar planificación plan egutegia',!!onPlan],
     ['test-selection',eu?'Testa egin':'Realizar test','test simulacro errores fallos casos prácticos repaso práctico desafio examen azterketa'],
     ['aptitudes','Psicotécnicos y competencias','aptitudes lógica personalidad estilo tablas relojes figuras dominós jeroglíficos',aptitude],
     ['study-topics',eu?'Gai-zerrenda':'Temario','temas manual leer lectura ikasi',topics],
@@ -45,7 +47,7 @@ export default function QuickNavigation({topics,aptitude,gold,memory,manager,onS
     ['settings',eu?'Doikuntzak':'Ajustes','cuenta preferencias perfil objetivo fecha examen'],
   ];
   const filtered=items.filter(([,label,hints,allowed])=>allowed!==false&&normalize(label+' '+hints).includes(normalize(query)));
-  const go=(view:ShellView)=>{setOpen(false);onSelect(view);};
+  const go=(view:ShellView|'week')=>{setOpen(false);if(view==='week')onPlan?.();else onSelect(view);};
   const label=eu?'Joan atal batera':'Ir a una sección';
   return <>
     <button type="button" ref={trigger} aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Control+k Meta+k" onClick={show}

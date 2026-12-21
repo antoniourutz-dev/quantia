@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Eye from 'lucide-react/dist/esm/icons/eye';
 import EyeOff from 'lucide-react/dist/esm/icons/eye-off';
-import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
+import Summit from '../features/kuantia3/Summit';
+import { Brand } from '../features/preparation/Brand';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import LogIn from 'lucide-react/dist/esm/icons/log-in';
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check';
@@ -38,28 +39,26 @@ export default function AuthScreen({
   const headline = useMemo(
     () =>
       isBasque
-        ? 'Sartu zure prestakuntza-ingurunera'
-        : 'Entra a tu entorno de preparación',
+        ? 'Zer landuko duzu gaur?'
+        : '¿Qué vas a preparar hoy?',
     [isBasque],
   );
 
   const subhead = useMemo(
     () =>
       isBasque
-        ? 'Sarbidea kontrolatua da. Sarbidea baduzu, hasi saioa.'
-        : 'Acceso controlado. Si ya tienes cuenta asignada, inicia sesión.',
+        ? 'Antolatu astea, landu zalantzak eta ikusi zer errepasatu hurrengo saioan.'
+        : 'Organiza tu semana, practica lo que más te cuesta y descubre qué repasar en la próxima sesión.',
     [isBasque],
   );
 
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-gradient-to-br from-white via-slate-50 to-indigo-50 py-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-12 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] [@media(max-height:800px)]:sm:py-8">
-      <div className="absolute top-0 right-0 -mt-28 -mr-28 h-[760px] w-[760px] rounded-full bg-indigo-500 opacity-15 blur-[170px]" />
-      <div className="absolute bottom-0 left-0 -mb-28 -ml-28 h-[560px] w-[560px] rounded-full bg-emerald-500 opacity-10 blur-[150px]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(99,102,241,0.08),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(16,185,129,0.06),transparent_45%)]" />
-
-      <div className="relative z-10 w-full max-w-md lg:max-w-6xl">
+    <main className="kp-access">
+      <div className="kp-login">
+        <header className="kp-ident">
+          <div><Brand/></div>
         {onChangeLocale ? (
-          <div className="mb-4 flex justify-end">
+          <div className="flex justify-end">
             <div
               role="group"
               aria-label={t('Idioma de la interfaz', 'Interfazearen hizkuntza')}
@@ -87,61 +86,24 @@ export default function AuthScreen({
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-8 items-start">
-          <div className="hidden rounded-[3rem] border border-slate-100 bg-white p-10 md:p-12 [@media(max-height:800px)]:p-8 shadow-xl lg:block">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="inline-flex items-center gap-3 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-indigo-700">
-                <GraduationCap size={14} aria-hidden="true" />
-                kuantia
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
-                <ShieldCheck size={14} aria-hidden="true" />
-                {t('Acceso controlado', 'Sarbide kontrolatua')}
-              </div>
+        </header>
+        <div className="kp-login-grid">
+          <section className="kp-cover">
+            <Summit/>
+            <div>
+              <span>{t('Tu preparación','Zure prestakuntza')}</span>
+              <h1>{headline}</h1>
+              <p>{subhead}</p>
             </div>
-
-            <h1 className="mt-8 text-4xl md:text-5xl font-black leading-[1.05] tracking-tight text-slate-900">
-              {headline}
-            </h1>
-            <p className="mt-5 text-lg font-medium text-slate-600 leading-relaxed">{subhead}</p>
-
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { k: t('Estudio', 'Ikasketa'), v: t('Temario, notas y subrayados', 'Gai-zerrenda, oharrak eta azpimarrak') },
-                { k: t('Tests', 'Testak'), v: t('Simulacros y repaso de fallos', 'Simulakroak eta akatsen errepasoa') },
-                { k: t('Progreso', 'Aurrerapena'), v: t('Nota neta y temas clave', 'Nota garbia eta gai gakoak') },
-              ].map((item) => (
-                <div key={item.k} className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">{item.k}</div>
-                  <div className="mt-1.5 text-sm font-bold text-slate-900">{item.v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-[2.5rem] lg:rounded-[3rem] border border-slate-100 bg-white p-5 sm:p-10 md:p-12 [@media(max-height:800px)]:sm:p-8 shadow-xl lg:mx-0">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 lg:hidden">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-indigo-100 bg-indigo-50 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-indigo-700">
-                <GraduationCap size={14} aria-hidden="true" />
-                kuantia
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                <ShieldCheck size={12} aria-hidden="true" />
-                {t('Acceso controlado', 'Sarbide kontrolatua')}
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-4">
+          </section>
+          <div className="kp-form">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-500">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
+                  <ShieldCheck size={16} aria-hidden="true"/>
                   {t('Inicio de sesión', 'Saio hasiera')}
-                </div>
-                <h1 className="mt-1.5 text-3xl font-black text-slate-900 tracking-tight lg:hidden">
-                  {t('Accede', 'Sartu')}
-                </h1>
-                <h2 className="mt-1.5 hidden text-3xl font-black text-slate-900 tracking-tight lg:block">
-                  {t('Accede', 'Sartu')}
-                </h2>
-                <p className="mt-1.5 text-sm text-slate-500 lg:hidden">{subhead}</p>
+                </span>
+                <h2 className="mt-1.5 text-3xl font-bold text-slate-900 tracking-tight">{t('Accede', 'Sartu')}</h2>
               </div>
               {onBack ? (
                 <button

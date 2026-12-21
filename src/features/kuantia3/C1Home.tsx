@@ -9,6 +9,7 @@ import Workspace, { type Position, type Action, type GoldState } from './Workspa
 import type { Context, Attempt } from './record';
 
 type Props = {
+  agenda:import('../preparation/Week').WeekInput;
   user:string; goldAllowed:boolean; days:number|null; disabled:boolean;
   canStudy:boolean; canExam:boolean; minutes:DailyDuration; setMinutes:(m:DailyDuration)=>void;
   position:Position; move:(p:Position)=>void;

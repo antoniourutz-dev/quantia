@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { timeLabel, type Diagram, type Family } from './model';
 
 const ink = '#243653';
-const blue = '#4338ca';
+const blue = '#00645e';
 const accent = '#0f766e';
 function Needle({degrees,length,color,width}:{degrees:number;length:number;color:string;width:number}){
   return <line transform={'rotate('+degrees+' 50 50)'} x1="50" y1="50" x2="50" y2={50-length} stroke={color} strokeWidth={width} strokeLinecap="round"/>;

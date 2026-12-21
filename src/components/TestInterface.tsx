@@ -46,7 +46,11 @@ const SimulacroTimer = memo(function SimulacroTimer({
   deadline,
   paused,
   onExpire,
+  remaining,
+  basque,
 }: {
+  remaining: number;
+  basque: boolean;
   deadline: number;
   paused: boolean;
   onExpire: () => void;
@@ -70,7 +74,12 @@ const SimulacroTimer = memo(function SimulacroTimer({
   }, [paused, timeLeft]);
 
   return (
-    <span className="w-8 sm:w-9 font-mono tabular-nums">{formatCountdownTime(timeLeft)}</span>
+    <>
+      <span className="font-mono tabular-nums">{formatCountdownTime(timeLeft)}</span>
+      <span className="kp-pace" title={basque?'Geratzen den denbora, erantzun gabeko galderen artean banatuta':'Tiempo restante dividido entre las preguntas en blanco'}>
+        {remaining ? Math.floor(timeLeft/remaining)+(basque?' s galderako':' s por pendiente') : basque?'Berrikusi':'Tiempo para revisar'}
+      </span>
+    </>
   );
 });
 
@@ -869,6 +878,8 @@ function TestInterfaceBody({
                   <Timer size={14} className="text-indigo-600" />
                   {saveFailed && <span role="alert">No se ha guardado el progreso en este dispositivo.</span>}
                   <SimulacroTimer
+                    remaining={blankCount}
+                    basque={isBasque}
                     deadline={simulacroDeadlineRef.current}
                     paused={closingSession}
                     onExpire={requestFinish}
@@ -986,6 +997,7 @@ function TestInterfaceBody({
             >
               {isBasque ? `${answeredCount} / ${activeQuestions.length} erantzunda` : `${answeredCount} de ${activeQuestions.length} respondidas`}
             </output>
+            <div className="kp-progress" aria-hidden="true"><div style={{width:(100*answeredCount/Math.max(1,activeQuestions.length))+'%'}}/></div>
             {canStartMistakeReview || canStartFullMistakeReview ? (
               <div className="mt-3 flex flex-wrap justify-end gap-2">
                 {canStartMistakeReview ? (

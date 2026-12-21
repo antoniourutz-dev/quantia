@@ -14,6 +14,8 @@ import type { DailyExamStrategy } from '../../lib/dailyExamStrategy';
 const WeeklyInsight = lazy(() => import('./WeeklyInsight'));
 
 interface DashboardProps {
+  week?: ReactNode;
+  route?: ReactNode;
   dailyRecommendation?: ReactNode;
   curriculum: string;
   secondaryHydrated?: boolean;
@@ -56,6 +58,8 @@ interface DashboardProps {
 
 export default function Dashboard({
   curriculum,
+  route,
+  week,
   dailyRecommendation,
   secondaryHydrated = true,
   actionsDisabled = false,
@@ -104,10 +108,10 @@ export default function Dashboard({
 
   return (
     <div className="quantia-home q-home-flow q-content-width q-view-enter pb-4 lg:pb-10" data-testid="original-home">
+      {route}
       <div className="q-home-daily">{dailyRecommendation ?? <CoachHero label={coachLabel} title={coachTitle} description={coachDescription} ctaLabel={coachCtaLabel}
         onAction={onCoachAction} onSecondaryAction={onOpenStudy} secondaryCtaLabel={studyLabel ?? t('Abrir temario', 'Gai-zerrenda ireki')}
-        sessionMeta={sessionMeta} disabled={actionsDisabled}/>}</div>
-
+        sessionMeta={sessionMeta} disabled={actionsDisabled}/>}{week}</div>
       <div className="q-home-overview">
           <section data-testid="home-progress" aria-label={t('Tu progreso', 'Zure aurrerapena')} aria-busy={!secondaryHydrated}>
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -163,7 +167,7 @@ export default function Dashboard({
         </section>
       </div>
 
-      <section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className={`grid grid-cols-2 q-layout-gap ${dailyRecommendation && onOpenStudy ? 'sm:grid-cols-3' : ''}`}>
+      {!route&&<section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className={`grid grid-cols-2 q-layout-gap ${dailyRecommendation && onOpenStudy ? 'sm:grid-cols-3' : ''}`}>
         {dailyRecommendation && onOpenStudy && <button type="button" onClick={onOpenStudy} className="q-panel col-span-2 sm:col-span-1 flex min-h-16 w-full items-center gap-2.5 p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/40 sm:p-4"><BookOpen size={22} className="shrink-0 text-indigo-600" aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{studyLabel ?? t('Estudiar','Ikasi')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta el material','Kontsultatu materiala')}</span></span></button>}
         <button type="button" onClick={openPractice} disabled={actionsDisabled}
           className="q-panel flex min-h-16 w-full items-center gap-2.5 p-3 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 sm:p-4">
@@ -177,7 +181,7 @@ export default function Dashboard({
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{t('Mi progreso', 'Nire aurrerapena')}</span><span className="mt-0.5 hidden text-xs text-slate-600 sm:block">{t('Consulta tu evolución', 'Ikusi zure bilakaera')}</span></span>
           <ChevronDown className="hidden h-4 w-4 shrink-0 -rotate-90 text-slate-400 sm:block" aria-hidden="true"/>
         </button>
-      </section>
+      </section>}
 
           {secondaryHydrated && examStrategy && (
             <section className="q-panel q-card-pad" aria-label={t('Horizonte del examen', 'Azterketaren epea')} data-testid="home-exam-strategy">

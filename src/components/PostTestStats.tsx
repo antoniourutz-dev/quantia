@@ -56,7 +56,12 @@ import { useViewMemoryState } from '../features/authenticatedShell/viewContinuit
 
 type ReviewFilter = 'all' | 'incorrect' | 'unanswered' | 'flagged';
 
+import { Debrief, MistakeReason } from '../features/preparation/Debrief';
+import type { PersonalPlan } from '../features/preparation/usePreparation';
+
 interface PostTestStatsProps {
+  personal?:PersonalPlan;
+  onSchedule?:()=>void;
   payload: FinishedTestPayload;
   localOnly?: boolean;
   returnToStudy?: boolean;
@@ -101,6 +106,8 @@ export default function PostTestStats({
   goldContinuation,
   questions,
   sessionTitle,
+  personal,
+  onSchedule,
   onRecord,
   onOpenHome,
   onOpenPractice,
@@ -457,7 +464,7 @@ export default function PostTestStats({
     setShowReviewExplanation(false);
   }, [reviewIndex, reviewFilter, showReview]);
 
-  const openMistakeReview = (preferredFilter?: ReviewFilter) => {
+  const openMistakeReview = (preferredFilter?: ReviewFilter, requestedIndex=0) => {
     const nextFilter: ReviewFilter =
       preferredFilter ??
       (failed > 0
@@ -469,7 +476,7 @@ export default function PostTestStats({
             : 'all');
     setReviewFilter(nextFilter);
     setAnalysisHydrated(true);
-    setReviewIndex(0);
+    setReviewIndex(requestedIndex);
     setShowReview(true);
     requestAnimationFrame(() => {
       document.getElementById('session-end-review')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -733,6 +740,13 @@ export default function PostTestStats({
           </div>
         ) : null}
 
+        {personal&&!goldContinuation&&<Debrief locale={locale} exam={mode==='simulacro'} penalty={penaltyRule}
+          inspect={index=>openMistakeReview('all',index)} schedule={localOnly||syncingSession?undefined:onSchedule}
+          rows={reviewItems.map(item=>{
+            const answer=answerMap.get(item.id);
+            return {number:item.index,topic:item.topic,outcome:item.isUnanswered?'blank':item.isCorrect?'right':'wrong',
+              flagged:item.isFlagged,changedFromCorrect:answer?.changedFromCorrect,time:answer?.responseTimeMs};
+          })}/>}
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
@@ -1350,6 +1364,8 @@ export default function PostTestStats({
                   </div>
                 ) : null}
 
+                {personal&&!localOnly&&!goldContinuation&&goldAiSessionId&&(!item.isCorrect||item.isFlagged)&&
+                  <MistakeReason personal={personal} session={goldAiSessionId} number={item.index} locale={locale}/>}
               </div>
             ))}
             {!currentReviewItem ? (
