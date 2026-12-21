@@ -12,6 +12,7 @@ export const labels={
   slow:'Acierto lento',recall:'Repaso espaciado',contrast:'Otra del mismo apartado',fresh:'Primera práctica',
 } as const;
 type Kind=keyof typeof labels;
+export type BankItem={question:Question;topic:number;last?:Trial;repeated:boolean;due:boolean};
 export type Picked={q:Question;number:number;kind:Kind;weight:number;reason?:Signal;due:number};
 const day=86400000,wait=600000;
 const intervals=[1,3,7,14,30];
@@ -130,10 +131,14 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   const catalogue=new Map(ctx.topicTitles?.map(t=>[t.number,t.title]));
   const groups=new Map<string,string>();
   for(const c of ctx.concepts)for(const q of c.questions)groups.set(q.id,c.topicNumber+'-c-'+c.id);
+  // The guided and manual paths share both the authorised set and the final
+  // answer per session. Do not query or replay the learner's history twice.
+  const bank:BankItem[]=[];
+  const practical=new Set(ctx.cases.flatMap(c=>c.questionIds));
   const byTopic=new Map<number,Question[]>();
   for(const q of new Map(ctx.questions.map(q=>[q.id,q])).values()){
     const n=Number(q.category?.match(/^Tema\s+(\d+)\b/i)?.[1]);
-    if(!n||!q.correctAnswer||q.id.startsWith('external-preview:'))continue;
+    if(!n||!q.correctAnswer||practical.has(q.id)||q.id.startsWith('external-preview:'))continue;
     if(q.studySectionKey?.trim())groups.set(q.id,n+'-s-'+q.studySectionKey);
     const list=byTopic.get(n)??[];
     list.push(q);byTopic.set(n,list);
@@ -148,6 +153,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
     for(const q of questions){
       const events=rows.get(q.id)??[];
       const next=incremental(events,seconds);
+      bank.push({question:q,topic:number,last:events[events.length-1],repeated:next?.kind==='repeat',due:!!next&&next.due<=now});
       if(!next){newItems.push(q);continue;}
       seen++;
       const last=events[events.length-1];
@@ -218,7 +224,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
     plan[0].kind==='repeat'?'Rompe el error repetido':plan[0].kind==='contrast'?'Aplica la misma regla':
     plan[0].kind==='blank'?'Vuelve a lo pendiente':plan[0].kind==='doubt'?'Comprueba tus dudas':
     plan[0].kind==='repair'?'Recupera lo que fallaste':plan[0].kind==='recall'?'Pon a prueba tu memoria':'Amplía tu cobertura';
-  return {plan,title,priorities,topics,review,pending,transfer,seconds,first,lastDay,finalWeek,stopped,week,impact,
+  return {bank,plan,title,priorities,topics,review,pending,transfer,seconds,first,lastDay,finalWeek,stopped,week,impact,
     duration,ratio,freshCount,capacity,totalMinutes,sample:recent.length,covered:topics.filter(t=>t.seen).length};
 }
 export type Route=ReturnType<typeof itinerary>;

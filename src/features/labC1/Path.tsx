@@ -8,7 +8,7 @@ const t=translate('es');
 const when=(ms:number)=>new Date(Math.ceil(ms/60000)*60000).toLocaleString('es-ES',{
   day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
 });
-export function Today({route:r,time,begin,busy}:{route:Route;time:ReactNode;begin:()=>void;busy:boolean}){
+export function Today({route:r,time,begin,busy,free}:{route:Route;time:ReactNode;begin:()=>void;busy:boolean;free:()=>void}){
   const n=r.plan.length;
   const count=new Set(r.plan.map(p=>p.number)).size;
   const review=r.plan.filter(p=>p.kind!=='fresh'&&p.kind!=='contrast').length;
@@ -31,7 +31,10 @@ export function Today({route:r,time,begin,busy}:{route:Route;time:ReactNode;begi
             'Avanza por temas con poca práctica. Las preguntas recientes descansan.'}
         </>:next?'El próximo repaso se abre el '+when(next.due)+'.':'Puedes consultar el temario cuando quieras.'}</p>
         {!r.lastDay&&time}
-        {!!n&&<button className="k3-primary" disabled={busy} onClick={begin}>Empezar sesión <ArrowRight size={17}/></button>}
+        <div className="ft-actions">
+          {!!n&&<button className="k3-primary" disabled={busy} onClick={begin}>Empezar sesión <ArrowRight size={17}/></button>}
+          <button type="button" className="ft-own" onClick={free} disabled={busy}>Crear mi test</button>
+        </div>
       </div>
     </section>
     {!!n&&<section className="k3-panel lab-reasons">
@@ -97,10 +100,10 @@ export function Outlook({route:r,days,read,setDate}:Info){
       <p>Un fallo, una duda o una respuesta en blanco vuelven a partir de diez minutos. Los aciertos seguros se comprueban al cabo de 1, 3, 7, 14 y 30 días. Repetir de inmediato no adelanta el intervalo. Una respuesta lenta se comprueba al día siguiente.</p>
       <p>La cobertura y la precisión del expediente cuentan respuestas con opción elegida. Las preguntas en blanco también influyen en el itinerario. Los intervalos son orientativos y no predicen tu nota.</p>
     </details>
-    {r.priorities.length>0&&<><h3>Temas que merecen atención</h3>
+    {r.priorities.length>0&&<div className="ft-priorities"><h3>Temas que merecen atención</h3>
       {r.priorities.slice(0,5).map(x=><button key={x.number} className="k3-row" onClick={()=>read(x.number)}>
         <span className="k3-icon"><BookOpen size={18}/></span>
         <span><strong>{x.number}. {x.title}</strong><small>{x.right} aciertos de {x.seen} vistas · {x.ready} para repasar{x.repeat?' · '+x.repeat+' fallos recurrentes':''}</small></span><ChevronRight size={16}/>
-      </button>)}</>}
+      </button>)}</div>}
   </section>;
 }

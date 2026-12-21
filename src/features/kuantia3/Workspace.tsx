@@ -27,6 +27,7 @@ type Props={
   agenda:WeekInput;
   pilot?:{
     hero:(time:ReactNode)=>ReactNode; insights:ReactNode; today:ReactNode;
+    shortcuts:ReactNode; training:(extra:ReactNode)=>ReactNode; openErrors:()=>void;
     planned:Question[]; review:Question[]; nextReview:number;
     topics:{number:number;consolidated:number;ready:number;issues:number}[];
     adaptive?:{goal:'mixed'|'repair'|'recall'|'rest';reason:string;minutes:DailyDuration|0};
@@ -142,7 +143,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
   </div>;
   const goldRow=gold&&<LinkRow icon={Sparkles} tone="k3-amber" label={gold.title} info={gold.detail} go={()=>go({kind:'gold'})}/>;
   const aptitudeRow=<LinkRow icon={Shapes} tone="k3-blue" label="Psicotécnicos y competencias" info={priority?'Refuerza '+families[priority][0].toLowerCase():'Ocho aptitudes y situaciones de oficina'} go={()=>go({kind:'aptitudes',family:priority})}/>;
-  const errorRow=<LinkRow icon={RotateCcw} tone="k3-rose" label="Laboratorio de fallos" info={!context?'Consulta tus repasos':errors.length?errors.length+' por corregir · '+(repair.length===1?'1 disponible':repair.length+' disponibles'):'Sin fallos pendientes en teoría'} go={()=>navigate('Entrenar')}/>;
+  const errorRow=<LinkRow icon={RotateCcw} tone="k3-rose" label="Laboratorio de fallos" info={!context?'Consulta tus repasos':errors.length?errors.length+' por corregir · '+(repair.length===1?'1 disponible':repair.length+' disponibles'):'Sin fallos pendientes en teoría'} go={()=>pilot?pilot.openErrors():navigate('Entrenar')}/>;
   const chart=<section className="k3-panel">
     <header><h2>Últimos 7 días</h2><span className="k3-muted">{report.practiced} de 7 con práctica</span></header>
     <div className="k3-week">{week.map(({day,total,right},i)=><div key={i} aria-label={day.toLocaleDateString('es-ES')+', '+right+' aciertos de '+total}>
@@ -179,18 +180,27 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
       <small>{b.total?b.right+'/'+b.total+' · '+b.time+' s de media':'Empezar'}</small><ChevronRight size={16}/>
     </button>)}
   </section>;
-  return <div className="k3" ref={root}>
+  return <div className="k3" ref={root} data-section={tab}>
     {nav}
     {notice}
     {tab==='Hoy'&&<>
       <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
         {demo&&!agenda.onDate?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>agenda.onDate?agenda.onDate():go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
-      <div className="k3-columns">
+      {pilot?<div className="ft-home">
+        <div className="k3-stack ft-daily">
+          <ScheduledToday {...schedule}>{pilot.hero(time)}</ScheduledToday>
+          {pilot.today}
+        </div>
+        <div className="k3-stack ft-independent">{pilot.shortcuts}<Week {...schedule}/></div>
+        <div className="k3-stack ft-snapshot">{map}{context&&chart}
+          <section className="k3-panel ft-resources">{aptitudeRow}{errorRow}</section>
+        </div>
+      </div>:<div className="k3-columns">
         <div className="k3-stack">
           {continuation&&<div className="k3-resume">{goldRow}</div>}
           <ScheduledToday {...schedule}>
-          {pilot?pilot.hero(time):hero}
-          {!pilot&&actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
+          {hero}
+          {actionable&&<details className="k3-why"><summary>¿Por qué esta sesión?</summary>
             {selectedTopic&&<p>Empiezas por el tema {selectedTopic.number} · {selectedTopic.title}.</p>}
             {reading?<p>Lee el apartado y después comprueba lo aprendido con sus preguntas.</p>:<>
               {!!reviewCount&&<p>Recuperas {reviewCount===1?'una pregunta pendiente':reviewCount+' preguntas pendientes'} de corrección o de confirmación en una segunda sesión.</p>}
@@ -200,18 +210,17 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
             {privateItems&&<p>Las preguntas externas de vista previa se corrigen en la sesión y no se guardan en el historial.</p>}
           </details>}
           </ScheduledToday>
-          {pilot?.today}
           <Week {...schedule}/>
           <section className="k3-panel"><header><h2>Por dónde seguir</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ver todo <ArrowRight size={15}/></button></header>
             {!continuation&&goldRow}{errorRow}{aptitudeRow}
           </section>
         </div>
         <div className="k3-stack">{map}{context&&chart}</div>
-      </div>
+      </div>}
     </>}
     {tab==='Estudiar'&&<>
       <header><h1>Tu temario</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
-      {selected?<section className="k3-panel k3-stack">
+      {selected?<section className="k3-panel k3-stack ft-topic-page">
         <header><button className="k3-link" onClick={()=>move({...position,topic:null})}>← Todos los temas</button><Tag status={selected.status}/></header>
         <h2>Tema {selected.number} · {selected.title===('Tema '+selected.number)?'Ficha de estudio':selected.title}</h2>
         <p>{selected.seen} de {selected.stats.total} preguntas practicadas · {selected.stats.mastered} consolidadas · {selected.stats.reinforce} fallos</p>
@@ -223,7 +232,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
           if(!qs.length)return null;
           return <LinkRow key={c.id} icon={Layers} label={c.title} info={qs.length+' preguntas · Practicar apartado'} disabled={blocked} go={()=>train(qs,c.title)}/>;
         })}
-      </section>:<section className="k3-panel">
+      </section>:<section className="k3-panel ft-catalog">
         <div className="k3-search"><label><Search size={18}/><input aria-label="Buscar tema o apartado" placeholder="Buscar tema o apartado" value={query} onChange={e=>move({...position,query:e.target.value})}/></label>
           <select aria-label="Filtrar por estado" value={filter} onChange={e=>move({...position,filter:e.target.value as Position['filter']})}>
             <option value="all">Todos los estados</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
@@ -233,7 +242,17 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
         </button>)}
       </section>}
     </>}
-    {tab==='Entrenar'&&<>
+    {tab==='Entrenar'&&pilot&&pilot.training(<div className="ft-supplement">
+      <section className="k3-panel"><h2>Otras modalidades</h2>{aptitudeRow}
+        <LinkRow icon={RotateCcw} label="Repaso espaciado" disabled={blocked||!due.length}
+          info={due.length?due.length+' pendientes · Practicar '+Math.min(due.length,minutes):Number.isFinite(nextReview)?'Disponible el '+when(nextReview):'Al día'}
+          go={()=>practice(due,'Repaso espaciado')}/>
+        {!!rehearsal.length&&<LinkRow icon={Layers} label="Aplicar lo aprendido" info="Otras preguntas de los apartados que fallaste"
+          go={()=>practice(rehearsal,'Aplicar lo aprendido')}/>}
+      </section>
+      {results}
+    </div>)}
+    {tab==='Entrenar'&&!pilot&&<>
       <header><h1>Elige tu entrenamiento</h1>{time}</header>
       <div className="k3-columns"><div className="k3-stack">
         <section className="k3-panel"><h2>Laboratorio de fallos</h2>
@@ -274,7 +293,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
       {meters}
       {pilot?.insights}
       {context&&<section className="k3-panel">
-        <header><h2>Cómo evolucionan tus fallos</h2><button className="k3-link" onClick={()=>navigate('Entrenar')}>Ir al laboratorio <ArrowRight size={15}/></button></header>
+        <header><h2>Cómo evolucionan tus fallos</h2><button className="k3-link" onClick={()=>pilot?pilot.openErrors():navigate('Entrenar')}>Ir al laboratorio <ArrowRight size={15}/></button></header>
         <div className="k3-recovery">
           <Metric label="Corregidos" value={String(report.recovered)} detail="Último intento correcto tras un fallo"/>
           <Metric label="Recurrentes" value={String(report.recurring)} detail="Dos o más fallos y aún pendientes"/>

@@ -15,18 +15,36 @@ import { clearLocal,readProgress,persist,scope,type Progress } from './progress'
 import { itinerary,examSample } from './route';
 import { Outlook,Today } from './Path';
 import { Session,exercise,type Block } from './Session';
+import { Shortcuts,Training,type Request } from './Training';
+import { changeMode,getSetup,initialSettings,setupKey,type Mode,type Settings } from './free';
 import { Exam,Login,Reader,Skills } from './Tools';
 import '../../index.css';
 import '../aptitudes/studio.css';
 import '../kuantia3/demo.css';
 import '../preparation/platform.css';
 import './lab.css';
+import './responsive.css';
 
 type View={kind:'home'}|{kind:'reader';number:number}|{kind:'exam';count:50|100}|{kind:'skills';family?:Family}|{kind:'session';block:Block};
 function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
   const uid=pack.bank.userId;
   const [data,set]=useState(()=>readProgress(uid));
   const [now,tick]=useState(Date.now);
+  const [saved,book]=useState(()=>getSetup(uid));
+  const [settingsTest,edit]=useState<Settings>(()=>saved??initialSettings());
+  const remember=(settings:Settings|null)=>{
+    try{
+      if(settings)localStorage.setItem(setupKey(uid),JSON.stringify(settings));
+      else localStorage.removeItem(setupKey(uid));
+      book(settings);
+    }catch{storageWarning(true);}
+  };
+  const pickMode=(mode:Mode)=>{
+    edit(previous=>mode==='errors'&&position.tab!=='Entrenar'
+      ?{...changeMode(previous,mode),source:'all',status:'errors',topics:[]}:changeMode(previous,mode));
+    move({...home,tab:'Entrenar'});
+    window.scrollTo(0,0);
+  };
   const [view,change]=useState<View>({kind:'home'});
   const [position,move]=useState<Position>(home);
   const [request,open]=useState(0);
@@ -63,13 +81,14 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
     [ctx,data.trials,personal.entries,days,minutes,now,personal.calendar,reservedRest]);
   const skills=useMemo(()=>aptitudeRecord(attempts),[attempts]);
   const ready=route.plan.map(m=>m.q);
+  const index=route.bank;
   const showDate=()=>{editDate(true);configure(false);window.scrollTo(0,0);};
   const go=(v:View)=>{
     counter.current++;working(false);warn('');configure(false);editDate(false);change(v);tick(Date.now());
   };
   const back=()=>go({kind:'home'});
   const read=(n:number)=>go({kind:'reader',number:n});
-  const launch=async(a:Extract<Action,{kind:'practice'}>,penalty?:Block['penalty'])=>{
+  const launch=async(a:Extract<Action,{kind:'practice'}>,penalty?:Block['penalty'],free?:Request)=>{
     if(busy)return;
     const token=++counter.current;
     working(true);warn('');
@@ -78,7 +97,8 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
       const questions=await loadBlock(a.theory,a.practical?.questionIds);
       if(token!==counter.current)return;
       go({kind:'session',block:{name:a.title,items:questions.map(exercise),
-        statement:a.practical?.case.statement,exam:penalty!==undefined,penalty}});
+        statement:a.practical?.case.statement,caseStart:a.theory.length,exam:penalty!==undefined,
+        manual:!!free,deferred:free?.deferred,pace:free?.pace,penalty:free?.penalty??penalty}});
     }catch{
       if(token===counter.current){warn('No se pudo validar la sesión completa. Comprueba el acceso y vuelve a intentarlo.');window.scrollTo(0,0);}
     }finally{if(token===counter.current)working(false);}
@@ -91,6 +111,7 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
     else if(a.kind==='settings')showDate();
     else move({...home,tab:'Entrenar'});
   };
+  const startFree=(r:Request)=>void launch({kind:'practice',title:r.title,theory:r.theory,practical:r.practical},undefined,r);
   const focus=view.kind==='reader'?pack.topics.find(t=>t.number===view.number):undefined;
   const begin=()=>act({kind:'practice',title:route.title,theory:ready});
   const auto=!personal.customized||scheduled.target==='auto'&&scheduled.minutes>0&&scheduled.minutes<=60;
@@ -140,7 +161,7 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
         <button className="k3-link" onClick={()=>confirmErase(!erase)}>{erase?'Cancelar':'Borrar datos de prueba'}</button>
       </div>
       {erase&&<><p>Se eliminarán los intentos, motivos de error y preferencias de prueba de esta cuenta en este navegador.</p>
-        <button className="k3-secondary" onClick={()=>{try{clearLocal(uid);reset();}catch{storageWarning(true);}}}>Confirmar borrado local</button></>}
+        <button className="k3-secondary" onClick={()=>{try{clearLocal(uid);localStorage.removeItem(setupKey(uid));reset();}catch{storageWarning(true);}}}>Confirmar borrado local</button></>}
     </section>}
     {date&&<form className="kp-date kp-panel" onSubmit={e=>{e.preventDefault();editDate(false);}}>
       <label>Fecha de examen <input autoFocus type="date" min={todayKey} value={data.date} onChange={e=>save({date:e.target.value})}/></label>
@@ -156,7 +177,11 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
       agenda={{personal:{...personal,save:calendar=>{personal.save(calendar);adjust(null);}},sessions:data.sessions,
         request,onSeen:()=>open(0),onDate:showDate}}
       pilot={{
-        hero:time=><Today route={route} time={time} busy={busy} begin={begin}/>,
+        hero:time=><Today route={route} time={time} busy={busy} begin={begin} free={()=>pickMode('custom')}/>,
+        shortcuts:<Shortcuts open={pickMode} ctx={ctx} index={index}/>,openErrors:()=>pickMode('errors'),
+        training:extra=><Training ctx={ctx} index={index} open={pickMode} busy={busy}
+          saved={saved} remember={remember} value={settingsTest} set={edit} route={route}
+          read={read} start={startFree} extra={extra}/>,
         today:extras,insights:outlook,
         topics:route.topics,planned:ready,review:route.review.filter(q=>['recall','slow','doubt','blank'].includes(q.kind)).map(m=>m.q),
         nextReview:route.pending.find(q=>q.kind!=='repair'&&q.kind!=='repeat')?.due??Infinity,
@@ -180,6 +205,7 @@ function Lab({pack,logout,reset}:{pack:Pack;logout:()=>void;reset:()=>void}){
     {view.kind==='skills'&&<Skills initial={view.family} level={profile&&profile.total>=5?profile.right/profile.total>=.85?3:profile.right/profile.total>=.6?2:1:1}
       back={back} launch={block=>go({kind:'session',block})}/>}
     {view.kind==='session'&&<Session block={view.block} personal={personal} week={()=>{back();move(home);open(1);}}
+      again={()=>{back();move({...home,tab:'Entrenar'});}}
       leave={progress=>{back();move({...home,tab:progress?'Mi progreso':'Hoy'});}}
       read={n=>{move({...home,tab:'Estudiar',topic:n});read(n);}}
       finish={(a,b,s)=>save({trials:[...data.trials,...a],attempts:[...data.attempts,...b],sessions:[s,...data.sessions]})}/>}

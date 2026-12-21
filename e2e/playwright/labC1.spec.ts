@@ -34,7 +34,7 @@ async function prepare(page:Page,grant=true){
       activity:[{questionId:'1',sessionId:'cloud-only',isCorrect:false,answeredAt:new Date(Date.now()-3600000).toISOString()}]});
     if(verb==='GET'&&path.endsWith('/study_topics'))return reply(topics);
     if(verb==='GET'&&path.endsWith('/study_document_versions')&&url.searchParams.get('status')==='eq.published')
-      return reply({body_md:'# Texto de ensayo '+url.searchParams.get('id')+'\n\n| Plazo | Estado |\n|---|---|\n| Siete | Cierre |'});
+      return reply({body_md:'# Texto de ensayo '+url.searchParams.get('id')+'\n\n| Plazo | Estado |\n|---|---|\n| Siete | Cierre |\n\n## Ejemplo de aplicación\n\nUna actividad de prueba.'});
     if(verb==='GET'&&path.endsWith('/c1_aptitude_results'))return reply([]);
     if(verb==='GET'&&path.endsWith('/preguntas')&&url.searchParams.get('audit_status')==='eq.approved'&&url.searchParams.get('private_owner_user_id')==='is.null'){
       const id=url.searchParams.get('id')||'';
@@ -137,12 +137,18 @@ test('C1 piloto · lectura, supuesto, psicotécnico y simulacro de 100 sin escri
   await page.locator('.k3-grid button').first().click();
   await click('Leer tema');
   await expect(page.locator('article')).toContainText('Texto de ensayo eq.manual0');
+  const compact=page.getByRole('combobox',{name:'Ir a un apartado'});
+  if(await compact.isVisible())await compact.selectOption('1');
+  else await page.locator('.ft-toc nav button').last().click();
+  await expect(page.getByRole('heading',{name:'Ejemplo de aplicación'})).toBeFocused();
   await click('Repaso');
   await expect(page.locator('article')).toContainText('Texto de ensayo eq.repaso0');
   await width(page);
   await click('Volver');
   await click('Entrenar');
+  await page.locator('.ft-switch [data-mode=cases]').click();
   await page.getByRole('button',{name:/Trámite 1 6 preguntas/}).first().click();
+  await click('Empezar caso');
   await expect(page.locator('.lab-case')).toContainText('Gestiona un expediente');
   await width(page);
   await click('Salir sin guardar');await click('Descartar bloque');
@@ -205,4 +211,127 @@ test('C1 piloto · al volver distingue fallo repetido, duda y omisión, y despu�
   await expect(page.locator('.lab-outlook')).toBeVisible();
   expect(result.unexpected).toEqual([]);
   expect(result.crashes).toEqual([]);
+});
+
+test('C1 libre · combina temas, respeta filtros, guarda y corrige al terminar',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await expect(page.locator('.ft-shortcuts button')).toHaveCount(5);
+  await click('Crear mi test');
+  await expect(page.locator('.ft-switch [data-mode=custom]')).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('combobox',{name:'Origen',exact:true}).selectOption('external');
+  await expect(page.locator('.ft-start')).toBeDisabled();
+  await page.getByRole('combobox',{name:'Origen',exact:true}).selectOption('own');
+  const topics=page.locator('.ft-rows button');
+  await topics.nth(1).click();await topics.nth(4).click();
+  await expect(page.locator('.ft-available')).toContainText('150 preguntas');
+  if(await page.locator('.ft-mobile').isVisible()){
+    await page.locator('.ft-mobile').click();
+    await expect(page.locator('.ft-config')).toBeFocused();
+  }
+  await page.getByRole('combobox',{name:'Orden',exact:true}).selectOption('number');
+  await click('5');await click('Al terminar');
+  await page.getByRole('combobox',{name:'Por fallo',exact:true}).selectOption('third');
+  await click('Guardar configuración');
+  await expect(page.locator('.ft-config')).toContainText('Configuración guardada');
+  await click('Empezar test');
+  await expect(page.locator('.ft-question h2')).toHaveText('Decide la opción válida del ejercicio 2');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await click('Marcar duda');
+  await page.locator('.qa-options button').nth(1).click();
+  await expect(page.getByText('Regla del ejercicio')).toHaveCount(0);
+  await click('Siguiente');
+  await expect(page.locator('.ft-question h2')).toHaveText('Decide la opción válida del ejercicio 5');
+  await page.locator('.qa-options button').first().click();
+  await click('Entregar');await click('Confirmar entrega');
+  await expect(page.locator('.ft-results h1')).toContainText('1 de 5');
+  await click('Fallos · 1');
+  await expect(page.locator('.ft-detail details:visible')).toHaveCount(1);
+  await click('En blanco · 3');
+  await expect(page.locator('.ft-detail details:visible')).toHaveCount(3);
+  await click('Dudas · 1');
+  await expect(page.locator('#result-0')).toBeVisible();
+  await click('Preparar otro test');
+  await expect(page.locator('.ft-rows [aria-pressed=true]')).toHaveCount(2);
+  await result.signIn();await click('Entrenar');
+  await expect(page.locator('.ft-available')).toContainText('150 preguntas');
+  await expect(page.getByRole('combobox',{name:'Por fallo',exact:true})).toHaveValue('third');
+  await page.locator('.ft-switch [data-mode=errors]').click();
+  await expect(page.locator('.ft-available')).toContainText('2 preguntas');
+  await page.getByRole('combobox',{name:'Último intento',exact:true}).selectOption('blank');
+  await expect(page.locator('.ft-available')).toContainText('3 preguntas');
+  await click('Opciones');await click('Borrar datos de prueba');await click('Confirmar borrado local');
+  await expect(page.locator('.ft-shortcuts')).toBeVisible();
+  expect(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('kuantia.lab.c1.setup.')))).toBe(false);
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 libre · acota un tema, recupera un fallo individual y añade un caso íntegro al desafío',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await page.locator('.ft-shortcuts [data-mode=topics]').click();
+  await expect(page.locator('.ft-start')).toBeDisabled();
+  await page.getByRole('searchbox').fill('Materia 34');
+  await page.locator('.ft-rows button').click();
+  await click('Otra cantidad');
+  const amount=page.locator('.ft-quantity input');
+  await amount.fill('101');
+  await expect(page.locator('.ft-start')).toBeDisabled();
+  await amount.fill('1');
+  await click('Empezar test');
+  await expect(page.locator('.ft-monitor')).toContainText('Tema 34 · 1 / 1');
+  await page.locator('.qa-options button').first().click();
+  await expect(page.locator('.ft-coach')).toContainText('Regla del ejercicio');
+  await click('Finalizar');await click('Ver mi nuevo plan');
+  await page.locator('.ft-shortcuts [data-mode=errors]').click();
+  await click('50');
+  await expect(page.locator('.ft-summary')).toContainText('única pregunta');
+  await click('Empezar test');
+  await expect(page.locator('.ft-question h2')).toHaveText('Decide la opción válida del ejercicio 1');
+  await page.locator('.qa-options button').first().click();await click('Finalizar');
+  await click('Preparar otro test');
+  await expect(page.locator('.ft-start')).toBeDisabled();
+  await page.locator('.ft-switch [data-mode=challenge]').click();
+  await page.getByRole('checkbox',{name:/Añadir un caso/}).check();
+  await click('5');await click('Al terminar');
+  await page.getByRole('combobox',{name:'Tiempo',exact:true}).selectOption('45');
+  await expect(page.locator('.ft-summary')).toContainText('11 preguntas');
+  await click('Continuar desafío');
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect(page.locator('.lab-case')).toHaveCount(0);
+  await page.locator('.lab-jump summary').click();
+  await page.locator('.lab-jump button').nth(5).click();
+  await expect(page.locator('.lab-case')).toContainText('Gestiona un expediente');
+  await expect(page.locator('.ft-question h2')).toHaveText('Decide la opción válida del ejercicio 2546');
+  await click('Anterior');await expect(page.locator('.lab-case')).toHaveCount(0);
+  await click('Salir sin guardar');await click('Descartar bloque');
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 libre · usa el ancho disponible en portátil, escritorio y pantalla ultraancha',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-chromium','Redimensiona una ventana de escritorio');
+  const result=await prepare(page);
+  const check=async(selector:string,min:number)=>{
+    const part=page.locator(selector);
+    await expect(part).toBeVisible();
+    await width(page);
+    const sizes=await part.evaluate(el=>({fraction:el.getBoundingClientRect().width/window.innerWidth,
+      cols:getComputedStyle(el).gridTemplateColumns.split(' ').length}));
+    expect(sizes.fraction).toBeGreaterThan(.89);expect(sizes.cols).toBeGreaterThanOrEqual(min);
+  };
+  for(const w of [320,390,768,820,1024,1280,1440,1920,2048,2560,3440]){
+    await page.setViewportSize({width:w,height:930});
+    await check('.ft-home',w>=2560?4:w>=1280?3:w>=820?2:1);
+  }
+  await page.locator('.ft-shortcuts [data-mode=custom]').click();
+  for(const w of [320,820,1024,1280,1440,2048,3440]){
+    await page.setViewportSize({width:w,height:900});
+    await check('.ft-layout',w>=1440?3:w>=820?2:1);
+  }
+  await page.locator('.ft-start').click();
+  for(const w of [2048,1280,820,375,320]){
+    await page.setViewportSize({width:w,height:840});
+    await check('.ft-session',w>=1440?3:w>=1024?2:1);
+  }
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
 });
