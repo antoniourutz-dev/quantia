@@ -55,7 +55,7 @@ test('Kuantia 3 · desde la sesión diaria hasta el expediente con preguntas hid
   await root.getByRole('button',{name:'Empezar sesión'}).click();
   await expect(page.getByText('Contenido de ensayo para C1',{exact:true}).first()).toBeVisible();
   await page.getByText(/La libertad, la justicia, la igualdad y el pluralismo/).first().click();
-  await page.getByRole('button',{name:'Finalizar',exact:true}).first().click();
+  await page.getByRole('button',{name:/^Finalizar( test)?$/}).first().click();
   await expect(page.getByText('Bloque completado',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:/Ver mi expediente/}).click();
   await expect(root.getByRole('heading',{name:'Mi expediente'})).toBeVisible();

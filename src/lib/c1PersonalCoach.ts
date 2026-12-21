@@ -12,7 +12,20 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  const eligible=[...new Map(questions.filter(q=>q.correctAnswer!==null).map(q=>[q.id,q])).values()];
  const ids=new Set(eligible.map(q=>q.id));
  const practicalIds=new Set(cases.flatMap(c=>c.questionIds));
- const today=new Set(activity.filter(a=>{const ts=Date.parse(a.answeredAt);return Number.isFinite(ts)&&ts>=start.getTime()&&ts<=now;}).map(a=>a.questionId));
+ // Each concept only needs its own evidence. Preserve the order of attempts for
+ // a given question so the mastery rules also handle tied timestamps identically.
+ const today=new Set<string>();
+ const byQuestion=new Map<string,ScoredActivity[]>();
+ for(const event of activity){
+   const ts=Date.parse(event.answeredAt);
+   if(!Number.isFinite(ts)||ts>now)continue;
+   if(ts>=start.getTime())today.add(event.questionId);
+   if(!ids.has(event.questionId))continue;
+   const rows=byQuestion.get(event.questionId);
+   if(rows)rows.push(event);
+   else byQuestion.set(event.questionId,[event]);
+ }
+ const related=(qs:Question[])=>qs.flatMap(q=>byQuestion.get(q.id)??[]);
  const theoryToday=[...today].filter(id=>ids.has(id)).length;
  const practicalToday=[...today].filter(id=>practicalIds.has(id)).length;
  // The chosen duration applies to each new session, never a daily cap.
@@ -21,7 +34,7 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  if(!eligible.length&&!cases.length)return {...base,kind:'empty',title:'Aún no hay material disponible',description:'Consulta el temario disponible.'};
  const pool=eligible.filter(q=>!today.has(q.id));
  const byId=new Map(pool.map(q=>[q.id,q]));
- const assessed=concepts.map(c=>{const qs=c.questions.flatMap(q=>byId.get(q.id)?[byId.get(q.id)!]:[]);return {...c,questions:qs,mastery:summarizeC1Concept(qs,activity,now)};});
+ const assessed=concepts.map(c=>{const qs=c.questions.flatMap(q=>byId.get(q.id)?[byId.get(q.id)!]:[]);return {...c,questions:qs,mastery:summarizeC1Concept(qs,related(qs),now)};});
  const ranked=recommendC1Concept(assessed);
  const studyCandidate=!examNear&&theoryToday===0&&practicalToday===0&&!assessed.some(c=>c.mastery.ready>0&&(c.mastery.reinforce+c.mastery.due)>0)?assessed.find(c=>c.studyAnchor&&c.mastery.ready>0&&c.mastery.fresh===c.mastery.total):undefined;
  const focus=studyCandidate??ranked;
@@ -32,7 +45,7 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  }):undefined;
  const caseCost=availableCase?availableCase.questionIds.length*2:0;
  const theoryLimit=remaining-caseCost;
- const focusBatch=focus&&theoryLimit>0?selectC1ConceptMission(focus.questions,activity,theoryLimit,now):[];
+ const focusBatch=focus&&theoryLimit>0?selectC1ConceptMission(focus.questions,related(focus.questions),theoryLimit,now):[];
  const focusIds=new Set(focusBatch.map(q=>q.id));
  const fill=theoryLimit>focusBatch.length?selectC1ConceptMission(pool.filter(q=>!focusIds.has(q.id)),activity,theoryLimit-focusBatch.length,now):[];
  const theory=[...focusBatch,...fill];
@@ -54,7 +67,7 @@ export function buildC1TodayPlan({questions,concepts,cases,activity,minutes,now=
  if(study&&focusBatch.length)return {...base,kind:'study',title:'Estudia y practica',description:'Tema '+focus!.topicNumber+' · '+focus!.title+'. Aún no has practicado las preguntas de este apartado.',study,theory:focusBatch,estimatedMinutes:focusBatch.length};
  const title=availableCase?(theory.length?'Repaso y aplicación práctica':'Resuelve un caso práctico'):focusBatch.length&&focus?'Tema '+focus.topicNumber+' · '+focus.title:'Repaso de hoy';
  const description=availableCase?(theory.length?theory.length+' preguntas + un caso completo':'Un caso completo'):theory.length+' preguntas'+(focusBatch.length&&fill.length?' · incluye repaso de otros apartados':'');
- const selectedMastery=summarizeC1Concept(theory,activity,now);
+ const selectedMastery=summarizeC1Concept(theory,related(theory),now);
  const reason=selectedMastery.reinforce+selectedMastery.due>0
    ? 'Incluye preguntas que te toca repasar.'
    : selectedMastery.fresh>0 ? 'Incluye preguntas que aún no has practicado.' : availableCase?.progress.reason;

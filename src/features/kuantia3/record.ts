@@ -23,20 +23,25 @@ export function getRecord(ctx:Context, now:number) {
   const known = new Set([...pool.map(q=>q.id), ...ctx.cases.flatMap(c=>c.questionIds)]);
   // One final decision per question and session, even during pending/cloud overlap.
   const final = new Map<string,ScoredActivity>();
+  const times = new Map<ScoredActivity,number>();
   for (const a of ctx.activity) {
     const t = Date.parse(a.answeredAt);
     if (!known.has(a.questionId) || !a.sessionId || !Number.isFinite(t) || t>now) continue;
     const k=JSON.stringify([a.sessionId,a.questionId]);
     const old=final.get(k);
-    if (!old || Date.parse(old.answeredAt)<=t) final.set(k,a);
+    if (!old || times.get(old)!<=t) {
+      final.set(k,a);
+      times.set(a,t);
+    }
   }
-  const activity=[...final.values()].sort((a,b)=>Date.parse(a.answeredAt)-Date.parse(b.answeredAt));
+  const activity=[...final.values()];
   const history=new Map<string,ScoredActivity[]>();
   for(const a of activity){
     const rows=history.get(a.questionId)??[];
     rows.push(a);
     history.set(a.questionId,rows);
   }
+  for(const rows of history.values())if(rows.length>1)rows.sort((a,b)=>times.get(a)!-times.get(b)!);
   const grouped=new Map<number,Question[]>();
   const titles=new Map<number,string>(ctx.topicTitles?.map(t=>[t.number,t.title]));
   const byConcept=new Map<string,number>();
@@ -122,7 +127,8 @@ export function getRecord(ctx:Context, now:number) {
     day.setDate(day.getDate()+i-6);
     const end=new Date(day);
     end.setDate(day.getDate()+1);
-    const rows=activity.filter(a=>Date.parse(a.answeredAt)>=+day && Date.parse(a.answeredAt)<+end);
+    const from=day.getTime(),to=end.getTime();
+    const rows=activity.filter(a=>times.get(a)!>=from && times.get(a)!<to);
     return {day,total:rows.length,right:rows.filter(a=>a.isCorrect).length};
   });
   const covered=topics.filter(t=>t.seen>0).length;
