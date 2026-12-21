@@ -19,7 +19,7 @@ export type Action =
  | { kind:'exam'; count:50|100 }
  | { kind:'aptitudes'; family?:Family }
  | { kind:'gold'|'bank'|'tests'|'stats'|'settings'|'classic' };
-export type GoldState={title:string; detail:string};
+export type GoldState={title:string; detail:string; resume?:boolean};
 export type Position={tab:Section; topic:number|null; query:string; filter:Status|'all'};
 export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
 type Props={
@@ -76,10 +76,10 @@ export default function Workspace({context,attempts,minutes,setMinutes,days,gold
   const activityMax=Math.max(1,...week.map(d=>d.total));
   const priority=skills.priority?.family;
   const when=(ts:number)=>new Date(Math.ceil(ts/60000)*60000).toLocaleString('es-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'});
-  const selectedTopic=topics.find(t=>t.questions.some(q=>planIds.has(q.id)));
+  const selectedTopic=topics.find(t=>t.questions.some(q=>plan.theory[0]?.id===q.id));
   const privateItems=ctx.questions.some(q=>q.id.startsWith('external-preview:'));
   const rehearsal=report.alternatives.slice(0,Math.min(minutes,5));
-  const continuation=gold?.title.startsWith('Continuar');
+  const continuation=gold?.resume;
   const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
     clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));

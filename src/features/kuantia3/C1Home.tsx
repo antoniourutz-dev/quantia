@@ -62,7 +62,7 @@ export default function C1Home({user,goldAllowed,disabled,launch,open,...rest}:P
     if(goldAllowed && readGoldChoice(user))void getGoldJourney(user).then(({journey:j})=>{
       if(!current||!j||j.phase==='invalidated'||j.phase==='closed')return;
       const phase={reading:'Lectura',ready:'Listo para practicar',practicing:'Práctica',feedback:'Corrección'}[j.phase];
-      setGold({title:'Continuar GOLD-LEARNING',detail:[phase,j.topic_number?'Tema '+j.topic_number:'Bloque mixto',j.objective_label].filter(Boolean).join(' · ')});
+      setGold({resume:true,title:'Continuar GOLD-LEARNING',detail:[phase,j.topic_number?'Tema '+j.topic_number:'Bloque mixto',j.objective_label].filter(Boolean).join(' · ')});
     }).catch(()=>{ /* The protected workspace performs its own access check. */ });
     return ()=>{current=false;};
   },[goldAllowed,user,retry]);
