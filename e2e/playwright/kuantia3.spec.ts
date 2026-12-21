@@ -73,10 +73,24 @@ test('Mi semana C1 · respeta descanso, fecha y simulacro sin arrancar el reloj'
   await expect(row.locator('select').last()).toBeDisabled();
   await save.click();
   await expect(root.locator('.kp-scheduled h1')).toHaveText('Descanso');
-  await page.reload();
-  await expect(root.locator('.kp-scheduled h1')).toHaveText('Descanso');
-  await root.getByRole('button',{name:'Practicar por mi cuenta'}).click();
-  await expect(root.getByRole('button',{name:'Volver a mi plan semanal'})).toBeVisible();
+  let release!:()=>void;
+  const waitForChoice=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/rpc/get_my_exam_target',async route=>{
+    await waitForChoice;
+    await route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+      curriculum:'gv_adm_c1_2026',exam_date:new Date(Date.now()+84*86400000).toISOString().slice(0,10),
+      daily_review_capacity:20,daily_new_capacity:10,updated_at:new Date().toISOString(),
+    }});
+  });
+  const returnToPlan=root.getByRole('button',{name:'Volver a mi plan semanal'});
+  try{
+    await page.reload();
+    await expect(root.locator('.kp-scheduled h1')).toHaveText('Descanso');
+    await root.getByRole('button',{name:'Practicar por mi cuenta'}).click();
+    await expect(returnToPlan).toBeVisible();
+  }finally{release();}
+  await expect(root.getByRole('button',{name:/días para el examen/})).toBeVisible();
+  await expect(returnToPlan).toBeVisible();
   await edit.click();
   await row.locator('select').first().selectOption('150');
   await row.locator('select').last().selectOption('exam');

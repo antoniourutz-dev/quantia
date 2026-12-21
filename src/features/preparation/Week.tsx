@@ -35,7 +35,10 @@ export function ScheduledToday(props:WeekProps & {children:ReactNode}){
   },t)[0];
   const rest=!slot.minutes;
   const show=!props.adaptive&&(personal.customized||days===0||days===1||(props.lab&&days!==null&&days<0));
-  useEffect(()=>setAlternative(false),[personal.calendar,days]);
+  // A late exam-date response can leave the actual slot unchanged. Preserve
+  // a voluntary practice choice in that case, especially on a rest day.
+  const dayKey=localKey(slot.day);
+  useEffect(()=>setAlternative(false),[dayKey,slot.goal,slot.minutes]);
   if(!show)return <>{children}</>;
   if(alternative)return <>
     <button className="kp-link" type="button" onClick={()=>setAlternative(false)}>
