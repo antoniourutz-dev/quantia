@@ -165,6 +165,12 @@ export default function Dashboard({
             </div>
           )}
         </section>
+        {route&&<button type="button" className="q-panel kp-open-practice" onClick={openPractice} disabled={actionsDisabled}>
+          <PlayCircle size={21} aria-hidden="true"/>
+          <span><strong>{t('Repaso libre','Errepaso librea')}</strong>
+            <small>{t('Elige modalidad, temario y número de preguntas','Aukeratu modalitatea, gaiak eta galdera kopurua')}</small></span>
+          <ChevronDown size={18} className="-rotate-90" aria-hidden="true"/>
+        </button>}
       </div>
 
       {!route&&<section aria-label={t('Accesos rápidos', 'Sarbide azkarrak')} className={`grid grid-cols-2 q-layout-gap ${dailyRecommendation && onOpenStudy ? 'sm:grid-cols-3' : ''}`}>

@@ -136,7 +136,7 @@ export default function TodayPlanStrip({
             ) : null}
           </div>
           {onDurationChange ? (
-            <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="kp-duration flex flex-wrap gap-1.5">
               {([null, ...DAILY_DURATION_OPTIONS] as const).map((value) => (
                 <button key={value ?? 'auto'} type="button" aria-pressed={durationMinutes === value}
                   disabled={blocked} onClick={() => onDurationChange(value)}
@@ -182,7 +182,7 @@ export default function TodayPlanStrip({
               <p className="break-words">{goal.description}</p>
             </div>
           ))}
-          {goals.length > 0 ? <p>{isBasque ? 'Aurreikusitako banaketa; galderen erabilgarritasunaren arabera alda daiteke.' : 'Distribución prevista; puede variar según las preguntas disponibles.'}</p> : null}
+          {goals.length > 0 ? <p>{isBasque ? 'Banaketa aldatu egin daiteke galdera erabilgarrien arabera.' : 'El reparto se adapta a las preguntas disponibles.'}</p> : null}
           {onDurationChange ? <p>{isBasque ? 'Iraupena orientagarria da, ez denbora-muga bat.' : 'La duración es orientativa, no un límite de tiempo.'}</p> : null}
         </div>
       </details>

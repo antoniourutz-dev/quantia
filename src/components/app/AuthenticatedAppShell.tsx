@@ -330,6 +330,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [activeTestSupport, setActiveTestSupport] = useState<ActiveTestSupportState>(null);
   const [lastTestPayload, setLastTestPayload] = useState<FinishedTestPayload | null>(null);
   const [activeStudySession, setActiveStudySession] = useState<ActivePracticeSession | null>(null);
+  const jumpDate=useRef(false);
+  const editExamDate=()=>{jumpDate.current=true;selectShellView('settings');};
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsNotice, setSettingsNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(
     null,
@@ -1497,7 +1499,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             'Hasi zure 10 galderako lehen diagnostiko-testarekin',
                           )
                         : bundle
-                          ? heroCopy.line1
+                          ? displayedDailyPlan?.srsDueTarget
+                            ? t('Recupera lo que ya estudiaste','Gogoratu ikasitakoa')
+                            : displayedDailyPlan?.topRoiTopic
+                              ? t('Practica el tema que más te cuesta','Landu gehien kostatzen zaizun gaia')
+                              : t('Comprueba qué recuerdas','Egiaztatu zer gogoratzen duzun')
                           : homeFirstPaintModel?.coachTitle ??
                             t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
                     }
@@ -1508,7 +1514,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             'Zure abiapuntua neurtuko du estatistikak eta eguneroko plana aktibatzeko. Nahiago baduzu lehenik teoria ikusi, ireki Ikasketa.',
                           )
                         : bundle
-                          ? heroCopy.line2 ?? continuityLine ?? null
+                          ? displayedDailyPlan?.topRoiTopic&&displayedDailyPlan.roiTarget>0
+                            ? t('Refuerzo de ','Indartzeko gaia · ')+displayedDailyPlan.topRoiTopic.label+'. '+t('Marca las dudas para revisarlas al terminar.','Markatu zalantzak amaieran berrikusteko.')
+                            : displayedDailyPlan?.srsDueTarget
+                              ? t('Resuelve primero las preguntas pendientes sin mirar los apuntes.','Ebatzi lehenik egiteko dituzun galderak, apunteak begiratu gabe.')
+                              : t('Intenta justificar cada respuesta y marca las que quieras revisar.','Saiatu erantzun bakoitza arrazoitzen eta markatu berrikusi nahi dituzunak.')
                           : homeFirstPaintModel?.coachDescription ?? null
                     }
                     sessionMetaLabel={
@@ -1521,7 +1531,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                           : null
                     }
                     examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
-                    onEditExamDate={() => setCurrentView('settings')}
+                    onEditExamDate={editExamDate}
                     goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
                       ? []
                       : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
@@ -1593,13 +1603,12 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     examPreset.current=count;
     selectShellView('test-selection');
   };
-  const jumpDate=useRef(false);
   useEffect(()=>{if(currentView!=='settings')jumpDate.current=false;},[currentView]);
   const agenda={
     personal:{...personal,save:(v:Parameters<typeof personal.save>[0])=>{personal.save(v);setDailyDuration(null);}},
     sessions:bundle?.practiceState.recentSessions??[],
     request:weekRequest,onSeen:seenWeek,
-    onDate:()=>{jumpDate.current=true;selectShellView('settings');},
+    onDate:editExamDate,
   };
   const startSlot=(slot:Slot)=>{
     if(launchPending||syncingSession||!bundle||dailyLaunchLock.current)return;
@@ -1970,7 +1979,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               studyLabel={hasStudyTopics ? t('Abrir temario', 'Gai-zerrenda ireki') : t('Abrir banco de preguntas', 'Galdera-bankua ireki')}
               sessionMeta={bundle ? todayPlanSessionMeta : null}
               examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
-              onEditExamDate={() => setCurrentView('settings')}
+              onEditExamDate={editExamDate}
               onOpenPractice={() => {
                 setSelectedSyllabus(null);
                 setSelectedLawFilter(null);
