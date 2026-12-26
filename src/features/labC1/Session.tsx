@@ -18,7 +18,7 @@ export function exercise(q:Question):Exercise{
     text:q.text,options:q.options.map(o=>o.text),key,reason:q.explanation,origin:q.originLabel,law:q.studyLawReference??undefined};
 }
 export type Block={name:string;items:Exercise[];exam?:boolean;penalty?:PenaltyRuleId;statement?:string;caseStart?:number;manual?:boolean;deferred?:boolean;pace?:number};
-type Props={block:Block;personal:PersonalPlan;again:()=>void;week:()=>void;read:(n:number)=>void;
+type Props={block:Block;personal:PersonalPlan;again:()=>void;week:()=>void;read:(n:number)=>void;memorize:(n:number)=>void;
   finish:(a:Trial[],b:Attempt[],s:PracticeSessionSummary)=>void;leave:(review:boolean)=>void};
 function Explanation({item}:{item:Exercise}){
   return <div className="lab-text">
@@ -26,7 +26,7 @@ function Explanation({item}:{item:Exercise}){
     {(item.law||item.origin)&&<small>{[item.origin,item.law].filter(Boolean).join(' · ')}</small>}
   </div>;
 }
-export function Session({block,finish,leave,personal,week,read,again}:Props){
+export function Session({block,finish,leave,personal,week,read,again,memorize}:Props){
   const {name,items,exam,penalty='none'}=block;
   const delayed=!!(exam||block.deferred);
   const duration=items.length*(exam?90:block.pace??0);
@@ -124,7 +124,10 @@ export function Session({block,finish,leave,personal,week,read,again}:Props){
       <p>Respuesta correcta · {'ABCD'[q.key!]} {q.family?<Glyph family={q.family} value={q.options[q.key!]}/>:q.options[q.key!]}</p>
       <Explanation item={q}/>
       {(answers[i]!==q.key||flags[i])&&<MistakeReason personal={personal} session={sessionId} number={i+1} locale="es"/>}
-      {q.topicNumber&&<button className="k3-link" onClick={()=>read(q.topicNumber!)}>Estudiar el tema {q.topicNumber} <ArrowRight size={15}/></button>}
+      {q.topicNumber&&<div className="k3-actions">
+        <button className="k3-link" onClick={()=>read(q.topicNumber!)}>Estudiar el tema {q.topicNumber} <ArrowRight size={15}/></button>
+        {(answers[i]!==q.key||flags[i])&&<button className="k3-link" onClick={()=>memorize(q.topicNumber!)}>Repasar con tarjetas</button>}
+      </div>}
     </details>)}
     </div>
   </section>;

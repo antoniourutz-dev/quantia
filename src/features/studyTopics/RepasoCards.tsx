@@ -15,10 +15,15 @@ export const parseRepasoCards = (md: string): RepasoCard[] => {
   const start = lines.findIndex((line) => /^##\s+Las\s+\d+\s+reglas/i.test(line));
   if (start < 0) return [];
   const cards: RepasoCard[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{1,6}\s/.test(line)) break;
-    const match = line.match(/^(\d+)\.\s+\*\*(.+?):?\*\*:?\s*(.+)$/);
-    if (match) cards.push({ id: match[1], front: match[2].replace(/:$/, ''), back: match[3] });
+  for (let i=start+1;i<lines.length;i++) {
+    // C1 topic 1 groups numbered rules under H3. A rule can be a nested list.
+    if (/^#{1,2}\s/.test(lines[i])) break;
+    const match = lines[i].match(/^(\d+)\.\s+\*\*(.+?):?\*\*:?\s*(.*)$/);
+    if (!match) continue;
+    const parts=[match[3]];
+    while(i+1<lines.length && /^\s{2,}\S/.test(lines[i+1]))parts.push(lines[++i].trimStart());
+    const back=parts.join('\n').trim();
+    if(back)cards.push({ id: match[1], front: match[2].replace(/:$/, ''), back });
   }
   return cards;
 };

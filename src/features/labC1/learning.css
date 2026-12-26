@@ -1,0 +1,121 @@
+/* A short path to each resource from the plan, topic and correction. */
+.lab .learn-shelf {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  padding:4px;border:1px solid var(--edge);border-radius:16px;background:white;
+  box-shadow:0 2px 6px #112c4604;
+}
+.learn-shelf button,.learn-banner,.learn-links,.learn-transfer {display:flex;align-items:center;gap:10px}
+.learn-shelf button {
+  position:relative;min-width:0;justify-content:center;min-height:44px;
+  padding:7px 4px;color:#294659;font-size:clamp(13px,.87vw,19px);font-weight:650;border-radius:12px;
+}
+.learn-shelf svg,.learn-links svg {color:var(--sea)}
+.learn-shelf button:hover,.learn-shelf [aria-pressed=true] {color:var(--sea);background:var(--mist)}
+.learn-shelf [aria-pressed=true] {box-shadow:inset 0 0 0 1px #98d7cc}
+.learn-shelf b {background:#ffe5b5;border-radius:10px;font-size:11px;line-height:20px;min-width:20px;color:#713711}
+.learn-banner,.learn-transfer {justify-content:space-between;flex-wrap:wrap}
+.learn-links {flex-wrap:wrap;gap:6px 20px}
+.ft-reader-menu .learn-links {margin-top:8px;gap:6px 12px}
+.lab .learn-links button {min-height:40px}
+.lab .learn-links .k3-link {color:var(--sea);text-align:left}
+.lab .learn-banner .ft-chips {display:flex;gap:6px;flex-wrap:wrap}
+.learn-banner .ft-chips button {display:inline-flex;align-items:center;gap:8px;min-height:42px}
+.learn-layout,.learn-grid,.learn-filters {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:start}
+.learn-filters {align-items:end;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.learn-filters label,.learn-aside label {display:grid;gap:6px;font-size:13px;font-weight:650;min-width:0}
+.learn-aside label {margin-top:18px}
+.lab :is(.learn-filters,.learn-aside,.learn-marks) :is(input,select) {
+  font:500 15px/1.35 var(--display);width:100%;max-width:100%;min-width:0;
+  color:var(--ink);background:white;border:1px solid #c5d6e0;min-height:46px;padding:8px 12px;
+  border-radius:11px;overflow:hidden;text-overflow:ellipsis;
+}
+.lab .learn-filters button {min-height:46px}
+.lab .learn-marks input {width:min(100%,390px)}
+.lab .learn-marks .learn-banner {margin-bottom:20px}
+.lab .learn-queue {margin-top:16px;border-top:1px solid var(--edge);padding-top:16px}
+.lab .learn-queue .ft-chips {margin-top:10px}
+.learn-deck progress {display:block;width:100%;height:6px;margin:16px 0;accent-color:var(--sea)}
+.learn-face {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  border-radius:16px;border:1px solid #c1e2dd;background:linear-gradient(145deg,#e8f7f3,#f8fbfd);
+  min-height:clamp(245px,32vh,480px);padding:clamp(18px,2.4vw,48px);gap:20px;
+}
+.lab .learn-face .k3-actions {justify-content:center}
+.lab .learn-face small {color:var(--sea);font-weight:700;font-size:14px}
+.lab .learn-face h2 {max-width:37ch;font-size:clamp(21px,1.9vw,38px);text-wrap:balance}
+.learn-answer {text-align:left;max-width:min(100%,70ch);width:100%}
+.lab .learn-answer :is(p,li,strong) {font-size:clamp(15px,1.02vw,21px);line-height:1.75;color:var(--ink)}
+.lab .learn-answer strong {display:inline}
+.lab .learn-answer ul {padding-left:22px;list-style:disc}
+.learn-transfer {padding:16px 0 0}
+.lab .learn-transfer p {margin:3px 0;color:var(--muted);font-size:13px}
+.lab .learn-transfer strong {display:block;color:var(--ink);font-weight:700}
+.lab .learn-grid h2 {font-size:clamp(16px,1vw,22px);margin-top:12px}
+.learn-grid ol {list-style:upper-alpha;padding:2px 0 2px 22px;margin:10px 0 14px}
+.learn-grid li {padding:5px}
+.learn-grid li::marker {color:var(--sea);font-weight:700}
+.learn-grid details {border-top:1px solid var(--edge);font-size:14px}
+.learn-grid summary {cursor:pointer;color:var(--sea);padding:14px 0 5px;font-weight:700}
+.learn-grid details strong {margin:10px 0}
+.lab:has([data-audio-dock]) {padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+.lab :is(.q-audio-page,.q-memory-page) {max-width:none;--qt-card-pad:var(--pad);--qt-gap:var(--gap);min-width:0}
+.lab :is(.q-audio-page,.q-memory-page) p {margin:4px 0;line-height:1.55}
+.lab :is(.q-audio-page,.q-memory-page) .q-stat-number {font-size:clamp(24px,2vw,40px);line-height:1.2;color:var(--ink)}
+.lab .q-resource-intro .q-resource-heading {font-size:clamp(21px,1.7vw,32px)}
+.lab .q-audio-page .q-resource-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr))}
+.lab .q-audio-page .q-resource-card {padding:clamp(16px,1.36vw,30px)}
+.lab .q-audio-page .q-resource-card .text-sm {font-size:clamp(15px,1vw,20px)}
+.lab .q-audio-page ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));gap:12px}
+.lab .q-audio-page ul li {margin:0}
+.lab .q-audio-page .learn-transfer,.lab .kuantia-audio-dialog .learn-transfer {padding:16px;background:var(--mist);border-radius:14px}
+.lab .q-memory-page :is(select,input,.q-panel),.lab .q-audio-page :is(select,input,.q-panel),.lab .kuantia-audio-dialog :is(select,input) {min-width:0;max-width:100%}
+.lab :is(.q-memory-page,.q-audio-page,.kuantia-audio-dialog,[data-audio-dock],.learn-links) :is(.text-indigo-600,.text-indigo-700,.text-indigo-800) {color:var(--sea)}
+.lab :is(.q-memory-page,.q-audio-page,.kuantia-audio-dialog,[data-audio-dock],.learn-links) :is(.bg-indigo-100,.bg-indigo-50) {background:var(--mist)}
+.lab :is(.q-memory-page,.q-audio-page,.kuantia-audio-dialog,[data-audio-dock]) .bg-indigo-600 {background:var(--sea);color:white}
+.lab .study-reader {font-family:var(--display)}
+@media (min-width:820px) {
+  .learn-layout {grid-template-columns:minmax(285px,.85fr) minmax(0,2fr)}
+  .learn-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn-filters {grid-template-columns:minmax(0,1.2fr) minmax(155px,.7fr) minmax(0,1fr) auto}
+}
+@media(min-width:1560px) {
+  .learn-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lab .q-audio-page .q-resource-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:2200px) {
+  .learn-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lab .q-audio-page .q-resource-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:700px) {
+  .lab .learn-shelf {gap:0;padding:3px}
+  .lab .learn-shelf button {font-size:clamp(10px,2.65vw,13px);padding:6px 0;flex-direction:column;gap:4px;line-height:1.3;letter-spacing:-.03em}
+  .lab .learn-shelf b {position:absolute;top:0;right:0;font-size:10px;line-height:16px;min-width:16px}
+  .lab .learn-layout {gap:12px}
+  .lab .learn-aside {padding:14px}
+  .lab .learn-aside :is(h2,p) {display:none}
+  .lab .learn-aside label {margin:0 0 4px}
+  .lab .learn-transfer button {width:100%}
+  .lab .learn-filters label:nth-child(3) {grid-column:1/-1}
+  .lab .learn-filters button {grid-column:1/-1}
+  .lab .q-resource-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal}
+  .lab .q-memory-page .q-nav-tab {justify-content:center;font-size:12px;min-width:0;padding-inline:3px;white-space:normal}
+  .lab .q-audio-page .q-resource-stat {text-align:left}
+  .lab .q-resource-intro .q-resource-identity {min-width:0;flex-basis:100%}
+  .lab .q-audio-page .q-audio-library-content {padding:12px}
+  .lab :is(.q-audio-page,.kuantia-audio-dialog) .q-audio-listening {padding:12px}
+  .lab .study-reader-chrome button {min-width:0}
+}
+
+.lab .q-audio-library-content .q-resource-meta {white-space:nowrap;flex-shrink:0}
+.lab .q-audio-library-content .q-progress {flex:1;min-width:0}
+.lab .q-reader-editorial:not([data-theme=dark]):not([data-theme=sepia]) {
+  --sr-accent:var(--sea);--sr-surface:var(--mist);--sr-border:var(--edge);--sr-muted:var(--muted);
+}
+.lab .learn-deck progress {appearance:none;background:#e4eeef;border:0;border-radius:20px;overflow:hidden}
+.lab .learn-deck progress::-webkit-progress-bar {background:#e4eeef}
+.lab .learn-deck progress::-webkit-progress-value {background:var(--sea)}
+.lab .learn-deck progress::-moz-progress-bar {background:var(--sea)}
+@media(max-width:380px) {
+  .lab .study-reader header.study-reader-chrome>div:first-child {gap:0;padding-inline:3px}
+  .lab .study-reader header.study-reader-chrome>div:first-child button {padding-inline:4px}
+}

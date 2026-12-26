@@ -6,8 +6,9 @@ import type { Context } from '../kuantia3/record';
 import type { Question } from '../../types';
 
 export const curriculum='gv_adm_c1_2026';
-export type Resource={id:string; kind:string; title:string; version:string};
-export type Topic={id:string;number:number;title:string;resources:Resource[]};
+export type Resource={id:string; kind:string; title:string; version:string; documentId?:string;
+  words?:number; date?:string; sources?:string; note?:string};
+export type Topic={id:string;code?:string;number:number;title:string;resources:Resource[]};
 export type Catalogue={topics:Topic[];bank:Context};
 
 export function withActivity(bank:Context,activity:ScoredActivity[]):Context{

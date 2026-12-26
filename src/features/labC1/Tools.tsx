@@ -7,6 +7,8 @@ import { build,generate } from '../aptitudes/engine';
 import { families,skills,aptitudes,type Family,type Level } from '../aptitudes/model';
 import type { PenaltyRuleId } from '../../lib/netScore';
 import { documentBody } from './access';
+import { TopicLinks,type Choose } from './Resources';
+import type { OpenReader } from './reading';
 import type { Topic } from './catalogue';
 import type { Block } from './Session';
 import MarkdownBody from '../studyTopics/MarkdownBody';
@@ -42,7 +44,7 @@ export function Login({enter,busy,error}:{enter:(u:string,p:string)=>void;busy:b
 }
 
 const kinds:Record<string,string>={manual:'Manual',repaso:'Repaso',cuaderno:'Cuaderno',soluciones:'Soluciones',errores:'Errores frecuentes',glosario:'Glosario',eskema:'Esquema'};
-export function Reader({topic,back,practice,busy}:{topic:Topic;back:()=>void;practice:()=>void;busy:boolean}){
+export function Reader({topic,back,practice,busy,resources,full}:{topic:Topic;resources:Choose;full:OpenReader;back:()=>void;practice:()=>void;busy:boolean}){
   const [resource,open]=useState(()=>topic.resources.find(d=>d.kind==='manual')??topic.resources[0]);
   const [content,load]=useState({id:'',body:'',error:false});
   const [retry,again]=useState(0);
@@ -74,6 +76,7 @@ export function Reader({topic,back,practice,busy}:{topic:Topic;back:()=>void;pra
     </div>
     <div className="lab-topic"><BookOpen size={16}/> Tema {topic.number} · {topic.title}</div>
     <div className="lab-resources">{topic.resources.map(d=><button key={d.id} aria-pressed={resource?.id===d.id} onClick={()=>{open(d);window.scrollTo(0,0);}}>{kinds[d.kind]??d.title}</button>)}</div>
+    <TopicLinks topic={topic} open={resources} full={full} kind={resource?.kind}/>
     {headings.length>1&&<select className="ft-reader-jump" aria-label="Ir a un apartado" value="" onChange={e=>{
       if(e.target.value)jump(Number(e.target.value));
     }}>

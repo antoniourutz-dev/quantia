@@ -26,6 +26,7 @@ export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
 type Props={
   agenda:WeekInput;
   pilot?:{
+    resources?:ReactNode; study?:ReactNode; topicTools?:(n:number)=>ReactNode;
     hero:(time:ReactNode)=>ReactNode; insights:ReactNode; today:ReactNode;
     shortcuts:ReactNode; training:(extra:ReactNode)=>ReactNode; openErrors:()=>void;
     planned:Question[]; review:Question[]; nextReview:number;
@@ -183,6 +184,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
   return <div className="k3" ref={root} data-section={tab}>
     {nav}
     {notice}
+    {(tab==='Hoy'||tab==='Estudiar')&&pilot?.resources}
     {tab==='Hoy'&&<>
       <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
         {demo&&!agenda.onDate?<span>Administrativo C1</span>:<button className="k3-link" onClick={()=>agenda.onDate?agenda.onDate():go({kind:'settings'})}><Flag size={14}/>{days===null||days<0?'Fijar examen':days===0?'Examen hoy':days+' días para el examen'}</button>}</div>
@@ -218,7 +220,8 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
         <div className="k3-stack">{map}{context&&chart}</div>
       </div>}
     </>}
-    {tab==='Estudiar'&&<>
+    {tab==='Estudiar'&&pilot?.study}
+    {tab==='Estudiar'&&!pilot?.study&&<>
       <header><h1>Tu temario</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
       {selected?<section className="k3-panel k3-stack ft-topic-page">
         <header><button className="k3-link" onClick={()=>move({...position,topic:null})}>← Todos los temas</button><Tag status={selected.status}/></header>
@@ -226,6 +229,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
         <p>{selected.seen} de {selected.stats.total} preguntas practicadas · {selected.stats.mastered} consolidadas · {selected.stats.reinforce} fallos</p>
         <div className="k3-actions">{canStudy&&<button className="k3-secondary" onClick={()=>read(selected.number)}><BookOpen size={17}/> Leer tema</button>}
           {!!selected.questions.length&&<button className="k3-primary" disabled={blocked} onClick={()=>train(selected.questions,'Tema '+selected.number)}>Practicar tema <ArrowRight size={17}/></button>}</div>
+        {pilot?.topicTools?.(selected.number)}
         {!selected.stats.total&&<p>No hay preguntas disponibles aquí con tu selección actual.</p>}
         {selected.concepts.map(c=>{
           const qs=c.questions.filter(q=>selectedIds.has(q.id));

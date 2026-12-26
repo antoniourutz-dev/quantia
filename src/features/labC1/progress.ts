@@ -30,5 +30,9 @@ export function persist(uid:string,state:Progress){
 }
 export function clearLocal(uid:string){
   localStorage.removeItem(key(uid));
-  localStorage.removeItem('kuantia.plan.v1.'+scope(uid));
+  const id=scope(uid);
+  for(const key of ['kuantia.plan.v1.','quantia.memory.v01.','quantia.memory.dictionary.','kuantia.lab.cards.','kuantia.lab.marks.','kuantia.lab.edits.','kuantia.lab.read.'])
+    localStorage.removeItem(key+id);
+  for(const key of Object.keys(localStorage))
+    if(key.startsWith('kuantia.audio.v1:'+id+':')||key.startsWith('kuantia.study.pending:'+id+':'))localStorage.removeItem(key);
 }

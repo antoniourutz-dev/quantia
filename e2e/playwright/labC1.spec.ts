@@ -5,8 +5,8 @@ test.skip(process.env.VERCEL_ENV!=='preview','Run with VERCEL_ENV=preview and th
 const curriculum='gv_adm_c1_2026';
 const topics=Array.from({length:34},(_,n)=>({id:'topic-'+n,topic_number:n+1,title:'Materia '+(n+1),
   study_documents:['manual','repaso'].map((kind,i)=>({kind,title:kind+' C1',sort_order:i,
-    study_document_versions:[{id:kind+n,status:'published',version:'1'},{id:'draft',status:'draft',version:'2'}]}))}));
-const theory=Array.from({length:2545},(_,i)=>({id:String(i+1),topicId:topics[i%34].id,number:i+1,origin:'own',sectionKey:'one'}));
+    study_document_versions:[{id:kind+n,status:'published',version:n===0&&kind==='manual'?'1.5':'1'},{id:'draft',status:'draft',version:'2'}]}))}));
+const theory=Array.from({length:2545},(_,i)=>({id:String(i+1),topicId:topics[i%34].id,number:i+1,origin:'own',sectionKey:i%34===0?'2.1':'one'}));
 const cases=Array.from({length:33},(_,i)=>({case:{id:'case-'+i,case_number:i+1,title:'Trámite '+(i+1),
   statement:'Supuesto largo de ensayo. Gestiona un expediente.',curriculum_key:curriculum},
   questionIds:Array.from({length:i<11?6:5},(_,n)=>String(2546+Math.min(i,11)*6+Math.max(0,i-11)*5+n))}));
@@ -18,6 +18,7 @@ const question=(id:string)=>({id:Number(id),numero:Number(id),pregunta:'Decide l
 async function prepare(page:Page,grant=true){
   const unexpected:string[]=[],crashes:string[]=[];
   const methods:string[]=[];
+  let memory=false;
   page.on('pageerror',e=>crashes.push(e.message));
   await page.route('https://*.supabase.co/**',async route=>{
     const req=route.request(),url=new URL(req.url()),path=url.pathname,verb=req.method();
@@ -33,11 +34,38 @@ async function prepare(page:Page,grant=true){
     if(path.endsWith('/rpc/get_c1_personal_coach_bootstrap')&&verb==='POST')return reply({topics,theory,cases,
       activity:[{questionId:'1',sessionId:'cloud-only',isCorrect:false,answeredAt:new Date(Date.now()-3600000).toISOString()}]});
     if(verb==='GET'&&path.endsWith('/study_topics'))return reply(topics);
+    if(verb==='GET'&&url.searchParams.get('user_id')==='eq.pilot-id'&&url.searchParams.get('document_id')?.startsWith('in.')){
+      if(path.endsWith('/user_study_progress'))return reply([]);
+      if(path.endsWith('/user_study_annotations'))return reply(url.searchParams.get('document_id')?.includes('manual0')?
+        [{id:'from-account',documentId:'manual0',versionId:'manual0',kind:'note',color:null,spans:[],anchorBlock:null,
+          quote:null,note:'Mi nota de Kuantia',sectionAnchor:null,sectionTitle:null,createdAt:'2026-02-01',updatedAt:'2026-02-01'}]:[]);
+    }
+    if(verb==='GET'&&path.endsWith('/study_audio_topic_links')&&url.searchParams.get('study_audio_episodes.status')==='eq.published'
+      &&url.searchParams.get('study_topics.curriculum_key')==='eq.'+curriculum&&url.searchParams.get('study_topics.status')==='eq.published')
+      return reply([0,1,2,3,17,29,100].map(n=>({topic_id:'topic-'+n,study_audio_episodes:{
+        id:'audio'+n,title:'Explicación '+(n+1),episode_number:1,duration_seconds:60,object_path:'c1/tema/voz'+n+'.m4a',version:'1',
+      }})));
+    if(verb==='GET'&&path.endsWith('/user_audio_progress')&&url.searchParams.get('user_id')==='eq.pilot-id')return reply([]);
+    if(verb==='POST'&&path.endsWith('/rpc/kuantia_feature_enabled')&&req.postDataJSON().p_feature_key==='memory_learning')return reply(memory);
+    const audio='/object/sign/kuantia-audio/c1/tema/voz0.m4a';
+    if(verb==='POST'&&path==='/storage/v1'+audio)return reply({signedURL:audio+'?token=short-lived'});
+    if(verb==='GET'&&path==='/storage/v1'+audio&&url.searchParams.get('token')==='short-lived'){
+      // One minute of silence. Exercise native decoding, playback and seeking without using a real file.
+      const bytes=8000*60;
+      const body=Buffer.alloc(44+bytes,128);
+      body.write('RIFF',0);body.writeUInt32LE(36+bytes,4);body.write('WAVEfmt ',8);
+      body.writeUInt32LE(16,16);body.writeUInt16LE(1,20);body.writeUInt16LE(1,22);
+      body.writeUInt32LE(8000,24);body.writeUInt32LE(8000,28);body.writeUInt16LE(1,32);
+      body.writeUInt16LE(8,34);body.write('data',36);body.writeUInt32LE(bytes,40);
+      return route.fulfill({headers,contentType:'audio/wav',body});
+    }
     if(verb==='GET'&&path.endsWith('/study_document_versions')&&url.searchParams.get('status')==='eq.published')
-      return reply({body_md:'# Texto de ensayo '+url.searchParams.get('id')+'\n\n| Plazo | Estado |\n|---|---|\n| Siete | Cierre |\n\n## Ejemplo de aplicación\n\nUna actividad de prueba.'});
+      return reply({body_md:'# Texto de ensayo '+url.searchParams.get('id')+'\n\n| Plazo | Estado |\n|---|---|\n| Siete | Cierre |\n\n## Ejemplo de aplicación\n\nUna actividad de prueba.'+
+        (url.searchParams.get('id')?.includes('repaso')?'\n\n## Las 2 reglas esenciales\n\n### Primer grupo\n\n1. **Garantías:** Respeta el orden.\n2. **Deberes:**\n   - Primer paso\n   - Segundo paso\n\n## Otra sección\n3. **Fuera:** No incluir.':'')});
     if(verb==='GET'&&path.endsWith('/c1_aptitude_results'))return reply([]);
     if(verb==='GET'&&path.endsWith('/preguntas')&&url.searchParams.get('audit_status')==='eq.approved'&&url.searchParams.get('private_owner_user_id')==='is.null'){
       const id=url.searchParams.get('id')||'';
+      if(url.searchParams.get('pregunta')==='ilike.%ejercicio%')return reply([{id:1},{id:2546},{id:8888}]);
       if(id.startsWith('gt.')){
         const start=Number(id.slice(3));
         return reply(Array.from({length:Math.min(1000,2721-start)},(_,i)=>({id:start+i+1})));
@@ -54,7 +82,7 @@ async function prepare(page:Page,grant=true){
     await page.getByRole('button',{name:'Entrar en el laboratorio'}).click();
   };
   await signIn();
-  return {methods,unexpected,crashes,signIn};
+  return {methods,unexpected,crashes,signIn,setMemory:(enabled:boolean)=>{memory=enabled;}};
 }
 async function width(page:Page){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);
@@ -138,6 +166,8 @@ test('C1 piloto · lectura, supuesto, psicotécnico y simulacro de 100 sin escri
   await click('Leer tema');
   await expect(page.locator('article')).toContainText('Texto de ensayo eq.manual0');
   const compact=page.getByRole('combobox',{name:'Ir a un apartado'});
+  // The headings are indexed after the article mounts. Wait for the responsive controls.
+  await expect(page.locator('.ft-reader-jump:visible,.ft-toc nav:visible').first()).toBeVisible();
   if(await compact.isVisible())await compact.selectOption('1');
   else await page.locator('.ft-toc nav button').last().click();
   await expect(page.getByRole('heading',{name:'Ejemplo de aplicación'})).toBeFocused();
@@ -340,5 +370,144 @@ test('C1 libre · usa el ancho disponible en portátil, escritorio y pantalla ul
     await page.setViewportSize({width:w,height:840});
     await check('.ft-session',w>=1440?3:w>=1024?2:1);
   }
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · audio publicado, posición local, pausa al practicar y limpieza',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await click('Audios');
+  await expect(page.locator('.q-audio-page')).toContainText('6 temas · 6 episodios');
+  await page.locator('.q-resource-card').first().click();
+  await click('Escuchar Explicación 1');
+  await expect(page.locator('audio')).toHaveJSProperty('paused',false);
+  await page.getByLabel('Velocidad de reproducción').selectOption('1.5');
+  await expect(page.locator('audio')).toHaveJSProperty('playbackRate',1.5);
+  await click('Avanzar 15 segundos');
+  await expect.poll(()=>page.locator('audio').evaluate((a:HTMLAudioElement)=>a.currentTime)).toBeGreaterThan(14);
+  await width(page);
+  await click('Practicar tema 1');
+  await expect(page.locator('.qa-options')).toBeVisible();
+  await expect(page.locator('audio')).toHaveJSProperty('paused',true);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  expect(saved).toContain('kuantia.audio.v1:lab.c1.pilot-id:audio0');
+  expect(saved).not.toMatch(/short-lived|voz0.m4a/);
+  await click('Salir sin guardar');await click('Descartar bloque');
+  await click('Audios');
+  await expect(page.getByLabel('Continuar última escucha')).toContainText('Explicación 1');
+  await click('Opciones');await click('Borrar datos de prueba');await click('Confirmar borrado local');
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('kuantia.audio.v1:lab.c1.');
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · tarjetas, repetición y comprobación sin acreditar por autoevaluación',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await click('Memorizar');
+  await page.getByLabel('Tema de las tarjetas').selectOption('1');
+  await expect(page.locator('.learn-face')).toContainText('Garantías');
+  await expect(page.locator('.learn-face')).not.toContainText('Respeta el orden');
+  await click('Ver respuesta');await expect(page.locator('.learn-answer')).toContainText('Respeta el orden');
+  await click('Volver a ver');await click('Ver respuesta');
+  await expect(page.locator('.learn-answer')).toContainText('Segundo paso');
+  await click('Lo recordé');await expect(page.locator('.learn-face')).toContainText('1 de 2');
+  await click('Repetir pendientes · 1');
+  await expect(page.locator('.learn-face')).toContainText('Garantías');
+  await click('Ver respuesta');await click('Lo recordé');
+  await width(page);
+  const local=await page.evaluate(()=>JSON.stringify(localStorage));
+  expect(local).toContain('kuantia.lab.cards.lab.c1.pilot-id');
+  expect(local).not.toMatch(/Garantías|Respeta el orden|kuantia.lab.v1.pilot-id/);
+  await click('Test breve');
+  await expect(page.getByRole('progressbar',{name:'Respondidas'})).toHaveAttribute('max','5');
+  await expect(page.locator('.ft-monitor')).toContainText('Tema 1 · 1 / 5');
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · permiso de Memoria legislativa, seis herramientas y revocación',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await click('Memorizar');await click('Memoria legislativa');
+  await expect(page.getByText(/requieren acceso individual/)).toBeVisible();
+  await expect(page.locator('.q-memory-page')).toHaveCount(0);
+  result.setMemory(true);
+  await click('Volver a comprobar acceso');
+  const nav=page.getByRole('navigation',{name:'Secciones de Memoria'});
+  for(const name of ['Academia','Calculadora','Diccionario','Atlas de leyes','Entrenamiento','Plazos']){
+    const option=nav.getByRole('button',{name,exact:true});
+    await option.click();
+    await expect(option).toHaveAttribute('aria-current','page');
+    await width(page);
+  }
+  result.setMemory(false);
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.getByText(/requieren acceso individual/)).toBeVisible();
+  await expect(page.locator('.q-memory-page')).toHaveCount(0);
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · banco filtrado y lectura con marcas locales',async({page})=>{
+  const result=await prepare(page);
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).first().click();
+  await click('Banco');
+  await expect(page.locator('.learn-grid details')).toHaveCount(8);
+  await page.getByLabel('Número o enunciado').fill('ejercicio');await click('Buscar');
+  await expect(page.locator('.learn-grid details')).toHaveCount(1);
+  await page.locator('.learn-grid summary').click();await expect(page.locator('.learn-grid')).toContainText('Regla del ejercicio');
+  await width(page);
+  await page.locator('.learn-grid .k3-link').first().click();
+  await click('Lector con notas y subrayados');
+  await expect(page.locator('[data-study-reader-scroll]')).toContainText('Una actividad de prueba');
+  await width(page);
+  await page.getByRole('button',{name:/Mis marcas: subrayados/}).click();
+  await click('Añadir nota en este apartado');
+  await page.locator('#sr-general-note').fill('Revisar el plazo de cierre');
+  await click('Guardar');
+  await expect.poll(()=>page.evaluate(()=>JSON.stringify(localStorage))).toContain('Revisar el plazo de cierre');
+  await page.keyboard.press('Escape');
+  if(await page.locator('.study-reader').isVisible())await page.getByRole('button',{name:'Volver al temario',exact:true}).click();
+  await click('Volver');await click('Mis marcas');
+  await expect(page.locator('.learn-marks')).toContainText('Revisar el plazo de cierre');
+  await expect(page.locator('.learn-marks')).toContainText('Mi nota de Kuantia');
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('Mi nota de Kuantia');
+  await click('Opciones');
+  const before=result.methods.length;
+  await page.getByRole('checkbox').first().uncheck();
+  await click('Cerrar');
+  await expect(page.locator('.learn-marks')).not.toContainText('Mi nota de Kuantia');
+  await expect(page.locator('.learn-marks')).toContainText('Revisar el plazo de cierre');
+  await page.locator('.learn-marks .k3-row').click();
+  await expect(page.locator('.study-reader')).toBeVisible();
+  expect(result.methods.slice(before).filter(m=>/user_study_|user_audio_progress/.test(m))).toEqual([]);
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · acceso y distribución desde 320 hasta 3440 px',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-chromium','Redimensiona escritorio');
+  const result=await prepare(page);
+  for(const [name,selector] of [['Memorizar','.learn-deck'],['Audios','.q-resource-card'],['Banco','.learn-grid'],['Mis marcas','.learn-marks']]){
+    await page.locator('.learn-shelf').getByRole('button',{name}).click();
+    await expect(page.locator(selector).first()).toBeVisible();
+    for(const w of [320,375,390,768,820,1024,1440,2048,2560,3440]){
+      await page.setViewportSize({width:w,height:820});
+      await width(page);
+      const overflow=await page.locator('.learn-shelf button').evaluateAll(nodes=>nodes.some(n=>n.scrollWidth>n.clientWidth+1));
+      expect(overflow).toBe(false);
+    }
+  }
+  expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
+});
+
+test('C1 recursos · del apartado del manual a sus preguntas comprobadas',async({page})=>{
+  const result=await prepare(page);
+  await page.locator('.k3-grid button').first().click();
+  await page.getByRole('button',{name:'Lector con notas y subrayados'}).click();
+  await page.getByTestId('manual-practice-tab').click();
+  const popover=page.getByTestId('manual-practice-popover');
+  await popover.getByLabel('Apartado del manual').selectOption({index:1});
+  await expect(popover).toContainText('Igualdad y no discriminación');
+  await popover.getByRole('button',{name:'Practicar (10)'}).click();
+  await expect(page.locator('.ft-monitor')).toContainText('Igualdad y no discriminación');
+  await expect(page.getByRole('progressbar',{name:'Respondidas'})).toHaveAttribute('max','10');
   expect(result.unexpected).toEqual([]);expect(result.crashes).toEqual([]);
 });
