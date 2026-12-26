@@ -1,3 +1,4 @@
+import TopicIcon from '../../components/TopicIcon';
 import { useMemo, useState, useRef, useEffect, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Clock3, Flag, Layers, ListChecks, RotateCcw, Search, Shapes, Sparkles, Target, Timer, Trophy, type LucideIcon } from 'lucide-react';
 import type { Question } from '../../types';
@@ -26,7 +27,7 @@ export const home:Position={tab:'Hoy',topic:null,query:'',filter:'all'};
 type Props={
   agenda:WeekInput;
   pilot?:{
-    resources?:ReactNode; study?:ReactNode; topicTools?:(n:number)=>ReactNode;
+    heading?:ReactNode; resources?:ReactNode; study?:ReactNode; topicTools?:(n:number)=>ReactNode;
     hero:(time:ReactNode)=>ReactNode; insights:ReactNode; today:ReactNode;
     shortcuts:ReactNode; training:(extra:ReactNode)=>ReactNode; openErrors:()=>void;
     planned:Question[]; review:Question[]; nextReview:number;
@@ -127,7 +128,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
     evidence:{errors:repair.length,pending:due.length,area:weakest?.title,canExam,canCase:!!ctx.cases.length,canAptitude:true}};
   const selectedIds=useMemo(()=>new Set(selected?.questions.map(q=>q.id)),[selected]);
   const details=topics.filter(t=>(filter==='all'||filter===t.status) &&
-    clean([t.number,num(t.number),t.title,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
+    clean([t.number,num(t.number),t.title,context?.topicTitles?.find(x=>x.number===t.number)?.official,...t.concepts.map(c=>c.title)].join(' ')).includes(clean(query)));
   const nav=<RouteNav locale="es" active={tab} go={navigate} canExam={canExam}/>;
   const map=<section className="k3-panel k3-map">
     <header><h2>Mapa del temario</h2><button className="k3-link" onClick={()=>navigate('Estudiar')}>Explorar <ArrowRight size={15}/></button></header>
@@ -184,6 +185,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
   return <div className="k3" ref={root} data-section={tab}>
     {nav}
     {notice}
+    {pilot?.heading}
     {(tab==='Hoy'||tab==='Estudiar')&&pilot?.resources}
     {tab==='Hoy'&&<>
       <div className="k3-line"><span><CalendarDays size={16}/>{new Date(now).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</span>
@@ -222,7 +224,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
     </>}
     {tab==='Estudiar'&&pilot?.study}
     {tab==='Estudiar'&&!pilot?.study&&<>
-      <header><h1>Tu temario</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
+      <header>{!pilot?.heading&&<h1>Tu temario</h1>}{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'bank'})}>Banco de preguntas <ArrowRight size={15}/></button>}</header>
       {selected?<section className="k3-panel k3-stack ft-topic-page">
         <header><button className="k3-link" onClick={()=>move({...position,topic:null})}>← Todos los temas</button><Tag status={selected.status}/></header>
         <h2>Tema {selected.number} · {selected.title===('Tema '+selected.number)?'Ficha de estudio':selected.title}</h2>
@@ -242,7 +244,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
             <option value="all">Todos los estados</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
         {!details.length&&<p>No hay coincidencias. <button className="k3-link" onClick={()=>navigate('Estudiar')}>Quitar filtros</button></p>}
         {details.map(t=><button key={t.number} className="k3-topic" onClick={()=>move({...position,topic:t.number})}>
-          <b>{num(t.number)}</b><span><strong>{t.title}</strong><small>{t.seen} de {t.stats.total} practicadas</small></span><Tag status={t.status}/><ChevronRight size={16}/>
+          <b>{num(t.number)}</b><span>{pilot&&<TopicIcon title={t.title}/>}<strong>{t.title}</strong><small>{t.seen} de {t.stats.total} practicadas</small>{pilot&&<i className="lab-level" aria-hidden="true"><i style={{width:100*t.seen/Math.max(1,t.stats.total)+'%'}}/></i>}</span><Tag status={t.status}/><ChevronRight size={16}/>
         </button>)}
       </section>}
     </>}
@@ -284,7 +286,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
         {!demo&&!pilot&&<LinkRow icon={Target} label="Test a tu medida" info="Elige origen, bloque y cantidad" go={()=>go({kind:'tests'})}/>}</section>{results}</div></div>
     </>}
     {tab==='Examinarme'&&<>
-      <h1>Ensayo de examen</h1>
+      {!pilot?.heading&&<h1>Ensayo de examen</h1>}
       <div className="k3-columns"><section className="k3-panel"><h2>Simulacro cronometrado</h2>
         <p>{demo?'Prueba reducida con preguntas de ejemplo. Cada fallo resta 0,25 en este ensayo. Verás la corrección al finalizar.':'Elige la longitud y confirma la configuración antes de empezar. Tendrás 90 segundos de media por pregunta y verás la corrección al final.'}</p>
         {demo&&<ExamGuide count={6} sessions={agenda.sessions} locale="es"/>}
@@ -293,7 +295,7 @@ export default function Workspace({agenda,pilot,context,attempts,minutes,setMinu
         {aptitudeRow}<LinkRow icon={Trophy} label="Consultar mi progreso" info="Cobertura, aciertos y constancia" go={()=>navigate('Mi progreso')}/></section></div>
     </>}
     {tab==='Mi progreso'&&<>
-      <header><h1>Mi expediente</h1>{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
+      <header>{!pilot?.heading&&<h1>Mi expediente</h1>}{!demo&&!pilot&&<button className="k3-link" onClick={()=>go({kind:'stats'})}>Estadísticas completas <ArrowRight size={15}/></button>}</header>
       {meters}
       {pilot?.insights}
       {context&&<section className="k3-panel">

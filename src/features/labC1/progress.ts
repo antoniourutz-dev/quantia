@@ -20,8 +20,8 @@ export function readProgress(uid:string):Progress{
 export function persist(uid:string,state:Progress){
   try{
     const {date,history}=state;
-    const trials=state.trials.slice(-30000).map(({sessionId,questionId,answeredAt,isCorrect,blank,doubt,position,timeMs})=>
-      ({sessionId,questionId,answeredAt,isCorrect,blank,doubt,position,timeMs}));
+    const trials=state.trials.slice(-30000).map(({sessionId,questionId,answeredAt,isCorrect,blank,doubt,position,timeMs,confidence})=>
+      ({sessionId,questionId,answeredAt,isCorrect,blank,doubt,position,timeMs,confidence}));
     const attempts=state.attempts.slice(-400).map(({family,outcome,duration_ms,finished_at})=>({family,outcome,duration_ms,finished_at}));
     const sessions=state.sessions.slice(0,300).map(({id,mode,score,total,startedAt,finishedAt})=>
       ({id,mode,score,total,startedAt,finishedAt,title:mode==='simulacro'?'Simulacro C1':'Práctica C1'}));
@@ -31,7 +31,7 @@ export function persist(uid:string,state:Progress){
 export function clearLocal(uid:string){
   localStorage.removeItem(key(uid));
   const id=scope(uid);
-  for(const key of ['kuantia.plan.v1.','quantia.memory.v01.','quantia.memory.dictionary.','kuantia.lab.cards.','kuantia.lab.marks.','kuantia.lab.edits.','kuantia.lab.read.'])
+  for(const key of ['kuantia.lab.draft.','kuantia.lab.series.','kuantia.lab.study.','kuantia.lab.notebook.','kuantia.lab.prefs.','kuantia.plan.v1.','quantia.memory.v01.','quantia.memory.dictionary.','kuantia.lab.cards.','kuantia.lab.marks.','kuantia.lab.edits.','kuantia.lab.read.'])
     localStorage.removeItem(key+id);
   for(const key of Object.keys(localStorage))
     if(key.startsWith('kuantia.audio.v1:'+id+':')||key.startsWith('kuantia.study.pending:'+id+':'))localStorage.removeItem(key);

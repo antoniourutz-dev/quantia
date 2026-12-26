@@ -133,6 +133,13 @@ describe('C1 · laboratorio aislado',()=>{
     const ok=(p:string,m:string)=>allowed(host,new URL(p,host),m);
     expect(ok('/rest/v1/rpc/get_c1_personal_coach_bootstrap','POST')).toBe(true);
     expect(ok('/rest/v1/preguntas','GET')).toBe(true);
+    const mine='/rest/v1/user_notes?select=question_id,content&user_id=eq.fixture&question_id=in.(3,8)';
+    expect(ok(mine,'GET')).toBe(true);
+    expect(ok('/rest/v1/user_notes','GET')).toBe(false);
+    expect(ok('/rest/v1/user_highlights_v2','GET')).toBe(false);
+    expect(ok(mine.replace('id=eq.','id=neq.'),'GET')).toBe(false);
+    expect(ok(mine.replace('question_id,content','*'),'GET')).toBe(false);
+    expect(ok(mine,'POST')).toBe(false);
     expect(ok('/auth/v1/logout','POST')).toBe(false);
     expect(ok('/auth/v1/logout?scope=local','POST')).toBe(true);
     expect(ok('/rest/v1/rpc/record_practice','POST')).toBe(false);

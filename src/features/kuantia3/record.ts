@@ -6,7 +6,9 @@ import { GOLD_TOPIC_NUMBERS } from '../../lib/goldCurriculum';
 import { aptitudes, type Family } from '../aptitudes/model';
 
 export type Attempt = { family: Family; outcome: 'correct'|'wrong'|'blank'; duration_ms: number; finished_at: string };
-export type Context = C1PersonalCoachContext;
+export type Context = Omit<C1PersonalCoachContext,'topicTitles'> & {
+  topicTitles?: {number:number;title:string;official?:string}[];
+};
 export type Status = 'empty'|'new'|'repair'|'review'|'active'|'secure';
 export const labels: Record<Status,string> = {
   empty: 'Sin preguntas', new: 'Sin empezar', repair: 'Reforzar', review: 'Repasar',

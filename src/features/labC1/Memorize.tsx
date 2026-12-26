@@ -1,3 +1,4 @@
+import { short } from './catalogue';
 import { lazy,Suspense,useEffect,useState } from 'react';
 import { ArrowRight,Brain,Check,Layers,RotateCcw } from 'lucide-react';
 import { useMemoryGate } from '../memory/useMemoryGate';
@@ -43,10 +44,10 @@ export function Memorize(props:Props){
         <h2>Repaso activo</h2>
         <label>Tema de las tarjetas
           <select value={topic.number} onChange={e=>choose(Number(e.target.value))}>
-            {topics.map(t=><option key={t.id} value={t.number}>Tema {t.number} · {t.title}</option>)}
+            {topics.map(t=><option key={t.id} value={t.number}>Tema {t.number} · {short(t)}</option>)}
           </select>
         </label>
-        <p>{topic.title}</p>
+        <p>{short(topic)}</p>
         <div className="k3-actions"><button className="k3-link" onClick={()=>props.read(topic.number)}>Leer tema</button>
           <AudioTopicButton topicId={topic.id}/></div>
         {!!due.length&&<div className="learn-queue"><strong>Para hoy · {due.length}</strong><div className="ft-chips">

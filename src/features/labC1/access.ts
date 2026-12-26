@@ -227,3 +227,40 @@ export async function savedReading(uid:string,ids:string[]){
   }
   return rows;
 }
+
+export type OlderMark={line:number;start:number;end:number};
+export type OlderNotes=Map<string,{note:string;marks:OlderMark[]}>;
+export async function savedQuestionNotes(uid:string,ids:string[],signal:AbortSignal){
+  await verify(uid);
+  const out:OlderNotes=new Map();
+  const valid=[...new Set(ids.filter(id=>/^\d+$/.test(id)))];
+  // Each response is limited to 120 approved identifiers and the current account.
+  // Never copy account notes into the local notebook.
+  for(let i=0;i<valid.length;i+=120){
+    const part=valid.slice(i,i+120);
+    const [notes,highlights]=await Promise.all([
+      client.from('user_notes').select('question_id,content').eq('user_id',uid).in('question_id',part).abortSignal(signal),
+      client.from('user_highlights_v2').select('question_id,content_type,answer_index,spans').eq('user_id',uid).in('question_id',part).abortSignal(signal),
+    ]);
+    if(notes.error||highlights.error)throw Error('No se pudieron consultar tus anotaciones.');
+    for(const row of notes.data){
+      const id=String(row.question_id);
+      if(part.includes(id)&&typeof row.content==='string'&&row.content.trim())out.set(id,{note:row.content,marks:[]});
+    }
+    for(const row of highlights.data){
+      const id=String(row.question_id);
+      if(!part.includes(id)||!Array.isArray(row.spans))continue;
+      const line=row.content_type==='question'?0:row.content_type==='explanation'?5:
+        row.content_type==='answer'&&Number.isInteger(row.answer_index)&&row.answer_index>=0&&row.answer_index<4?row.answer_index+1:-1;
+      if(line<0)continue;
+      const entry=out.get(id)??{note:'',marks:[]};
+      for(const s of row.spans){
+        if(!s||!Number.isInteger(s.start_index)||!Number.isInteger(s.end_index)||s.start_index<0||s.end_index<=s.start_index)continue;
+        entry.marks.push({line,start:s.start_index,end:s.end_index});
+      }
+      if(entry.marks.length)out.set(id,entry);
+    }
+  }
+  if(!(await sameAccount(uid)))throw Error();
+  return out;
+}

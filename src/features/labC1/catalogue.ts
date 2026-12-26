@@ -1,11 +1,14 @@
 import type { C1CoachBootstrapPayload } from '../../lib/c1TrainingProgressApi';
 import type { ScoredActivity } from '../../lib/c1CaseProgress';
 import { summarizeC1Cases } from '../../lib/c1CaseProgress';
-import { groupC1TopicQuestions } from '../../lib/c1TopicSections';
+import { groupC1TopicStudySections } from '../../lib/c1TopicSections';
 import type { Context } from '../kuantia3/record';
 import type { Question } from '../../types';
 
+import { shortStudyTopicTitle } from '../../lib/studyTopicTitles';
+
 export const curriculum='gv_adm_c1_2026';
+export const short=(t:{number:number;title:string})=>shortStudyTopicTitle(curriculum,t.number,t.title);
 export type Resource={id:string; kind:string; title:string; version:string; documentId?:string;
   words?:number; date?:string; sources?:string; note?:string};
 export type Topic={id:string;code?:string;number:number;title:string;resources:Resource[]};
@@ -40,19 +43,19 @@ export function catalogue(payload:C1CoachBootstrapPayload,topics:Topic[],allowed
     const list=grouped.get(topic.number)??[];
     // Planner metadata only. Never displayed or scored until hydrated.
     list.push({id,number:row.number??null,text:'',options:[],correctAnswer:'a',explanation:'',
-      category:'Tema '+topic.number+'. '+topic.title,syllabus:'specific',questionScope:'specific',
+      category:'Tema '+topic.number+'. '+short(topic),syllabus:'specific',questionScope:'specific',
       studySectionKey:row.sectionKey,studyLawReference:row.lawRef,originLabel:row.origin==='own'?'Kuantia':'Externo'});
     grouped.set(topic.number,list);
   }
   const questions=[...grouped.values()].flat();
   if(!questions.length)throw Error('No se pudo validar el banco autorizado de Administrativo C1.');
-  const concepts=topics.flatMap(t=>groupC1TopicQuestions(t.number,grouped.get(t.number)??[])
+  const concepts=topics.flatMap(t=>groupC1TopicStudySections(t.number,grouped.get(t.number)??[])
     .filter(g=>g.id!=='unclassified'&&!g.id.startsWith('editorial:'))
     .map(g=>({...g,id:t.id+':'+g.id,topicNumber:t.number})));
   const activity=payload.activity.filter(a=>used.has(String(a.questionId))&&typeof a.isCorrect==='boolean')
     .map(a=>({sessionId:String(a.sessionId),questionId:String(a.questionId),isCorrect:a.isCorrect,answeredAt:a.answeredAt}));
   const bank=withActivity({userId,questions,questionsAreStubs:true,concepts,activity:[],cases,
-    topicTitles:topics.map(({number,title})=>({number,title})),
+    topicTitles:topics.map(t=>({number:t.number,title:short(t),official:t.title})),
     practicalUnavailable:!!payload.practicalUnavailable||cases.length!==payload.cases.length},activity);
   return {topics,bank};
 }

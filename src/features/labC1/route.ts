@@ -5,7 +5,9 @@ import { localKey, shift, type Calendar, type Signal } from '../preparation/plan
 import type { Entry } from '../preparation/usePreparation';
 import { random,shuffle } from '../aptitudes/model';
 
-export type Trial=ScoredActivity & {doubt?:boolean;blank?:boolean;timeMs?:number;position?:number};
+export const confidenceLevels={sure:'Con seguridad',unsure:'Con dudas',guess:'Al azar'} as const;
+export type Confidence=keyof typeof confidenceLevels;
+export type Trial=ScoredActivity & {confidence?:Confidence;doubt?:boolean;blank?:boolean;timeMs?:number;position?:number};
 export type Evidence=Trial & {reason?:Signal;stamp:number};
 export const labels={
   repeat:'Fallo repetido',repair:'Recuperar un fallo',blank:'En blanco',doubt:'Acierto con duda',
@@ -13,7 +15,7 @@ export const labels={
 } as const;
 type Kind=keyof typeof labels;
 export type BankItem={question:Question;topic:number;last?:Trial;repeated:boolean;due:boolean};
-export type Picked={q:Question;number:number;kind:Kind;weight:number;reason?:Signal;due:number};
+export type Picked={q:Question;number:number;kind:Kind;weight:number;reason?:Signal;conflict?:boolean;due:number};
 const day=86400000,wait=600000;
 const intervals=[1,3,7,14,30];
 const incremental=(events:Evidence[],seconds:number)=>{
@@ -57,7 +59,7 @@ function history(ctx:Context,trials:Trial[],entries:Entry[],now:number){
     if(!a.sessionId||!valid.has(a.questionId)||!Number.isFinite(stamp)||stamp>now)continue;
     const rows=attempts.get(a.questionId)??new Map<string,Evidence>();
     const old=rows.get(a.sessionId);
-    if(!old||stamp>=old.stamp)rows.set(a.sessionId,{...a,stamp,reason:reasons.get(a.sessionId+'/'+a.position)});
+    if(!old||stamp>=old.stamp)rows.set(a.sessionId,{...a,doubt:a.doubt||a.confidence==='unsure'||a.confidence==='guess',stamp,reason:reasons.get(a.sessionId+'/'+a.position)});
     attempts.set(a.questionId,rows);
   }
   return new Map([...attempts].map(([id,rows])=>[id,[...rows.values()].sort((a,b)=>a.stamp-b.stamp)]));
@@ -115,8 +117,8 @@ function lastBlock(trials:Trial[],rows:Map<string,Evidence[]>,now:number){
   return {corrected,doubts,blanks,wrong,right,at:Date.parse(latest.answeredAt)};
 }
 const rank:Record<Kind,number>={repeat:92,repair:78,blank:75,doubt:63,slow:54,recall:47,contrast:62,fresh:0};
-type Params={ctx:Context;trials:Trial[];entries:Entry[];now:number;days:number|null;minutes:number;calendar:Calendar};
-export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params){
+type Params={reviewLimit?:number;source?:'all'|'own'|'external';daily?:number;freshLimit?:number;ctx:Context;trials:Trial[];entries:Entry[];now:number;days:number|null;minutes:number;calendar:Calendar};
+export function itinerary({daily,freshLimit,reviewLimit,source='all',ctx,trials,entries,now,days,minutes,calendar}:Params){
   const rows=history(ctx,trials,entries,now);
   const recent=[...rows.values()].flat().filter(a=>!a.blank&&(a.timeMs??0)>=5000&&(a.timeMs??0)<=240000)
     .sort((a,b)=>b.stamp-a.stamp).slice(0,40).map(a=>a.timeMs!/1000).sort((a,b)=>a-b);
@@ -127,7 +129,11 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   const finalWeek=days!==null&&days>0&&days<=7;
   const stopped=days!==null&&days<=0;
   const duration=stopped?0:lastDay?Math.min(minutes,10):minutes;
-  const max=Math.min(60,Math.floor(duration*60/seconds));
+  const used=[...rows.values()].flatMap(list=>list.filter(a=>localKey(new Date(a.stamp))===localKey(start)));
+  const introduced=[...rows.values()].filter(list=>list.length&&localKey(new Date(list[0].stamp))===localKey(start)).length;
+  const max=Math.min(daily===undefined?60:Math.max(0,daily-used.length),Math.floor(duration*60/seconds));
+  const allowance=freshLimit===undefined?Infinity:Math.max(0,freshLimit-introduced);
+  const reviewBudget=reviewLimit===undefined?Infinity:Math.max(0,reviewLimit-Math.max(0,used.length-introduced));
   const catalogue=new Map(ctx.topicTitles?.map(t=>[t.number,t.title]));
   const groups=new Map<string,string>();
   for(const c of ctx.concepts)for(const q of c.questions)groups.set(q.id,c.topicNumber+'-c-'+c.id);
@@ -161,7 +167,8 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
       if(next.kind!=='recall')issues++;
       if(next.kind==='repeat')repeat++;
       if(next.consolidated)consolidated++;
-      const item={...next,q,number,weight:rank[next.kind]+Math.min(35,(now-next.due)/day*2)+(next.reason?6:0)};
+      const conflict=!last.blank&&!last.isCorrect&&last.confidence==='sure';
+      const item={...next,q,number,conflict,weight:(conflict?28:0)+rank[next.kind]+Math.min(35,(now-next.due)/day*2)+(next.reason?6:0)};
       if(next.due<=now){
         // Simultaneous answers share a due time. Take one per topic at each
         // priority before taking a second, so bank order cannot decide the plan.
@@ -171,7 +178,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
       }
       else pending.push(item);
       const group=groups.get(q.id);
-      if(group&&['repair','repeat','blank','doubt'].includes(next.kind))wanted.set(group,item);
+      if(group&&['repair','repeat','blank','doubt'].includes(next.kind)&&(!wanted.has(group)||item.weight>wanted.get(group)!.weight))wanted.set(group,item);
     }
     const weakness=(issues+1)/(seen+3);
     const load=seen/questions.length;
@@ -180,7 +187,7 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
     for(const q of shuffle(rng,[...newItems])){
       const group=groups.get(q.id),pair=group&&wanted.get(group);
       if(group&&pair){
-        transfer.push({q,number,kind:'contrast',reason:pair.reason,due:now,weight:rank.contrast+need});
+        transfer.push({q,number,kind:'contrast',reason:pair.reason,due:now,weight:rank.contrast+need+(pair.conflict?30:0),conflict:pair.conflict});
         wanted.delete(group);
       }else{
         // Round-robin across untested topics before concentrating on known gaps.
@@ -195,19 +202,27 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   review.sort((a,b)=>sort(a,b)||a.round-b.round);pending.sort((a,b)=>a.due-b.due);fresh.sort(sort);transfer.sort(sort);
   const first=!rows.size;
   const ratio=lastDay?1:finalWeek?.85:days!==null&&days<=21?.7:priorities.length>4?.6:.45;
-  const pool:Picked[]=review.slice(0,Math.ceil(max*ratio));
+  const eligible=(item:Picked)=>source==='all'||(item.q.originLabel==='Kuantia')===(source==='own');
+  const reviews=review.filter(eligible).slice(0,reviewBudget);
+  const variants=transfer.filter(eligible);
+  const newQuestions=fresh.filter(eligible);
+  const pool:Picked[]=reviews.slice(0,Math.ceil(max*ratio));
   if(!lastDay){
-    const limit=Math.min(Math.ceil(max*.25),max-pool.length);
-    pool.push(...transfer.slice(0,limit));
+    const limit=Math.min(Math.ceil(max*.25),max-pool.length,allowance);
+    pool.push(...variants.slice(0,limit));
     const focus=priorities[0];
     if(focus&&max>pool.length+1){
-      const more=fresh.filter(q=>q.number===focus.number).slice(0,Math.min(2,max-pool.length-1));
+      const more=newQuestions.filter(q=>q.number===focus.number).slice(0,Math.max(0,Math.min(2,max-pool.length-1,allowance-pool.filter(p=>p.kind==='contrast').length)));
       pool.push(...more);
     }
     const ids=new Set(pool.map(m=>m.q.id));
-    for(const item of [...fresh,...review,...transfer]){
+    let available=allowance-pool.filter(p=>p.kind==='fresh'||p.kind==='contrast').length;
+    for(const item of [...newQuestions,...reviews,...variants]){
       if(pool.length>=max)break;
-      if(!ids.has(item.q.id)){pool.push(item);ids.add(item.q.id);}
+      if(!ids.has(item.q.id)){
+        if(item.kind==='fresh'||item.kind==='contrast'){if(available<=0)continue;available--;}
+        pool.push(item);ids.add(item.q.id);
+      }
     }
   }
   const today=calendar[start.getDay()];
@@ -219,13 +234,18 @@ export function itinerary({ctx,trials,entries,now,days,minutes,calendar}:Params)
   const capacity=Math.floor(totalMinutes*60/seconds);
   const plan=interleave(pool.slice(0,max));
   const title=stopped?days===0?'Hoy es el examen':'Actualiza tu fecha':!duration?'Día de descanso':
+    daily!==undefined&&used.length>=daily?'Objetivo diario cubierto':
+    !plan.length&&source!=='all'?'Sin preguntas de este origen':
+    !plan.length&&reviewBudget===0&&!allowance?'Límites de hoy cubiertos':
+    !plan.length&&!allowance&&!lastDay?'Sin más preguntas nuevas':
     !plan.length?'Descansa y consolida':first?'Sitúa tu punto de partida':
     lastDay?'Repaso de víspera':finalWeek?'Afina la recta final':
+    plan[0].conflict?'Revisa lo que dabas por seguro':
     plan[0].kind==='repeat'?'Rompe el error repetido':plan[0].kind==='contrast'?'Aplica la misma regla':
     plan[0].kind==='blank'?'Vuelve a lo pendiente':plan[0].kind==='doubt'?'Comprueba tus dudas':
     plan[0].kind==='repair'?'Recupera lo que fallaste':plan[0].kind==='recall'?'Pon a prueba tu memoria':'Amplía tu cobertura';
   return {bank,plan,title,priorities,topics,review,pending,transfer,seconds,first,lastDay,finalWeek,stopped,week,impact,
-    duration,ratio,freshCount,capacity,totalMinutes,sample:recent.length,covered:topics.filter(t=>t.seen).length};
+    source,duration,ratio,freshCount,capacity,totalMinutes,sample:recent.length,covered:topics.filter(t=>t.seen).length};
 }
 export type Route=ReturnType<typeof itinerary>;
 

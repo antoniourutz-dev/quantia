@@ -1,3 +1,5 @@
+import { Landscape } from './Landscape';
+import { short } from './catalogue';
 import { useState,useEffect,useRef } from 'react';
 import { BookOpen,ArrowLeft,ChevronRight,Eye,EyeOff,ShieldCheck,ArrowRight } from 'lucide-react';
 import type { PracticeSessionSummary } from '../../types';
@@ -74,7 +76,8 @@ export function Reader({topic,back,practice,busy,resources,full}:{topic:Topic;re
       <button className="k3-link" onClick={back}><ArrowLeft size={16}/> Volver</button>
       <button className="k3-primary" onClick={practice} disabled={busy}>Practicar el tema <ChevronRight size={16}/></button>
     </div>
-    <div className="lab-topic"><BookOpen size={16}/> Tema {topic.number} · {topic.title}</div>
+    <div className="lab-topic"><BookOpen size={16}/> Tema {topic.number} · {short(topic)}</div>
+    <details className="lab-caption"><summary>Enunciado oficial</summary><p>{topic.title}</p></details>
     <div className="lab-resources">{topic.resources.map(d=><button key={d.id} aria-pressed={resource?.id===d.id} onClick={()=>{open(d);window.scrollTo(0,0);}}>{kinds[d.kind]??d.title}</button>)}</div>
     <TopicLinks topic={topic} open={resources} full={full} kind={resource?.kind}/>
     {headings.length>1&&<select className="ft-reader-jump" aria-label="Ir a un apartado" value="" onChange={e=>{
@@ -99,11 +102,11 @@ export function Reader({topic,back,practice,busy,resources,full}:{topic:Topic;re
     </aside>}
   </section>;
 }
-export function Exam({count,back,launch,busy,sessions}:{count:50|100;back:()=>void;launch:(p:PenaltyRuleId)=>void;busy:boolean;sessions:PracticeSessionSummary[]}){
-  const [rule,set]=useState<PenaltyRuleId>('quarter');
+export function Exam({count,back,launch,busy,sessions,initialRule}:{initialRule:PenaltyRuleId;count:50|100;back:()=>void;launch:(p:PenaltyRuleId)=>void;busy:boolean;sessions:PracticeSessionSummary[]}){
+  const [rule,set]=useState<PenaltyRuleId>(initialRule);
   return <section className="k3-panel k3-session lab-form">
     <button className="k3-link" onClick={back}><ArrowLeft size={15}/> Volver</button>
-    <h1>Simulacro de {count} preguntas</h1>
+    <div className="lab-landscape"><Landscape scene={2}/><div><small><span/> Examinarme</small><h1>Simulacro de {count} preguntas</h1></div></div>
     <p>{count*1.5} minutos de teoría. El muestreo se reparte entre temas. Es un ensayo configurable y no reproduce necesariamente el reparto ni el baremo de tu convocatoria.</p>
     <ExamGuide count={count} sessions={sessions} locale="es"/>
     <div className="ft-form-settings"><label>Penalización por fallo
@@ -114,7 +117,7 @@ export function Exam({count,back,launch,busy,sessions}:{count:50|100;back:()=>vo
     <button className="k3-primary" disabled={busy} onClick={()=>launch(rule)}>Empezar simulacro <ArrowRight size={16}/></button></div>
   </section>;
 }
-export function Skills({initial,back,launch,level}:{initial?:Family;back:()=>void;launch:(v:Block)=>void;level:Level}){
+export function Skills({initial,back,launch,level,advanced}:{advanced:()=>void;initial?:Family;back:()=>void;launch:(v:Block)=>void;level:Level}){
   const [family,choose]=useState<Family|'mixed'>(initial??'mixed');
   const [difficulty,set]=useState<Level>(level);
   const title=family==='mixed'?'Serie mixta':families[family][0];
@@ -125,7 +128,12 @@ export function Skills({initial,back,launch,level}:{initial?:Family;back:()=>voi
   };
   return <section className="k3-panel k3-session lab-form">
     <button className="k3-link" onClick={back}><ArrowLeft size={15}/> Volver</button>
-    <h1>Psicotécnicos y competencias</h1>
+    <div className="lab-landscape"><Landscape scene={1}/><div><small><span/> Entrenar</small><h1>Psicotécnicos y competencias</h1></div></div>
+    <div className="lab-series-entry">
+      <div><h2>Series avanzadas</h2><p>Elige la longitud, entrena con pistas o a contrarreloj y recupera tus pendientes. Incluye reflexión privada sobre estilo de trabajo.</p></div>
+      <button className="k3-secondary" onClick={advanced}>Abrir series avanzadas <ArrowRight size={16}/></button>
+    </div>
+    <h2>Serie rápida</h2>
     <div className="ft-form-settings"><label>Tipo de ejercicio<select value={family} onChange={e=>choose(e.target.value as Family|'mixed')}>
       <option value="mixed">Serie mixta de 8 aptitudes</option>
       {skills.filter(f=>f!=='reflection').map(f=><option key={f} value={f}>{families[f][0]}</option>)}

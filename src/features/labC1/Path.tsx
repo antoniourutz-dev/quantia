@@ -49,11 +49,11 @@ export function Today({route:r,time,begin,busy,free}:{route:Route;time:ReactNode
       {reason&&<p><b>{causes(t)[reason]}.</b> {strategies(t)[reason]}</p>}
       <details>
         <summary>¿Por qué estas preguntas?</summary>
-        <p>{r.sample?'El ritmo se ajusta con la mediana de hasta 40 respuestas recientes y 15 segundos para corregir.':
+        <p>{r.source!=='all'&&<>Origen elegido en Opciones · {r.source==='own'?'Kuantia':'Externas'}. </>}{r.sample?'El ritmo se ajusta con la mediana de hasta 40 respuestas recientes y 15 segundos para corregir.':
           'Partimos de un minuto por pregunta hasta reunir cinco tiempos válidos.'} {r.lastDay?'En la víspera solo repasas.':
           'El objetivo de repaso es del '+Math.round(r.ratio*100)+' %. La selección final depende de lo que ya esté disponible.'}</p>
         {count>1&&n>count&&<p>Intercalamos otros temas para que una explicación reciente no te dé la respuesta a la siguiente pregunta.</p>}
-        <ol>{r.plan.map((row,i)=><li key={row.q.id}><span>{i+1}. Tema {row.number}</span><b>{labels[row.kind]}</b></li>)}</ol>
+        <ol>{r.plan.map((row,i)=><li key={row.q.id}><span>{i+1}. Tema {row.number}</span><b>{row.conflict?'Alta seguridad · ':''}{labels[row.kind]}</b></li>)}</ol>
       </details>
     </section>}
   </>;
