@@ -660,6 +660,14 @@ test('C1 3.5 · cobertura de las vistas nuevas entre 320 y 3440 px',async({page}
     for(const w of [320,375,430,768,820,1024,1280,1440,1920,2560,3440]){
       await page.setViewportSize({width:w,height:820});
       await width(page);
+      const icon=page.locator('.lab-landscape button svg');
+      if(await icon.count()){
+        const bounds=await icon.evaluate(el=>{
+          const box=el.getBoundingClientRect(),button=el.closest('button')!.getBoundingClientRect();
+          return box.height<=24&&box.x>=button.x&&box.right<=button.right&&box.y>=button.y&&box.bottom<=button.bottom;
+        });
+        expect(bounds).toBe(true);
+      }
     }
   };
   await click('Opciones');await page.getByText('Preferencias de estudio y examen',{exact:true}).click();await responsive();await click('Cerrar');
