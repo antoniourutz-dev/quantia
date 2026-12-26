@@ -9,6 +9,7 @@ import type { CustomPracticeSupportMode } from '../domain/customPractice/customP
 import { PENALTY_RULE_ORDER, PENALTY_RULES, type PenaltyRuleId } from '../lib/netScore';
 
 interface SettingsPanelProps {
+  focusDate?: boolean;
   examTarget: PracticeExamTarget | null;
   saving: boolean;
   notice: { kind: 'success' | 'error'; text: string } | null;
@@ -38,7 +39,7 @@ const clampInt = (value: number, min: number, max: number) => {
   return Math.min(max, Math.max(min, Math.round(value)));
 };
 
-export default function SettingsPanel({ examTarget, saving, notice, curriculumOptions, visibleCurriculumIds, visiblePracticeModeIds, customSupportMode, penaltyRule, questionOriginPreference, onSave, isAdmin = false, onOpenAdmin, onOpenTelemetry }: SettingsPanelProps) {
+export default function SettingsPanel({ focusDate, examTarget, saving, notice, curriculumOptions, visibleCurriculumIds, visiblePracticeModeIds, customSupportMode, penaltyRule, questionOriginPreference, onSave, isAdmin = false, onOpenAdmin, onOpenTelemetry }: SettingsPanelProps) {
   const locale = useAppLocale();
   const isBasque = locale === 'eu';
   const telemetryEnabled = useMemo(() => {
@@ -54,6 +55,15 @@ export default function SettingsPanel({ examTarget, saving, notice, curriculumOp
       return false;
     }
   }, [isAdmin]);
+  useEffect(()=>{
+    if(!focusDate)return;
+    const frame=requestAnimationFrame(()=>{
+      const input=document.getElementById('settings-exam-date');
+      input?.focus({preventScroll:true});
+      input?.scrollIntoView?.({block:'center'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[focusDate]);
   const initialExamDate = examTarget?.examDate ?? '';
   const initialDailyReview = examTarget?.dailyReviewCapacity ?? 35;
   const initialDailyNew = examTarget?.dailyNewCapacity ?? 10;

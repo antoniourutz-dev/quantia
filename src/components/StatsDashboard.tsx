@@ -644,7 +644,7 @@ export default function StatsDashboard({
         ? 'bg-amber-50 text-amber-700 border-amber-200'
         : 'bg-rose-50 text-rose-700 border-rose-200';
 
-  const modeColors = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+  const modeColors = ['#00766c', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
 
   const toggleScopeExpand = (scope: string) => {
     setExpandedScopes((prev) => ({ ...prev, [scope]: !prev[scope] }));
@@ -809,7 +809,7 @@ export default function StatsDashboard({
                 <button
                   type="button"
                   onClick={startAction}
-                  className="min-h-[44px] rounded-2xl bg-indigo-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-indigo-900/40 transition hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a1a]"
+                  className="min-h-[44px] rounded-2xl bg-indigo-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-indigo-900/40 transition hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#102d4b]"
                 >
                   {t('Empezar mi primer test', 'Hasi nire lehen testa')}
                 </button>
@@ -1522,7 +1522,7 @@ export default function StatsDashboard({
                           const topicPanelId = `stats-topic-panel-${group.scope}-${topicIdx}`;
                           const accColor =
                             topic.accuracyPct == null
-                              ? '#64748b'
+                              ? '#596f83'
                               : topic.accuracyPct >= 78
                                 ? '#047857'
                                 : topic.accuracyPct >= 62
@@ -1709,14 +1709,14 @@ export default function StatsDashboard({
                   <div className="h-[300px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart margin={{ top: 16, right: 20, bottom: 16, left: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dce6ec" />
                         <XAxis
                           type="number"
                           dataKey="x"
                           name={t('Cobertura', 'Estaldura')}
                           domain={[0, 100]}
                           unit="%"
-                          tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
+                          tick={{ fill: '#445e74', fontSize: 12, fontWeight: 700 }}
                         />
                         <YAxis
                           type="number"
@@ -1724,12 +1724,12 @@ export default function StatsDashboard({
                           name={t('Acierto', 'Doitasuna')}
                           domain={[0, 100]}
                           unit="%"
-                          tick={{ fill: '#475569', fontSize: 12, fontWeight: 700 }}
+                          tick={{ fill: '#445e74', fontSize: 12, fontWeight: 700 }}
                           width={44}
                         />
                         <ZAxis type="number" dataKey="z" range={[120, 460]} />
-                        <ReferenceLine x={50} stroke="#cbd5e1" strokeDasharray="4 4" />
-                        <ReferenceLine y={70} stroke="#cbd5e1" strokeDasharray="4 4" />
+                        <ReferenceLine x={50} stroke="#bed0da" strokeDasharray="4 4" />
+                        <ReferenceLine y={70} stroke="#bed0da" strokeDasharray="4 4" />
                         <Tooltip
                           cursor={{ strokeDasharray: '3 3' }}
                           formatter={(value: unknown, name: unknown) => [`${value}%`, String(name)]}
@@ -1752,14 +1752,14 @@ export default function StatsDashboard({
                                 : entry.status === 'improving'
                                   ? '#047857'
                                   : entry.status === 'unexplored'
-                                    ? '#64748b'
-                                    : '#4f46e5';
+                                    ? '#596f83'
+                                    : '#00766c';
                             return (
                               <Cell
                                 key={entry.id}
                                 fill={fill}
                                 fillOpacity={isSelected ? 1 : 0.72}
-                                stroke={isSelected ? '#0f172a' : '#ffffff'}
+                                stroke={isSelected ? '#102d4b' : '#ffffff'}
                                 strokeWidth={isSelected ? 3 : 1}
                               />
                             );

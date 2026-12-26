@@ -1,3 +1,4 @@
+import { ExamGuide } from '../features/preparation/ExamGuide';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -76,6 +77,7 @@ export type TestSelectionStateSnapshot = {
 };
 
 interface TestSelectionProps {
+  examHistory?:import('../types').PracticeSessionSummary[];
   curriculum: string;
   lawOptions: string[];
   lawOptionsLoading?: boolean;
@@ -99,6 +101,7 @@ interface TestSelectionProps {
   onStartCustomPractice: (config: CustomPracticeConfig) => void;
   initialSyllabus: SyllabusType | null;
   initialState?: TestSelectionStateSnapshot | null;
+  initialExamCount?: 50|100;
   onStateChange?: (state: TestSelectionStateSnapshot) => void;
   visiblePracticeModeIds?: PracticeModeVisibilityId[];
   customSupportMode?: CustomPracticeSupportMode;
@@ -149,6 +152,8 @@ export default function TestSelection({
   onStartCustomPractice,
   initialSyllabus,
   initialState = null,
+  examHistory=[],
+  initialExamCount,
   onStateChange,
   visiblePracticeModeIds = [...PRACTICE_MODE_IDS],
   customSupportMode = { showMarks: false, showNotes: false },
@@ -208,7 +213,7 @@ export default function TestSelection({
     if (initialState?.selectionMode === 'quick') {
       return 'standard';
     }
-    return initialState?.selectionMode ?? 'standard';
+    return initialState?.selectionMode ?? (initialExamCount ? 'simulacro' : 'standard');
   });
   const [challengeScope, setChallengeScope] = useState<ChallengeScope>(
     initialState?.challengeScope === 'topics' ? 'common' : initialState?.challengeScope ?? 'common',
@@ -227,7 +232,7 @@ export default function TestSelection({
   const [simulacroScope, setSimulacroScope] = useState<'mixed' | SyllabusType>(
     initialState?.simulacroScope ?? 'mixed',
   );
-  const [simulacroCount, setSimulacroCount] = useState<number>(initialState?.simulacroCount ?? 50);
+  const [simulacroCount, setSimulacroCount] = useState<number>(initialState?.simulacroCount ?? initialExamCount ?? 50);
   const [customFrom, setCustomFrom] = useState<string>(initialState?.customFrom ?? '');
   const [customTo, setCustomTo] = useState<string>(initialState?.customTo ?? '');
   const [customOrder, setCustomOrder] = useState<'sequence' | 'random'>(initialState?.customOrder ?? 'sequence');
@@ -1090,6 +1095,7 @@ export default function TestSelection({
             ? `Denbora-muga: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} galdera). Hautatutako aukera berriro sakatuta zuri uzten da. Emaitzak amaieran ikusiko dituzu.`
             : `Tiempo límite: ${Math.round(simulacroCount * 1.5)} min (${simulacroCount} preguntas). Pulsa de nuevo la opción elegida para dejarla en blanco. Resultados al finalizar.`}
         </div>
+        <ExamGuide count={simulacroCount} sessions={examHistory} locale={locale}/>
       </div>
     </div>
   );

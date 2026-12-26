@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|manifest\\.webmanifest|sw\\.js|workbox-.*|boot-recover\\.js|robots\\.txt|sitemap\\.xml|icon\\.svg|pwa-.*\\.png|apple-touch-icon\\.png).*)",
+      "source": "/((?!demo-c1\\.html|laboratorio-c1\\.html|assets/|manifest\\.webmanifest|sw\\.js|workbox-.*|boot-recover\\.js|robots\\.txt|sitemap\\.xml|icon\\.svg|pwa-.*\\.png|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ],
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(index\\.html|sw\\.js|manifest\\.webmanifest)",
+      "source": "/(laboratorio-c1\\.html|index\\.html|sw\\.js|manifest\\.webmanifest)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]

@@ -9,6 +9,7 @@ import type { CoachCase, CoachConcept, CoachTodayPlan } from './c1PersonalCoach'
 import type { OptionKey, Question } from '../types';
 
 export type C1PersonalCoachContext = {
+  topicTitles?: {number:number; title:string}[];
   userId: string;
   questions: Question[];
   concepts: CoachConcept[];
@@ -400,6 +401,7 @@ export function buildC1CoachContextFromBootstrap(params: {
     cases,
     activity,
     practicalUnavailable: Boolean(payload.practicalUnavailable),
+    topicTitles:payload.topics.map(t=>({number:t.topic_number,title:t.title})),
     questionsAreStubs: true,
   };
 }
@@ -629,6 +631,7 @@ export async function loadC1PersonalCoachContext(userId: string): Promise<C1Pers
       cases,
       activity,
       practicalUnavailable,
+      topicTitles:topics.map(t=>({number:t.topic_number,title:t.title})),
       questionsAreStubs: false,
     };
     c1CoachContextCache.set(cacheKey, {

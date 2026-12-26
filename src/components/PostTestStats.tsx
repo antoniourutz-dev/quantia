@@ -56,7 +56,12 @@ import { useViewMemoryState } from '../features/authenticatedShell/viewContinuit
 
 type ReviewFilter = 'all' | 'incorrect' | 'unanswered' | 'flagged';
 
+import { Debrief, MistakeReason } from '../features/preparation/Debrief';
+import type { PersonalPlan } from '../features/preparation/usePreparation';
+
 interface PostTestStatsProps {
+  personal?:PersonalPlan;
+  onSchedule?:()=>void;
   payload: FinishedTestPayload;
   localOnly?: boolean;
   returnToStudy?: boolean;
@@ -64,6 +69,7 @@ interface PostTestStatsProps {
   goldContinuation?: ReactNode;
   questions: Question[];
   sessionTitle?: string;
+  onRecord?: () => void;
   onOpenHome?: () => void;
   onOpenPractice?: () => void;
   onStartMistakes?: (questions: Question[]) => void;
@@ -100,6 +106,9 @@ export default function PostTestStats({
   goldContinuation,
   questions,
   sessionTitle,
+  personal,
+  onSchedule,
+  onRecord,
   onOpenHome,
   onOpenPractice,
   onStartMistakes,
@@ -226,12 +235,15 @@ export default function PostTestStats({
     ? isBasque
       ? `Testa osatu gabe (${answeredCount}/${total} erantzunda)`
       : `Test parcial (${answeredCount} de ${total} contestadas)`
-    : sessionEnd.headline;
+    : onRecord ? (failed ? 'Tienes respuestas para revisar' : unansweredCount ? 'Revisa las preguntas en blanco' : 'Bloque completado') : sessionEnd.headline;
   const displaySummary = mostlyBlank
     ? isBasque
       ? `Zuri utzitako ${unansweredCount} galderak ez dira huts gisa gordetzen. Orain berrikus ditzakezu hutsuneak antzemateko.`
       : `Las ${unansweredCount} preguntas en blanco no cuentan como fallo en tus estadísticas. Puedes revisarlas ahora para detectar lagunas.`
-    : sessionEnd.summary;
+    : onRecord ? (failed ? 'Revisa la explicación de cada fallo y fíjate en qué detalle cambia la respuesta.'
+      : unansweredCount ? 'Comprueba si te faltó tiempo o si había algún concepto que repasar.'
+      : 'Has acertado todas las preguntas de este bloque. En otra sesión podrás comprobar qué recuerdas.')
+      : sessionEnd.summary;
 
   const reviewCopy = buildReviewSurfaceCopy({
     locale,
@@ -452,7 +464,7 @@ export default function PostTestStats({
     setShowReviewExplanation(false);
   }, [reviewIndex, reviewFilter, showReview]);
 
-  const openMistakeReview = (preferredFilter?: ReviewFilter) => {
+  const openMistakeReview = (preferredFilter?: ReviewFilter, requestedIndex=0) => {
     const nextFilter: ReviewFilter =
       preferredFilter ??
       (failed > 0
@@ -464,7 +476,7 @@ export default function PostTestStats({
             : 'all');
     setReviewFilter(nextFilter);
     setAnalysisHydrated(true);
-    setReviewIndex(0);
+    setReviewIndex(requestedIndex);
     setShowReview(true);
     requestAnimationFrame(() => {
       document.getElementById('session-end-review')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -608,7 +620,7 @@ export default function PostTestStats({
               </>
             )}
           </div>
-          {!goldContinuation&&sessionEnd.continuityLine ? (
+          {!onRecord&&!goldContinuation&&sessionEnd.continuityLine ? (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-bold text-indigo-700">
               {sessionEnd.continuityLine}
             </div>
@@ -641,7 +653,7 @@ export default function PostTestStats({
               {mostlyBlank ? <p className="text-xs text-slate-600">{displaySummary}</p> : null}
             </div>
           ) : !goldContinuation&&<p className="text-sm font-medium leading-relaxed text-slate-600">{displaySummary}</p>}
-          {!goldContinuation&&dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
+          {!onRecord&&!goldContinuation&&dailySummary.length === 0 && !mostlyBlank && sessionEnd.microReward ? (
             <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5">
               <Zap size={16} className="mt-0.5 shrink-0 text-emerald-600" />
               <div className="text-xs leading-snug">
@@ -728,9 +740,20 @@ export default function PostTestStats({
           </div>
         ) : null}
 
+        {personal&&!goldContinuation&&<Debrief locale={locale} exam={mode==='simulacro'} penalty={penaltyRule}
+          inspect={index=>openMistakeReview('all',index)} schedule={localOnly||syncingSession?undefined:onSchedule}
+          rows={reviewItems.map(item=>{
+            const answer=answerMap.get(item.id);
+            return {number:item.index,topic:item.topic,outcome:item.isUnanswered?'blank':item.isCorrect?'right':'wrong',
+              flagged:item.isFlagged,changedFromCorrect:answer?.changedFromCorrect,time:answer?.responseTimeMs};
+          })}/>}
         {/* ACTIONS: At most 1 primary next-practice action + 1 secondary review-this-test action */}
         {!goldContinuation&&<div className="space-y-3">
           {localOnly && <p role="status" className="text-xs text-slate-600">{isBasque ? 'Kanpoko galderen emaitzak saio honetan bakarrik ikusiko dituzu; Kuantiaren galderak estatistiketan gordetzen dira.' : 'Las preguntas externas se corrigen en esta sesión. Solo las preguntas de Kuantia se guardan en tus estadísticas; las notas y marcas de esta sesión son temporales.'}</p>}
+          {onRecord&&!localOnly&&<button type="button" disabled={syncingSession} onClick={onRecord} className="q-panel w-full p-4 text-left text-sm text-slate-700 hover:border-teal-500">
+            <strong className="block text-teal-800">Ver mi expediente →</strong>
+            {failed?'Revisa los fallos de este bloque y comprueba qué temas necesitan refuerzo.':unansweredCount?'Revisa las preguntas en blanco antes de cambiar de tema.':'Consulta tu avance y los próximos repasos.'}
+          </button>}
           {topicReview}
           {simpleC1?<button type="button" disabled={syncingSession} onClick={()=>{if(failed>0)openMistakeReview('incorrect');else if(unansweredCount>0)openMistakeReview('unanswered');else if(returnToStudy)onGoBack();else onGoHome();}} className="q-button q-button--primary flex w-full items-center justify-center gap-2 py-3 text-sm">{failed>0?'Revisar errores':unansweredCount>0?'Revisar sin responder':returnToStudy?'Volver al manual':'Volver a mi sesión'}</button>:!shouldHideDuplicatePrimaryReviewCta ? (() => {
             const waitingForReviewSync =
@@ -1341,6 +1364,8 @@ export default function PostTestStats({
                   </div>
                 ) : null}
 
+                {personal&&!localOnly&&!goldContinuation&&goldAiSessionId&&(!item.isCorrect||item.isFlagged)&&
+                  <MistakeReason personal={personal} session={goldAiSessionId} number={item.index} locale={locale}/>}
               </div>
             ))}
             {!currentReviewItem ? (
@@ -1380,7 +1405,7 @@ export default function PostTestStats({
       ) : null}
 
       {!goldContinuation&&<nav aria-label={isBasque ? 'Saioaren ondorengo nabigazioa' : 'Continuar después del test'} className="grid grid-cols-1 gap-2.5 pt-1 pb-6 sm:grid-cols-2">
-        {homeVariant === 'dashboard' || returnToStudy || backLabel ? (
+        {(homeVariant === 'dashboard' && !onRecord) || returnToStudy || backLabel ? (
           <button
             type="button"
             onClick={() => {
@@ -1393,7 +1418,7 @@ export default function PostTestStats({
             {backLabel ?? (returnToStudy ? (isBasque ? 'Gaira itzuli' : 'Volver al tema') : (isBasque ? 'Itzuli' : 'Volver'))}
           </button>
         ) : null}
-        {onOpenStats ? (
+        {onOpenStats && (!onRecord||localOnly) ? (
           <button
             type="button"
             onClick={() => {

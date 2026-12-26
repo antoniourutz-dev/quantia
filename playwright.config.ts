@@ -41,6 +41,12 @@ export default defineConfig({
       use: { ...devices['iPhone 13'], launchOptions: { args: [] } },
     },
     {
+      name: 'lab-webkit',
+      testMatch: '**/labC1.spec.ts',
+      timeout: 90_000,
+      use: { ...devices['iPhone 13'], deviceScaleFactor: 1, launchOptions: { args: [] } },
+    },
+    {
       name: 'mobile-375',
       use: {
         ...devices['Pixel 7'],

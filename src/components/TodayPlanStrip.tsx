@@ -1,3 +1,4 @@
+import Summit from '../features/kuantia3/Summit';
 import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Flame, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { DAILY_DURATION_OPTIONS, type DailyDuration } from '../lib/dailyDuration';
 import type { DailyPlanGoal } from '../lib/dailyPlanGoals';
@@ -89,6 +90,7 @@ export default function TodayPlanStrip({
       data-tone={tone}
       className="q-panel q-card-pad q-daily-plan"
     >
+      <Summit/>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
           <Sparkles size={15} className="text-indigo-600" aria-hidden="true" />
@@ -112,7 +114,7 @@ export default function TodayPlanStrip({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mt-3 flex flex-col gap-3">
         <div className="min-w-0 flex-1 space-y-2.5">
           <h3 data-home-lcp-title="true" className="q-daily-title">{title}</h3>
           {subtitle && <p className="text-sm leading-relaxed text-slate-600">{subtitle}</p>}
@@ -134,7 +136,7 @@ export default function TodayPlanStrip({
             ) : null}
           </div>
           {onDurationChange ? (
-            <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={isBasque ? 'Saioaren iraupena' : 'Duración de la sesión'} className="kp-duration flex flex-wrap gap-1.5">
               {([null, ...DAILY_DURATION_OPTIONS] as const).map((value) => (
                 <button key={value ?? 'auto'} type="button" aria-pressed={durationMinutes === value}
                   disabled={blocked} onClick={() => onDurationChange(value)}
@@ -180,7 +182,7 @@ export default function TodayPlanStrip({
               <p className="break-words">{goal.description}</p>
             </div>
           ))}
-          {goals.length > 0 ? <p>{isBasque ? 'Aurreikusitako banaketa; galderen erabilgarritasunaren arabera alda daiteke.' : 'Distribución prevista; puede variar según las preguntas disponibles.'}</p> : null}
+          {goals.length > 0 ? <p>{isBasque ? 'Banaketa aldatu egin daiteke galdera erabilgarrien arabera.' : 'El reparto se adapta a las preguntas disponibles.'}</p> : null}
           {onDurationChange ? <p>{isBasque ? 'Iraupena orientagarria da, ez denbora-muga bat.' : 'La duración es orientativa, no un límite de tiempo.'}</p> : null}
         </div>
       </details>

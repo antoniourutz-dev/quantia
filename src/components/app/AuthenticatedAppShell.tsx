@@ -124,6 +124,15 @@ const loadStudyInterface = () => import('../StudyInterface');
 const loadPostTestStats = () => import('../PostTestStats');
 const loadStudyExplorer = () => import('../StudyExplorer');
 const loadSettingsPanel = () => import('../SettingsPanel');
+import {CalendarDays as PlanIcon} from 'lucide-react';
+import {Week,ScheduledToday} from '../../features/preparation/Week';
+import {RouteNav} from '../../features/preparation/RouteNav';
+import {asDuration,type Slot} from '../../features/preparation/plan';
+import {usePreparation} from '../../features/preparation/usePreparation';
+import type { Position } from '../../features/kuantia3/Workspace';
+import type { Family } from '../../features/aptitudes/model';
+const C1Home = lazy(() => import('../../features/kuantia3/C1Home'));
+const initialC1:Position = {tab:'Hoy',topic:null,query:'',filter:'all'};
 const AptitudeStudio = lazy(() => import('../../features/aptitudes/AptitudeStudio'));
 const loadStatsDashboard = () => import('../StatsDashboard');
 const loadStudyQuestionBank = () => import('../StudyQuestionBank');
@@ -265,6 +274,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [currentView, setCurrentView] = useState<View>(()=>goldWorkspace?'gold-learning':isStudyHash(window.location.hash)?'study-topics':'dashboard');
   const goldWorkspaceActive=goldSurfaceEnabled&&goldWorkspace?.scope===goldContinuity&&
     (currentView==='gold-learning'||currentView==='test-active'||currentView==='test-results');
+  const [classic,setClassic]=useState(false);
+  const [position,setPosition]=useState<Position>(initialC1);
+  const examPreset=useRef<50|100>();
+  const aptPreset=useRef<Family>();
+  useEffect(()=>{setPosition(initialC1);setClassic(false);aptPreset.current=undefined;examPreset.current=undefined;},[session.user.id,curriculum]);
   const aptitudeReturn = useRef<View>('test-selection');
   const aptitudeAllowed = isC1TopicCurriculum(curriculum);
   useEffect(() => {
@@ -295,6 +309,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const memoryAllowed = memoryAccess === 'allowed';
   const testSelectionStateRef = useRef<TestSelectionStateSnapshot | null>(null);
   const handleTestSelectionStateChange = useCallback((next: TestSelectionStateSnapshot) => {
+    examPreset.current=undefined;
     testSelectionStateRef.current = next;
   }, []);
   const [testReturnTarget, setTestReturnTarget] = useState<TestReturnTarget | null>(null);
@@ -302,13 +317,21 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const [selectedLawFilter, setSelectedLawFilter] = useState<string | null>(null);
   const [practiceEmptyState, setPracticeEmptyState] = useState<PracticeEmptyStateModel | null>(null);
   const [syncingSession, setSyncingSession] = useState(false);
-  const [dailyDuration, setDailyDuration] = useState<DailyDuration | null>(null);
+  const personal=usePreparation(encodeURIComponent(session.user.id)+'.'+encodeURIComponent(curriculum));
+  const [weekRequest,requestWeek]=useState(0);
+  const seenWeek=useCallback(()=>requestWeek(0),[]);
+  const [chosenDuration, setDailyDuration] = useState<DailyDuration | null>(null);
+  const todayMinutes=personal.calendar[new Date().getDay()].minutes;
+  const dailyDuration=chosenDuration??(personal.customized&&todayMinutes?asDuration(todayMinutes):null);
+  useEffect(()=>{setDailyDuration(null);requestWeek(0);},[session.user.id,curriculum]);
   const [dailyLaunchPending, setDailyLaunchPending] = useState(false);
   const dailyLaunchLock = useRef(false);
   const [activeSession, setActiveSession] = useState<ActivePracticeSession | null>(null);
   const [activeTestSupport, setActiveTestSupport] = useState<ActiveTestSupportState>(null);
   const [lastTestPayload, setLastTestPayload] = useState<FinishedTestPayload | null>(null);
   const [activeStudySession, setActiveStudySession] = useState<ActivePracticeSession | null>(null);
+  const jumpDate=useRef(false);
+  const editExamDate=()=>{jumpDate.current=true;selectShellView('settings');};
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsNotice, setSettingsNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(
     null,
@@ -425,7 +448,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       if (currentView === 'dashboard' || currentView === 'test-selection') {
         setCurrentView('admin-dashboard');
       }
-    } else if (currentView === 'dashboard') {
+    } else if (currentView === 'dashboard' && !goldSurfaceEnabled) {
       setCurrentView('admin-dashboard');
     }
     if (hasManagementAccess && currentView === 'admin-content' && !canManageQuestions && !canManageCatalogs) setCurrentView('admin-dashboard');
@@ -442,6 +465,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     canManageQuality,
     managementPermissions,
     goldWorkspaceActive,
+    goldSurfaceEnabled,
   ]);
 
   const accessibleCurriculumOptions = useMemo(() => {
@@ -944,8 +968,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
   const examCoverage = bundle?.practiceState.learningDashboardV2?.coverageRate;
   const examStrategy = buildDailyExamStrategy(examDate, examCoverage, locale);
 
-  const { recommended: dailySrsPlan, selected: selectedDailySrsPlan } = useMemo(() => {
-    if (!bundle) return { recommended: null, selected: null };
+  const { recommended: dailySrsPlan, selected: selectedDailySrsPlan, priorities } = useMemo(() => {
+    if (!bundle) return { recommended: null, selected: null, priorities: [] };
     const srsSummary = bundle.statsTelemetry?.srsSummary ?? null;
     const topicInsights = mergeTopicInsights({
       topicBreakdown: bundle.practiceState.learningDashboardV2?.topicBreakdown ?? [],
@@ -966,6 +990,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       locale,
     };
     return {
+      priorities:roiTopics,
       recommended: buildDailySrsPlan({
         ...planInputs,
         targetCount: coachExecutablePlan?.questionCount ?? 20,
@@ -1205,6 +1230,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     setCurrentView('test-results');
   }, [theoryReturnSessionId, activeSession?.id, lastTestPayload]);
   const selectShellView = (next: View) => {
+    if(next==='dashboard')setPosition(initialC1);
+    if(next!=='aptitudes')aptPreset.current=undefined;
     if(next==='aptitudes') {
       if(!aptitudeAllowed||currentView==='aptitudes')return;
       aptitudeReturn.current=['dashboard','stats'].includes(currentView)?currentView:'test-selection';
@@ -1373,6 +1400,8 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
       lawOptionsLoading={generalLawState.discoveredLawOptionsLoading}
       initialLaw={selectedLawFilter}
       initialState={testSelectionStateRef.current}
+      initialExamCount={examPreset.current}
+      examHistory={bundle?.practiceState.recentSessions}
       visiblePracticeModeIds={visiblePracticeModeIds}
       customSupportMode={customPracticeSupport}
       penaltyRule={penaltyRule}
@@ -1471,7 +1500,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             'Hasi zure 10 galderako lehen diagnostiko-testarekin',
                           )
                         : bundle
-                          ? heroCopy.line1
+                          ? displayedDailyPlan?.srsDueTarget
+                            ? t('Recupera lo que ya estudiaste','Gogoratu ikasitakoa')
+                            : displayedDailyPlan?.topRoiTopic
+                              ? t('Practica el tema que más te cuesta','Landu gehien kostatzen zaizun gaia')
+                              : t('Comprueba qué recuerdas','Egiaztatu zer gogoratzen duzun')
                           : homeFirstPaintModel?.coachTitle ??
                             t('Preparando tu recomendación de hoy', 'Zure gaurko gomendioa prestatzen')
                     }
@@ -1482,7 +1515,11 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                             'Zure abiapuntua neurtuko du estatistikak eta eguneroko plana aktibatzeko. Nahiago baduzu lehenik teoria ikusi, ireki Ikasketa.',
                           )
                         : bundle
-                          ? heroCopy.line2 ?? continuityLine ?? null
+                          ? displayedDailyPlan?.topRoiTopic&&displayedDailyPlan.roiTarget>0
+                            ? t('Refuerzo de ','Indartzeko gaia · ')+displayedDailyPlan.topRoiTopic.label+'. '+t('Marca las dudas para revisarlas al terminar.','Markatu zalantzak amaieran berrikusteko.')
+                            : displayedDailyPlan?.srsDueTarget
+                              ? t('Resuelve primero las preguntas pendientes sin mirar los apuntes.','Ebatzi lehenik egiteko dituzun galderak, apunteak begiratu gabe.')
+                              : t('Intenta justificar cada respuesta y marca las que quieras revisar.','Saiatu erantzun bakoitza arrazoitzen eta markatu berrikusi nahi dituzunak.')
                           : homeFirstPaintModel?.coachDescription ?? null
                     }
                     sessionMetaLabel={
@@ -1495,7 +1532,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                           : null
                     }
                     examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
-                    onEditExamDate={() => setCurrentView('settings')}
+                    onEditExamDate={editExamDate}
                     goals={isFirstTimeUser || !bundle || dashboardSecondaryHydrating
                       ? []
                       : buildDailyPlanGoals(dailyDuration === null ? dailySrsPlan : selectedDailySrsPlan, locale)}
@@ -1552,8 +1589,50 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
                 );
               };
   const dailyRecommendation = currentView==='dashboard' ? renderDailyRecommendation() : null;
+  const canPlan=!hasManagementAccess||goldSurfaceEnabled;
+  const openWeek=()=>{
+    if(!canPlan||currentView==='test-active'||syncingSession)return;
+    if(currentView==='test-results'){
+      setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
+    }
+    setClassic(false);selectShellView('dashboard');requestWeek(v=>v+1);
+  };
+  const enabled=(mode:PracticeModeVisibilityId)=>!visiblePracticeModeIds.length||visiblePracticeModeIds.includes(mode);
+  const startExam=(count:50|100)=>{
+    if(!enabled('simulacro'))return;
+    testSelectionStateRef.current=null;
+    examPreset.current=count;
+    selectShellView('test-selection');
+  };
+  useEffect(()=>{if(currentView!=='settings')jumpDate.current=false;},[currentView]);
+  const agenda={
+    personal:{...personal,save:(v:Parameters<typeof personal.save>[0])=>{personal.save(v);setDailyDuration(null);}},
+    sessions:bundle?.practiceState.recentSessions??[],
+    request:weekRequest,onSeen:seenWeek,
+    onDate:editExamDate,
+  };
+  const startSlot=(slot:Slot)=>{
+    if(launchPending||syncingSession||!bundle||dailyLaunchLock.current)return;
+    const duration=asDuration(slot.minutes);
+    setDailyDuration(duration);
+    if(slot.goal==='exam'&&slot.examCount){startExam(slot.examCount);return;}
+    if(slot.goal==='learn'){selectShellView(studyHomeView);return;}
+    if(slot.goal==='repair'&&enabled('errors')){void handleStartTest('review',undefined,duration);return;}
+    if(slot.goal==='mixed'){void handleStartTest('mixed',undefined,duration);return;}
+    if(slot.goal==='recall'||slot.goal==='repair'){
+      const count=estimateDailyQuestionCount(duration,coachPlan?.sessionSpec.targetQuestions,coachPlan?.sessionSpec.targetMinutes);
+      dailyLaunchLock.current=true;
+      setDailyLaunchPending(true);
+      void handleStartCoachSession({questionCount:count,srsPlan:buildDailySrsPlan({
+        srsSummary:bundle.statsTelemetry?.srsSummary??null,roiTopics:priorities,
+        targetCount:count,dailyReviewCapacity:bundle.practiceState.examTarget?.dailyReviewCapacity??null,
+        reviewShare:1,locale,
+      })}).finally(()=>{dailyLaunchLock.current=false;setDailyLaunchPending(false);});return;
+    }
+    selectShellView('test-selection');
+  };
   const quickNav = !isTesting&&!syncingSession&&!isAdminView&&!goldWorkspaceActive&&!readerVisible&&currentView!=='aptitudes'&&currentView!=='telemetry' ?
-    <QuickNavigation key={curriculum} onSelect={selectShellView} topics={hasStudyTopics} aptitude={aptitudeAllowed} gold={goldMenuAllowed} memory={memoryAllowed} manager={hasManagementAccess}/>:undefined;
+    <QuickNavigation key={curriculum} onPlan={canPlan?openWeek:undefined} onSelect={selectShellView} topics={hasStudyTopics} aptitude={aptitudeAllowed} gold={goldMenuAllowed} memory={memoryAllowed} manager={hasManagementAccess}/>:undefined;
   const aptitudeLink = aptitudeAllowed ? <button type="button" className="q-panel my-3 flex w-full items-center gap-3 p-4 text-left hover:border-indigo-400" onClick={()=>selectShellView('aptitudes')}>
     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="27" height="27" stroke="currentColor" strokeWidth="2" fill="none"><path d="M16 3 23 14H9Z"/><circle cx="9" cy="23" r="5"/><rect x="19" y="18" width="10" height="10" rx="2"/></svg>
@@ -1561,14 +1640,33 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
     <span className="min-w-0 flex-1"><strong className="block text-sm text-slate-900">Psicotécnicos y competencias</strong><span className="block text-xs text-slate-600">Aptitudes, criterio profesional y estilo de trabajo</span></span>
     <span aria-hidden="true" className="text-xl text-indigo-700">→</span>
   </button>:null;
-  const statsRecommendation = goldSurfaceEnabled ? (hasManagementAccess ? renderC1Recommendation() : <section className="q-panel q-card-pad space-y-2"><h2 className="q-title">Tu sesión de hoy</h2><p className="text-sm text-slate-600">Consulta tu recomendación personalizada y continúa tu itinerario desde Inicio.</p><button type="button" className="q-button q-button--secondary px-3 text-sm" onClick={()=>setCurrentView('dashboard')}>Ver mi sesión</button></section>) : undefined;
+  const generalWeek={
+    ...agenda,run:startSlot,locale,days:examStrategy.daysRemaining,
+    busy:!bundle||syncingSession||launchPending||dailyLaunchPending,
+    evidence:{
+      canExam:enabled('simulacro'),canAptitude:false,canCase:false,canRepair:enabled('errors'),
+      pending:bundle?.statsTelemetry?.srsSummary?.dueNowCount??bundle?.practiceState.learningDashboardV2?.backlogOverdueCount??0,
+      errors:enabled('errors')?weakCategory?.incorrectAttempts??0:0,area:weakCategoryLabel??undefined,
+    },
+  };
+  const statsRecommendation = goldSurfaceEnabled ? (hasManagementAccess ? renderC1Recommendation() :
+    <section className="kp-panel kp-from-stats">
+      <h2 className="q-title">Tu sesión de hoy</h2>
+      <p>{weakCategoryLabel&&weakCategory?.incorrectAttempts
+        ? 'Revisa los fallos de '+weakCategoryLabel+' y comprueba la regla antes de repetir las preguntas.'
+        : 'Elige un día de repaso y comprueba si recuerdas lo que practicaste sin consultar la explicación.'}</p>
+      <div className="kp-controls">
+        <button type="button" className="kp-cta" onClick={()=>selectShellView('dashboard')}>Ver mi sesión</button>
+        <button type="button" className="kp-link" onClick={openWeek}><PlanIcon size={16}/> Ajustar mi semana</button>
+      </div>
+    </section>) : undefined;
 
   return (
     <LocaleProvider locale={locale}>
       <ViewMemoryContext.Provider value={viewMemoryContext}>
       <MemoryNavigationContext.Provider value={memoryAllowed}>
       <AudioProvider key={session.user.id} userId={session.user.id} curriculum={curriculum} catalogEnabled={isStudyView} pageActive={currentView === 'study-audio'} showDock={!isTesting&&!goldWorkspaceActive} mobileNav={showMobileBottomNav}>
-      <div className="q-design-shell flex h-[100svh] overflow-hidden" data-reader-active={readerVisible ? 'true' : 'false'} data-qt-practice-focus={focusActive ? 'true' : undefined}>
+      <div data-view={currentView} className="q-design-shell flex h-[100svh] overflow-hidden" data-reader-active={readerVisible ? 'true' : 'false'} data-qt-practice-focus={focusActive ? 'true' : undefined}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-xs focus:font-black focus:text-white focus:shadow-xl"
@@ -1689,7 +1787,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           <div className="q-workspace-content">
           {showShellChrome && (
             <ShellDesktopHeader
-              quickNav={quickNav}
+              quickNav={<>{quickNav&&canPlan&&<button type="button" title={t('Mi semana','Nire astea')} className="kp-plan-link" onClick={openWeek}><PlanIcon size={17}/><span className="sr-only xl:not-sr-only">{t('Mi semana','Nire astea')}</span></button>}{quickNav}</>}
               titleOverride={practiceTitle ?? (isStudyView ? t('Temario y recursos', 'Gai-zerrenda eta baliabideak') : undefined)}
               currentView={navigationView}
               isTestSelectionView={isTestSelectionView || inlinePractice || goldWorkspaceActive}
@@ -1741,10 +1839,51 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
 
           {currentView === 'stats' && dataLoading && !bundle ? screenLoader : null}
 
-          {!goldWorkspaceActive&&currentView === 'dashboard' ? (
+          {!goldWorkspaceActive && currentView==='dashboard' && goldSurfaceEnabled && !classic && (
+            <div className="q-content-width py-2">
+              <AppErrorBoundary onBack={()=>setClassic(true)}>
+                <Suspense fallback={screenLoader}>
+                  <C1Home key={session.user.id+':'+curriculum+':'+questionOriginPreference} user={session.user.id}
+                    minutes={dailyDuration??20} setMinutes={setDailyDuration} days={examStrategy.daysRemaining}
+                    agenda={agenda} position={position} move={setPosition} canStudy={hasStudyTopics}
+                    canExam={!visiblePracticeModeIds.length||visiblePracticeModeIds.includes('simulacro')}
+                    goldAllowed={goldMenuAllowed} disabled={syncingSession||launchPending}
+                    launch={(qs,title)=>handleStartChallenge(qs,title,undefined,'coach')}
+                    open={action=>{
+                      switch(action.kind){
+                        case 'study':
+                          if(!hasStudyTopics)return;
+                          if(!action.anchor){handleOpenStudyTopic(action.topic);return;}
+                          openStudyRoute({topicNumber:action.topic,kind:'manual',anchor:action.anchor,annotationId:null});
+                          setCurrentView('study-topics');return;
+                        case 'gold':selectShellView('gold-learning');return;
+                        case 'aptitudes':aptPreset.current=action.family;selectShellView('aptitudes');return;
+                        case 'exam':startExam(action.count);return;
+                        case 'tests':testSelectionStateRef.current=null;selectShellView('test-selection');return;
+                        case 'bank':selectShellView('study-bank');return;
+                        case 'classic':setClassic(true);return;
+                        default:selectShellView(action.kind);
+                      }
+                    }}/>
+                </Suspense>
+              </AppErrorBoundary>
+            </div>
+          )}
+          {!goldWorkspaceActive && currentView==='dashboard' && goldSurfaceEnabled && classic &&
+            <button type="button" className="q-button q-button--secondary mb-3 px-4 py-2" onClick={()=>setClassic(false)}>Volver a Kuantia 3.1</button>}
+          {!goldWorkspaceActive&&currentView === 'dashboard' && (!goldSurfaceEnabled || classic) ? (
             <Dashboard
+              route={!classic&&<RouteNav locale={locale} active="Hoy" canExam={enabled('simulacro')} go={step=>{
+                if(step==='Estudiar')selectShellView(studyHomeView);
+                if(step==='Entrenar')selectShellView('test-selection');
+                if(step==='Examinarme')startExam(50);
+                if(step==='Mi progreso')selectShellView('stats');
+                if(step==='Hoy')openWeek();
+              }}/>}
+              week={canPlan&&!classic&&<Week {...generalWeek} key={session.user.id+':'+curriculum}/>}
               curriculum={curriculum}
-              dailyRecommendation={aptitudeAllowed?<>{dailyRecommendation}{aptitudeLink}</>:dailyRecommendation}
+              dailyRecommendation={classic?<>{dailyRecommendation}{aptitudeAllowed&&aptitudeLink}</>:
+                <ScheduledToday {...generalWeek}>{dailyRecommendation}</ScheduledToday>}
               secondaryHydrated={Boolean(bundle) && !dashboardSecondaryHydrating}
               actionsDisabled={!bundle}
               coachLabel={
@@ -1841,12 +1980,13 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
               studyLabel={hasStudyTopics ? t('Abrir temario', 'Gai-zerrenda ireki') : t('Abrir banco de preguntas', 'Galdera-bankua ireki')}
               sessionMeta={bundle ? todayPlanSessionMeta : null}
               examStrategy={bundle && !dashboardSecondaryHydrating ? examStrategy : null}
-              onEditExamDate={() => setCurrentView('settings')}
+              onEditExamDate={editExamDate}
               onOpenPractice={() => {
                 setSelectedSyllabus(null);
                 setSelectedLawFilter(null);
                 setCurrentView('test-selection');
               }}
+              focusTopic={priorities[0]}
               priorityAreas={(bundle?.weakCategories ?? []).filter(a=>a.attempts>0 && a.incorrectAttempts>0).slice(0, 4).map((area) => ({
                 label: getCurriculumCategoryGroupLabel(curriculum, area.category) ?? area.category,
                 attempts: area.attempts,
@@ -1888,7 +2028,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView==='aptitudes'&&aptitudeAllowed&&(
             <AppErrorBoundary onBack={()=>setCurrentView('test-selection')}>
               <Suspense fallback={screenLoader}>
-                <AptitudeStudio key={session.user.id+':'+curriculum} user={session.user.id} onBack={()=>setCurrentView(aptitudeReturn.current)}/>
+                <AptitudeStudio key={session.user.id+':'+curriculum} user={session.user.id} initialFamily={aptPreset.current} onBack={()=>{aptPreset.current=undefined;setCurrentView(aptitudeReturn.current);}}/>
               </Suspense>
             </AppErrorBoundary>
           )}
@@ -2104,6 +2244,7 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
           {currentView === 'settings' ? (
             <Suspense fallback={screenLoader}>
               <SettingsPanel
+                focusDate={jumpDate.current}
                 examTarget={bundle?.practiceState.examTarget ?? null}
                 saving={settingsSaving}
                 notice={settingsNotice}
@@ -2203,12 +2344,17 @@ export default function AuthenticatedAppShell({ session, assignedKeys }: Authent
             <Suspense fallback={screenLoader}>
               <div className="contents" data-qt-ready-view="test-results">
               <PostTestStats
+                personal={personal} onSchedule={canPlan?openWeek:undefined}
                 key={activeSession.id}
                 payload={lastTestPayload}
                 localOnly={hasPrivatePreviewQuestions(activeSession.questions)}
                 questions={activeSession.questions}
                 sessionTitle={activeSession.title}
                 backLabel={testReturnTarget?.view === 'test-results' ? t('Volver al resultado anterior', 'Aurreko emaitzara itzuli') : undefined}
+                onRecord={goldSurfaceEnabled&&!classic&&!activeSession.goldJourneyId?()=>{
+                  setActiveSession(null);setActiveTestSupport(null);setLastTestPayload(null);setTestReturnTarget(null);
+                  setPosition({...initialC1,tab:'Mi progreso'});setCurrentView('dashboard');
+                }:undefined}
                 onOpenHome={() => { if(activeSession.goldJourneyId){returnToGold();return;} setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('dashboard'); }}
                 onOpenPractice={() => { if(activeSession.goldJourneyId){returnToGold();return;} if (testReturnTarget?.view === 'test-selection') { handleBackFromTestResults(); return; } setActiveSession(null); setActiveTestSupport(null); setLastTestPayload(null); setTestReturnTarget(null); setCurrentView('test-selection'); }}
                 mode={activeSession.mode}

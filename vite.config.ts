@@ -62,12 +62,19 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/(?:demo|laboratorio)-c1\.html(?:[?#]|$)/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,jpg,jpeg,webp}'],
         // Keep initial PWA precache lean: heavy on-demand & admin chunks are cached on first use via runtimeCaching.
         globIgnores: [
+          'demo-c1.html',
+          'laboratorio-c1.html',
+          'assets/labC1*.js',
+          'assets/labC1*.css',
+          'assets/demoC1*.js',
+          'assets/demoC1*.css',
           'assets/Admin*.js',
           'assets/AptitudeStudio*.js',
           'assets/AptitudeStudio*.css',
@@ -103,6 +110,7 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
+      ...(process.env.VERCEL_ENV === 'preview' ? {input:{main:'index.html',demoC1:'demo-c1.html',labC1:'laboratorio-c1.html'}} : {}),
       output: {
         manualChunks(id) {
           const normalizedId = id.replace(/\\/g, '/')

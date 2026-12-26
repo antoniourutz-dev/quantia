@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list';
+import { Brand } from '../../features/preparation/Brand';
 import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
 import ArrowLeftRight from 'lucide-react/dist/esm/icons/arrow-left-right';
 import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard';
@@ -242,10 +243,7 @@ export default function ShellSidebar({
         {/* Cabecera de marca */}
         <div className="q-side-brand flex items-center justify-between px-1.5 mb-5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
-              <GraduationCap className="text-white w-[18px] h-[18px]" aria-hidden="true" />
-            </div>
-            <span className="q-side-label font-bold text-[19px] tracking-tight text-white">kuantia</span>
+            <Brand side/>
           </div>
           <button type="button" className="q-side-toggle hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400" onClick={()=>{setCurriculumMenuOpen(false);onToggleCollapsed();}} aria-expanded={!collapsed} aria-label={collapsed?t('Expandir menú lateral','Alboko menua zabaldu'):t('Reducir menú lateral','Alboko menua txikitu')} title={collapsed?t('Expandir menú lateral','Alboko menua zabaldu'):t('Reducir menú lateral','Alboko menua txikitu')}>
             {collapsed ? <PanelLeftOpen size={19} aria-hidden="true"/> : <PanelLeftClose size={19} aria-hidden="true"/>}
@@ -450,6 +448,7 @@ export default function ShellSidebar({
                 {t('Gestión', 'Kudeaketa')}
               </div>
               <div className="space-y-1">
+                {aptitudeAllowed&&<SidebarNavButton active={currentView==='dashboard'} label="Kuantia 3.1" Icon={LayoutDashboard} onClick={()=>navigate('dashboard')}/>}
                 <SidebarNavButton
                   active={currentView === 'admin-dashboard'}
                   label={t('Admin', 'Admin')}
